@@ -28,8 +28,10 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 - 地形暈渲底圖（AWS Terrain Tiles 沙箱連不到，之後另想辦法）
 - 路線與事件的中文名稱、說明
 
-## 現況（2026-12-24，v0.2.0 已上線）
+## 現況（2026-12-24，main 為 v0.2.2）
 - 線上：https://bible-timeline-atlas.pages.dev/ （Cloudflare Pages 專案 `bible-timeline-atlas`，連 GitHub `isaiahovercomer/bible-atlas`，輸出目錄 `site`，推到 main 就自動部署）
+  - 自動部署的前提：GitHub 上「Cloudflare Workers and Pages」應用程式的 Repository access 要包含 `bible-atlas`（github.com/settings/installations → Configure；要帳號本人輸入密碼確認）。沒加之前，Cloudflare 專案頁會顯示「This project is disconnected from your Git account」，推送不會觸發部署；加好之後要再推一次（可用空提交）才會部署。
+  - 2026-12-24 傍晚的狀態：線上是 v0.1.0；v0.2.2 已在 main，等授權後部署。
 - 已加進網頁總覽與百寶箱（repo `isaiahovercomer.github.io` 的 links.json 等；isaiah-hub.pages.dev 是直接上傳的專案，要在 Cloudflare 後台「Create deployment」上傳 zip）
 - 使用者的決定：年代＝恢復本為準、缺的用傳統年代補；範圍＝亞當到使徒時代，之後延伸到召會歷史；列祖與出埃及、士師與王國、被擄與歸回、主耶穌與使徒行程四段都要做細；名稱「聖經史地時間軸」
 - 改版規矩：每次改版更新版本號（site/app.js 的 VERSION、site/index.html 頁尾、site/sw.js 快取名）、寫 CHANGELOG.md；「關於」裏的「新功能」只放新增功能
