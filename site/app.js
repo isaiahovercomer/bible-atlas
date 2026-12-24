@@ -27,18 +27,27 @@ const T = {
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。', church: '召會歷史這一段目前只有骨架，內容會在下一階段從職事書報整理補上。',
-    showroute: '看路線', born: '生', died: '卒', verses: '節', more: '處', open: '在原文聖經開啟', proof: '譯名由經文自動擷取，待校對', bc: y => `主前 ${y} 年`, ad: y => `主後 ${y} 年`, approx: '約' },
+    showroute: '看路線', born: '生', died: '卒', open: '在原文聖經開啟', proof: '譯名由經文自動擷取，待校對', bc: y => `主前 ${y} 年`, ad: y => `主後 ${y} 年`, approx: '約',
+    sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
+    a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
     all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Twelve tribes', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
-    place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Today', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
+    place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.', church: 'Church history is only a skeleton for now; the content will be added in the next stage.',
-    showroute: 'Show route', born: 'b.', died: 'd.', verses: 'verses', more: 'refs', open: 'Open in the interlinear Bible', proof: 'Chinese name extracted automatically; to be proof-read', bc: y => `${y} BC`, ad: y => `AD ${y}`, approx: 'c. ' }
+    showroute: 'Show route', born: 'b.', died: 'd.', open: 'Open in the interlinear Bible', proof: 'Chinese name extracted automatically; to be proof-read', bc: y => `${y} BC`, ad: y => `AD ${y}`, approx: 'c. ',
+    sep: ', ', colon: ': ', gap: ' ', paren: s => ` (${s})`, nev: n => n === 1 ? '1 event' : `${n} events`, nverses: n => n === 1 ? '1 verse' : `${n} verses`, nrefs: n => `${n} refs`,
+    a_lang: '中 / EN: switch language', a_map: 'Map', a_close: 'Close', a_prev: 'Previous event', a_next: 'Next event', a_play: 'Play', a_pause: 'Pause', a_speed: 'Playback speed', a_zin: 'Zoom in', a_zout: 'Zoom out' }
 };
 const qs = new URLSearchParams(location.search);
+// 語言：網址 ?l= 優先，其次是手動切換時記住的選擇，最後看系統首選語言（zh 開頭用中文，其他用英文）
+const asLang = v => /^zh(?![a-z])/i.test(v || '') ? 'zh' : /^en(?![a-z])/i.test(v || '') ? 'en' : null;
+function sysLang() { const n = navigator; return asLang((n.languages && n.languages[0]) || n.language) === 'zh' ? 'zh' : 'en'; }
 let stored = null;
-try { stored = localStorage.getItem('ba.lang'); } catch (e) {}
-let lang = qs.get('l') === 'en' ? 'en' : (stored || 'zh');
+try { stored = asLang(localStorage.getItem('ba.lang')); } catch (e) {}
+let lang = asLang(qs.get('l')) || stored || sysLang();
+// 網址原本帶 l 時跟著改成目前語言，免得重新整理後又被舊參數蓋過
+function langParam(u) { if (lang === 'en') u.searchParams.set('l', 'en'); else if (u.searchParams.has('l')) u.searchParams.set('l', 'zh'); }
 const t = k => T[lang][k];
 const nm = o => lang === 'zh' ? (o.zh || o.en) : (o.en || o.zh);
 const fmtY = y => y < 0 ? t('bc')(-y) : t('ad')(y);
@@ -82,11 +91,11 @@ function polityLayer(p) {
 let activePol = [], activeReg = [], activeRoutes = [], shownPlaces = [];
 
 function placePopup(p) {
-  const refs = p.r.map(refLink).join('、');
-  const more = p.n > p.r.length ? ` …（${p.n} ${t('more')}）` : '';
+  const refs = p.r.map(refLink).join(t('sep'));
+  const more = p.n > p.r.length ? ` …${t('paren')(t('nrefs')(p.n))}` : '';
   return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>
-  <div class="meta">${esc(T[lang].type[p.t] || '')} · ${esc(t('conf')[p.c])}${p.m ? `<br>${esc(t('modern'))}：${esc(p.m)}` : ''}${p.q && lang === 'zh' ? `<br>${esc(t('proof'))}` : ''}</div>
-  <div class="refs"><b>${esc(t('refs'))}</b>　${refs}${more}</div>`;
+  <div class="meta">${esc(T[lang].type[p.t] || '')} · ${esc(t('conf')[p.c])}${p.m ? `<br>${esc(t('modern'))}${t('colon')}${esc(p.m)}` : ''}${p.q && lang === 'zh' ? `<br>${esc(t('proof'))}` : ''}</div>
+  <div class="refs"><b>${esc(t('refs'))}</b>${t('gap')}${refs}${more}</div>`;
 }
 function openPlace(p, fly) {
   if (fly) map.flyTo([p.y, p.x], Math.max(map.getZoom(), 8), { duration: .8 });
@@ -220,12 +229,12 @@ function setYear(y, o = {}) {
     const bounds = L.latLngBounds([[bb[1], bb[0]], [bb[3], bb[2]]]);
     if (!map.getBounds().contains(bounds) || map.getBoundsZoom(bounds) - map.getZoom() > 2) map.flyToBounds(bounds, { padding: [60, 60], maxZoom: 9, duration: .8 });
   } else if (o.fly && S.ev && S.ev.p.length) { const p = PL.get(S.ev.p[0]); if (p && !map.getBounds().pad(-.2).contains([p.y, p.x])) map.flyTo([p.y, p.x], Math.max(map.getZoom(), 6.5), { duration: .7 }); }
-  try { const u = new URL(location.href); u.searchParams.set('y', y); if (lang === 'en') u.searchParams.set('l', 'en'); else u.searchParams.delete('l'); history.replaceState(null, '', u); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set('y', y); langParam(u); history.replaceState(null, '', u); } catch (e) {}
 }
 function render(full) {
   const e = ERAS[curEra()];
   $('#year').textContent = fmtY(S.year);
-  $('#eraname').textContent = nm(e) + (S.ev ? '　·　' + nm(S.ev) : '');
+  $('#eraname').textContent = nm(e) + (S.ev ? (lang === 'zh' ? '　·　' : ' · ') + nm(S.ev) : '');
   $('#cursor').style.left = (yearToFrac(S.year) * 100) + '%';
   document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', S.zoomEra != null || +s.dataset.i === curEra()));
   drawRealms(); drawRoutes(); drawHot(); refreshLabels(); renderCard();
@@ -233,15 +242,15 @@ function render(full) {
 }
 function renderCard() {
   const c = $('#card');
-  if (S.route) { const r = S.route; c.hidden = false; c.innerHTML = `<button class="x" aria-label="close">×</button><div class="yr">${fmtY(r.y)} · ${esc(t('route'))}</div><h2>${esc(nm(r))}</h2><div class="meta">${refLink(r.r)}</div>`; return; }
+  if (S.route) { const r = S.route; c.hidden = false; c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${fmtY(r.y)} · ${esc(t('route'))}</div><h2>${esc(nm(r))}</h2><div class="meta">${refLink(r.r)}</div>`; return; }
   const ev = S.ev;
   if (!ev) { c.hidden = true; return; }
   const who = ev.w.map(id => PE.get(id)).filter(Boolean).map(p => `<button class="chipbtn pe" data-pe="${esc(p.id)}">${esc(nm(p))}</button>`).join('');
   const where = ev.p.map(id => PL.get(id)).filter(Boolean).map(p => `<button class="chipbtn" data-pl="${p.id}">${esc(nm(p))}</button>`).join('');
   const rts = (ev.rt || []).map(id => RT.get(id)).filter(Boolean).map(r => `<button class="chipbtn" data-rt="${r.id}">↝ ${esc(nm(r))}</button>`).join('');
   c.hidden = false;
-  c.innerHTML = `<button class="x" aria-label="close">×</button><div class="yr">${esc(t('approx'))}${fmtY(ev.y)}</div><h2>${esc(nm(ev))}</h2>
-    <div class="meta">${ev.r.map(refLink).join('、')}</div>${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
+  c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${esc(t('approx'))}${fmtY(ev.y)}</div><h2>${esc(nm(ev))}</h2>
+    <div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
 }
 $('#card').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -264,7 +273,7 @@ function showRoute(r) {
 function renderPanel() {
   const body = $('#pbody'), i = curEra(), e = ERAS[i];
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
-  let h = `<div class="ph" style="border-left:5px solid ${e.col}">${esc(nm(e))}　${fmtY(e.y0)} — ${fmtY(e.y1)}</div>`;
+  let h = `<div class="ph" style="border-left:5px solid ${e.col}">${esc(nm(e))}${t('gap')}${fmtY(e.y0)} — ${fmtY(e.y1)}</div>`;
   if (S.tab === 'events') {
     const list = EVENTS.filter(v => evEra(v) === i);
     h += list.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('') || `<div class="empty">${esc(i === 14 ? t('church') : t('noevent'))}</div>`;
@@ -274,22 +283,22 @@ function renderPanel() {
   } else if (S.tab === 'people') {
     if (S.person) {
       const p = S.person;
-      const life = (p.b != null ? `${t('born')} ${fmtY(p.b)}　` : '') + (p.d != null ? `${t('died')} ${fmtY(p.d)}` : '');
+      const life = (p.b != null ? `${t('born')} ${fmtY(p.b)}${t('gap')}` : '') + (p.d != null ? `${t('died')} ${fmtY(p.d)}` : '');
       const evs = EVENTS.filter(v => v.w.includes(p.id));
       const rts = ROUTES.filter(r => (p.zh && r.zh.includes(p.zh)) || r.en.includes(p.en));
-      h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>　<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}<span class="sub">${p.r.map(refLink).join('、')}（${p.n} ${t('verses')}）</span></div>`;
+      h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>${t('gap')}<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}<span class="sub">${p.r.map(refLink).join(t('sep'))}${esc(t('paren')(t('nverses')(p.n)))}</span></div>`;
       if (evs.length) h += `<div class="sh">${esc(t('life'))}</div>` + evs.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('');
       if (rts.length) h += `<div class="sh">${esc(t('rel_routes'))}</div>` + rts.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}</span></button>`).join('');
     } else {
       const ids = new Map();
       for (const v of EVENTS) if (evEra(v) === i) for (const id of v.w) ids.set(id, (ids.get(id) || 0) + 1);
       const list = [...ids.keys()].map(id => PE.get(id)).filter(Boolean).sort((x, y) => ids.get(y.id) - ids.get(x.id) || y.n - x.n).slice(0, 60);
-      h += `<div class="sh">${esc(t('era_people'))}</div>` + (list.map(p => `<button class="row" data-pe="${esc(p.id)}"><span class="y">${ids.get(p.id)} ${esc(t('event'))}</span><span>${esc(nm(p))}<span class="sub">${esc(lang === 'zh' ? p.en : p.zh || '')}${p.b != null ? '　' + t('born') + ' ' + fmtY(p.b) : ''}</span></span></button>`).join('') || `<div class="empty">${esc(t('nopeople'))}</div>`);
+      h += `<div class="sh">${esc(t('era_people'))}</div>` + (list.map(p => `<button class="row" data-pe="${esc(p.id)}"><span class="y">${esc(t('nev')(ids.get(p.id)))}</span><span>${esc(nm(p))}<span class="sub">${esc(lang === 'zh' ? p.en : p.zh || '')}${p.b != null ? t('gap') + t('born') + ' ' + fmtY(p.b) : ''}</span></span></button>`).join('') || `<div class="empty">${esc(t('nopeople'))}</div>`);
     }
   } else {
     const y = S.year;
     const cur = b => (b.c && y >= b.c[0] && y <= b.c[1]) || (b.w != null && (Array.isArray(b.w) ? y >= b.w[0] && y <= b.w[1] : y === b.w));
-    h = BOOKS.map(b => `<div class="row${cur(b) ? ' on' : ''}"><span class="y">${esc(lang === 'zh' ? b.zh : b.en)}</span><span>${b.c ? `${esc(t('covers'))}：${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}<br>` : ''}${b.w != null ? `${esc(t('written'))}：${fmtW(b.w)}` : ''}${b.wn && lang === 'zh' ? `　${esc(t('wplace'))}：${esc(b.wn)}` : ''}${b.n && lang === 'zh' ? `<span class="sub">${esc(b.n)}</span>` : ''}</span></div>`).join('');
+    h = BOOKS.map(b => `<div class="row${cur(b) ? ' on' : ''}"><span class="y">${esc(lang === 'zh' ? b.zh : b.en)}</span><span>${b.c ? `${esc(t('covers'))}${t('colon')}${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}<br>` : ''}${b.w != null ? `${esc(t('written'))}${t('colon')}${fmtW(b.w)}` : ''}${b.wn && lang === 'zh' ? `　${esc(t('wplace'))}：${esc(b.wn)}` : ''}${b.n && lang === 'zh' ? `<span class="sub">${esc(b.n)}</span>` : ''}</span></div>`).join('');
   }
   body.innerHTML = h;
   markPanel(true);
@@ -326,6 +335,7 @@ function play(on) {
   if (S.playing) { clearInterval(S.playing); S.playing = null; }
   if (on) S.playing = setInterval(() => { if (!step(1)) play(false); }, +$('#speed').value);
   $('#play').textContent = S.playing ? '❚❚' : '▶';
+  $('#play').setAttribute('aria-label', t(S.playing ? 'a_pause' : 'a_play'));
 }
 $('#prev').onclick = () => { play(false); step(-1); };
 $('#next').onclick = () => { play(false); step(1); };
@@ -375,7 +385,7 @@ function search(q) {
   q = q.trim().toLowerCase(); const box = $('#results');
   if (!q) { box.hidden = true; return; }
   const hit = idx.filter(x => x.s.includes(q)).sort((a, b) => (b.s.split('|').some(s => s === q) - a.s.split('|').some(s => s === q)) || (b.s.split('|').some(s => s.startsWith(q)) - a.s.split('|').some(s => s.startsWith(q))) || b.w - a.w).slice(0, 30);
-  box.innerHTML = hit.map((x, i) => { const o = x.o; const sub = x.k === 'place' ? (lang === 'zh' ? o.en : o.zh || '') : x.k === 'person' ? (o.b != null ? `${t('born')} ${fmtY(o.b)}` : `${o.n} ${t('verses')}`) : fmtY(o.y); return `<button data-i="${i}"><span class="k">${esc(t(x.k))}</span><span>${esc(nm(o))}</span><span class="s">${esc(sub)}</span></button>`; }).join('') || `<div class="empty">—</div>`;
+  box.innerHTML = hit.map((x, i) => { const o = x.o; const sub = x.k === 'place' ? (lang === 'zh' ? o.en : o.zh || '') : x.k === 'person' ? (o.b != null ? `${t('born')} ${fmtY(o.b)}` : t('nverses')(o.n)) : fmtY(o.y); return `<button data-i="${i}"><span class="k">${esc(t(x.k))}</span><span>${esc(nm(o))}</span><span class="s">${esc(sub)}</span></button>`; }).join('') || `<div class="empty">—</div>`;
   box.hidden = false; box._hit = hit;
 }
 $('#q').addEventListener('input', e => search(e.target.value));
@@ -430,11 +440,23 @@ function applyLang() {
   document.title = t('title');
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $('#q').placeholder = t('search');
-  $('#btn-lang').textContent = lang === 'zh' ? 'EN' : '中文';
+  const bl = $('#btn-lang');
+  bl.innerHTML = `<span lang="zh-Hant"${lang === 'zh' ? ' class="on"' : ''}>中</span> / <span lang="en"${lang === 'en' ? ' class="on"' : ''}>EN</span>`;
+  bl.setAttribute('aria-label', t('a_lang'));
+  for (const [s, k] of [['#map', 'a_map'], ['#panel-x', 'a_close'], ['#prev', 'a_prev'], ['#next', 'a_next'], ['#speed', 'a_speed'], ['.leaflet-control-zoom-in', 'a_zin'], ['.leaflet-control-zoom-out', 'a_zout']]) {
+    const el = $(s); if (!el) continue;
+    el.setAttribute('aria-label', t(k)); if (el.title) el.title = t(k);
+  }
+  $('#play').setAttribute('aria-label', t(S.playing ? 'a_pause' : 'a_play'));
   polLayer.clear();
   buildLayers(); buildTimeline(); render(true);
 }
-$('#btn-lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('ba.lang', lang); } catch (e) {} applyLang(); };
+$('#btn-lang').onclick = () => {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem('ba.lang', lang); } catch (e) {}
+  try { const u = new URL(location.href); langParam(u); history.replaceState(null, '', u); } catch (e) {}
+  applyLang();
+};
 
 // ---------- boot ----------
 if (innerWidth >= 900) $('#panel').hidden = false;

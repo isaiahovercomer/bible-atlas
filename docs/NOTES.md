@@ -42,6 +42,8 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 1. `python3 scripts/build_names.py` → cache/names.json（TIPNR 的 Strong 編號 × 使用者 interlinear-bible repo 的 rcv-zh／rcv-en 逐詞對映，取恢復本譯名；需要 user-repos/interlinear-bible/data）
 2. `python3 scripts/build_data.py` → site/data/{core,places,polities,base}.json（需要 sources/ 下各原始資料，見 README）
 3. `python3 scripts/shoot.py http://localhost:8765` → 截圖檢查、產生 icons 與 og-image（先在 site/ 開 http.server 8765）
+4. `python3 tests/test_lang.py` → 語言測試（系統語言自動選擇、記住手動切換、?l= 優先、390px 不破版；自帶 http server，不必先開）
+語言規則：網址 `?l=en|zh` ＞ localStorage `ba.lang`（只有按「中 / EN」才寫入）＞ 系統首選語言 navigator.languages[0]（zh 開頭用繁中，其他一律英文）。
 手寫內容都在 scripts/texts_zh.py：事件中文標題、恢復本 66 卷著時／所記時期、年代校正、路線中文名、時期。
 網站在 site/：純前端、Leaflet 1.9.4（vendor/）、無框架、無建置步驟。
 

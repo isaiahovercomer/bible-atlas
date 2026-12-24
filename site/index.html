@@ -32,20 +32,20 @@
   <nav>
     <button id="btn-list" class="tb" data-t="list" aria-pressed="false">列表</button>
     <button id="btn-layers" class="tb" data-t="layers" aria-expanded="false">圖層</button>
-    <button id="btn-lang" class="tb" aria-label="Language">EN</button>
+    <button id="btn-lang" class="tb" aria-label="中 / EN：切換語言"><span lang="zh-Hant" class="on">中</span> / <span lang="en">EN</span></button>
     <button id="btn-about" class="tb" data-t="about">關於</button>
   </nav>
 </header>
 <div id="layers" hidden></div>
 <main>
-  <div id="map" role="application" aria-label="map"></div>
+  <div id="map" role="application" aria-label="地圖"></div>
   <aside id="panel" hidden>
     <div id="tabs" role="tablist">
       <button class="tab on" data-tab="events" data-t="tab_events">事件</button>
       <button class="tab" data-tab="routes" data-t="tab_routes">路線</button>
       <button class="tab" data-tab="people" data-t="tab_people">人物</button>
       <button class="tab" data-tab="books" data-t="tab_books">書卷</button>
-      <button id="panel-x" aria-label="close">×</button>
+      <button id="panel-x" aria-label="關閉">×</button>
     </div>
     <div id="pbody"></div>
   </aside>
@@ -56,10 +56,10 @@
     <div id="year">—</div>
     <div id="eraname"></div>
     <div id="ctrl">
-      <button id="prev" aria-label="previous event">◀</button>
-      <button id="play" aria-label="play">▶</button>
-      <button id="next" aria-label="next event">▶</button>
-      <select id="speed" aria-label="speed"><option value="2600">0.5×</option><option value="1500" selected>1×</option><option value="800">2×</option><option value="400">4×</option></select>
+      <button id="prev" aria-label="上一個事件">◀</button>
+      <button id="play" aria-label="播放">▶</button>
+      <button id="next" aria-label="下一個事件">▶</button>
+      <select id="speed" aria-label="播放速度"><option value="2600">0.5×</option><option value="1500" selected>1×</option><option value="800">2×</option><option value="400">4×</option></select>
     </div>
   </div>
   <div id="chips"></div>
