@@ -28,22 +28,23 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 - 地形暈渲底圖（AWS Terrain Tiles 沙箱連不到，之後另想辦法）
 - 路線與事件的中文名稱、說明
 
-## 進度（2026-12-24 第一版 v0.1.0）
-使用者決定：年代＝恢復本為準、缺的用傳統年代補；範圍＝亞當到使徒時代，之後延伸召會歷史；四段都要細；名稱「聖經史地時間軸」。
-預覽 artifact：https://claude.ai/artifact/29zbgbmy3c325ikeLuY8uz （slug 095a95b7-c61d-421a-a938-7cc6062b14b5，私人）。尚未放上 GitHub、尚未上線。
+## 現況（2026-12-24，v0.2.0 已上線）
+- 線上：https://bible-timeline-atlas.pages.dev/ （Cloudflare Pages 專案 `bible-timeline-atlas`，連 GitHub `isaiahovercomer/bible-atlas`，輸出目錄 `site`，推到 main 就自動部署）
+- 已加進網頁總覽與百寶箱（repo `isaiahovercomer.github.io` 的 links.json 等；isaiah-hub.pages.dev 是直接上傳的專案，要在 Cloudflare 後台「Create deployment」上傳 zip）
+- 使用者的決定：年代＝恢復本為準、缺的用傳統年代補；範圍＝亞當到使徒時代，之後延伸到召會歷史；列祖與出埃及、士師與王國、被擄與歸回、主耶穌與使徒行程四段都要做細；名稱「聖經史地時間軸」
+- 改版規矩：每次改版更新版本號（site/app.js 的 VERSION、site/index.html 頁尾、site/sw.js 快取名）、寫 CHANGELOG.md；「關於」裏的「新功能」只放新增功能
 
-建置流程（都在 /home/claude/bible-atlas）：
-1. `python3 -I scripts/build_names.py` → cache/names.json（TIPNR Strong 編號 × 使用者 interlinear-bible 的 rcv-zh/rcv-en 詞語對映，取恢復本譯名）
-2. `python3 -I scripts/build_data.py` → site/data/{core,places,polities,base}.json
-3. `python3 -I scripts/build_site.py` → preview/index.html（單檔）；artifact/ 目錄是發布到 claude.ai 的版本（Leaflet 走 cdnjs）
-4. `python3 -I scripts/shoot.py http://localhost:8765` → 截圖檢查、產生 icons 與 og-image（先在 site/ 開 http.server 8765）
-手寫內容在 scripts/texts_zh.py：事件中文標題、恢復本 66 卷著時／所記時期（bibleread.online 介言）、年代校正、路線中文名、時期。
-網站：site/（index.html、app.js、style.css、sw.js、manifest、vendor/leaflet、icons）。純前端、Leaflet 1.9.4、無框架。
+## 建置流程
+1. `python3 scripts/build_names.py` → cache/names.json（TIPNR 的 Strong 編號 × 使用者 interlinear-bible repo 的 rcv-zh／rcv-en 逐詞對映，取恢復本譯名；需要 user-repos/interlinear-bible/data）
+2. `python3 scripts/build_data.py` → site/data/{core,places,polities,base}.json（需要 sources/ 下各原始資料，見 README）
+3. `python3 scripts/shoot.py http://localhost:8765` → 截圖檢查、產生 icons 與 og-image（先在 site/ 開 http.server 8765）
+手寫內容都在 scripts/texts_zh.py：事件中文標題、恢復本 66 卷著時／所記時期、年代校正、路線中文名、時期。
+網站在 site/：純前端、Leaflet 1.9.4（vendor/）、無框架、無建置步驟。
 
-已知待辦：
-- 疆域：十二支派、南北國、亞述、巴比倫、瑪代是手繪略圖，要精修；historical-basemaps 的近東部分很粗
-- 譯名：201 個地名沒有中文、另有標 q 的待校對；罕見地名可能擷取錯
-- 年代：行傳事件用「恢復本書信著時」為錨點平移（T45–49 +5、T50 以後 +6），屬推算；創世記介言網站作 1653（應為 1635）待對紙本
-- 召會歷史（e15）只有骨架，內容要從職事書報整理（lsmchinese.org 等使用者認可的站）
-- 尚未做：小遊戲、地形暈渲、古今地名沿革頁、人物年譜／家譜、書卷著地標示、PWA 實測
-- 上線：建 repo（建議 isaiahovercomer/bible-atlas，公開，資料授權含 GPL-3.0／CC BY-SA／ODbL 需標示來源並同條款開放）、GitHub Pages、加進網頁總覽與百寶箱
+## 待辦（依建議順序）
+1. **譯名補齊**：約 200 個地名沒有中文、約 500 個標 `q` 待校對。原因多半是恢復本舊約的 Strong 對映是由和合本投射，恢復本譯名與和合本不同的地方就對不上。
+   可行做法：interlinear-bible 的 data/cuv 有帶 Strong 的和合本，先取和合本譯名，再在恢復本同一節經文裏找最相近的字串（長度相近、半數以上同字）當恢復本譯名。
+2. **疆域精修**：十二支派、南北國、亞述、巴比倫、瑪代是手繪略圖（build_data.py 的 HAND／TRIBES）；historical-basemaps 的近東部分很粗，bc1500–bc700 幾乎一樣。
+3. **年代核對**：行傳事件用恢復本書信著時當錨點平移（原資料 45–49 年 +5、50 年以後 +6），屬推算；創世記介言網站作 1653（按出埃及記介言推算應為 1635，目前用 1635），要對紙本恢復本。
+4. **召會歷史（e15）**：目前只有骨架、沒有事件；內容要從使用者認可的職事書報網站整理（lsmchinese.org、bibleread.online、bibletool.online、ministrybooks.org、logos-rhema.com、ministrydigest.twgbr.org、line.twgbr.org），清單以外的網站要先問。地圖範圍屆時要從近東擴到全球（BBOX 與 maxBounds）。
+5. 尚未做：小遊戲（看圖猜年代、點圖辨地名）、地形暈渲、古今地名沿革、家譜、書卷著地標示。
