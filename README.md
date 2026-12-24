@@ -3,6 +3,8 @@
 拖動時間軸，看聖經所記載的歷史在地圖上展開：列國疆域、十二支派、地名、事件與人物行程路線。
 An interactive timeline atlas of the lands and history of the Bible (Chinese / English).
 
+**線上 Live：https://bible-timemap.pages.dev/**
+
 - 網站 Site：`site/`（純前端靜態網頁，Leaflet 1.9.4，無框架、無建置步驟）
 - 資料建置 Data pipeline：`scripts/`
 - 功能設計參考開源專案[江山時序](https://github.com/DeanChensj/jiangshan-map)；本站程式另行撰寫。
@@ -56,4 +58,4 @@ python3 scripts/build_data.py
 
 ## 部署
 
-Cloudflare Pages 連這個 repo：不需建置指令，輸出目錄 `site`。
+Cloudflare Pages 專案 `bible-timemap` 連這個 repo：不需建置指令，輸出目錄 `site`，推到 main 即部署。

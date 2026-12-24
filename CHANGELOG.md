@@ -1,5 +1,9 @@
 # 工作日誌 CHANGELOG
 
+## v0.2.3 — 2026-12-24
+- 網址改為 https://bible-timemap.pages.dev/ （Cloudflare Pages 專案不能改名，另建 `bible-timemap` 專案、刪除 `bible-timeline-atlas`；`bible-timeline.pages.dev` 已被他人使用）
+- og:url／og:image／canonical／twitter:image 與預覽縮圖上的網址同步更新；網頁總覽與百寶箱的連結同步更新
+
 ## v0.2.2 — 2026-12-24
 - 重新設計圖示（地中海岸、約但河與兩個海、行程虛線、時間軸）：favicon.svg、icon-192／512、maskable、apple-touch-icon
 - 連結預覽縮圖 og-image.png（1200×630）：標題、說明、十二支派地圖、時期色帶；補 twitter:image、og:site_name
@@ -11,8 +15,8 @@
 ## v0.2.0 — 2026-12-24
 - 新增「人物」頁籤：每個時期的人物清單（依出現的事件數排序）、個人生平事件與相關路線；事件卡片上的人名可點
 - 「關於」加入「新功能」段落
-- 連結預覽：og:image／og:url／canonical 改為絕對網址（https://bible-timeline-atlas.pages.dev/）
-- 上線：GitHub repo isaiahovercomer/bible-atlas；Cloudflare Pages 專案 bible-timeline-atlas（連 Git，輸出目錄 site，推送即部署）
+- 連結預覽：og:image／og:url／canonical 改為絕對網址（當時為 https://bible-timeline-atlas.pages.dev/ ，v0.2.3 起改為 bible-timemap）
+- 上線：GitHub repo isaiahovercomer/bible-atlas；Cloudflare Pages 專案 bible-timeline-atlas（v0.2.3 起改為 bible-timemap；連 Git，輸出目錄 site，推送即部署）
 - 已加進網頁總覽與百寶箱（isaiahovercomer.github.io、isaiah-hub.pages.dev，v2026.12.24.1）
 
 ## v0.1.0 — 2026-12-24

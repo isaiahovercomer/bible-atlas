@@ -58,7 +58,7 @@ h1{font-size:92px;line-height:1.12;margin:18px 0 0;font-weight:900;letter-spacin
 <div class="sub">拖動時間軸，<br>看聖經的歷史在地圖上展開</div>
 <div class="tags">列國疆域 · 十二支派 · 地名 · 事件 · 人物行程</div>
 <div class="en">Bible History &amp; Geography Timeline</div></div>
-<div class="brand">__ICON__<span>bible-timeline-atlas.pages.dev</span></div>
+<div class="brand">__ICON__<span>bible-timemap.pages.dev</span></div>
 <div class="map"><img src="__MAP__"><div class="badge">主前 1300 年<small>士師時代</small></div></div>
 <div class="bar"><i style="flex:4;background:#8a7f6a"></i><i style="flex:4;background:#7d8a6a"></i><i style="flex:9;background:#a07a3c"></i><i style="flex:4;background:#b08d57"></i><i style="flex:8;background:#b5651d"></i><i style="flex:6;background:#8f6b2e"></i><i style="flex:8;background:#6b7f3a"></i><i style="flex:9;background:#7b3f8c"></i><i style="flex:12;background:#3f5f8c"></i><i style="flex:5;background:#5a5a5a"></i><i style="flex:7;background:#2e7d6b"></i><i style="flex:5;background:#8c6f3f"></i><i style="flex:10;background:#b03a2e"></i><i style="flex:10;background:#c0622d"></i><i style="flex:4;background:#4a6d7c"></i></div>
 </body></html>'''
