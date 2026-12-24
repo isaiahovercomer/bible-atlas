@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>聖經史地時間軸</title>
+<meta name="claude:search" content="聖經史地時間軸是一張可以拖動時間軸的互動歷史地圖，涵蓋聖經所記載的歷史與地理，從創世記到使徒時代。拖動下方的時間軸或逐一播放事件，地圖就顯示那個年代的列國疆域、十二支派、地名與人物行程路線，例如出埃及的路線和保羅的行程。米色羊皮紙風格的地圖，右側有事件、路線、書卷列表，可切換中文與英文。Bible history and geography timeline atlas, interactive historical map.">
+<meta name="description" content="拖動時間軸，看聖經所記載的歷史在地圖上展開：列國疆域、地名、事件與人物行程，年代依聖經恢復本各卷介言。">
+<meta name="theme-color" content="#3b2f24">
+<meta property="og:title" content="聖經史地時間軸">
+<meta property="og:description" content="拖動時間軸，看聖經的歷史在地圖上展開：列國疆域、地名、事件與人物行程。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icons/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!--INLINE:vendor/leaflet.css--><link rel="stylesheet" href="vendor/leaflet.css"><!--/INLINE-->
+<!--INLINE:style.css--><link rel="stylesheet" href="style.css"><!--/INLINE-->
+</head>
+<body>
+<header id="top">
+  <h1 id="title" data-t="title">聖經史地時間軸</h1>
+  <div id="searchbox"><input id="q" type="search" autocomplete="off" data-ph="search" placeholder="搜尋地名、人物、事件"><div id="results" hidden></div></div>
+  <nav>
+    <button id="btn-list" class="tb" data-t="list" aria-pressed="false">列表</button>
+    <button id="btn-layers" class="tb" data-t="layers" aria-expanded="false">圖層</button>
+    <button id="btn-lang" class="tb" aria-label="Language">EN</button>
+    <button id="btn-about" class="tb" data-t="about">關於</button>
+  </nav>
+</header>
+<div id="layers" hidden></div>
+<main>
+  <div id="map" role="application" aria-label="map"></div>
+  <aside id="panel" hidden>
+    <div id="tabs" role="tablist">
+      <button class="tab on" data-tab="events" data-t="tab_events">事件</button>
+      <button class="tab" data-tab="routes" data-t="tab_routes">路線</button>
+      <button class="tab" data-tab="books" data-t="tab_books">書卷</button>
+      <button id="panel-x" aria-label="close">×</button>
+    </div>
+    <div id="pbody"></div>
+  </aside>
+  <div id="card" hidden></div>
+</main>
+<footer id="tl">
+  <div id="now">
+    <div id="year">—</div>
+    <div id="eraname"></div>
+    <div id="ctrl">
+      <button id="prev" aria-label="previous event">◀</button>
+      <button id="play" aria-label="play">▶</button>
+      <button id="next" aria-label="next event">▶</button>
+      <select id="speed" aria-label="speed"><option value="2600">0.5×</option><option value="1500" selected>1×</option><option value="800">2×</option><option value="400">4×</option></select>
+    </div>
+  </div>
+  <div id="chips"></div>
+  <div id="bar"><div id="segs"></div><canvas id="ticks"></canvas><div id="cursor"></div></div>
+  <div id="ver"><span id="range"></span><span>v0.1.0</span></div>
+</footer>
+<dialog id="about"></dialog>
+<!--INLINE:vendor/leaflet.js--><script src="vendor/leaflet.js"></script><!--/INLINE-->
+<!--DATA-->
+<!--INLINE:app.js--><script src="app.js"></script><!--/INLINE-->
+</body>
+</html>

@@ -1,0 +1,11 @@
+# third-party source datasets (re-clone them, see README) and the user's interlinear data
+sources/
+user-repos/
+# Recovery Version text caches (copyrighted text, never commit)
+cache/rcv-*.json
+shots/
+preview/
+artifact/
+__pycache__/
+*.pyc
+node_modules/

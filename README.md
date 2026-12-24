@@ -1,0 +1,59 @@
+# 聖經史地時間軸 Bible History & Geography Timeline
+
+拖動時間軸，看聖經所記載的歷史在地圖上展開：列國疆域、十二支派、地名、事件與人物行程路線。
+An interactive timeline atlas of the lands and history of the Bible (Chinese / English).
+
+- 網站 Site：`site/`（純前端靜態網頁，Leaflet 1.9.4，無框架、無建置步驟）
+- 資料建置 Data pipeline：`scripts/`
+- 功能設計參考開源專案[江山時序](https://github.com/DeanChensj/jiangshan-map)；本站程式另行撰寫。
+
+## 年代與譯名
+
+- 各卷的著時與所記時期依**聖經恢復本**各卷介言；事件年代採同一套傳統年代（創造約主前 4004 年、出埃及約主前 1491 年），
+  被擄歸回以後與使徒行傳的事件按恢復本介言校正。所有年代都是約數。
+- 中文人名、地名不是另行翻譯，而是用 Strong 編號從恢復本經文對映取出；出現次數很少的名稱可能有誤（資料中標 `q`）。
+- 疆域是示意性的近似範圍，不是測繪成果。`src: "sketch"` 的圖形（十二支派、南北國、亞述、巴比倫、瑪代）是本專案手繪略圖。
+
+## 資料來源與授權 Sources & licences
+
+| 內容 | 來源 | 授權 |
+|---|---|---|
+| 地名座標、地區範圍 | [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) | CC BY 4.0 |
+| 人物、事件、經節年代 | [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) | CC BY-SA 4.0 |
+| 行程路線 | [UBS Bible Routes](https://github.com/ubsicap/ubs-open-license) © United Bible Societies 2023（Dr. Leen Ritmeyer） | CC BY-SA 4.0 |
+| 專有名詞與 Strong 編號 | [STEPBible TIPNR](https://github.com/STEPBible/STEPBible-Data)（Tyndale House, Cambridge） | CC BY 4.0 |
+| 列國疆域 | [historical-basemaps](https://github.com/aourednik/historical-basemaps)；[AWMC geodata](https://github.com/AWMC/geodata) | GPL-3.0；ODbL |
+| 海岸線、河流、現代國界 | [Natural Earth](https://www.naturalearthdata.com/) | 公有領域 |
+| 譯名、各卷年代 | 聖經恢復本 © Living Stream Ministry／台灣福音書房 | — |
+
+本 repo 的程式碼採 GPL-3.0（見 `LICENSE`）。`site/data/` 內整理後的資料依上表各來源的條款使用與再分發：
+引用時請標示上列來源；由 CC BY-SA、GPL-3.0、ODbL 資料衍生的部分須以相同條款分享。
+本 repo **不含**恢復本經文；建置譯名時所需的經文對映資料不在此 repo。
+
+## 重新建置資料
+
+```bash
+# 1. 取得原始資料（放在 sources/，已列入 .gitignore）
+git clone --depth 1 https://github.com/openbibleinfo/Bible-Geocoding-Data sources/openbible-geocoding
+git clone --depth 1 https://github.com/robertrouse/theographic-bible-metadata sources/theographic
+git clone --depth 1 https://github.com/aourednik/historical-basemaps sources/historical-basemaps
+git clone --depth 1 https://github.com/STEPBible/STEPBible-Data sources/stepbible-data
+git clone --depth 1 https://github.com/AWMC/geodata sources/awmc-geodata
+git clone --depth 1 https://github.com/ubsicap/ubs-open-license sources/ubs-open-license
+# Natural Earth：ne_10m_land、ne_10m_lakes、ne_10m_rivers_lake_centerlines、ne_50m_admin_0_countries 的 geojson 放 sources/natural-earth/
+
+# 2. 譯名（需要逐詞對到 Strong 編號的恢復本資料，放 user-repos/interlinear-bible/data/；
+#    沒有這份資料時可跳過，直接用 repo 內的 cache/names.json）
+python3 scripts/build_names.py
+
+# 3. 產生 site/data/*.json
+pip install shapely
+python3 scripts/build_data.py
+```
+
+手寫內容（事件中文標題、恢復本各卷年代、年代校正、路線中文名、時期）都在 `scripts/texts_zh.py`。
+開發筆記見 `docs/NOTES.md`，改版紀錄見 `CHANGELOG.md`。
+
+## 部署
+
+Cloudflare Pages 連這個 repo：不需建置指令，輸出目錄 `site`。

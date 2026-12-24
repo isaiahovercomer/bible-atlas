@@ -1,0 +1,422 @@
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.1.0 */
+(async function () {
+'use strict';
+const VERSION = '0.1.0';
+const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- data ----------
+async function load(name) {
+  if (window.BA_DATA) return window.BA_DATA[name];
+  const r = await fetch(`data/${name}.json`);
+  return r.json();
+}
+const [core, PLACES, pol, base] = await Promise.all([load('core'), load('places'), load('polities'), load('base')]);
+const { eras: ERAS, books: BOOKS, events: EVENTS, routes: ROUTES, people: PEOPLE } = core;
+const PL = new Map(PLACES.map(p => [p.id, p]));
+const PE = new Map(PEOPLE.map(p => [p.id, p]));
+const BK = new Map(BOOKS.map(b => [b.id, b]));
+const RT = new Map(ROUTES.map(r => [r.id, r]));
+const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
+
+// ---------- i18n ----------
+const T = {
+  zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷',
+    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
+    place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
+    type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
+    written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。', church: '召會歷史這一段目前只有骨架，內容會在下一階段從職事書報整理補上。',
+    showroute: '看路線', born: '生', died: '卒', verses: '節', more: '處', open: '在原文聖經開啟', proof: '譯名由經文自動擷取，待校對', bc: y => `主前 ${y} 年`, ad: y => `主後 ${y} 年`, approx: '約' },
+  en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books',
+    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Twelve tribes', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
+    place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Today', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
+    type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
+    written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.', church: 'Church history is only a skeleton for now; the content will be added in the next stage.',
+    showroute: 'Show route', born: 'b.', died: 'd.', verses: 'verses', more: 'refs', open: 'Open in the interlinear Bible', proof: 'Chinese name extracted automatically; to be proof-read', bc: y => `${y} BC`, ad: y => `AD ${y}`, approx: 'c. ' }
+};
+const qs = new URLSearchParams(location.search);
+let stored = null;
+try { stored = localStorage.getItem('ba.lang'); } catch (e) {}
+let lang = qs.get('l') === 'en' ? 'en' : (stored || 'zh');
+const t = k => T[lang][k];
+const nm = o => lang === 'zh' ? (o.zh || o.en) : (o.en || o.zh);
+const fmtY = y => y < 0 ? t('bc')(-y) : t('ad')(y);
+function fmtW(w) { return w == null ? '' : Array.isArray(w) ? (w[0] < 0 && w[1] < 0 ? (lang === 'zh' ? `主前 ${-w[0]}–${-w[1]} 年` : `${-w[0]}–${-w[1]} BC`) : (lang === 'zh' ? `主後 ${w[0]}–${w[1]} 年` : `AD ${w[0]}–${w[1]}`)) : fmtY(w); }
+function refLabel(osis) { const [b, c, v] = osis.split('.'); const bk = BK.get(b); return (lang === 'zh' ? (bk ? bk.ab : b) : b + ' ') + c + ':' + v; }
+const refLink = osis => { const [b, c] = osis.split('.'); return `<a class="ref" href="${IL}#${b}.${c}" target="_blank" rel="noopener" title="${esc(t('open'))}">${esc(refLabel(osis))}</a>`; };
+
+// ---------- state ----------
+const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, tribe: true, region: true, place: true, route: true, river: true, modern: false, allpl: false }, tab: 'events', ev: null, route: null, playing: null };
+if (S.year === 0 || S.year < Y_MIN || S.year > Y_MAX) S.year = -1921;
+const eraIdx = y => { for (let i = 0; i < ERAS.length; i++) if (y < ERAS[i].y1) return i; return ERAS.length - 1; };
+const evEra = v => v.er != null ? v.er : eraIdx(v.y);
+const curEra = () => S.ev ? evEra(S.ev) : eraIdx(S.year);
+
+// ---------- map ----------
+const map = L.map('map', { zoomControl: false, minZoom: 3, maxZoom: 11, maxBounds: [[0, -16], [56, 85]], maxBoundsViscosity: .8, attributionControl: false, zoomSnap: .5, wheelPxPerZoomLevel: 90 });
+map.setView([31.9, 35.6], innerWidth < 760 ? 6.5 : 7);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
+for (const [n, z] of [['base', 200], ['realm', 300], ['lines', 420], ['pts', 440], ['labels', 460]]) map.createPane(n).style.zIndex = z;
+map.getPane('labels').classList.add('leaflet-zoom-hide');
+map.getPane('labels').style.pointerEvents = 'none';
+const cvBase = L.canvas({ pane: 'base', padding: .4 }), cvPts = L.canvas({ pane: 'pts', padding: .4, tolerance: 9 }), svgRealm = L.svg({ pane: 'realm', padding: .4 }), svgLines = L.svg({ pane: 'lines', padding: .4 });
+L.geoJSON(base.land, { renderer: cvBase, interactive: false, style: { fillColor: '#f3ecda', fillOpacity: 1, color: '#b3a88d', weight: 1 } }).addTo(map);
+const gWater = L.layerGroup().addTo(map);
+for (const lk of base.lakes) L.geoJSON(lk.g, { renderer: cvBase, interactive: false, style: { fillColor: '#d3e2e8', fillOpacity: 1, color: '#8fb1c4', weight: .8 } }).addTo(gWater);
+for (const rv of base.rivers) L.geoJSON(rv.g, { renderer: cvBase, interactive: false, style: { color: '#8fb1c4', weight: rv.k <= 4 ? 2 : rv.k <= 7 ? 1.3 : .8, opacity: .9 } }).addTo(gWater);
+const gModern = L.layerGroup();
+for (const c of base.borders) L.geoJSON(c.g, { renderer: cvBase, interactive: false, style: { fill: false, color: '#9a9a9a', weight: .8, dashArray: '3 4' } }).addTo(gModern);
+const gRealm = L.layerGroup().addTo(map), gRegion = L.layerGroup().addTo(map), gRoute = L.layerGroup().addTo(map), gPts = L.layerGroup().addTo(map), gHot = L.layerGroup().addTo(map);
+const polLayer = new Map();
+function polityLayer(p) {
+  if (!polLayer.has(p)) {
+    const tribe = p.k === 'tribe';
+    const ly = L.geoJSON(p.g, { renderer: svgRealm, style: { fillColor: p.col, fillOpacity: tribe ? .30 : .22, color: p.col, weight: tribe ? 1 : 1.4, opacity: .85, dashArray: p.src === 'sketch' ? '5 4' : null } });
+    ly.on('click', e => { L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(`<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : p.zh)}</div><div class="meta">${fmtY(p.y0)} ${t('until')} ${fmtY(p.y1)}${p.src === 'sketch' ? '<br>' + esc(t('sketch')) : ''}</div>`).openOn(map); });
+    polLayer.set(p, ly);
+  }
+  return polLayer.get(p);
+}
+let activePol = [], activeReg = [], activeRoutes = [], shownPlaces = [];
+
+function placePopup(p) {
+  const refs = p.r.map(refLink).join('、');
+  const more = p.n > p.r.length ? ` …（${p.n} ${t('more')}）` : '';
+  return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>
+  <div class="meta">${esc(T[lang].type[p.t] || '')} · ${esc(t('conf')[p.c])}${p.m ? `<br>${esc(t('modern'))}：${esc(p.m)}` : ''}${p.q && lang === 'zh' ? `<br>${esc(t('proof'))}` : ''}</div>
+  <div class="refs"><b>${esc(t('refs'))}</b>　${refs}${more}</div>`;
+}
+function openPlace(p, fly) {
+  if (fly) map.flyTo([p.y, p.x], Math.max(map.getZoom(), 8), { duration: .8 });
+  L.popup({ maxWidth: 290, offset: [0, -2] }).setLatLng([p.y, p.x]).setContent(placePopup(p)).openOn(map);
+}
+
+// ---------- drawing by year ----------
+function eraMask() {
+  const i = curEra();
+  let m = 1 << i;
+  if (i === 11) m |= (1 << 10) | (1 << 12);
+  if (i === 14) m |= 1 << 13;
+  if (i <= 1) m |= 3;
+  return m;
+}
+function drawRealms() {
+  const y = S.year;
+  gRealm.clearLayers(); gRegion.clearLayers();
+  activePol = pol.polities.filter(p => y >= p.y0 && y < p.y1 && (p.k === 'tribe' ? S.layers.tribe : S.layers.realm));
+  // the tribes are drawn above the realm they belong to
+  activePol.sort((a, b) => (a.k === 'tribe') - (b.k === 'tribe'));
+  for (const p of activePol) gRealm.addLayer(polityLayer(p));
+  activeReg = S.layers.region ? pol.regions.filter(r => y >= r.y0 - 40 && y <= r.y1 + 40).sort((a, b) => b.n - a.n) : [];
+}
+function drawRoutes() {
+  gRoute.clearLayers();
+  if (!S.layers.route) { activeRoutes = []; return; }
+  const y = S.year, w = y < -30 ? 2 : 0;
+  const linked = new Set(S.ev && S.ev.rt ? S.ev.rt : []);
+  activeRoutes = ROUTES.filter(r => S.route ? r === S.route : (linked.size ? linked.has(r.id) : (r.y <= y && r.y >= y - w)));
+  for (const r of activeRoutes) {
+    const sel = r === S.route || linked.has(r.id);
+    const ln = L.polyline(r.l.map(l => l.map(c => [c[1], c[0]])), { renderer: svgLines, color: sel ? '#b03a2e' : '#c0622d', weight: sel ? 4 : 3, opacity: sel ? .95 : .75, className: 'route-anim' });
+    ln.on('click', e => L.popup().setLatLng(e.latlng).setContent(`<h3>${esc(nm(r))}</h3><div class="meta">${fmtY(r.y)} · ${refLink(r.r)}</div>`).openOn(map));
+    gRoute.addLayer(ln);
+    const a = r.l[0][0], l2 = r.l[r.l.length - 1], b = l2[l2.length - 1];
+    gRoute.addLayer(L.circleMarker([a[1], a[0]], { renderer: svgLines, radius: 4, color: '#fff', weight: 1.5, fillColor: '#b03a2e', fillOpacity: 1, interactive: false }));
+    gRoute.addLayer(L.circleMarker([b[1], b[0]], { renderer: svgLines, radius: 5, color: '#b03a2e', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }));
+  }
+}
+function drawHot() {
+  gHot.clearLayers();
+  if (!S.ev) return;
+  for (const id of S.ev.p) { const p = PL.get(id); if (p) gHot.addLayer(L.marker([p.y, p.x], { icon: L.divIcon({ className: '', html: '<div class="pulse"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, keyboard: false })); }
+}
+function refreshLabels() {
+  const z = map.getZoom(), b = map.getBounds().pad(.15), pane = map.getPane('labels');
+  const boxes = [], html = [];
+  const put = (lat, lon, text, cls, w, h, center, style) => {
+    const pt = map.latLngToLayerPoint([lat, lon]);
+    const x0 = center ? pt.x - w / 2 : pt.x + 6, y0 = pt.y - h / 2;
+    for (const q of boxes) if (x0 < q[2] && x0 + w > q[0] && y0 < q[3] && y0 + h > q[1]) return false;
+    boxes.push([x0, y0, x0 + w, y0 + h]);
+    html.push(`<span class="lb ${cls}" style="left:${Math.round(center ? pt.x : pt.x + 6)}px;top:${Math.round(pt.y)}px;${style || ''}">${esc(text)}</span>`);
+    return true;
+  };
+  const tw = s => lang === 'zh' ? s.length * 14 + 4 : s.length * 7.4 + 6;
+  for (const p of activePol) if (p.k !== 'tribe' && b.contains([p.c[1], p.c[0]])) put(p.c[1], p.c[0], nm(p), 'realm', tw(nm(p)) * 1.3, 20, true, `color:${p.col};filter:brightness(.62)`);
+  if (z >= 6.5) for (const p of activePol) if (p.k === 'tribe' && b.contains([p.c[1], p.c[0]])) put(p.c[1], p.c[0], nm(p), 'tribe', tw(nm(p)), 16, true);
+  // places
+  gPts.clearLayers(); shownPlaces = [];
+  if (S.layers.place) {
+    const mask = eraMask(), hot = new Set(S.ev ? S.ev.p : []);
+    const cap = z < 5 ? 18 : z < 6 ? 40 : z < 7 ? 90 : z < 8 ? 200 : z < 9 ? 420 : 900;
+    const cand = PLACES.filter(p => (S.layers.allpl || (p.e & mask) || hot.has(p.id)) && b.contains([p.y, p.x]) && p.t !== 'r')
+      .sort((a, c) => (hot.has(c.id) - hot.has(a.id)) || c.n - a.n).slice(0, cap);
+    for (const p of cand) {
+      const big = p.n >= 40 || hot.has(p.id);
+      const mk = L.circleMarker([p.y, p.x], { renderer: cvPts, radius: big ? 4 : 3, color: '#fff', weight: 1, fillColor: p.t === 'm' ? '#6b4f2a' : p.t === 'w' ? '#3d7ea6' : p.c >= 2 ? '#3b2f24' : '#8a7c69', fillOpacity: 1 });
+      mk.on('click', () => openPlace(p));
+      gPts.addLayer(mk); shownPlaces.push(p);
+    }
+    let n = 0;
+    for (const p of cand) { if (n > 130) break; if (lang === 'zh' && !p.zh) continue; const s = nm(p); if (put(p.y, p.x, s, 'pl' + (p.n >= 40 || hot.has(p.id) ? ' big' : ''), tw(s), 15, false)) n++; }
+  }
+  if (z >= 5) { let n = 0; for (const r of activeReg) { if (n > 14) break; if (b.contains([r.c[1], r.c[0]]) && !activePol.some(p => p.zh === r.zh) && put(r.c[1], r.c[0], nm(r), 'region', tw(nm(r)), 14, true)) n++; } }
+  if (S.layers.modern) for (const c of base.borders) if (b.contains([c.y, c.x])) put(c.y, c.x, lang === 'zh' ? c.zh : c.en, 'modern', tw(lang === 'zh' ? c.zh : c.en), 12, true);
+  pane.innerHTML = html.join('');
+}
+map.on('moveend zoomend', refreshLabels);
+
+// ---------- timeline ----------
+const WSUM = ERAS.reduce((s, e) => s + e.w, 0);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function yearToFrac(y) {
+  if (S.zoomEra != null) { const e = ERAS[S.zoomEra]; return clamp((y - e.y0) / (e.y1 - e.y0), 0, 1); }
+  let acc = 0;
+  for (const e of ERAS) { if (y < e.y1 || e === ERAS[ERAS.length - 1]) return (acc + e.w * clamp((y - e.y0) / (e.y1 - e.y0), 0, 1)) / WSUM; acc += e.w; }
+  return 1;
+}
+function fracToYear(f) {
+  f = clamp(f, 0, 1);
+  let y;
+  if (S.zoomEra != null) { const e = ERAS[S.zoomEra]; y = e.y0 + f * (e.y1 - e.y0); }
+  else { let acc = 0; y = Y_MAX; for (const e of ERAS) { if (f * WSUM <= acc + e.w) { y = e.y0 + (f * WSUM - acc) / e.w * (e.y1 - e.y0); break; } acc += e.w; } }
+  y = Math.round(y);
+  return y === 0 ? 1 : clamp(y, Y_MIN, Y_MAX);
+}
+function buildTimeline() {
+  const chips = $('#chips');
+  chips.innerHTML = `<button class="chip${S.zoomEra == null ? ' on' : ''}" data-i="-1" style="${S.zoomEra == null ? 'background:#3b2f24' : ''}">${esc(t('all'))}</button>` + ERAS.map((e, i) => `<button class="chip${S.zoomEra === i ? ' on' : ''}" data-i="${i}" style="${S.zoomEra === i ? 'background:' + e.col : 'border-left:4px solid ' + e.col}">${esc(nm(e))}</button>`).join('');
+  const segs = $('#segs');
+  if (S.zoomEra != null) { const e = ERAS[S.zoomEra]; segs.innerHTML = `<div class="seg on" style="flex:1;background:${e.col}"></div>`; }
+  else segs.innerHTML = ERAS.map((e, i) => `<div class="seg" data-i="${i}" style="flex:${e.w};background:${e.col}">${esc(nm(e))}</div>`).join('');
+  segs.querySelectorAll('.seg').forEach(el => { if (el.scrollWidth > el.clientWidth + 1) el.textContent = ''; });
+  const e = S.zoomEra != null ? ERAS[S.zoomEra] : null;
+  $('#range').textContent = e ? `${fmtY(e.y0)} — ${fmtY(e.y1)}` : `${fmtY(Y_MIN)} — ${fmtY(Y_MAX)}`;
+  drawTicks();
+}
+function drawTicks() {
+  const cv = $('#ticks'), r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  const c = cv.getContext('2d'); c.scale(d, d); c.clearRect(0, 0, r.width, r.height);
+  const e = S.zoomEra != null ? ERAS[S.zoomEra] : null;
+  c.fillStyle = 'rgba(255,255,255,.85)';
+  for (const ev of EVENTS) { if (e && (ev.y < e.y0 || ev.y > e.y1)) continue; const x = yearToFrac(ev.y) * r.width; const minor = ev.k === 'birth' || ev.k === 'death'; c.fillRect(Math.round(x), minor ? r.height - 6 : r.height - 12, 1, minor ? 6 : 12); }
+}
+function evIndexAt(y) { let lo = 0, hi = EVENTS.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (EVENTS[m].y <= y) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
+
+function setYear(y, o = {}) {
+  y = clamp(Math.round(y), Y_MIN, Y_MAX); if (y === 0) y = 1;
+  const before = curEra();
+  S.year = y;
+  if (o.event !== undefined) S.ev = o.event;
+  else { const i = evIndexAt(y); S.ev = i >= 0 && EVENTS[i].y === y ? EVENTS[i] : null; }
+  if (o.route !== undefined) S.route = o.route; else if (!o.keepRoute) S.route = null;
+  if (S.zoomEra != null && (y < ERAS[S.zoomEra].y0 || y > ERAS[S.zoomEra].y1)) { S.zoomEra = eraIdx(y); buildTimeline(); }
+  render(before !== curEra() || o.force);
+  if (o.fly && S.ev && S.ev.rt && S.ev.rt.length) {
+    const bb = S.ev.rt.map(id => RT.get(id).bb).reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])]);
+    const bounds = L.latLngBounds([[bb[1], bb[0]], [bb[3], bb[2]]]);
+    if (!map.getBounds().contains(bounds) || map.getBoundsZoom(bounds) - map.getZoom() > 2) map.flyToBounds(bounds, { padding: [60, 60], maxZoom: 9, duration: .8 });
+  } else if (o.fly && S.ev && S.ev.p.length) { const p = PL.get(S.ev.p[0]); if (p && !map.getBounds().pad(-.2).contains([p.y, p.x])) map.flyTo([p.y, p.x], Math.max(map.getZoom(), 6.5), { duration: .7 }); }
+  try { const u = new URL(location.href); u.searchParams.set('y', y); if (lang === 'en') u.searchParams.set('l', 'en'); else u.searchParams.delete('l'); history.replaceState(null, '', u); } catch (e) {}
+}
+function render(full) {
+  const e = ERAS[curEra()];
+  $('#year').textContent = fmtY(S.year);
+  $('#eraname').textContent = nm(e) + (S.ev ? '　·　' + nm(S.ev) : '');
+  $('#cursor').style.left = (yearToFrac(S.year) * 100) + '%';
+  document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', S.zoomEra != null || +s.dataset.i === curEra()));
+  drawRealms(); drawRoutes(); drawHot(); refreshLabels(); renderCard();
+  if (full || S.tab === 'books') renderPanel(); else markPanel();
+}
+function renderCard() {
+  const c = $('#card');
+  if (S.route) { const r = S.route; c.hidden = false; c.innerHTML = `<button class="x" aria-label="close">×</button><div class="yr">${fmtY(r.y)} · ${esc(t('route'))}</div><h2>${esc(nm(r))}</h2><div class="meta">${refLink(r.r)}</div>`; return; }
+  const ev = S.ev;
+  if (!ev) { c.hidden = true; return; }
+  const who = ev.w.map(id => PE.get(id)).filter(Boolean).map(p => esc(nm(p))).join('、');
+  const where = ev.p.map(id => PL.get(id)).filter(Boolean).map(p => `<button class="chipbtn" data-pl="${p.id}">${esc(nm(p))}</button>`).join('');
+  const rts = (ev.rt || []).map(id => RT.get(id)).filter(Boolean).map(r => `<button class="chipbtn" data-rt="${r.id}">↝ ${esc(nm(r))}</button>`).join('');
+  c.hidden = false;
+  c.innerHTML = `<button class="x" aria-label="close">×</button><div class="yr">${esc(t('approx'))}${fmtY(ev.y)}</div><h2>${esc(nm(ev))}</h2>
+    <div class="meta">${ev.r.map(refLink).join('、')}${who ? '<br>' + who : ''}</div>${where || rts ? `<div>${where}${rts}</div>` : ''}`;
+}
+$('#card').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('x')) { S.ev = null; S.route = null; render(); }
+  else if (b.dataset.pl) openPlace(PL.get(b.dataset.pl), true);
+  else if (b.dataset.rt) showRoute(ROUTES.find(r => r.id === b.dataset.rt));
+});
+function showRoute(r) {
+  setYear(r.y, { route: r, event: null });
+  map.flyToBounds([[r.bb[1], r.bb[0]], [r.bb[3], r.bb[2]]], { padding: [50, 50], maxZoom: 9, duration: .8 });
+}
+
+// ---------- panel ----------
+function renderPanel() {
+  const body = $('#pbody'), i = curEra(), e = ERAS[i];
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  let h = `<div class="ph" style="border-left:5px solid ${e.col}">${esc(nm(e))}　${fmtY(e.y0)} — ${fmtY(e.y1)}</div>`;
+  if (S.tab === 'events') {
+    const list = EVENTS.filter(v => evEra(v) === i);
+    h += list.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('') || `<div class="empty">${esc(i === 14 ? t('church') : t('noevent'))}</div>`;
+  } else if (S.tab === 'routes') {
+    const list = ROUTES.filter(r => r.y >= e.y0 && r.y < e.y1);
+    h += list.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}<span class="sub">${esc(refLabel(r.r))}</span></span></button>`).join('') || `<div class="empty">${esc(t('noroute'))}</div>`;
+  } else {
+    const y = S.year;
+    const cur = b => (b.c && y >= b.c[0] && y <= b.c[1]) || (b.w != null && (Array.isArray(b.w) ? y >= b.w[0] && y <= b.w[1] : y === b.w));
+    h = BOOKS.map(b => `<div class="row${cur(b) ? ' on' : ''}"><span class="y">${esc(lang === 'zh' ? b.zh : b.en)}</span><span>${b.c ? `${esc(t('covers'))}：${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}<br>` : ''}${b.w != null ? `${esc(t('written'))}：${fmtW(b.w)}` : ''}${b.wn && lang === 'zh' ? `　${esc(t('wplace'))}：${esc(b.wn)}` : ''}${b.n && lang === 'zh' ? `<span class="sub">${esc(b.n)}</span>` : ''}</span></div>`).join('');
+  }
+  body.innerHTML = h;
+  markPanel(true);
+}
+function markPanel(scroll) {
+  if (S.tab === 'books') return;
+  let on = null;
+  document.querySelectorAll('#pbody .row').forEach(r => { const hit = (S.ev && r.dataset.ev == S.ev.id) || (S.route && r.dataset.rt === S.route.id); r.classList.toggle('on', !!hit); if (hit) on = r; });
+  if (on && !$('#panel').hidden) on.scrollIntoView({ block: 'nearest' });
+}
+$('#pbody').addEventListener('click', e => {
+  const b = e.target.closest('.row'); if (!b) return;
+  if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
+  else if (b.dataset.rt) showRoute(ROUTES.find(r => r.id === b.dataset.rt));
+});
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { S.tab = b.dataset.tab; renderPanel(); } });
+function togglePanel(on) { const p = $('#panel'); p.hidden = on === undefined ? !p.hidden : !on; $('#btn-list').setAttribute('aria-pressed', String(!p.hidden)); if (!p.hidden) renderPanel(); setTimeout(() => { map.invalidateSize(); drawTicks(); }, 60); }
+$('#btn-list').onclick = () => togglePanel();
+$('#panel-x').onclick = () => togglePanel(false);
+
+// ---------- controls ----------
+function step(d) {
+  let i = evIndexAt(S.year);
+  if (S.ev) i = EVENTS.indexOf(S.ev);
+  else if (d > 0) i = i; else i = i + 1;
+  const j = clamp(i + d, 0, EVENTS.length - 1);
+  const ev = EVENTS[j];
+  setYear(ev.y, { event: ev, fly: true });
+  return j < EVENTS.length - 1;
+}
+function play(on) {
+  if (S.playing) { clearInterval(S.playing); S.playing = null; }
+  if (on) S.playing = setInterval(() => { if (!step(1)) play(false); }, +$('#speed').value);
+  $('#play').textContent = S.playing ? '❚❚' : '▶';
+}
+$('#prev').onclick = () => { play(false); step(-1); };
+$('#next').onclick = () => { play(false); step(1); };
+$('#play').onclick = () => play(!S.playing);
+$('#speed').onchange = () => { if (S.playing) play(true); };
+addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ') { e.preventDefault(); play(!S.playing); }
+});
+const bar = $('#bar');
+let drag = false;
+const barYear = e => { const r = bar.getBoundingClientRect(); return fracToYear((e.clientX - r.left) / r.width); };
+bar.addEventListener('pointerdown', e => { drag = true; bar.setPointerCapture(e.pointerId); play(false); setYear(barYear(e)); });
+bar.addEventListener('pointermove', e => { if (drag) setYear(barYear(e)); });
+bar.addEventListener('pointerup', () => { drag = false; });
+bar.addEventListener('pointercancel', () => { drag = false; });
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const i = +b.dataset.i;
+  S.zoomEra = i < 0 ? null : i;
+  buildTimeline();
+  if (i >= 0 && curEra() !== i) { const first = EVENTS.find(v => evEra(v) === i && v.k !== 'birth' && v.k !== 'death') || EVENTS.find(v => evEra(v) === i); setYear(first ? first.y : ERAS[i].y0, { event: first || null, fly: true, force: true }); }
+  else render(true);
+});
+addEventListener('resize', () => { buildTimeline(); });
+
+// ---------- layers ----------
+function buildLayers() {
+  $('#layers').innerHTML = ['realm', 'tribe', 'region', 'place', 'route', 'river', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
+}
+$('#layers').addEventListener('change', e => {
+  const k = e.target.dataset.k; S.layers[k] = e.target.checked;
+  if (k === 'river') S.layers.river ? gWater.addTo(map) : gWater.remove();
+  if (k === 'modern') S.layers.modern ? gModern.addTo(map) : gModern.remove();
+  render();
+});
+$('#btn-layers').onclick = () => { const l = $('#layers'); l.hidden = !l.hidden; $('#btn-layers').setAttribute('aria-expanded', String(!l.hidden)); };
+map.on('click', () => { $('#layers').hidden = true; $('#btn-layers').setAttribute('aria-expanded', 'false'); $('#results').hidden = true; });
+
+// ---------- search ----------
+const idx = [];
+for (const p of PLACES) idx.push({ k: 'place', o: p, s: ((p.zh || '') + '|' + p.en + '|' + (p.m || '')).toLowerCase(), w: p.n });
+for (const p of PEOPLE) idx.push({ k: 'person', o: p, s: ((p.zh || '') + '|' + p.en + '|' + (p.en2 || '')).toLowerCase(), w: p.n });
+for (const v of EVENTS) idx.push({ k: 'event', o: v, s: ((v.zh || '') + '|' + v.en).toLowerCase(), w: 30 });
+for (const r of ROUTES) idx.push({ k: 'route', o: r, s: (r.zh + '|' + r.en).toLowerCase(), w: 30 });
+function search(q) {
+  q = q.trim().toLowerCase(); const box = $('#results');
+  if (!q) { box.hidden = true; return; }
+  const hit = idx.filter(x => x.s.includes(q)).sort((a, b) => (b.s.split('|').some(s => s === q) - a.s.split('|').some(s => s === q)) || (b.s.split('|').some(s => s.startsWith(q)) - a.s.split('|').some(s => s.startsWith(q))) || b.w - a.w).slice(0, 30);
+  box.innerHTML = hit.map((x, i) => { const o = x.o; const sub = x.k === 'place' ? (lang === 'zh' ? o.en : o.zh || '') : x.k === 'person' ? (o.b != null ? `${t('born')} ${fmtY(o.b)}` : `${o.n} ${t('verses')}`) : fmtY(o.y); return `<button data-i="${i}"><span class="k">${esc(t(x.k))}</span><span>${esc(nm(o))}</span><span class="s">${esc(sub)}</span></button>`; }).join('') || `<div class="empty">—</div>`;
+  box.hidden = false; box._hit = hit;
+}
+$('#q').addEventListener('input', e => search(e.target.value));
+$('#q').addEventListener('focus', e => search(e.target.value));
+$('#results').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const x = $('#results')._hit[+b.dataset.i]; $('#results').hidden = true; const o = x.o;
+  if (x.k === 'place') { if (o.y0 != null && !(o.e & eraMask())) setYear(o.y0, {}); openPlace(o, true); }
+  else if (x.k === 'event') setYear(o.y, { event: o, fly: true });
+  else if (x.k === 'route') showRoute(o);
+  else {
+    const ev = EVENTS.find(v => v.w.includes(o.id) && v.k !== 'death') || EVENTS.find(v => v.w.includes(o.id));
+    if (ev) setYear(ev.y, { event: ev, fly: true }); else if (o.b != null) setYear(o.b, {});
+    const life = (o.b != null ? `${t('born')} ${fmtY(o.b)}　` : '') + (o.d != null ? `${t('died')} ${fmtY(o.d)}` : '');
+    setTimeout(() => L.popup().setLatLng(map.getCenter()).setContent(`<h3>${esc(nm(o))}</h3><div class="en">${esc(lang === 'zh' ? o.en : o.zh || '')}</div>${life ? `<div class="meta">${life}</div>` : ''}<div class="refs"><b>${esc(t('refs'))}</b>　${o.r.map(refLink).join('、')}（${o.n} ${t('verses')}）</div>`).openOn(map), 900);
+  }
+});
+
+// ---------- about ----------
+function buildAbout() {
+  const zh = lang === 'zh';
+  $('#about').innerHTML = `<div class="dlg"><button class="close">${zh ? '關閉' : 'Close'}</button><h2>${esc(t('title'))} <small>v${VERSION}</small></h2>
+  <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
+    : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
+  <h3>${zh ? '目前收錄' : 'Contents'}</h3><p>${zh ? `地名 ${PLACES.length} 處、人物 ${PEOPLE.length} 位、事件 ${EVENTS.length} 則、行程路線 ${ROUTES.length} 條、疆域與支派範圍 ${pol.polities.length} 幅、地區 ${pol.regions.length} 個。`
+    : `${PLACES.length} places, ${PEOPLE.length} people, ${EVENTS.length} events, ${ROUTES.length} routes, ${pol.polities.length} territory outlines, ${pol.regions.length} regions.`}</p>
+  <h3>${zh ? '年代' : 'Chronology'}</h3><p>${zh ? '各卷的著時與所記時期依聖經恢復本各卷介言；事件年代採同一套傳統年代（創造約主前 4004 年、出埃及約主前 1491 年），被擄歸回以後與使徒行傳的事件，按恢復本各卷介言的年代校正。所有年代都是約數。'
+    : 'Dates of writing and periods covered follow the book introductions of the Recovery Version. Event dates use the same traditional chronology and are adjusted to those introductions for the post-exilic period and Acts. All dates are approximate.'}</p>
+  <h3>${zh ? '人名與地名' : 'Names'}</h3><p>${zh ? '中文譯名是用 Strong 編號從恢復本經文直接取出的，不是另行翻譯；出現次數很少的地名可能擷取有誤，點開會標示「待校對」。'
+    : 'Chinese names are read from the Recovery Version text through Strong numbers; rarely mentioned places may contain extraction errors and are flagged.'}</p>
+  <h3>${zh ? '疆域' : 'Territories'}</h3><p>${zh ? '疆域是示意性的近似範圍，不是測繪成果。虛線邊框的（十二支派、南北國、亞述、巴比倫、瑪代）是本站依經文與地名位置手繪的略圖。'
+    : 'Territories are schematic approximations. Dashed outlines (the tribes, Israel and Judah, Assyria, Babylon, Media) were sketched for this site.'}</p>
+  <h3>${zh ? '資料來源與授權' : 'Sources & licences'}</h3>
+  <table><tr><th>${zh ? '內容' : 'Layer'}</th><th>${zh ? '來源' : 'Source'}</th><th>${zh ? '授權' : 'Licence'}</th></tr>
+  <tr><td>${zh ? '地名座標、地區範圍' : 'Place locations, regions'}</td><td>OpenBible.info Bible Geocoding Data</td><td>CC BY 4.0</td></tr>
+  <tr><td>${zh ? '人物、事件、經節年代' : 'People, events, verse years'}</td><td>Theographic Bible Metadata (viz.bible)</td><td>CC BY-SA 4.0</td></tr>
+  <tr><td>${zh ? '行程路線' : 'Routes'}</td><td>UBS Bible Routes © United Bible Societies 2023 (Dr. Leen Ritmeyer)</td><td>CC BY-SA 4.0</td></tr>
+  <tr><td>${zh ? '專有名詞與 Strong 編號' : 'Proper names & Strong numbers'}</td><td>STEPBible TIPNR (Tyndale House, Cambridge)</td><td>CC BY 4.0</td></tr>
+  <tr><td>${zh ? '列國疆域' : 'Kingdoms & empires'}</td><td>aourednik/historical-basemaps；AWMC geodata</td><td>GPL-3.0；ODbL</td></tr>
+  <tr><td>${zh ? '海岸線、河流、現代國界' : 'Coastline, rivers, modern borders'}</td><td>Natural Earth</td><td>${zh ? '公有領域' : 'Public domain'}</td></tr>
+  <tr><td>${zh ? '譯名、各卷年代' : 'Names, book dates'}</td><td>${zh ? '聖經恢復本' : 'Holy Bible Recovery Version'} © Living Stream Ministry／${zh ? '台灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr></table>
+  <p>${zh ? '功能設計參考開源專案「江山時序」（DeanChensj/jiangshan-map）；本站程式為另行撰寫。' : 'Feature design inspired by the open-source Jiangshan Atlas (DeanChensj/jiangshan-map); this site is written separately.'}</p></div>`;
+}
+$('#btn-about').onclick = () => { buildAbout(); $('#about').showModal(); };
+$('#about').addEventListener('click', e => { if (e.target.classList.contains('close') || e.target === $('#about')) $('#about').close(); });
+
+// ---------- language ----------
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $('#q').placeholder = t('search');
+  $('#btn-lang').textContent = lang === 'zh' ? 'EN' : '中文';
+  polLayer.clear();
+  buildLayers(); buildTimeline(); render(true);
+}
+$('#btn-lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('ba.lang', lang); } catch (e) {} applyLang(); };
+
+// ---------- boot ----------
+if (innerWidth >= 900) $('#panel').hidden = false;
+$('#btn-list').setAttribute('aria-pressed', String(!$('#panel').hidden));
+map.invalidateSize();
+applyLang();
+const i0 = evIndexAt(S.year);
+if (i0 >= 0 && EVENTS[i0].y === S.year) { const first = EVENTS.find(v => v.y === S.year && v.k === 'event') || EVENTS[i0]; setYear(S.year, { event: first }); }
+if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+window.BA = { S, setYear, map };
+})();
