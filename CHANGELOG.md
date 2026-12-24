@@ -1,5 +1,10 @@
 # 工作日誌 CHANGELOG
 
+## v0.2.2 — 2026-12-24
+- 重新設計圖示（地中海岸、約但河與兩個海、行程虛線、時間軸）：favicon.svg、icon-192／512、maskable、apple-touch-icon
+- 連結預覽縮圖 og-image.png（1200×630）：標題、說明、十二支派地圖、時期色帶；補 twitter:image、og:site_name
+- 產生方式：`python3 scripts/make_brand.py http://localhost:8765`（先在 site/ 開本機伺服器）
+
 ## v0.2.1 — 2026-12-24
 - 修正：離線快取原本是「快取優先」，改版後要多開一次才看得到新版；改為網路優先（vendor、icons 仍快取優先），離線時才用快取。新版接手時已開着的頁面會自動重新載入一次。
 
