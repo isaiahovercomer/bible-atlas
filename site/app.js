@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.2.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.2.1 */
 (async function () {
 'use strict';
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -398,7 +398,7 @@ function buildAbout() {
   $('#about').innerHTML = `<div class="dlg"><button class="close">${zh ? '關閉' : 'Close'}</button><h2>${esc(t('title'))} <small>v${VERSION}</small></h2>
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
-  <h3>${esc(t('whatsnew'))}　v${VERSION}</h3><p>${zh ? '「人物」頁籤：列出每個時期的人物，點人名可看他的生平事件和相關路線；事件卡片上的人名也可以直接點。' : 'New People tab: browse the people of each period and open a person to see the events of their life and related routes; names on an event card are clickable too.'}</p>
+  <h3>${esc(t('whatsnew'))}　v0.2.0</h3><p>${zh ? '「人物」頁籤：列出每個時期的人物，點人名可看他的生平事件和相關路線；事件卡片上的人名也可以直接點。' : 'New People tab: browse the people of each period and open a person to see the events of their life and related routes; names on an event card are clickable too.'}</p>
   <h3>${zh ? '目前收錄' : 'Contents'}</h3><p>${zh ? `地名 ${PLACES.length} 處、人物 ${PEOPLE.length} 位、事件 ${EVENTS.length} 則、行程路線 ${ROUTES.length} 條、疆域與支派範圍 ${pol.polities.length} 幅、地區 ${pol.regions.length} 個。`
     : `${PLACES.length} places, ${PEOPLE.length} people, ${EVENTS.length} events, ${ROUTES.length} routes, ${pol.polities.length} territory outlines, ${pol.regions.length} regions.`}</p>
   <h3>${zh ? '年代' : 'Chronology'}</h3><p>${zh ? '各卷的著時與所記時期依聖經恢復本各卷介言；事件年代採同一套傳統年代（創造約主前 4004 年、出埃及約主前 1491 年），被擄歸回以後與使徒行傳的事件，按恢復本各卷介言的年代校正。所有年代都是約數。'
@@ -440,6 +440,12 @@ map.invalidateSize();
 applyLang();
 const i0 = evIndexAt(S.year);
 if (i0 >= 0 && EVENTS[i0].y === S.year) { const first = EVENTS.find(v => v.y === S.year && v.k === 'event') || EVENTS[i0]; setYear(S.year, { event: first }); }
-if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.hostname)) {
+  const had = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  // a newer version took over while this page was open: show it right away
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 window.BA = { S, setYear, map };
 })();
