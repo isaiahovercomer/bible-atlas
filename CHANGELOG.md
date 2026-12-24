@@ -1,5 +1,12 @@
 # 工作日誌 CHANGELOG
 
+## v0.2.0 — 2026-12-24
+- 新增「人物」頁籤：每個時期的人物清單（依出現的事件數排序）、個人生平事件與相關路線；事件卡片上的人名可點
+- 「關於」加入「新功能」段落
+- 連結預覽：og:image／og:url／canonical 改為絕對網址（https://bible-timeline-atlas.pages.dev/）
+- 上線：GitHub repo isaiahovercomer/bible-atlas；Cloudflare Pages 專案 bible-timeline-atlas（連 Git，輸出目錄 site，推送即部署）
+- 已加進網頁總覽與百寶箱（isaiahovercomer.github.io、isaiah-hub.pages.dev，v2026.12.24.1）
+
 ## v0.1.0 — 2026-12-24
 第一版上線。
 - 時間軸（15 個時期，可縮放到單一時期）＋地圖（Leaflet，無底圖磚，向量自繪）

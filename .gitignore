@@ -9,3 +9,5 @@ artifact/
 __pycache__/
 *.pyc
 node_modules/
+sources
+user-repos

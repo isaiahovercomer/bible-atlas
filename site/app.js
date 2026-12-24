@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.1.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.2.0 */
 (async function () {
 'use strict';
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -22,13 +22,13 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 
 // ---------- i18n ----------
 const T = {
-  zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷',
+  zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
     all: '全部', l_realm: '列國疆域', l_tribe: '十二支派', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。', church: '召會歷史這一段目前只有骨架，內容會在下一階段從職事書報整理補上。',
     showroute: '看路線', born: '生', died: '卒', verses: '節', more: '處', open: '在原文聖經開啟', proof: '譯名由經文自動擷取，待校對', bc: y => `主前 ${y} 年`, ad: y => `主後 ${y} 年`, approx: '約' },
-  en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books',
+  en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
     all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Twelve tribes', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Today', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
@@ -47,7 +47,7 @@ function refLabel(osis) { const [b, c, v] = osis.split('.'); const bk = BK.get(b
 const refLink = osis => { const [b, c] = osis.split('.'); return `<a class="ref" href="${IL}#${b}.${c}" target="_blank" rel="noopener" title="${esc(t('open'))}">${esc(refLabel(osis))}</a>`; };
 
 // ---------- state ----------
-const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, tribe: true, region: true, place: true, route: true, river: true, modern: false, allpl: false }, tab: 'events', ev: null, route: null, playing: null };
+const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, tribe: true, region: true, place: true, route: true, river: true, modern: false, allpl: false }, tab: 'events', ev: null, route: null, person: null, playing: null };
 if (S.year === 0 || S.year < Y_MIN || S.year > Y_MAX) S.year = -1921;
 const eraIdx = y => { for (let i = 0; i < ERAS.length; i++) if (y < ERAS[i].y1) return i; return ERAS.length - 1; };
 const evEra = v => v.er != null ? v.er : eraIdx(v.y);
@@ -236,19 +236,25 @@ function renderCard() {
   if (S.route) { const r = S.route; c.hidden = false; c.innerHTML = `<button class="x" aria-label="close">×</button><div class="yr">${fmtY(r.y)} · ${esc(t('route'))}</div><h2>${esc(nm(r))}</h2><div class="meta">${refLink(r.r)}</div>`; return; }
   const ev = S.ev;
   if (!ev) { c.hidden = true; return; }
-  const who = ev.w.map(id => PE.get(id)).filter(Boolean).map(p => esc(nm(p))).join('、');
+  const who = ev.w.map(id => PE.get(id)).filter(Boolean).map(p => `<button class="chipbtn pe" data-pe="${esc(p.id)}">${esc(nm(p))}</button>`).join('');
   const where = ev.p.map(id => PL.get(id)).filter(Boolean).map(p => `<button class="chipbtn" data-pl="${p.id}">${esc(nm(p))}</button>`).join('');
   const rts = (ev.rt || []).map(id => RT.get(id)).filter(Boolean).map(r => `<button class="chipbtn" data-rt="${r.id}">↝ ${esc(nm(r))}</button>`).join('');
   c.hidden = false;
   c.innerHTML = `<button class="x" aria-label="close">×</button><div class="yr">${esc(t('approx'))}${fmtY(ev.y)}</div><h2>${esc(nm(ev))}</h2>
-    <div class="meta">${ev.r.map(refLink).join('、')}${who ? '<br>' + who : ''}</div>${where || rts ? `<div>${where}${rts}</div>` : ''}`;
+    <div class="meta">${ev.r.map(refLink).join('、')}</div>${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
 }
 $('#card').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('x')) { S.ev = null; S.route = null; render(); }
   else if (b.dataset.pl) openPlace(PL.get(b.dataset.pl), true);
+  else if (b.dataset.pe) showPerson(PE.get(b.dataset.pe));
   else if (b.dataset.rt) showRoute(ROUTES.find(r => r.id === b.dataset.rt));
 });
+function showPerson(p) {
+  if (!p) return;
+  S.person = p; S.tab = 'people';
+  if ($('#panel').hidden) togglePanel(true); else renderPanel();
+}
 function showRoute(r) {
   setYear(r.y, { route: r, event: null });
   map.flyToBounds([[r.bb[1], r.bb[0]], [r.bb[3], r.bb[2]]], { padding: [50, 50], maxZoom: 9, duration: .8 });
@@ -265,6 +271,21 @@ function renderPanel() {
   } else if (S.tab === 'routes') {
     const list = ROUTES.filter(r => r.y >= e.y0 && r.y < e.y1);
     h += list.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}<span class="sub">${esc(refLabel(r.r))}</span></span></button>`).join('') || `<div class="empty">${esc(t('noroute'))}</div>`;
+  } else if (S.tab === 'people') {
+    if (S.person) {
+      const p = S.person;
+      const life = (p.b != null ? `${t('born')} ${fmtY(p.b)}　` : '') + (p.d != null ? `${t('died')} ${fmtY(p.d)}` : '');
+      const evs = EVENTS.filter(v => v.w.includes(p.id));
+      const rts = ROUTES.filter(r => (p.zh && r.zh.includes(p.zh)) || r.en.includes(p.en));
+      h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>　<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}<span class="sub">${p.r.map(refLink).join('、')}（${p.n} ${t('verses')}）</span></div>`;
+      if (evs.length) h += `<div class="sh">${esc(t('life'))}</div>` + evs.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('');
+      if (rts.length) h += `<div class="sh">${esc(t('rel_routes'))}</div>` + rts.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}</span></button>`).join('');
+    } else {
+      const ids = new Map();
+      for (const v of EVENTS) if (evEra(v) === i) for (const id of v.w) ids.set(id, (ids.get(id) || 0) + 1);
+      const list = [...ids.keys()].map(id => PE.get(id)).filter(Boolean).sort((x, y) => ids.get(y.id) - ids.get(x.id) || y.n - x.n).slice(0, 60);
+      h += `<div class="sh">${esc(t('era_people'))}</div>` + (list.map(p => `<button class="row" data-pe="${esc(p.id)}"><span class="y">${ids.get(p.id)} ${esc(t('event'))}</span><span>${esc(nm(p))}<span class="sub">${esc(lang === 'zh' ? p.en : p.zh || '')}${p.b != null ? '　' + t('born') + ' ' + fmtY(p.b) : ''}</span></span></button>`).join('') || `<div class="empty">${esc(t('nopeople'))}</div>`);
+    }
   } else {
     const y = S.year;
     const cur = b => (b.c && y >= b.c[0] && y <= b.c[1]) || (b.w != null && (Array.isArray(b.w) ? y >= b.w[0] && y <= b.w[1] : y === b.w));
@@ -281,7 +302,9 @@ function markPanel(scroll) {
 }
 $('#pbody').addEventListener('click', e => {
   const b = e.target.closest('.row'); if (!b) return;
-  if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
+  if (b.dataset.back) { S.person = null; renderPanel(); }
+  else if (b.dataset.pe) showPerson(PE.get(b.dataset.pe));
+  else if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
   else if (b.dataset.rt) showRoute(ROUTES.find(r => r.id === b.dataset.rt));
 });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { S.tab = b.dataset.tab; renderPanel(); } });
@@ -363,10 +386,9 @@ $('#results').addEventListener('click', e => {
   else if (x.k === 'event') setYear(o.y, { event: o, fly: true });
   else if (x.k === 'route') showRoute(o);
   else {
-    const ev = EVENTS.find(v => v.w.includes(o.id) && v.k !== 'death') || EVENTS.find(v => v.w.includes(o.id));
+    const ev = EVENTS.find(v => v.w.includes(o.id) && v.k !== 'death' && v.k !== 'birth') || EVENTS.find(v => v.w.includes(o.id));
     if (ev) setYear(ev.y, { event: ev, fly: true }); else if (o.b != null) setYear(o.b, {});
-    const life = (o.b != null ? `${t('born')} ${fmtY(o.b)}　` : '') + (o.d != null ? `${t('died')} ${fmtY(o.d)}` : '');
-    setTimeout(() => L.popup().setLatLng(map.getCenter()).setContent(`<h3>${esc(nm(o))}</h3><div class="en">${esc(lang === 'zh' ? o.en : o.zh || '')}</div>${life ? `<div class="meta">${life}</div>` : ''}<div class="refs"><b>${esc(t('refs'))}</b>　${o.r.map(refLink).join('、')}（${o.n} ${t('verses')}）</div>`).openOn(map), 900);
+    showPerson(o);
   }
 });
 
@@ -376,6 +398,7 @@ function buildAbout() {
   $('#about').innerHTML = `<div class="dlg"><button class="close">${zh ? '關閉' : 'Close'}</button><h2>${esc(t('title'))} <small>v${VERSION}</small></h2>
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
+  <h3>${esc(t('whatsnew'))}　v${VERSION}</h3><p>${zh ? '「人物」頁籤：列出每個時期的人物，點人名可看他的生平事件和相關路線；事件卡片上的人名也可以直接點。' : 'New People tab: browse the people of each period and open a person to see the events of their life and related routes; names on an event card are clickable too.'}</p>
   <h3>${zh ? '目前收錄' : 'Contents'}</h3><p>${zh ? `地名 ${PLACES.length} 處、人物 ${PEOPLE.length} 位、事件 ${EVENTS.length} 則、行程路線 ${ROUTES.length} 條、疆域與支派範圍 ${pol.polities.length} 幅、地區 ${pol.regions.length} 個。`
     : `${PLACES.length} places, ${PEOPLE.length} people, ${EVENTS.length} events, ${ROUTES.length} routes, ${pol.polities.length} territory outlines, ${pol.regions.length} regions.`}</p>
   <h3>${zh ? '年代' : 'Chronology'}</h3><p>${zh ? '各卷的著時與所記時期依聖經恢復本各卷介言；事件年代採同一套傳統年代（創造約主前 4004 年、出埃及約主前 1491 年），被擄歸回以後與使徒行傳的事件，按恢復本各卷介言的年代校正。所有年代都是約數。'
