@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.2.3 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.3.0 */
 (async function () {
 'use strict';
-const VERSION = '0.2.3';
+const VERSION = '0.3.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -398,22 +398,25 @@ function buildAbout() {
   $('#about').innerHTML = `<div class="dlg"><button class="close">${zh ? '關閉' : 'Close'}</button><h2>${esc(t('title'))} <small>v${VERSION}</small></h2>
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
-  <h3>${esc(t('whatsnew'))}　v0.2.0</h3><p>${zh ? '「人物」頁籤：列出每個時期的人物，點人名可看他的生平事件和相關路線；事件卡片上的人名也可以直接點。' : 'New People tab: browse the people of each period and open a person to see the events of their life and related routes; names on an event card are clickable too.'}</p>
+  <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.3.0</b>　${zh ? '列國疆域換成更細的資料，隨年代變化：示拿地、亞甲、埃及各時期、赫人、米坦尼、亞述帝國、巴比倫帝國、瑪代、波斯、希臘、多利買與西流基王朝、羅馬等；地圖上小國會疊在大帝國之上，可以直接點。另外補上一批先前沒有中文的人名、地名。'
+    : 'Much finer kingdoms and empires that change through time: Shinar, Accad, the periods of Egypt, the Hittites, Mitanni, the Assyrian and Babylonian empires, Media, Persia, Greece, the Ptolemies and Seleucids, Rome and more. More Chinese names of people and places were filled in.'}</p>
+  <p><b>v0.2.0</b>　${zh ? '「人物」頁籤：列出每個時期的人物，點人名可看他的生平事件和相關路線；事件卡片上的人名也可以直接點。' : 'People tab: browse the people of each period and open a person to see the events of their life and related routes; names on an event card are clickable too.'}</p>
   <h3>${zh ? '目前收錄' : 'Contents'}</h3><p>${zh ? `地名 ${PLACES.length} 處、人物 ${PEOPLE.length} 位、事件 ${EVENTS.length} 則、行程路線 ${ROUTES.length} 條、疆域與支派範圍 ${pol.polities.length} 幅、地區 ${pol.regions.length} 個。`
     : `${PLACES.length} places, ${PEOPLE.length} people, ${EVENTS.length} events, ${ROUTES.length} routes, ${pol.polities.length} territory outlines, ${pol.regions.length} regions.`}</p>
   <h3>${zh ? '年代' : 'Chronology'}</h3><p>${zh ? '各卷的著時與所記時期依聖經恢復本各卷介言；事件年代採同一套傳統年代（創造約主前 4004 年、出埃及約主前 1491 年），被擄歸回以後與使徒行傳的事件，按恢復本各卷介言的年代校正。所有年代都是約數。'
     : 'Dates of writing and periods covered follow the book introductions of the Recovery Version. Event dates use the same traditional chronology and are adjusted to those introductions for the post-exilic period and Acts. All dates are approximate.'}</p>
   <h3>${zh ? '人名與地名' : 'Names'}</h3><p>${zh ? '中文譯名是用 Strong 編號從恢復本經文直接取出的，不是另行翻譯；出現次數很少的地名可能擷取有誤，點開會標示「待校對」。'
     : 'Chinese names are read from the Recovery Version text through Strong numbers; rarely mentioned places may contain extraction errors and are flagged.'}</p>
-  <h3>${zh ? '疆域' : 'Territories'}</h3><p>${zh ? '疆域是示意性的近似範圍，不是測繪成果。虛線邊框的（十二支派、南北國、亞述、巴比倫、瑪代）是本站依經文與地名位置手繪的略圖。'
-    : 'Territories are schematic approximations. Dashed outlines (the tribes, Israel and Judah, Assyria, Babylon, Media) were sketched for this site.'}</p>
+  <h3>${zh ? '疆域' : 'Territories'}</h3><p>${zh ? '列國疆域取自 Cliopatria 資料集，是示意性的近似範圍，不是測繪成果；各國的年代是一般史學的年代，只有以色列、猶大兩國的起訖依本站採用的傳統年代。洪水以前不顯示列國。虛線邊框的十二支派是本站依經文與地名位置手繪的略圖。'
+    : 'Kingdoms and empires come from the Cliopatria dataset; they are schematic approximations, dated by conventional history, except that Israel and Judah follow the traditional chronology used on this site. Nothing is drawn before the flood. The twelve tribes (dashed outlines) were sketched for this site.'}</p>
   <h3>${zh ? '資料來源與授權' : 'Sources & licences'}</h3>
   <table><tr><th>${zh ? '內容' : 'Layer'}</th><th>${zh ? '來源' : 'Source'}</th><th>${zh ? '授權' : 'Licence'}</th></tr>
   <tr><td>${zh ? '地名座標、地區範圍' : 'Place locations, regions'}</td><td>OpenBible.info Bible Geocoding Data</td><td>CC BY 4.0</td></tr>
   <tr><td>${zh ? '人物、事件、經節年代' : 'People, events, verse years'}</td><td>Theographic Bible Metadata (viz.bible)</td><td>CC BY-SA 4.0</td></tr>
   <tr><td>${zh ? '行程路線' : 'Routes'}</td><td>UBS Bible Routes © United Bible Societies 2023 (Dr. Leen Ritmeyer)</td><td>CC BY-SA 4.0</td></tr>
   <tr><td>${zh ? '專有名詞與 Strong 編號' : 'Proper names & Strong numbers'}</td><td>STEPBible TIPNR (Tyndale House, Cambridge)</td><td>CC BY 4.0</td></tr>
-  <tr><td>${zh ? '列國疆域' : 'Kingdoms & empires'}</td><td>aourednik/historical-basemaps；AWMC geodata</td><td>GPL-3.0；ODbL</td></tr>
+  <tr><td>${zh ? '列國疆域' : 'Kingdoms & empires'}</td><td>Cliopatria (Seshat Global History Databank)</td><td>CC BY 4.0</td></tr>
   <tr><td>${zh ? '海岸線、河流、現代國界' : 'Coastline, rivers, modern borders'}</td><td>Natural Earth</td><td>${zh ? '公有領域' : 'Public domain'}</td></tr>
   <tr><td>${zh ? '譯名、各卷年代' : 'Names, book dates'}</td><td>${zh ? '聖經恢復本' : 'Holy Bible Recovery Version'} © Living Stream Ministry／${zh ? '台灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr></table>
   <p>${zh ? '功能設計參考開源專案「江山時序」（DeanChensj/jiangshan-map）；本站程式為另行撰寫。' : 'Feature design inspired by the open-source Jiangshan Atlas (DeanChensj/jiangshan-map); this site is written separately.'}</p></div>`;

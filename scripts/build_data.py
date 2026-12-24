@@ -350,79 +350,50 @@ print('events linked to routes:', sum(1 for e in events if e.get('rt')))
 print('routes:', len(routes), '| unmatched files:', unmatched, '| no year:', [r['en'] for r in routes if r['y'] is None])
 
 # ================= polities =================
-HB = os.path.join(SRC, 'historical-basemaps', 'geojson')
-_snap = {}
-
-
-def snap(y):
-    if y not in _snap:
-        _snap[y] = jload(os.path.join(HB, f'world_{y}.geojson'))['features']
-    return _snap[y]
-
-
-BASE = [
- ('bc2000', 'Egypt', 'egypt', '埃及', 'Egypt', -2348, -1600, '#d4a72c'), ('bc1500', 'Egypt', 'egypt', '埃及', 'Egypt', -1600, -1000, '#d4a72c'),
- ('bc700', 'Egypt', 'egypt', '埃及', 'Egypt', -1000, -525, '#d4a72c'),
- ('bc2000', 'Elam', 'elam', '以攔', 'Elam', -2348, -640, '#9a6fb0'), ('bc2000', 'Ur', 'shinar', '示拿地', 'Shinar (Sumer)', -2348, -1900, '#5b8fb9'),
- ('bc2000', 'Canaan', 'canaan', '迦南', 'Canaan', -2348, -1451, '#7fa650'),
- ('bc2000', 'Hittites', 'hittites', '赫人', 'Hittites', -1921, -1600, '#b5651d'), ('bc1500', 'Hittites', 'hittites', '赫人', 'Hittites', -1600, -1180, '#b5651d'),
- ('bc1500', 'Assyria', 'assyria', '亞述', 'Assyria', -1900, -745, '#c0504d'), ('bc1500', 'Babylonia', 'babylonia', '巴比倫', 'Babylonia', -1900, -612, '#5b8fb9'),
- ('bc1500', 'Arameans', 'aram', '亞蘭', 'Aram', -1300, -732, '#8e7cc3'), ('bc1500', 'Kush', 'cush', '古實', 'Cush', -1600, -300, '#8d6e63'),
- ('bc1000', 'Kingdom of David and Solomon', 'united', '大衛、所羅門的國', 'Kingdom of David and Solomon', -1055, -975, '#7b3f8c'),
- ('bc500', 'Achaemenid Empire', 'persia', '波斯帝國', 'Persian Empire', -539, -331, '#3f8f7f'),
- ('bc500', 'Greek city-states', 'greece', '希臘（雅完）', 'Greece (Javan)', -800, -338, '#4a7fb5'),
- ('bc323', 'Empire of Alexander', 'alexander', '亞歷山大的帝國', 'Empire of Alexander', -331, -312, '#4a7fb5'),
- ('bc300', 'Seleucid Kingdom', 'seleucid', '西流基王朝（北方王）', 'Seleucid Kingdom', -312, -200, '#c0504d'),
- ('bc200', 'Seleucid Kingdom', 'seleucid', '西流基王朝（北方王）', 'Seleucid Kingdom', -200, -100, '#c0504d'),
- ('bc100', 'Seleucid Kingdom', 'seleucid', '西流基王朝（北方王）', 'Seleucid Kingdom', -100, -63, '#c0504d'),
- ('bc300', 'Ptolemaic Kingdom', 'ptolemy', '多利買王朝（南方王）', 'Ptolemaic Kingdom', -312, -200, '#d4a72c'),
- ('bc200', 'Ptolemaic Kingdom', 'ptolemy', '多利買王朝（南方王）', 'Ptolemaic Kingdom', -200, -100, '#d4a72c'),
- ('bc100', 'Ptolemaic Kingdom', 'ptolemy', '多利買王朝（南方王）', 'Ptolemaic Kingdom', -100, -30, '#d4a72c'),
- ('bc200', 'Rome', 'rome', '羅馬', 'Rome', -200, -100, '#a83232'), ('bc100', 'Roman Republic', 'rome', '羅馬', 'Rome', -100, -30, '#a83232'),
- ('bc1', 'Roman Empire', 'rome', '羅馬帝國', 'Roman Empire', -30, 60, '#a83232'), ('100', 'Roman Empire', 'rome', '羅馬帝國', 'Roman Empire', 60, 330, '#a83232'),
- ('bc200', 'Parthia', 'parthia', '帕提亞', 'Parthia', -200, -100, '#3f8f7f'), ('bc100', 'Parthia', 'parthia', '帕提亞', 'Parthia', -100, -30, '#3f8f7f'),
- ('bc1', 'Parthian Empire', 'parthia', '帕提亞', 'Parthia', -30, 60, '#3f8f7f'), ('100', 'Parthian Empire', 'parthia', '帕提亞', 'Parthia', 60, 224, '#3f8f7f'),
- ('bc1', 'Nabatean Kingdom', 'nabatea', '拿巴提（亞拉伯）', 'Nabatea (Arabia)', -300, 106, '#b08d57'),
-]
-polities, pol_missing = [], []
-for (yr, nm, pid, zh, en, y0, y1, col) in BASE:
-    fts = [f for f in snap(yr) if (f['properties'].get('NAME') or '') == nm and f.get('geometry')]
-    if not fts:
-        pol_missing.append((yr, nm))
+# Kingdoms and empires come from Cliopatria (Seshat, CC BY 4.0), pre-cut by scripts/build_clio.py.
+FLOOD = -2348          # nothing is drawn before the flood of the traditional chronology
+clio = jload(os.path.join(CACHE, 'clio_polities.json'))
+polities = []
+for x in clio:
+    pid, zh, en, col = CLIO[x['n']]
+    y0, y1 = x['fy'], x['ty'] + 1
+    # the kingdoms of Israel follow the traditional chronology used for the Bible events
+    if x['n'] == 'Kingdom of Israel':
+        if x['fy'] <= -1000:
+            pid, zh, en, y0, y1 = 'united', '大衛、所羅門的國', 'Kingdom of David and Solomon', -1055, -975
+        else:
+            zh, en, y0, y1 = '北國以色列', 'Israel (Northern Kingdom)', -975, -721
+    elif x['n'] == 'Kingdom of Judah':
+        zh, en = '南國猶大', 'Judah (Southern Kingdom)'
+        if x['fy'] == -900:
+            y0 = -975
+        if x['ty'] == -701:
+            y1 = -586
+    elif x['n'] == 'Neo-Babylonian Empire' and x['ty'] == -531:
+        y1 = -538          # Babylon fell in 539 BC
+    elif x['n'] == 'Neo-Assyrian Empire' and x['ty'] == -601:
+        y1 = -609
+    if y1 <= FLOOD:
         continue
-    g = unary_union([make_valid(shape(f['geometry'])) for f in fts])
-    gj = clip_poly(mapping(g), 0.04, 2)
-    if gj:
-        polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': y0, 'y1': y1, 'col': col, 'k': 'realm', 'g': gj, 'src': 'hb'})
-print('basemap polities:', len(polities), '| missing:', pol_missing)
+    polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': max(y0, FLOOD), 'y1': y1, 'col': col, 'k': 'realm', 'g': x['g'], 'src': 'clio', '_n': x['n']})
+# close short gaps between successive snapshots of one polity (the source samples at uneven steps)
+by_name = collections.defaultdict(list)
+for p_ in polities:
+    by_name[p_['_n']].append(p_)
+for lst in by_name.values():
+    lst.sort(key=lambda q: q['y0'])
+    for q, nxt in zip(lst, lst[1:]):
+        if 0 < nxt['y0'] - q['y1'] <= 60:
+            q['y1'] = nxt['y0']
+for p_ in polities:
+    p_.pop('_n')
+print('cliopatria polities:', len(polities), '| ids:', len({p_['id'] for p_ in polities}))
 
-AW = os.path.join(SRC, 'awmc-geodata', 'Cultural-Data', 'political_shading')
-for (fn, pid, zh, en, y0, y1, col) in [
-        ('hasmonean/hasmonean_kingdom.geojson', 'hasmonean', '哈斯摩尼王國', 'Hasmonean Kingdom', -142, -63, '#7b3f8c'),
-        ('herod/herods_kingdom.geojson', 'herod', '大希律的國', "Herod's Kingdom", -37, -4, '#7b3f8c')]:
-    d = jload(os.path.join(AW, fn))
-    g = unary_union([make_valid(shape(f['geometry'])) for f in d['features'] if f.get('geometry')])
-    gj = clip_poly(mapping(g), 0.01, 3)
-    if gj:
-        polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': y0, 'y1': y1, 'col': col, 'k': 'realm', 'g': gj, 'src': 'awmc'})
 
-# ---- schematic outlines drawn for this project (approximate; see the "about" panel)
 def P(pts):
     return rnd(Polygon(pts), 2)
 
 
-HAND = [
- ('israel', '北國以色列', 'Israel (Northern Kingdom)', -975, -721, '#3f5f8c', 'realm',
-  [(34.80, 32.10), (34.89, 32.50), (34.97, 32.83), (35.10, 33.05), (35.45, 33.30), (35.68, 33.25), (36.20, 33.10), (36.30, 32.45), (36.00, 31.95), (35.60, 31.85), (35.52, 31.97), (35.30, 31.95), (35.05, 31.93)]),
- ('judah', '南國猶大', 'Judah (Southern Kingdom)', -975, -586, '#7b3f8c', 'realm',
-  [(34.75, 31.85), (35.05, 31.93), (35.30, 31.95), (35.52, 31.97), (35.55, 31.78), (35.50, 31.50), (35.45, 31.15), (35.40, 30.95), (34.90, 30.85), (34.45, 30.75), (34.30, 31.10), (34.60, 31.55)]),
- ('assyria_e', '亞述帝國', 'Assyrian Empire', -745, -612, '#c0504d', 'realm',
-  [(34.2, 31.2), (34.9, 29.6), (35.8, 30.6), (36.5, 32.5), (38.5, 33.5), (41.0, 33.0), (44.0, 31.0), (47.5, 30.0), (48.8, 30.6), (48.5, 32.5), (47.0, 34.0), (46.5, 36.0), (45.0, 37.5), (42.5, 38.3), (39.5, 38.5), (36.8, 38.0), (34.5, 37.3), (33.8, 36.6), (35.5, 36.6), (36.0, 35.8), (35.8, 34.6), (35.1, 33.1), (34.7, 31.9)]),
- ('babylon_e', '巴比倫帝國', 'Babylonian Empire', -612, -539, '#5b8fb9', 'realm',
-  [(34.2, 31.2), (34.9, 29.6), (36.0, 29.8), (37.5, 31.5), (40.0, 31.5), (44.5, 29.8), (47.8, 29.8), (48.8, 30.6), (48.2, 32.2), (46.0, 33.8), (44.8, 35.5), (43.0, 36.8), (40.5, 37.5), (38.0, 37.5), (36.5, 37.2), (35.9, 36.6), (35.9, 35.0), (35.2, 33.2), (34.8, 32.2)]),
- ('media_e', '瑪代', 'Media', -678, -550, '#3f8f7f', 'realm',
-  [(45.2, 37.6), (46.6, 36.0), (47.2, 34.0), (48.6, 32.6), (50.5, 32.0), (54.0, 32.5), (58.0, 34.0), (59.5, 36.5), (55.0, 37.5), (51.0, 37.0), (49.0, 38.5), (46.5, 39.0)]),
-]
 TRIBES = [
  ('t_asher', '亞設', 'Asher', [(34.97, 32.83), (35.07, 32.70), (35.25, 32.85), (35.33, 33.10), (35.45, 33.30), (35.37, 33.56), (35.25, 33.40), (35.20, 33.27), (35.10, 33.08), (35.07, 32.93)]),
  ('t_naphtali', '拿弗他利', 'Naphtali', [(35.33, 33.10), (35.45, 33.30), (35.62, 33.28), (35.63, 33.00), (35.62, 32.88), (35.55, 32.72), (35.40, 32.70), (35.30, 32.80), (35.25, 32.85)]),
@@ -439,8 +410,6 @@ TRIBES = [
  ('t_manasseh_e', '瑪拿西半支派', 'Half-tribe of Manasseh', [(35.60, 32.68), (35.65, 32.90), (35.68, 33.25), (36.20, 33.20), (36.50, 32.80), (36.30, 32.45), (36.00, 32.30), (35.85, 32.55)]),
 ]
 TCOL = ['#7fa650', '#4a7fb5', '#d4a72c', '#b5651d', '#8e7cc3', '#c0504d', '#3f8f7f', '#b08d57', '#7b3f8c', '#8d6e63', '#5b8fb9', '#9a6fb0', '#8e7cc3']
-for (pid, zh, en, y0, y1, col, k, pts) in HAND:
-    polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': y0, 'y1': y1, 'col': col, 'k': k, 'g': P(pts), 'src': 'sketch'})
 for i, (pid, zh, en, pts) in enumerate(TRIBES):
     polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': -1444, 'y1': -1055, 'col': TCOL[i], 'k': 'tribe', 'g': P(pts), 'src': 'sketch'})
 
@@ -485,6 +454,9 @@ for pol in polities:
     big = max(gg.geoms, key=lambda q: q.area) if gg.geom_type == 'MultiPolygon' else gg
     rp = big.representative_point()
     pol['c'] = [round(rp.x, 2), round(rp.y, 2)]
+    pol['a'] = round(gg.area, 1)
+# large realms first, so that smaller ones are drawn (and can be tapped) on top of them
+polities.sort(key=lambda q: (q['k'] == 'tribe', -q['a']))
 print('polities:', len(polities), '| regions:', len(regions), [r['zh'] for r in sorted(regions, key=lambda r: -r['n'])[:40]])
 
 # ================= base map =================

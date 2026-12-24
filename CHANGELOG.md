@@ -1,5 +1,14 @@
 # 工作日誌 CHANGELOG
 
+## v0.3.0 — 2026-12-24
+- 列國疆域改用 Cliopatria（Seshat，CC BY 4.0）：scripts/build_clio.py 取出聖經地區的 355 幅疆域快照（38 個政權），合併幾乎相同的相鄰快照；
+  政權對照表與中文名在 scripts/texts_zh.py 的 CLIO。以色列、猶大依傳統年代對時（聯合王國 1055–975、北國 975–721、南國 975–586），洪水以前不顯示。
+  不再使用 historical-basemaps（GPL-3.0）與 AWMC（ODbL），手繪的南北國、亞述、巴比倫、瑪代略圖也一併移除；十二支派仍是手繪。
+- 大範圍的政權先畫、小的後畫，小國可以直接點到。
+- 譯名：恢復本舊約的 Strong 對映取不到時，先用和合本（interlinear-bible 的 data/cuv）取名，再在恢復本同節經文找最相近的字串；
+  複合地名（和合本用「‧」分隔）取完整名稱，並剔除與其他地名相撞的結果。地名有中文 1106/1254（原 1053），人物 2952/2967（原 2888）。
+- shoot.py 不再覆寫圖示與預覽縮圖（改由 make_brand.py 產生）。
+
 ## v0.2.3 — 2026-12-24
 - 網址改為 https://bible-timemap.pages.dev/ （Cloudflare Pages 專案不能改名，另建 `bible-timemap` 專案、刪除 `bible-timeline-atlas`；`bible-timeline.pages.dev` 已被他人使用）
 - og:url／og:image／canonical／twitter:image 與預覽縮圖上的網址同步更新；網頁總覽與百寶箱的連結同步更新

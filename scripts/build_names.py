@@ -105,13 +105,14 @@ def zh_text(toks):
     return ''.join(out), spans
 
 
-def render_zh_core(refs, base_set):
+def render_zh_core(refs, base_set, src=None):
+    src = zh if src is None else src
     refs = sample(refs)
     texts = []
     exact = collections.Counter()
     cands = set()
     for r in refs:
-        toks = zh.get(r)
+        toks = src.get(r)
         if not toks:
             continue
         text, spans = zh_text(toks)
@@ -204,6 +205,73 @@ def render_zh(refs, base_set):
     return z, n
 
 
+import difflib
+cuv = load_rcv('cuv')
+
+
+def fuzzy_find(text, c):
+    """The stretch of a Recovery Version verse that best matches a Union Version name."""
+    best, bw = 0.0, None
+    for l in (len(c), len(c) - 1, len(c) + 1, len(c) + 2):
+        if l < 2:
+            continue
+        for k in range(0, len(text) - l + 1):
+            w = text[k:k + l]
+            if w[0] != c[0] and w[-1] != c[-1]:
+                continue
+            r = difflib.SequenceMatcher(None, w, c).ratio()
+            if r > best:
+                best, bw = r, w
+    return best, bw
+
+
+DOT = '‧'
+
+
+def cuv_full(refs, c):
+    """Union Version compound names are written with a middle dot (亞特律‧加寧) and often only the last part
+    carries the Strong number: take the dotted parts in front of it as well."""
+    cnt = collections.Counter()
+    pat = re.compile(r'((?:[\u4e00-\u9fff]{1,5}' + DOT + r')+)' + re.escape(c))
+    for r in refs:
+        raw = ''.join(t for t, _b in (cuv.get(r) or []))
+        for m in pat.finditer(raw):
+            cnt[strip_fn(m.group(1).replace(DOT, '') + c)] += 1
+    return cnt.most_common(1)[0][0] if cnt else c
+
+
+def via_cuv(refs, base_set):
+    """Where the Strong numbers were not carried onto the Recovery Version words (its rendering differs from
+    the Union Version), read the Union Version name first, then find its closest counterpart in the same verse."""
+    refs = sample(refs, 60)
+    c, n = render_zh_core(refs, base_set, cuv)
+    if not c:
+        return None, 0
+    c = strip_fn(c)
+    if len(c) < 2:
+        return None, 0
+    c = cuv_full(refs, c)
+    votes = collections.Counter()
+    for r in refs:
+        toks = zh.get(r)
+        if not toks:
+            continue
+        text = zh_text(toks)[0]
+        if c in text:
+            votes[c] += 2
+            continue
+        ratio, w = fuzzy_find(text, c)
+        if not w:
+            continue
+        both = w[0] == c[0] and w[-1] == c[-1]
+        if ratio >= (0.99 if len(c) == 2 else 0.6) or (both and len(c) >= 4 and ratio >= 0.5):
+            votes[w] += 1
+    if not votes:
+        return None, 0
+    name, v = votes.most_common(1)[0]
+    return name, min(v, 2)
+
+
 def render_en(refs, base_set):
     c_en = name_by_strong(en, sample(refs), base_set, clean_en, joiner=' ')
     agg = collections.Counter()
@@ -271,6 +339,9 @@ for a in anc:
         if bs:
             z, nz = render_zh(refs, bs)
             e_ = render_en(refs, bs)
+    if (not z or z in BAD_ZH) and ent:
+        z, nz = via_cuv(refs or ent['refs'], ent['bases'])
+        how = 'cuv'
     if not z or z in BAD_ZH:
         z, how = None, 'none'
     stat[how] += 1
@@ -312,6 +383,8 @@ for p in people:
         if bs:
             z, nz = render_zh(refs, bs)
             e_ = render_en(refs, bs)
+    if (not z or z in BAD_ZH) and best:
+        z, nz = via_cuv(refs, best['bases'])
     if z in BAD_ZH:
         z = None
     pstat['ok' if z else ('no-tipnr' if not best else 'no-zh')] += 1
@@ -345,13 +418,56 @@ for coll, enname in ((places, lambda i: byid_en.get(i, '')), (pout, lambda i: pn
 print('trimmed/dropped:', trimmed)
 jdump({'places': places, 'people': pout}, os.path.join(CACHE, 'names.json'))
 
+# a name recovered through the Union Version must not collide with the well-attested name of another place
+strong_names = collections.defaultdict(set)
+for i, d in places.items():
+    if d['zh'] and d.get('how') != 'cuv' and d['n'] >= 3:
+        strong_names[d['zh']].add(norm(byid_en[i]))
+dropped = []
+for i, d in places.items():
+    if d.get('how') == 'cuv' and d['zh'] in strong_names and norm(byid_en[i]) not in strong_names[d['zh']]:
+        dropped.append((byid_full[i], d['zh']))
+        d['zh'], d['how'] = None, 'none'
+print('CUV names dropped (collide with another place):', dropped)
+
+# characters that almost never occur inside a well-attested name are function words glued in front
+good = sorted({d['zh'] for d in list(places.values()) + list(pout.values()) if d['zh'] and d['n'] >= 5 and len(d['zh']) >= 2}, key=len, reverse=True)
+inside, total = collections.Counter(), collections.Counter(corpus)
+for m in re.finditer('|'.join(re.escape(g) for g in good), corpus):
+    inside.update(m.group(0))
+pname = {ch: inside[ch] / total[ch] for ch in total if total[ch] >= 5}
+
+
+def trim_lead(z):
+    while len(z) > 2 and pname.get(z[0], 1) < 0.12:
+        z = z[1:]
+    return z
+
+
+fixed = []
+for i, d in places.items():
+    if d.get('how') == 'cuv' and d['zh']:
+        z = trim_lead(d['zh'])
+        if len(z) > 2 and z[-1] == '人':
+            z = z[:-1]
+        if z != d['zh']:
+            fixed.append((byid_full[i], d['zh'], z))
+            d['zh'] = z
+        if d['zh'] in strong_names and norm(byid_en[i]) not in strong_names[d['zh']]:
+            d['zh'], d['how'] = None, 'none'
+print('CUV names trimmed:', len(fixed))
+
 # ---------- manual overrides (validated against the Recovery Version text itself) ----------
 PLACE_FIX = {'City of David': '大衛城', 'Nile': '尼羅河', 'Euphrates': '伯拉河', 'Great Sea': '大海', 'Most Holy Place 1': '至聖所',
              'Most Holy Place 2': '至聖所', 'Jordan Valley': '約但河平原', 'Wilderness of Sinai': '西乃曠野', 'Mount Gilboa': '基利波山',
              'Mount Seir 1': '西珥山', 'Netophah': '尼陀法', 'Zin': '尋', 'Rhodes': '羅底', 'Valley of Elah': '以拉谷',
              'Tigris': '希底結河', 'Emmaus': '以馬忤斯', 'Gethsemane': '客西馬尼', 'Adramyttium': '亞大米田', 'Dalmatia': '撻馬太',
              'Rhegium': '利基翁', 'Valley of Sorek': '梭烈谷', 'Jeshanah': '耶沙拿', 'Rogelim': '羅基琳', 'Sibraim': '西伯蓮', 'Cana': '迦拿', 'Marah': '瑪拉', 'Mount Nebo': '尼波山',
-             'Caesarea Philippi': '該撒利亞腓立比', 'Carchemish': '迦基米施', 'Ur 1': '吾珥', 'Mount Moriah': '摩利亞山', 'Pisgah': '毘斯迦'}
+             'Caesarea Philippi': '該撒利亞腓立比', 'Carchemish': '迦基米施', 'Ur 1': '吾珥', 'Mount Moriah': '摩利亞山', 'Pisgah': '毘斯迦',
+             'Moresheth-gath': '摩利設迦特', 'Beth-jeshimoth': '伯耶西末', 'Beer-lahai-roi': '庇耳拉海萊', 'Taanath-shiloh': '他納示羅', 'Telassar': '提拉撒',
+             'Bor-ashan': '歌拉珊', 'Beth-haccherem': '伯哈基琳', 'Beth-shittah': '伯哈示他', 'Beer-elim': '比珥以琳', 'El-paran': '伊勒巴蘭',
+             'Eneglaim': '隱以革蓮', 'Caleb Ephrathah': '迦勒以法他', 'Zeredah 2': '撒利但'}
+PLACE_DROP = {'Gamad', 'Sahar'}
 PLACE_FALLBACK = {'Malta': '米利大', 'Puteoli': '部丟利', 'Syracuse': '敘拉古', 'Miletus': '米利都', 'Troas': '特羅亞', 'Berea': '庇哩亞',
                   'Athens': '雅典', 'Colossae': '歌羅西', 'Laodicea': '老底嘉', 'Smyrna': '士每拿', 'Pergamum': '別迦摩', 'Thyatira': '推雅推喇',
                   'Sardis': '撒狄', 'Philadelphia': '非拉鐵非', 'Iconium': '以哥念', 'Lystra': '路司得', 'Derbe': '特庇', 'Perga': '別加',
@@ -364,6 +480,9 @@ PEOPLE_FIX = {'Holy Spirit': '聖靈', 'Nun': '嫩', 'Og': '噩', 'Herod Antipas
 bad = []
 for i, d in places.items():
     fid = byid_full[i]
+    if fid in PLACE_DROP:
+        d['zh'], d['how'] = None, 'none'
+        continue
     z = PLACE_FIX.get(fid) or (PLACE_FALLBACK.get(fid) if not d['zh'] else None) or (PLACE_FALLBACK.get(byid_en[i]) if not d['zh'] else None)
     if z:
         if z in corpus:
@@ -381,3 +500,4 @@ jdump({'places': places, 'people': pout}, os.path.join(CACHE, 'names.json'))
 want = set(PLACE_FALLBACK) | {'Golgotha', 'Ur', 'Babel', 'Patmos', 'Og'}
 print('CHECK:', '; '.join(f"{byid_full[i]}={d['zh']}" for i, d in places.items() if byid_en[i] in want))
 print('places without zh:', sum(1 for v in places.values() if not v['zh']), '| people without zh:', sum(1 for v in pout.values() if not v['zh']))
+print('via CUV:', [(byid_full[i], d['zh']) for i, d in places.items() if d.get('how') == 'cuv'][:70])

@@ -28,7 +28,7 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 - 地形暈渲底圖（AWS Terrain Tiles 沙箱連不到，之後另想辦法）
 - 路線與事件的中文名稱、說明
 
-## 現況（2026-12-24，main 為 v0.2.3）
+## 現況（2026-12-24，main 為 v0.3.0）
 - 線上：https://bible-timemap.pages.dev/ （Cloudflare Pages 專案 `bible-timemap`（2026-12-24 由 `bible-timeline-atlas` 改名重建，舊專案已刪），連 GitHub `isaiahovercomer/bible-atlas`，輸出目錄 `site`，推到 main 就自動部署）
   - 自動部署的前提：GitHub 上「Cloudflare Workers and Pages」應用程式的 Repository access 要包含 `bible-atlas`（github.com/settings/installations → Configure；要帳號本人輸入密碼確認）。沒加之前，Cloudflare 專案頁會顯示「This project is disconnected from your Git account」，推送不會觸發部署；加好之後要再推一次（可用空提交）才會部署。
   - 授權還沒完成時的手動部署法：用 Claude in Chrome 開 Cloudflare 後台的專案頁（Workers & Pages → bible-timemap → Deployments），按「Create deployment」，它會抓 main 最新提交來部署（2026-12-24 的 v0.2.3 就是這樣上線的）。
@@ -46,9 +46,9 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 網站在 site/：純前端、Leaflet 1.9.4（vendor/）、無框架、無建置步驟。
 
 ## 待辦（依建議順序）
-1. **譯名補齊**：約 200 個地名沒有中文、約 500 個標 `q` 待校對。原因多半是恢復本舊約的 Strong 對映是由和合本投射，恢復本譯名與和合本不同的地方就對不上。
+1. **譯名補齊**：v0.3.0 已用和合本輔助補了一批；還有約 170 個地名沒有中文（多半不在 66 卷經文裏，或只出現一次）、約 500 個標 `q` 待校對。原因多半是恢復本舊約的 Strong 對映是由和合本投射，恢復本譯名與和合本不同的地方就對不上。
    可行做法：interlinear-bible 的 data/cuv 有帶 Strong 的和合本，先取和合本譯名，再在恢復本同一節經文裏找最相近的字串（長度相近、半數以上同字）當恢復本譯名。
-2. **疆域精修**：十二支派、南北國、亞述、巴比倫、瑪代是手繪略圖（build_data.py 的 HAND／TRIBES）；historical-basemaps 的近東部分很粗，bc1500–bc700 幾乎一樣。
+2. **疆域**：v0.3.0 起列國用 Cliopatria（scripts/build_clio.py → cache/clio_polities.json；對照表 texts_zh.py 的 CLIO）。還可以做：十二支派仍是手繪略圖（build_data.py 的 TRIBES）；猶太地在新約時期的分封（加利利、撒瑪利亞、猶太、比利亞、低加波利）；羅馬行省。
 3. **年代核對**：行傳事件用恢復本書信著時當錨點平移（原資料 45–49 年 +5、50 年以後 +6），屬推算；創世記介言網站作 1653（按出埃及記介言推算應為 1635，目前用 1635），要對紙本恢復本。
 4. **召會歷史（e15）**：目前只有骨架、沒有事件；內容要從使用者認可的職事書報網站整理（lsmchinese.org、bibleread.online、bibletool.online、ministrybooks.org、logos-rhema.com、ministrydigest.twgbr.org、line.twgbr.org），清單以外的網站要先問。地圖範圍屆時要從近東擴到全球（BBOX 與 maxBounds）。
 5. 尚未做：小遊戲（看圖猜年代、點圖辨地名）、地形暈渲、古今地名沿革、家譜、書卷著地標示。

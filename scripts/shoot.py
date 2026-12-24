@@ -37,25 +37,16 @@ async def main():
             info = await pg.evaluate('({year: document.querySelector("#year").textContent, era: document.querySelector("#eraname").textContent, labels: document.querySelectorAll(".lb").length, rows: document.querySelectorAll("#pbody .row").length, realms: document.querySelectorAll(".lb.realm").length})')
             print(name, json.dumps(info, ensure_ascii=False))
             await ctx.close()
-        await icons(b)
         for name, w, h, url, act, mob in SHOTS:
             await shot(name, w, h, url, act, mob)
         await b.close()
         print('console problems:', len(errs)); [print('  ', e[:300]) for e in errs[:15]]
-async def exodus(pg):
-    await pg.evaluate('void BA.setYear(-1491,{})'); await pg.evaluate('void BA.map.setView([30.2,33.6],7)')
-async def paul(pg):
-    await pg.click('#results >> nth=0') if False else None
-    await pg.fill('#q', '保羅第二次'); await pg.wait_for_timeout(300); await pg.click('#results button')
-async def tribes(pg):
-    await pg.evaluate('void BA.setYear(-1300,{})'); await pg.evaluate('void BA.map.setView([32.0,35.3],8.5)')
-async def assyria(pg):
-    await pg.evaluate('void BA.setYear(-700,{})'); await pg.evaluate('void BA.map.setView([33.5,40],5.5)')
-async def en(pg):
-    await pg.click('#btn-lang'); await pg.evaluate('void BA.setYear(29,{})'); await pg.evaluate('void BA.map.setView([32.6,35.4],9)')
-async def mlist(pg):
-    await pg.click('#btn-list')
-SHOTS = [('d1_default', 1366, 820, '/', None, False), ('d2_exodus', 1366, 820, '/', exodus, False), ('d3_paul2', 1366, 820, '/', paul, False),
-         ('d4_tribes', 1366, 820, '/', tribes, False), ('d5_assyria', 1366, 820, '/', assyria, False), ('d6_en_galilee', 1366, 820, '/', en, False),
-         ('m1_default', 390, 844, '/', None, True), ('m2_list', 390, 844, '/?y=30', mlist, True)]
+def at(y, lat, lon, z):
+    async def f(pg):
+        await pg.evaluate(f'void BA.setYear({y},{{}})'); await pg.evaluate(f'void BA.map.setView([{lat},{lon}],{z})')
+    return f
+SHOTS = [('r1_-1400', 1366, 820, '/', at(-1400, 33, 37, 5), False), ('r2_-1000', 1366, 820, '/', at(-1000, 32.2, 36, 7), False),
+         ('r3_-700', 1366, 820, '/', at(-700, 33.5, 40, 5), False), ('r4_-580', 1366, 820, '/', at(-580, 33.5, 40, 5), False),
+         ('r5_-450', 1366, 820, '/', at(-450, 34, 42, 4.5), False), ('r6_-150', 1366, 820, '/', at(-150, 33, 37, 5.5), False),
+         ('r7_30', 1366, 820, '/', at(30, 36, 28, 4.5), False), ('r8_-850', 1366, 820, '/', at(-850, 32.0, 35.4, 8), False)]
 asyncio.run(main())
