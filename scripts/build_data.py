@@ -738,5 +738,32 @@ sizes['polities'] = jdump({'polities': polities, 'regions': regions}, os.path.jo
 sizes['base'] = jdump({'land': land_gj, 'rivers': rivers, 'lakes': lakes, 'borders': borders}, os.path.join(OUT, 'base.json'))
 sizes['roads'] = jdump({'licence': 'ODbL 1.0, Ancient World Mapping Center', 'roads': roads}, os.path.join(OUT, 'roads.json'))
 sizes['world'] = jdump({'land': world_gj}, os.path.join(OUT, 'world.json'))
+
+# ---- places and people by chapter (opening the map from a passage), guided tours
+by_ch = {}
+def first_verse(d, key, osis, ident):
+    b, c, v = osis.split('.')
+    d.setdefault(f'{b}.{c}', {'p': {}, 'w': {}})[key].setdefault(ident, [int(v), 0])
+    e = d[f'{b}.{c}'][key][ident]
+    e[0] = min(e[0], int(v)); e[1] += 1
+for a in anc:
+    if a['id'] in PL:
+        for v in a.get('verses') or []:
+            first_verse(by_ch, 'p', v['osis'], a['id'])
+for p_ in people_raw:
+    pid_ = pid2slug[p_['id']]
+    if pid_ in PE and pid_ not in ('god_1324', 'holy_spirit_7400'):
+        for v in p_['fields'].get('verses') or []:
+            if v in vid2osis:
+                first_verse(by_ch, 'w', vid2osis[v], pid_)
+chap_idx = {}
+for ch, d in sorted(by_ch.items(), key=lambda z: (BOOK_IDX[z[0].split('.')[0]], int(z[0].split('.')[1]))):
+    ps = [[i, x[0]] for i, x in sorted(d['p'].items(), key=lambda z: z[1][0])]
+    ws = [i for i, x in sorted(sorted(d['w'].items(), key=lambda z: -z[1][1])[:14], key=lambda z: z[1][0])]
+    chap_idx[ch] = [ps, ws]
+sizes['chap'] = jdump({'n': NCH, 'c': chap_idx}, os.path.join(OUT, 'chap.json'))
+print('chapters with places:', sum(1 for x in chap_idx.values() if x[0]), 'of', sum(NCH.values()))
+import tours
+tours.build(PL, {r['id'] for r in routes})
 assert len(UB) == 66
 print('sizes (KB):', {k: round(v / 1024) for k, v in sizes.items()})

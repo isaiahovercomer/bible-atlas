@@ -23,6 +23,9 @@ An interactive timeline atlas of the lands and history of the Bible (Chinese / E
 | 地名座標、地區範圍 | [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) | CC BY 4.0 |
 | 人物、事件、經節年代 | [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) | CC BY-SA 4.0 |
 | 平行與引用經文 | [UBS Parallel Passages](https://github.com/ubsicap/ubs-open-license) | CC BY-SA 4.0 |
+| 地形（線上讀取） | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | 開放資料，須註明來源 |
+| 3D 地球程式（`site/vendor/maplibre-gl.js`） | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24 | BSD-3 |
+| 3D 地球的拉丁字形（`site/vendor/glyphs`） | Noto Sans，取自 [maplibre/demotiles](https://github.com/maplibre/demotiles) | OFL |
 | 羅馬行省（`site/data/polities.json` 的 `k`='prov'） | [DARE](https://dh.gu.se/dare/)／[klokantech/roman-empire](https://github.com/klokantech/roman-empire)（放在 `sources/dare/provinces.geojson`），經調整 | CC BY |
 | 羅馬大道（`site/data/roads.json`） | [AWMC geodata](https://github.com/AWMC/geodata) | ODbL 1.0 |
 | 召會歷史（主後 100 年以後）的事件與分期 | 倪柝聲、李常受職事書報（出處與網址列在 `scripts/church_history.py` 的 `CH_SRC`；事件標題為本專案自行撰寫的短句） | © Living Stream Ministry／臺灣福音書房 |

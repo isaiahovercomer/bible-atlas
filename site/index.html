@@ -32,6 +32,7 @@
   <nav>
     <button id="btn-list" class="tb" data-t="list" aria-pressed="false">列表</button>
     <button id="btn-layers" class="tb" data-t="layers" aria-expanded="false">圖層</button>
+    <button id="btn-play" class="tb" data-t="explore">探索</button>
     <button id="btn-lang" class="tb" aria-label="中 / EN：切換語言"><span lang="zh-Hant" class="on">中</span> / <span lang="en">EN</span></button>
     <button id="btn-about" class="tb" data-t="about">關於</button>
   </nav>
@@ -39,6 +40,8 @@
 <div id="layers" hidden></div>
 <main>
   <div id="map" role="application" aria-label="地圖"></div>
+  <div id="globe" role="application" hidden></div>
+  <button id="btn-3d" aria-label="切換成 3D 地球">3D</button>
   <aside id="panel" hidden>
     <div id="tabs" role="tablist">
       <button class="tab on" data-tab="events" data-t="tab_events">事件</button>
@@ -50,6 +53,8 @@
     <div id="pbody"></div>
   </aside>
   <div id="card" hidden></div>
+  <section id="tour" hidden></section>
+  <div id="toast" role="status" hidden></div>
 </main>
 <footer id="tl">
   <div id="now">
@@ -64,11 +69,14 @@
   </div>
   <div id="chips"></div>
   <div id="bar"><div id="segs"></div><canvas id="ticks"></canvas><div id="cursor"></div></div>
-  <div id="ver"><span id="range"></span><span>v0.10.1</span></div>
+  <div id="ver"><span id="range"></span><span>v1.0.0</span></div>
 </footer>
 <dialog id="about"></dialog>
 <dialog id="tree"></dialog>
+<dialog id="explore"></dialog>
+<dialog id="share"></dialog>
 <!--INLINE:vendor/leaflet.js--><script src="vendor/leaflet.js"></script><!--/INLINE-->
+<!--INLINE:relief.js--><script src="relief.js"></script><!--/INLINE-->
 <!--DATA-->
 <!--INLINE:app.js--><script src="app.js"></script><!--/INLINE-->
 </body>
