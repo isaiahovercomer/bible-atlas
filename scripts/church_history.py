@@ -92,6 +92,7 @@ CH_PLACES = {
     'saopaulo': ('聖保羅', 'São Paulo', -23.55, -46.633, ''),
     'boston': ('波士頓', 'Boston', 42.36, -71.058, ''),
     'washingtondc': ('華盛頓', 'Washington, D.C.', 38.907, -77.037, ''),
+    'houston': ('休斯頓', 'Houston', 29.76, -95.37, ''),
     'moscow': ('莫斯科', 'Moscow', 55.756, 37.617, ''),
 }
 
@@ -253,6 +254,25 @@ CH_SRC = {
     'mb76': ('《雅歌結晶讀經》序言（英文版，中文書名暫譯）', 'Crystallization-study of Song of Songs, preface', 'https://www.ministrybooks.org/books.cfm?xid=PCYP7FUWONPIL'),
     'mb77': ('《基督人性結晶讀經》序言（英文版，中文書名暫譯）', 'Crystallization-study of the Humanity of Christ, preface', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-crystallization-study-of-the-humanity-of-christ-Witness-Lee-read-online/'),
     'mb78': ('《羅馬書中神完整救恩結晶讀經》序言（英文版，中文書名暫譯）', 'Crystallization-study of the Complete Salvation of God in Romans, preface', 'https://www.ministrybooks.org/books.cfm?xid=SFVG1DAXXVPVY'),
+    'gosp59': ('《基督是福音的負擔》序言（英文版，中文書名暫譯）', 'Christ Being the Burden of the Gospel, preface', 'https://www.ministrybooks.org/books.cfm?xid=X3K59SOLH65K4'),
+    'exsp61': ('《操練靈與神的建造》序言（英文版，中文書名暫譯）', 'The Exercise of the Spirit and the Building of God, preface', 'https://www.ministrybooks.org/books.cfm?xid=1IW0PPLIS9FZ0'),
+    'lifemsg2': ('《生命信息》第二冊序言（英文版）', 'Life Messages, vol. 2, preface', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-life-messages-vol-2-42-75-Witness-Lee-read-online/'),
+    'elders4c10': ('《長老訓練》第四冊第十章（英文版）', 'Elders’ Training, Book 4, ch. 10', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-elders-training-book-04-other-crucial-matters-concerning-the-practice-of-the-lords-recovery-Witness-Lee-read-online/10/'),
+    'mb79': ('《神的橋梁與通道》序言（英文版，中文書名暫譯）', 'The Bridge and Channel of God, preface', 'https://www.ministrybooks.org/books.cfm?xid=ZE57DD2RDHBTF'),
+    'mb80': ('《建造神家的事奉》序言（英文版，中文書名暫譯）', 'The Service for Building Up the House of God, preface', 'https://www.ministrybooks.org/books.cfm?xid=GFRHGP1KKJMZ8'),
+    'mb81': ('《召會是基督的身體》序言（英文版，中文書名暫譯）', 'The Church as the Body of Christ, preface', 'https://www.ministrybooks.org/books.cfm?xid=RG6NOX6ECAU7Q'),
+    'mb82': ('《召會的三方面》序言（英文版，中文書名暫譯）', 'Three Aspects of the Church, preface', 'https://www.ministrybooks.org/books.cfm?xid=ESR6QRELLPFKS'),
+    'mb83': ('《召會的見證與立場》序言（英文版，中文書名暫譯）', 'The Testimony and the Ground of the Church, preface', 'https://www.ministrybooks.org/books.cfm?xid=MZAJ4N8RI4KZ9'),
+    'mb84': ('《國度對於信徒》序言（英文版，中文書名暫譯）', 'What the Kingdom Is to the Believers, preface', 'https://www.ministrybooks.org/books.cfm?xid=09R6IILRDFW7R'),
+    'mb85': ('《我們的異象—基督與召會》序言（英文版，中文書名暫譯）', 'Our Vision—Christ and the Church, preface', 'https://www.ministrybooks.org/books.cfm?xid=35IAIG9KR16S8'),
+    'mb86': ('《約翰福音中的生命與建造》序言（英文版，中文書名暫譯）', 'Life and Building in the Gospel of John, preface', 'https://www.ministrybooks.org/books.cfm?xid=51NJCIR4S4HOF'),
+    'mb87': ('《認識聖經》序言（英文版，中文書名暫譯）', 'On Knowing the Bible, preface', 'https://www.ministrybooks.org/books.cfm?xid=WR2T8T1HJRJ8R'),
+    'mb88': ('《事奉主者的彀用、追求與學習》序言（英文版，中文書名暫譯）', 'The Sufficiency, Pursuit, and Learning of the Lord’s Serving Ones, preface', 'https://www.ministrybooks.org/books.cfm?xid=EQVKTEWQDJMFB'),
+    'mb89': ('《聖經中關於生命的重要啟示》序言（英文版）', 'The Crucial Revelation of Life in the Scriptures, preface', 'https://www.ministrybooks.org/books.cfm?xid=HIQGJFCWYBS7I'),
+    'mb90': ('《七靈為著眾地方召會》序言（英文版，中文書名暫譯）', 'The Seven Spirits for the Local Churches, preface', 'https://www.ministrybooks.org/books.cfm?xid=V3EEZFRSWSFP4'),
+    'mb91': ('《詩篇中所啟示並豫表的基督與召會》序言（英文版，中文書名暫譯）', 'Christ and the Church Revealed and Typified in the Psalms, preface', 'https://www.ministrybooks.org/books.cfm?xid=6FO2I2G49K3AU'),
+    'mb92': ('《人生的意義與正確的奉獻》序言（英文版，中文書名暫譯）', 'The Meaning of Human Life and a Proper Consecration, preface', 'https://www.ministrybooks.org/books.cfm?xid=QI8P2W4C9GQUX'),
+    'mb93': ('《不住的禱告與活在靈中》序言（英文版，中文書名暫譯）', 'Praying Unceasingly and Living in the Spirit, preface', 'https://www.ministrybooks.org/books.cfm?xid=V77T1ASI8W8I9'),
     'cw1984': ('《李常受文集一九八四年第一冊》〈在真理上得建立並在生命裏長大，以擴展主的見證〉第四章', None, 'https://ministrydigest.twgbr.org/8026-0803/webpg/2-2-6.html'),
 }
 
@@ -626,6 +646,29 @@ CH_EVENTS += [
     (1995, True, '李常受在安那翰釋放《雅歌結晶讀經》的信息（十二月二十一至二十七日，冬季訓練）', 'Witness Lee gives the messages of “Crystallization-study of Song of Songs” in Anaheim (December 21–27, winter training)', ['anaheim'], ['mb76'], 'book', []),
     (1996, True, '李常受在安那翰釋放《基督人性結晶讀經》的信息（十二月二十四至二十六日，冬季訓練）', 'Witness Lee gives the messages of “Crystallization-study of the Humanity of Christ” in Anaheim (December 24–26, winter training)', ['anaheim'], ['mb77'], 'book', []),
     (1996, True, '李常受在安那翰釋放《羅馬書中神完整救恩結晶讀經》的信息（十二月二十八至三十日，冬季訓練）', 'Witness Lee gives the messages of “Crystallization-study of the Complete Salvation of God in Romans” in Anaheim (December 28–30, winter training)', ['anaheim'], ['mb78'], 'book', []),
+]
+
+# 第三批書報序言（mb79 起）
+CH_EVENTS += [
+    (1959, True, '臺北召會租用體育場舉行福音聚會（九月二十至二十五日），四千三百多人填寫名片接受主', 'The church in Taipei holds a gospel conference in a rented stadium (September 20–25); over 4,300 fill out cards to receive the Lord', ['taipei'], ['gosp59'], 'church', []),
+    (1961, True, '李常受在臺北特會中講操練靈與神的建造（六月）', 'Witness Lee speaks in a Taipei conference on the exercise of the spirit and God’s building (June)', ['taipei'], ['exsp61'], 'book', []),
+    (1979, True, '李常受在加州、德州各地和臺北、奎松市、香港、新加坡、東京舉行特會（一月九日至十一月四日）', 'Witness Lee holds conferences in California, Texas, Taipei, Quezon City, Hong Kong, Singapore and Tokyo (January 9–November 4)', ['sanfrancisco', 'houston', 'taipei', 'manila', 'hongkong', 'singapore', 'tokyo'], ['lifemsg2'], 'church', []),
+    (1980, True, '安那翰開始有中文聚會', 'A Chinese-speaking meeting begins in Anaheim', ['anaheim'], ['elders4c10'], 'church', []),
+    (1953, True, '李常受在臺北、馬尼拉釋放《神的橋梁與通道》的信息（共八篇）', 'Witness Lee gives the messages of “The Bridge and Channel of God” in Taipei, Manila (eight messages)', ['taipei', 'manila'], ['mb79'], 'book', []),
+    (1954, True, '李常受在馬尼拉、臺北釋放《建造神家的事奉》的信息（一九五四至一九五六年）', 'Witness Lee gives the messages of “The Service for Building Up the House of God” in Manila, Taipei (1954–1956)', ['manila', 'taipei'], ['mb80'], 'book', []),
+    (1956, True, '李常受在臺北釋放《召會是基督的身體》的信息（二月）', 'Witness Lee gives the messages of “The Church as the Body of Christ” in Taipei (February)', ['taipei'], ['mb81'], 'book', []),
+    (1956, True, '李常受在臺北釋放《召會的三方面》的信息（四月，事奉訓練）', 'Witness Lee gives the messages of “Three Aspects of the Church” in Taipei (April, training on service)', ['taipei'], ['mb82'], 'book', []),
+    (1957, True, '李常受在臺北釋放《召會的見證與立場》的信息（特會）', 'Witness Lee gives the messages of “The Testimony and the Ground of the Church” in Taipei (conference)', ['taipei'], ['mb83'], 'book', []),
+    (1957, True, '李常受在臺北釋放《國度對於信徒》的信息', 'Witness Lee gives the messages of “What the Kingdom Is to the Believers” in Taipei (in 1957)', ['taipei'], ['mb84'], 'book', []),
+    (1959, True, '李常受在馬尼拉、臺北釋放《我們的異象—基督與召會》的信息（共四篇）', 'Witness Lee gives the messages of “Our Vision—Christ and the Church” in Manila, Taipei (four messages)', ['manila', 'taipei'], ['mb85'], 'book', []),
+    (1959, True, '李常受在臺北釋放《約翰福音中的生命與建造》的信息（十月至次年一月）', 'Witness Lee gives the messages of “Life and Building in the Gospel of John” in Taipei (October to the following January)', ['taipei'], ['mb86'], 'book', []),
+    (1959, True, '李常受在臺北釋放《認識聖經》的信息（十月五日至次年一月二十二日，事奉訓練）', 'Witness Lee gives the messages of “On Knowing the Bible” in Taipei (October 5 to January 22, service training)', ['taipei'], ['mb87'], 'book', []),
+    (1960, True, '李常受在臺北釋放《事奉主者的彀用、追求與學習》的信息（四至八月）', 'Witness Lee gives the messages of “The Sufficiency, Pursuit, and Learning of the Lord’s Serving Ones” in Taipei (April–August)', ['taipei'], ['mb88'], 'book', []),
+    (1969, True, '李常受在洛杉磯釋放《聖經中關於生命的重要啟示》的信息（七月十六日至八月十五日）', 'Witness Lee gives the messages of “The Crucial Revelation of Life in the Scriptures” in Los Angeles (July 16–August 15)', ['losangeles'], ['mb89'], 'book', []),
+    (1969, True, '李常受在洛杉磯釋放《七靈為著眾地方召會》的信息（七月四至十三日，夏季特會）', 'Witness Lee gives the messages of “The Seven Spirits for the Local Churches” in Los Angeles (July 4–13, summer conference)', ['losangeles'], ['mb90'], 'book', []),
+    (1969, True, '李常受在洛杉磯釋放《詩篇中所啟示並豫表的基督與召會》的信息（夏天）', 'Witness Lee gives the messages of “Christ and the Church Revealed and Typified in the Psalms” in Los Angeles (summer)', ['losangeles'], ['mb91'], 'book', []),
+    (1971, True, '李常受在臺北釋放《人生的意義與正確的奉獻》的信息（一月五至九日，青年訓練）', 'Witness Lee gives the messages of “The Meaning of Human Life and a Proper Consecration” in Taipei (January 5–9, young people’s training)', ['taipei'], ['mb92'], 'book', []),
+    (1979, True, '李常受在臺北、香港釋放《不住的禱告與活在靈中》的信息（十月十五至三十日）', 'Witness Lee gives the messages of “Praying Unceasingly and Living in the Spirit” in Taipei, Hong Kong (October 15–30)', ['taipei', 'hongkong'], ['mb93'], 'book', []),
 ]
 
 # 人物：(id, 中文, English, 性別, 生年, 卒年, 簡介, note, [出處], [標題裏的其他稱呼])

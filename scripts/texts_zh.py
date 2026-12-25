@@ -61,6 +61,7 @@ EVENT_ZH = {
 
 # Chronology per the Recovery Version book introductions, where they differ from the source data.  eventID -> historical year
 EVENT_YEAR = {
+    333: 44, 334: 44, 335: 44, 336: 44,      # 徒十二：希律亞基帕一世作猶太王（41–44），死於主後四十四年
  133: -1426, 153: -1140, 154: -1120,                         # Joshua 1452-1426; Judges ends 1120 (death of Samson)
  202: -800, 200: -862, 220: -750, 229: -713, 239: -626, 235: -630, 244: -587, 247: -430, 240: -605,   # prophets
  479: -539, 480: -539, 481: -539, 507: -539, 482: -538,       # Ezra begins 539 (first year of Cyrus)

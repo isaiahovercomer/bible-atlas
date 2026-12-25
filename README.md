@@ -23,6 +23,7 @@ An interactive timeline atlas of the lands and history of the Bible (Chinese / E
 | 地名座標、地區範圍 | [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) | CC BY 4.0 |
 | 人物、事件、經節年代 | [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) | CC BY-SA 4.0 |
 | 平行與引用經文 | [UBS Parallel Passages](https://github.com/ubsicap/ubs-open-license) | CC BY-SA 4.0 |
+| 羅馬行省（`site/data/polities.json` 的 `k`='prov'） | [DARE](https://dh.gu.se/dare/)／[klokantech/roman-empire](https://github.com/klokantech/roman-empire)（放在 `sources/dare/provinces.geojson`），經調整 | CC BY |
 | 羅馬大道（`site/data/roads.json`） | [AWMC geodata](https://github.com/AWMC/geodata) | ODbL 1.0 |
 | 召會歷史（主後 100 年以後）的事件與分期 | 倪柝聲、李常受職事書報（出處與網址列在 `scripts/church_history.py` 的 `CH_SRC`；事件標題為本專案自行撰寫的短句） | © Living Stream Ministry／臺灣福音書房 |
 | 行程路線 | [UBS Bible Routes](https://github.com/ubsicap/ubs-open-license) © United Bible Societies 2023（Dr. Leen Ritmeyer） | CC BY-SA 4.0 |

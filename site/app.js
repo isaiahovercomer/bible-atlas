@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,7 +26,7 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 // ---------- i18n ----------
 const T = {
   zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
-    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
+    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
@@ -35,7 +35,7 @@ const T = {
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
-    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
+    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
@@ -61,7 +61,7 @@ function refLabel(osis) { const [b, c, v] = osis.split('.'); const bk = BK.get(b
 const refLink = osis => { const [b, c] = osis.split('.'); return `<a class="ref" href="${IL}#${b}.${c}" target="_blank" rel="noopener" title="${esc(t('open'))}">${esc(refLabel(osis))}</a>`; };
 
 // ---------- state ----------
-const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, tribe: true, region: true, place: true, route: true, river: true, road: false, modern: false, allpl: false }, tab: 'events', ev: null, route: null, person: null, playing: null };
+const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, prov: true, tribe: true, region: true, place: true, route: true, river: true, road: false, modern: false, allpl: false }, tab: 'events', ev: null, route: null, person: null, playing: null };
 if (S.year === 0 || S.year < Y_MIN || S.year > Y_MAX) S.year = -1921;
 const eraIdx = y => { for (let i = 0; i < ERAS.length; i++) if (y < ERAS[i].y1) return i; return ERAS.length - 1; };
 const evEra = v => v.er != null ? v.er : eraIdx(v.y);
@@ -115,9 +115,9 @@ const gRealm = L.layerGroup().addTo(map), gRegion = L.layerGroup().addTo(map), g
 const polLayer = new Map();
 function polityLayer(p) {
   if (!polLayer.has(p)) {
-    const tribe = p.k === 'tribe';
-    const ly = L.geoJSON(p.g, { renderer: svgRealm, style: { fillColor: p.col, fillOpacity: tribe ? .30 : .22, color: p.col, weight: tribe ? 1 : 1.4, opacity: .85, dashArray: tribe || p.src === 'sketch' ? '5 4' : null } });
-    ly.on('click', e => { L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(`<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : p.zh)}</div><div class="meta">${fmtY(p.y0)} ${t('until')} ${fmtY(p.y1)}${p.src === 'sketch' ? '<br>' + esc(t('sketch')) : p.src === 'towns' ? '<br>' + esc(t('towns')) : ''}${p.rf ? '<br>' + p.rf.map(refLink).join(t('sep')) : ''}</div>`).openOn(map); });
+    const tribe = p.k === 'tribe', prov = p.k === 'prov';
+    const ly = L.geoJSON(p.g, { renderer: svgRealm, style: { fillColor: p.col, fillOpacity: prov ? .16 : tribe ? .30 : .22, color: p.col, weight: tribe || prov ? 1 : 1.4, opacity: .85, dashArray: tribe || p.src === 'sketch' ? '5 4' : null } });
+    ly.on('click', e => { L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(`<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : p.zh)}</div><div class="meta">${fmtY(p.y0)} ${t('until')} ${fmtY(p.y1)}${p.src === 'sketch' ? '<br>' + esc(t('sketch')) : p.src === 'towns' ? '<br>' + esc(t('towns')) : prov ? '<br>' + esc(t('provnote')) : ''}${p.rf ? '<br>' + p.rf.map(refLink).join(t('sep')) : ''}</div>`).openOn(map); });
     polLayer.set(p, ly);
   }
   return polLayer.get(p);
@@ -161,9 +161,10 @@ function eraMask() {
 function drawRealms() {
   const y = S.year;
   gRealm.clearLayers(); gRegion.clearLayers();
-  activePol = pol.polities.filter(p => y >= p.y0 && y < p.y1 && (p.k === 'tribe' ? S.layers.tribe : S.layers.realm));
+  activePol = pol.polities.filter(p => y >= p.y0 && y < p.y1 && S.layers[p.k]);
   // the tribes are drawn above the realm they belong to
-  activePol.sort((a, b) => (a.k === 'tribe') - (b.k === 'tribe'));
+  const up = p => p.k === 'tribe' ? 2 : p.k === 'prov' ? 1 : 0;
+  activePol.sort((a, b) => up(a) - up(b));
   for (const p of activePol) gRealm.addLayer(polityLayer(p));
   activeReg = S.layers.region ? pol.regions.filter(r => y >= r.y0 - 40 && y <= r.y1 + 40).sort((a, b) => b.n - a.n) : [];
 }
@@ -200,7 +201,8 @@ function refreshLabels() {
     return true;
   };
   const tw = s => lang === 'zh' ? s.length * 14 + 4 : s.length * 7.4 + 6;
-  for (const p of activePol) if (p.k !== 'tribe' && b.contains([p.c[1], p.c[0]])) put(p.c[1], p.c[0], nm(p), 'realm', tw(nm(p)) * 1.3, 20, true, `color:${p.col};filter:brightness(.62)`);
+  for (const p of activePol) if (p.k === 'realm' && b.contains([p.c[1], p.c[0]])) put(p.c[1], p.c[0], nm(p), 'realm', tw(nm(p)) * 1.3, 20, true, `color:${p.col};filter:brightness(.62)`);
+  if (z >= 4.5) for (const p of activePol) if (p.k === 'prov' && b.contains([p.c[1], p.c[0]])) put(p.c[1], p.c[0], nm(p), 'prov', tw(nm(p)), 16, true, `color:${p.col};filter:brightness(.55)`);
   if (z >= 6.5) for (const p of activePol) if (p.k === 'tribe' && b.contains([p.c[1], p.c[0]])) put(p.c[1], p.c[0], nm(p), 'tribe', tw(nm(p)), 16, true);
   // places
   gPts.clearLayers(); shownPlaces = [];
@@ -430,7 +432,7 @@ addEventListener('resize', () => { buildTimeline(); });
 
 // ---------- layers ----------
 function buildLayers() {
-  $('#layers').innerHTML = ['realm', 'tribe', 'region', 'place', 'route', 'river', 'road', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
+  $('#layers').innerHTML = ['realm', 'prov', 'tribe', 'region', 'place', 'route', 'river', 'road', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
 }
 $('#layers').addEventListener('change', e => {
   const k = e.target.dataset.k; S.layers[k] = e.target.checked;
@@ -510,6 +512,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.10.0</b>　${zh ? '新增「羅馬行省」圖層：亞西亞、加拉太、馬其頓、亞該亞、敘利亞與基利家等，看保羅的行程經過哪些省；召會歷史再增書報信息釋放的時間和地點。'
+    : 'New Roman provinces layer: Asia, Galatia, Macedonia, Achaia, Syria and Cilicia and others, to follow Paul’s journeys from province to province; and more dates and places of ministry messages in church history.'}</p>
   <p><b>v0.9.0</b>　${zh ? '人物頁新增「系譜圖」：上面是從亞當起的先祖，下面可以一代一代展開後裔；兩千多個地名和人名逐一對過恢復本經文；召會歷史增到二百五十多則，加上漢城、東京、亞特蘭大、多倫多、聖保羅等地。'
     : 'People now have a family tree: ancestors from Adam above, descendants opening generation by generation below. Chinese names of places and people were checked against the Recovery Version text, and church history grew to over two hundred and fifty events, adding Seoul, Tokyo, Atlanta, Toronto and São Paulo.'}</p>
   <p><b>v0.8.0</b>　${zh ? '十二支派的地界改用約書亞記的城邑清單推算；新增新約時期的分封：亞基老、希律安提帕、腓力、低加波利、希律亞基帕與羅馬巡撫的猶太；召會歷史增到二百多則，包括許多書報信息釋放的時間和地點。'
@@ -544,6 +548,7 @@ function buildAbout() {
   <tr><td>${zh ? '列國疆域' : 'Kingdoms & empires'}</td><td>Cliopatria (Seshat Global History Databank)</td><td>CC BY 4.0</td></tr>
   <tr><td>${zh ? '召會歷史' : 'Church history'}</td><td>${zh ? '倪柝聲、李常受職事書報（各則事件所附出處）' : 'Ministry books of Watchman Nee and Witness Lee (linked from each event)'} © Living Stream Ministry／${zh ? '臺灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr>
   <tr><td>${zh ? '平行與引用經文' : 'Parallel passages'}</td><td>UBS Parallel Passages © United Bible Societies</td><td>CC BY-SA 4.0</td></tr>
+  <tr><td>${zh ? '羅馬行省' : 'Roman provinces'}</td><td>Digital Atlas of the Roman Empire (DARE), Johan Åhlfeldt; <a href="https://github.com/klokantech/roman-empire" target="_blank" rel="noopener">klokantech/roman-empire</a></td><td>CC BY</td></tr>
   <tr><td>${zh ? '羅馬大道' : 'Roman roads'}</td><td>Ancient World Mapping Center (AWMC geodata)</td><td>ODbL 1.0</td></tr>
   <tr><td>${zh ? '海岸線、河流、現代國界' : 'Coastline, rivers, modern borders'}</td><td>Natural Earth</td><td>${zh ? '公有領域' : 'Public domain'}</td></tr>
   <tr><td>${zh ? '譯名、各卷年代' : 'Names, book dates'}</td><td>${zh ? '聖經恢復本' : 'Holy Bible Recovery Version'} © Living Stream Ministry／${zh ? '台灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr></table>

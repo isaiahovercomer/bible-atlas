@@ -602,6 +602,12 @@ for pid, zh, en, y0, y1, col, shapes, rf in (
     g = unary_union([Polygon(x).buffer(0.004) for x in shapes]).intersection(lg)
     polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': y0, 'y1': y1, 'col': col, 'k': 'tribe', 'g': rnd(g, 3), 'src': 'sketch', 'rf': rf})
 
+# ---- Roman provinces (DARE, CC BY)
+from provinces import PROV
+for pid, zh, en, y0, y1, col, g, rf in PROV:
+    g = polys_only(make_valid(g.simplify(0.018)))
+    polities.append({'id': 'p_' + pid, 'zh': zh, 'en': en, 'y0': y0, 'y1': y1, 'col': col, 'k': 'prov', 'g': rnd(g, 2), 'src': 'dare', **({'rf': rf} if rf else {})})
+
 # ---- named regions (OpenBible boundary files)
 geo = jl(os.path.join(SRC, 'openbible-geocoding', 'data', 'geometry.jsonl'))
 GDIR = os.path.join(SRC, 'openbible-geocoding', 'geometry')
@@ -645,7 +651,7 @@ for pol in polities:
     pol['c'] = [round(rp.x, 2), round(rp.y, 2)]
     pol['a'] = round(gg.area, 1)
 # large realms first, so that smaller ones are drawn (and can be tapped) on top of them
-polities.sort(key=lambda q: (q['k'] == 'tribe', -q['a']))
+polities.sort(key=lambda q: (q['k'] == 'tribe', q['k'] == 'prov', -q['a']))
 print('polities:', len(polities), '| regions:', len(regions), [r['zh'] for r in sorted(regions, key=lambda r: -r['n'])[:40]])
 
 # ================= base map =================
