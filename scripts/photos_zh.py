@@ -1,0 +1,45 @@
+"""遺址照片的中文說明（規則翻不了的逐張寫）與不收的照片。鍵＝OpenBible 的照片編號。"""
+# 垃圾場、檢查哨、停機坪、貨運列車、現代街道大樓等，看不出地點面貌的不收
+SKIP = set('i77d9b2 if5ff73 ic22d23 ic667a5 ifdbe1f i94d0ad ib20c41 i8ce6d4 i000acb i3bc949 ibc0814 i7b4dc9 ie4eb1f i2c422e if4ef6d i2ede5e'.split())
+ZH = {
+ 'ie90b33': '加低斯巴尼亞與亞拉得之間路旁的山丘', 'i7d05cc': '尼普爾（Shatt en Nil 運河旁）遺址', 'i5eb175': 'Araq ed Deir（右方遠處）', 'i4e8f7a': 'Khirbet el Musheirifeh 一帶（向南望）', 'id00d13': '彼西底 Termessos 的山與古劇場',
+ 'iec7405': 'Qantir 遺址（尼羅河舊支流旁）', 'if1f70b': 'Ras ez Zemara 一帶（向北望）', 'i8e8101': '尋曠野小坑（HaMakhtesh HaKatan）的懸崖', 'i0f53bf': 'Wadi Hasasah 谷口的懸崖',
+  'ibaaf34': '亞巴琳群山（向東望）', 'i461410': '亞革悉（Tel Achziv）的建築', 'ia0e340': 'Tell ed Damiyeh 一帶', 'i0041dc': 'Khirbet Adasa 山崗',
+ 'i10cc45': '巴比倫的伊施他爾城門', 'i0213bf': '鹽海利桑半島以南的山丘', 'icf9f2c': '從 Porto Selvaggio 望愛奧尼亞海', 'i0c560d': 'Umm el Umdan 一帶（向北望）',
+ 'i4afa29': 'Tel el Butmeh 一帶（向東北望）', 'i3287fd': '亞瑪力地', 'id9942b': '阿勒坡與迦基米施之間的湖', 'i9c1561': '基遍以東的採石場', 'ic3e743': '他納遺址（Tell Ta’anakh）出土文物',
+ 'ia9724e': '亞拉伯半島的沙漠', 'ib7e04c': '大馬色的城堡', 'i028fec': '尼尼微的浮雕', 'i97b10f': 'Beer Yeroham 一帶', 'ida2719': 'Ras et Tawil 鳥瞰（右側山頂）',
+ 'ic724a4': '答比匿遺址（Tell Defenneh）出土文物', 'i869ba7': 'Khirbet el Burj 一帶（向南望）', 'i2c623f': 'Birein 的樹木', 'i7351b1': 'Khirbet Ibtin（中央山腳）', 'ib3031d': '約但河外伯大尼的受浸處（Al Maghtas）',
+ 'i503da7': 'Tell Beit Mirsim 出土文物', 'i763cf4': '埃及小河（Wadi al Arish）河口', 'i835672': 'Wadi Kofrein 谷口的橋', 'ic1e477': '底但與基達之間的山丘', 'i686f0d': '迦步勒地（向西南望）',
+ 'ib4e48b': '從他泊山望迦南地', 'ie0f666': '革哩底的海岸', 'i3fb335': '迦基米施（Jerabis）的浮雕', 'i24a189': '高大島（Gavdos）的海灘', 'i3e163c': '大衛城', 'ia2ab22': 'Tell Ibrahim 所拜之神的圖畫',
+ 'i4de031': 'Tel Dover（圍籬後的山丘）', 'i8f4e2e': '低加波利的城佩拉', 'i2ae3bf': '特庇遺址（Kerti Hüyük）出土文物', 'i8ae2ac': 'Tell Eton 出土文物', 'i2e18e0': 'Wadi Gharandal 沿岸的樹木（舊照）',
+ 'i07ba3f': 'Khirbet Umm Jina 一帶（向西望）', 'i64ad25': '隱基底的瀑布', 'i71c678': '以弗所的塞爾蘇斯圖書館', 'i2a149b': '亞及倫（Ajloun）森林的樹木', 'i8040bb': '基拉耳與別是巴之間', 'i161a10': 'Tell er Retaba 出土浮雕',
+ 'i2eb918': '古實 El-Kurru 的金字塔', 'i54021d': '佳澳（Kaloi Limenes）的海灘', 'i351871': '亞比烏市（Forum Appii）的河', 'i799e22': '鹽海與佩特拉之間的山丘', 'i0039f1': 'Tell Melat 山頂', 'ie7354b': '希伯崙以南的山丘',
+ 'i372d0d': '從基訓泉流出的水', 'i2149ac': '從 Jimzu 遠望', 'if395e4': '聖墓堂外觀', 'iec916a': '拉吉與迦特之間的山丘', 'ie658d3': 'Umm el Awamid 出土文物', 'i020607': 'Ihnasiyyah al Madinah 出土文物',
+ 'i3d21a2': 'Wadi Lussan 的起點（Makhtesh Ramon）', 'i8a7f2b': '哈蘭的蜂巢屋', 'i7cc9a4': '浩蘭的自然景觀', 'i046185': 'Ain el Khadra 的岩壁', 'icb5df2': 'Dumat al Jandal 的遺址', 'i1fcd93': 'Tell Rachidiyeh 出土文物',
+ 'i2b698c': '以哥念（Konya）的建築', 'i9ed725': 'Tel Yin’am 一帶', 'iea75aa': '從 Ain Qoseimeh 遠望', 'ie43465': 'Al Shaykh Saad 的舊圖', 'idd2d70': 'Der 的相關文物', 'iaa497c': '基珥（Kerak）的城堡',
+ 'i8b8dbc': '路司得遺址（Tel Lystra）的碑文', 'ifa73b0': '以實陶與瑣拉之間的路', 'ib3cda3': '基利心山鳥瞰（向南望）', 'i84f3b3': 'Wadi en Numeirah 峽谷',
+ 'i1779a4': 'Tell el Farama 所拜之神的雕像', 'i0c2e4e': 'Til Barsip 的壁畫', 'i71a59f': '普嫩（Khirbet Faynan）的銅礦', 'i273835': 'Latrun 修道院一帶', 'i69f9f7': '蘭塞（Qantir）出土文物', 'ic16049': '蘇彝士灣的日落',
+ 'i02c41a': 'Tell Bir el Gharbi（向南望）', 'icf010e': '羅底的海岸', 'ibf23dd': 'Wadi Malaqi 沿岸的洞穴', 'i80e5bd': '基比亞與拉瑪之間的山丘', 'i3a3461': '以法蓮山地的山丘', 'ie61056': '也門 Zafar 出土文物',
+ 'i2a99d2': '大馬色與哈馬之間的懸崖', 'i26e893': 'Tall al Ajjul 出土文物', 'i4d2982': 'Tell as Sawafir 一帶', 'ica9803': 'Hermel 的紀念塔', 'i944e5b': '西班牙的羅馬大道', 'i51a8b4': '錫德拉灣的日落',
+ 'if20d97': '西班牙 Huelva 的自然景觀', 'icb81f8': '提哥亞（Khirbet Teku’a，中央遠處）', 'i36fb05': '基低斯與夏瑣之間的山丘', 'i276d81': '約沙法谷的樹木', 'i4df493': '以拉谷（向東望）', 'i00a0ef': 'Wadi Abu ed Diba 的斷橋', 'i29a4d2': '利乏音谷的公園',
+  'i85413c': 'Wadi Safiyeh 鳥瞰（向東望）', 'idceda3': '耶利哥的泉源（Ein as Sultan）', 'id42761': '瑪雲曠野的泉', 'i239266': 'Tell es Sa’idiyeh 出土文物',
+}
+NOUN = {'ruins': '遺址', 'recent ruins': '近代遺跡', 'cityscape': '市景', 'building': '建築', 'closeup': '近景', 'aerial cityscape': '市景鳥瞰', 'streetscape': '街景', 'church': '教堂', 'gate': '城門',
+        'historical cityscape': '舊日市景', 'pool': '水池', 'cave': '洞穴', 'pyramids': '金字塔', 'well': '井', 'cliffs': '懸崖', 'theater': '劇場', 'park': '公園', 'mouth': '河口', 'hills': '山丘', 'hill': '山丘',
+        'buildings': '建築', 'tomb': '墳墓', 'bay': '海灣', 'mountains': '群山', 'a hill': '山丘', 'the mouth': '河口', 'the ruins': '遺址', 'the theater': '劇場', 'the ancient theater': '古劇場',
+        'a valley': '山谷', 'a plain': '平原', 'a coastal plain': '沿海平原', 'a natural area': '自然景觀', 'natural area': '自然景觀', 'a river': '河流', 'a mountain': '山', 'a cliff': '懸崖', 'a wadi': '河谷', 'a desert': '沙漠',
+        'a coastline': '海岸', 'the coast': '海岸', 'a bay': '海灣', 'a beach': '海灘', 'a beach and hills': '海灘與山丘', 'stones': '石地', 'beach': '海灘', 'artifact': '出土文物', 'the acropolis': '衛城', 'the citadel': '衛城', 'part': '一帶'}
+# 說明裏的名稱（去掉 the 之後，小寫）→ 中文
+NAMES = {'jordan river': '約但河', 'jordan river somewhat by the dead sea': '約但河（近鹽海處）', 'nile river': '尼羅河', 'euphrates river': '伯拉河', 'euphrates river in mesopotamia': '米所波大米的伯拉河', 'tigris river': '底格里斯河',
+         'dead sea': '鹽海（死海）', 'mediterranean sea': '大海（地中海）', 'gulf of aqaba': '亞喀巴灣', 'great bitter lake': '大苦湖', 'kishon river': '基順河', 'arabah': '亞拉巴', 'kidron valley at jerusalem': '耶路撒冷的汲淪谷',
+         'hinnom valley': '欣嫩谷', 'intersection of the kidron valley and the valley of hinnom': '汲淪谷與欣嫩谷的交會處', 'jezreel valley': '耶斯列平原', 'ayalon valley': '亞雅崙谷', 'jerusalem': '耶路撒冷', 'mount moriah': '摩利亞山',
+         'mount ararat in urartu': '亞拉臘山', 'sagalassos in asia': '亞西亞的撒迦拉索斯', 'beqaa valley': '貝卡谷地', 'beqaa valley in zobah': '瑣巴的貝卡谷地', 'beqaa valley between baalbek and kadesh': '貝卡谷地（巴勒貝克與加低斯之間）',
+         'dome of the rock on mount moriah': '摩利亞山上的圓頂清真寺', 'pool of bethesda': '畢士大池', 'pool of siloam': '西羅亞池', 'well of harod': '哈律泉', 'cave of the patriarchs': '麥比拉洞（列祖墓）', 'saint paul’s bay at malta': '米利大的聖保羅灣',
+         'skala on patmos': '拔摩的斯卡拉港', 'kos': '哥士', 'samothraki': '撒摩特喇', 'giza in egypt': '埃及吉薩', 'antioch on the orontes': '敘利亞的安提阿', 'antioch in pisidia': '彼西底的安提阿', 'caesarea maritima': '該撒利亞',
+         'laodicea on the lycus': '老底嘉', 'pergamon': '別迦摩', 'new paphos': '帕弗', 'thessaloniki': '帖撒羅尼迦', 'alexandria troas': '特羅亞', 'seleucia pieria': '西流基', 'izmir': '示每拿', 'akhisar': '推雅推喇', 'alaşehir': '非拉鐵非',
+         'assur': '亞述城', 'byblos': '迦巴勒', 'palmyra': '達莫', 'jerash': '格拉森', 'persepolis in persia': '波斯的波斯波利', 'mount olympus in greece': '希臘的奧林帕斯山', 'luxor in upper egypt': '上埃及的路克索', 'old ma’rib in sheba': '示巴的舊馬里卜',
+         'nuri in cush': '古實的努里', 'transjordan': '約但河東', 'east': '東方', 'negeb': '南地', 'jordan valley': '約但河平原', 'shephelah': '低陸', 'sharon plain': '沙崙平原', 'hebron in the valley of hebron': '希伯崙谷的希伯崙',
+         'ionia': '愛奧尼亞', 'asia minor': '小亞細亞', 'aram-naharaim': '亞蘭拿哈拉音', 'petraea': '亞拉伯', 'arabia petraea': '亞拉伯的彼特拉', 'mount lebanon': '利巴嫩山', 'wilderness of ziph': '西弗曠野', 'orontes river in syria': '敘利亞的奧朗底河',
+         'historical province of india': '印度', 'province beyond the river': '大河那邊', 'sardis in lydia': '呂底亞的撒狄', 'jabbok river and tell edh dhahab el gharbi': '雅博河與 Tell edh Dhahab el Gharbi',
+         'mountain and ancient theater at termessos in pisidia': '彼西底 Termessos 的山與古劇場', 'an area on the coast in the sharon plain': '沙崙平原的海岸', 'khabur river': '哈博河', 'jebel musa': '西乃山（Jebel Musa）', 'mount olives': '橄欖山', 'zarqa river': '雅博河（Zarqa River）',
+         'sea of galilee': '加利利海', 'valley of jericho': '耶利哥平原', 'valley of succoth': '疏割谷', 'valley of gibeon': '基遍谷', 'mount of olives': '橄欖山', 'upper beth-horon': '上伯和崙', 'zin desert': '尋曠野', 'babylon': '巴比倫', 'rome': '羅馬'}
