@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.4.1 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.5.0 */
 (async function () {
 'use strict';
-const VERSION = '0.4.1';
+const VERSION = '0.5.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -457,6 +457,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.5.0</b>　${zh ? '召會歷史與主今日的恢復擴充到九十則事件：加上聖經的繙譯與流傳（七十士譯本、武加大譯本、欽定本、西乃抄本、馬禮遜、和合本）、歷次得勝聚會、煙臺的復興與移民、鼓嶺訓練，以及召會生活開展到南洋、日本、美洲、歐洲、非洲、紐澳、俄國的年代與地點。'
+    : 'Church history and the Lord’s recovery now cover ninety events: the translation and transmission of the Bible (the Septuagint, the Vulgate, the King James Version, Codex Sinaiticus, Morrison, the Chinese Union Version), the overcomer conferences, the revival and migrations from Chefoo, the Kuling training, and the years and places in which the church life spread to Southeast Asia, Japan, the Americas, Europe, Africa, Australasia and Russia.'}</p>
   <p><b>v0.4.0</b>　${zh ? '時間軸接上「召會歷史」和「主今日的恢復」兩個時期：啟示錄二、三章七個召會所豫表的七個時期，從康士坦丁、改教、摩爾維亞弟兄們、英國的弟兄們，到主的恢復在中國、臺灣、美國的進展；每則事件都附職事書報的出處，可以點開讀原文。地圖也延伸到全世界。另外，人物頁多了「家族」：父、母、配偶、子女，點名字就能一路看下去。'
     : 'The timeline now continues through “Church History” and “The Lord’s Recovery Today”: the seven periods signified by the seven churches in Revelation 2–3, from Constantine, the Reformation, the Moravian brothers and the Brethren in England to the Lord’s recovery in China, Taiwan and the United States. Every event links to its source in the ministry books, and the map now covers the whole world. A person’s page also shows the family: father, mother, spouse and children.'}</p>
   <p><b>v0.3.0</b>　${zh ? '列國疆域換成更細的資料，隨年代變化：示拿地、亞甲、埃及各時期、赫人、米坦尼、亞述帝國、巴比倫帝國、瑪代、波斯、希臘、多利買與西流基王朝、羅馬等；地圖上小國會疊在大帝國之上，可以直接點。另外補上一批先前沒有中文的人名、地名。'
@@ -518,7 +520,8 @@ map.invalidateSize();
 applyLang();
 const i0 = evIndexAt(S.year);
 if (i0 >= 0 && EVENTS[i0].y === S.year) {
-  const first = EVENTS.find(v => v.y === S.year && (v.k === 'event' || v.k === 'church')) || EVENTS[i0];
+  const main = v => v.y === S.year && (v.k === 'event' || v.k === 'church');
+  const first = EVENTS.find(v => main(v) && v.p.length) || EVENTS.find(main) || EVENTS[i0];
   setYear(S.year, { event: first });
   // a link to a year whose event lies outside the opening view (church history): start the map there
   const p0 = qs.get('y') && first.p.length ? PL.get(first.p[0]) : null;
