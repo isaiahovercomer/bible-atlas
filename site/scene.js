@@ -80,7 +80,7 @@ function ground(x, z) {
   scene.add(new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x3f8fa8, roughness: .12, metalness: .1, transparent: true, opacity: .86 })));
 }
 // grass blades that sway
-const uTime = { value: 0 };
+const uTime = { value: 0 }; let grass = null;
 if (Q.grass) {
   const g = new THREE.PlaneGeometry(.05, .3, 1, 3); g.translate(0, .15, 0);
   const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, color: 0xffffff });
@@ -93,7 +93,7 @@ if (Q.grass) {
     o.position.set(x, h, z); o.rotation.set(0, rnd() * 3.14, 0); o.scale.set(.6 + rnd() * .7, .5 + rnd() * .9, 1); o.updateMatrix(); im.setMatrixAt(n, o.matrix);
     im.setColorAt(n++, c.setHSL(.24 + rnd() * .07, .5, .3 + rnd() * .16));
   }
-  im.frustumCulled = false; scene.add(im);
+  im.frustumCulled = false; scene.add(im); grass = im;
 }
 
 // ---------- models ----------
@@ -219,7 +219,7 @@ const lerpAng = (a, b, k) => { let d = (b - a + Math.PI) % (2 * Math.PI) - Math.
 const allHome = () => beasts.every(b => !b.to);
 
 // ---------- frame loop ----------
-const clock = new THREE.Clock(); let T = 0, frames = 0, slow = 0;
+const clock = new THREE.Clock(); let T = 0, frames = 0, since = performance.now(), step = 0;
 const tick = [];
 function frame() {
   const dt = Math.min(clock.getDelta(), .05); T += dt; uTime.value = T;
@@ -242,9 +242,17 @@ function frame() {
   if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, P.yaw + Math.PI, 0); }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
   renderer.render(scene, camera); drawLabels();
-  // drop a quality step if the phone cannot keep up
-  frames++; if (dt > .045) slow++;
-  if (frames === 240) { if (slow > 150 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); renderer.shadowMap.enabled = false; sun.castShadow = false; } frames = slow = 0; }
+  // step the quality down when the phone cannot keep up: first sharpness and shadows, then the grass
+  frames++; const now = performance.now();
+  if (now - since > 3000) {
+    const fps = frames * 1000 / (now - since); frames = 0; since = now;
+    if (fps < 24 && T > 4 && step < 3 && document.visibilityState === 'visible') {
+      step++;
+      if (step === 1) { renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.25)); renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+      else if (step === 2) { renderer.setPixelRatio(1); if (grass) grass.count = Math.floor(grass.count / 2); }
+      else if (grass) grass.count = Math.floor(grass.count / 3);
+    }
+  }
 }
 const walkTo = (x, z, stop = 0) => new Promise(res => { const f = dt => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); P.yaw = lerpAng(P.yaw, Math.atan2(-dx, -dz), 3 * dt); P.pitch += (-.03 - P.pitch) * 2 * dt; if (d <= stop + .1) { tick.splice(tick.indexOf(f), 1); res(); } else { const s = Math.min(d - stop, 4.2 * dt); P.x += dx / d * s; P.z += dz / d * s; } }; tick.push(f); });
 const until = fn => new Promise(res => { const f = () => { if (fn()) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
@@ -352,5 +360,5 @@ async function run(from = 0) {
 }
 renderer.setAnimationLoop(frame);
 $('#load').remove();
-window.SCENE = { P, beasts, tier, cam: camera, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+window.SCENE = { P, beasts, tier, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 run(+qs.get('b') || 0).catch(e => { console.error(e); });
