@@ -68,6 +68,18 @@ class Explore(unittest.TestCase):
         first = g.evaluate("localStorage['ba.daily']"); self.assertTrue(first)
         g.goto(self.u + '?g=daily'); g.wait_for_selector('.res'); self.assertIn('今天已經做過', g.inner_text('.res'))
 
+    def test_where_written(self):
+        """新約各卷寫於何處：分組、地圖標點、單卷資料"""
+        g = self.page()
+        g.evaluate("document.querySelector('#panel').hidden&&document.querySelector('#btn-list').click()")
+        g.click('.tab[data-tab=books]'); g.click('[data-bk="?where"]')
+        g.wait_for_timeout(1500)
+        self.assertGreaterEqual(g.locator('.row.wh').count(), 10)
+        self.assertGreaterEqual(g.evaluate('BA.hotIds().length'), 10)
+        self.assertTrue(g.evaluate("BA.cam.has(41.89,12.49,0)&&BA.cam.has(37.3,26.5,0)"))
+        g.click('#pbody [data-bk=""]'); g.click('#pbody [data-bk="Rom"]')
+        self.assertIn('哥林多', g.inner_text('.bi'))
+
     def test_photos(self):
         """照片資料：每張有作者、授權、出處、中英說明，縮圖檔存在"""
         import json, os

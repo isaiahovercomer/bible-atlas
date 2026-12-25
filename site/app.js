@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -34,7 +34,7 @@ const T = {
     all: '全部', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
-    written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
+    written: '著時', covers: '所記時期', wplace: '著地', wherebk: '新約各卷寫於何處', where_d: '依聖經恢復本各卷介言；點地名可以在地圖上看', perhaps: '，不確定', onmap: '在地圖上看', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
     showroute: '看路線', born: '生', died: '卒', open: '在原文聖經開啟', proof: '譯名由經文自動擷取，待校對', bc: y => `主前 ${y} 年`, ad: y => `主後 ${y} 年`, approx: '約',
     tree: '系譜圖', tree_all: '聖經系譜（從亞當起）', kin: '配偶', husb: '馬利亞的丈夫', treehint: '點 ▸ 展開下一代；點人名看他的生平；點上面先祖的名字，從那一位看起。', family: '家族', father: '父', mother: '母', spouse: '配偶', children: '子女', src: '出處', period: '召會的七個時期（啟示錄二至三章）',
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
@@ -43,7 +43,7 @@ const T = {
     all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
-    written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
+    written: 'Written', covers: 'Period covered', wplace: 'Place', wherebk: 'Where the New Testament books were written', where_d: 'From the book introductions of the Recovery Version; tap a place to see it on the map', perhaps: ', uncertain', onmap: 'Show on the map', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
     showroute: 'Show route', born: 'b.', died: 'd.', open: 'Open in the interlinear Bible', proof: 'Chinese name extracted automatically; to be proof-read', bc: y => `${y} BC`, ad: y => `AD ${y}`, approx: 'c. ',
     tree: 'Family tree', tree_all: 'Bible genealogy (from Adam)', kin: 'spouse', husb: 'Husband of Mary', treehint: 'Tap ▸ for the next generation, a name for that person’s life, or an ancestor above to start from there.', family: 'Family', father: 'Father', mother: 'Mother', spouse: 'Spouse', children: 'Children', src: 'Source', period: 'The seven periods of the church (Revelation 2–3)',
     sep: ', ', colon: ': ', gap: ' ', paren: s => ` (${s})`, nev: n => n === 1 ? '1 event' : `${n} events`, nverses: n => n === 1 ? '1 verse' : `${n} verses`, nrefs: n => `${n} refs`,
@@ -406,9 +406,21 @@ function chapCard(c) {
     <div class="tools">${k.c > 1 ? `<button data-ch="${k.b}.${k.c - 1}">‹ ${k.c - 1}</button>` : ''}${k.c < n ? `<button data-ch="${k.b}.${k.c + 1}">${k.c + 1} ›</button>` : ''}<button data-share="c" data-id="${k.b}.${k.c}">${esc(t('share'))}</button></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) { const [k, c] = b.dataset.ch.split('.'); openChapter(k, +c); if (innerWidth < 760) togglePanel(false); } });
+// where a book was written: the place carried by its “written” event
+const wEv = b => EVENTS.find(v => v.k === 'book' && v.r[0] === `${b.id}.1.1`);
+const wPl = b => { const v = wEv(b); return v && v.p.length ? PL.get(v.p[0]) : null; };
+const WHERE = '?where';
+function whereView() {
+  const by = new Map();
+  for (const b of BOOKS) { const p = wPl(b); if (p) { if (!by.has(p)) by.set(p, []); by.get(p).push(b); } }
+  const some = b => /大概|或許|不確定/.test(b.wn || '');
+  return `<button class="row back" data-bk="">${esc(t('back_books'))}</button><div class="ph">${esc(t('wherebk'))}</div><div class="sh">${esc(t('where_d'))}</div>` + [...by].sort((x, y) => y[1].length - x[1].length).map(([p, l]) => `<button class="row wh" data-pl="${esc(p.id)}"><span class="y">${esc(nm(p))}</span><span>${l.map(b => `${esc(nm(b))}${t('paren')(fmtW(b.w) + (some(b) ? t('perhaps') : ''))}`).join('<br>')}</span></button>`).join('');
+}
+const bookInfo = b => { const p = wPl(b), l = []; if (b.c) l.push(`${esc(t('covers'))}${t('colon')}${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}`); if (b.w != null) l.push(`${esc(t('written'))}${t('colon')}${fmtW(b.w)}`); if (b.wn && (lang === 'zh' || p)) l.push(`${esc(t('wplace'))}${t('colon')}${esc(lang === 'zh' ? b.wn : p.en)}${p ? ` <button class="chipbtn" data-pl="${esc(p.id)}">${esc(t('onmap'))}</button>` : ''}`); return l.length ? `<div class="bi">${l.join('<br>')}</div>` : ''; };
 function bookView() {
+  if (S.book === WHERE) return whereView();
   const b = BK.get(S.book), n = chapIdx ? chapIdx.n[b.id] : 0;
-  return `<button class="row back" data-bk="">${esc(t('back_books'))}</button><div class="ph">${esc(nm(b))}</div><div class="sh">${esc(t('pickch'))}</div><div class="chg">${Array.from({ length: n }, (_, i) => { const d = chapIdx.c[`${b.id}.${i + 1}`], m = d ? d[0].length : 0; return `<button data-ch="${b.id}.${i + 1}" class="${S.chap && S.chap.b === b.id && S.chap.c === i + 1 ? 'on' : ''}${m ? '' : ' none'}">${i + 1}</button>`; }).join('')}</div>`;
+  return `<button class="row back" data-bk="">${esc(t('back_books'))}</button><div class="ph">${esc(nm(b))}</div>${bookInfo(b)}<div class="sh">${esc(t('pickch'))}</div><div class="chg">${Array.from({ length: n }, (_, i) => { const d = chapIdx.c[`${b.id}.${i + 1}`], m = d ? d[0].length : 0; return `<button data-ch="${b.id}.${i + 1}" class="${S.chap && S.chap.b === b.id && S.chap.c === i + 1 ? 'on' : ''}${m ? '' : ' none'}">${i + 1}</button>`; }).join('')}</div>`;
 }
 // 「創12」「創世記 12 章」「Gen 12」「徒13:4」
 function findPassage(q) {
@@ -467,7 +479,7 @@ function renderPanel() {
     const by = new Map();
     for (const [b, c, y0, y1] of core.chapters || []) if (y >= y0 && y <= y1) { if (!by.has(b)) by.set(b, []); by.get(b).push(c); }
     const rng = cs => { const o = []; for (const c of cs) { const l = o[o.length - 1]; if (l && l[1] === c - 1) l[1] = c; else o.push([c, c]); } return o; };
-    h = `<div class="sh">${esc(t('chnow'))}</div><div class="famwrap chn">${[...by].map(([b, cs]) => { const bk = BK.get(b); return `<div>${esc(nm(bk))} ${rng(cs).map(([a, z]) => `<a class="ref" href="${IL}#${b}.${a}" target="_blank" rel="noopener">${a === z ? a : a + '–' + z}</a>`).join(t('sep'))}</div>`; }).join('') || '—'}</div>` + `<div class="sh">${esc(t('pickbook'))}</div>` + BOOKS.map(b => `<button data-bk="${b.id}" class="row${cur(b) ? ' on' : ''}"><span class="y">${esc(lang === 'zh' ? b.zh : b.en)}</span><span>${b.c ? `${esc(t('covers'))}${t('colon')}${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}<br>` : ''}${b.w != null ? `${esc(t('written'))}${t('colon')}${fmtW(b.w)}` : ''}${b.wn && lang === 'zh' ? `　${esc(t('wplace'))}：${esc(b.wn)}` : ''}${b.n && lang === 'zh' ? `<span class="sub">${esc(b.n)}</span>` : ''}</span></button>`).join('');
+    h = `<div class="sh">${esc(t('chnow'))}</div><div class="famwrap chn">${[...by].map(([b, cs]) => { const bk = BK.get(b); return `<div>${esc(nm(bk))} ${rng(cs).map(([a, z]) => `<a class="ref" href="${IL}#${b}.${a}" target="_blank" rel="noopener">${a === z ? a : a + '–' + z}</a>`).join(t('sep'))}</div>`; }).join('') || '—'}</div>` + `<div class="sh">${esc(t('pickbook'))}</div><button class="row back" data-bk="${WHERE}">${esc(t('wherebk'))} ›</button>` + BOOKS.map(b => `<button data-bk="${b.id}" class="row${cur(b) ? ' on' : ''}"><span class="y">${esc(lang === 'zh' ? b.zh : b.en)}</span><span>${b.c ? `${esc(t('covers'))}${t('colon')}${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}<br>` : ''}${b.w != null ? `${esc(t('written'))}${t('colon')}${fmtW(b.w)}` : ''}${b.wn && lang === 'zh' ? `　${esc(t('wplace'))}：${esc(b.wn)}` : ''}${b.n && lang === 'zh' ? `<span class="sub">${esc(b.n)}</span>` : ''}</span></button>`).join('');
   }
   body.innerHTML = h;
   markPanel(true);
@@ -481,7 +493,8 @@ function markPanel(scroll) {
 $('#pbody').addEventListener('click', e => {
   const b = e.target.closest('.row, .chipbtn'); if (!b || b.dataset.ch) return;
   if (b.dataset.back) { S.person = null; renderPanel(); }
-  else if (b.dataset.bk !== undefined) { S.book = b.dataset.bk || null; renderPanel(); $('#pbody').scrollTop = 0; }
+  else if (b.dataset.pl) { openPlace(PL.get(b.dataset.pl), true); if (innerWidth < 760) togglePanel(false); }
+  else if (b.dataset.bk !== undefined) { S.book = b.dataset.bk || null; if (S.book === WHERE) { const l = [...new Set(BOOKS.map(wPl).filter(Boolean))]; setYear(64, { event: null, hot: l.map(p => p.id) }); cam.bounds([[Math.min(...l.map(p => p.y)), Math.min(...l.map(p => p.x))], [Math.max(...l.map(p => p.y)), Math.max(...l.map(p => p.x))]], { pad: 40 }); } renderPanel(); $('#pbody').scrollTop = 0; }
   else if (b.dataset.tree) showTree(b.dataset.tree);
   else if (b.dataset.pe) showPerson(PE.get(b.dataset.pe));
   else if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
@@ -652,6 +665,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v1.2.0</b>　${zh ? '「書卷」頁新增「新約各卷寫於何處」：從羅馬、以弗所、哥林多到拔摩海島，一次在地圖上看見各卷的著地；點開一卷書，也列出著時、著地和所記時期。主今日的恢復再增四十多則書報信息釋放的時間和地點，包括一九七〇年在臺中的特會。'
+    : 'The Books tab now shows where the New Testament books were written, from Rome, Ephesus and Corinth to Patmos, all on one map; each book also lists when and where it was written. More than forty further ministry messages with their dates and places.'}</p>
   <p><b>v1.1.0</b>　${zh ? '點地名可以看遺址照片：八百多處地方，從耶路撒冷、耶利哥、迦百農到以弗所、哥林多、羅馬，每張都附說明、攝影者和授權。小遊戲多了「看照片認地方」。主今日的恢復再增書報信息釋放的時間和地點。'
     : 'Tap a place to see a photograph of the site: more than eight hundred places, from Jerusalem, Jericho and Capernaum to Ephesus, Corinth and Rome, each with a caption, the photographer and the licence. A new game asks you to name the place in a photograph. More ministry messages with their dates and places.'}</p>
   <p><b>v1.0.0</b>　${zh ? '大改版！按右上角「3D」就換成立體地球，山地起伏看得清楚，疆域、地名和行程一樣隨時間軸變換；平面地圖也有了地形。新的「探索」：十二條導覽故事，帶您一站一站走出埃及、大衛、主耶穌、保羅等行程；六種小遊戲和每日五題。書卷頁或搜尋（例如「徒13」）可以選一章，看那章提到的地方。點地名可看「歷代歸屬」，事件、地點、人物都可以分享連結。'

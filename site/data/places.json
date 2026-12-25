@@ -1338,5 +1338,10 @@
 {"id":"h-boston","en":"Boston","zh":"波士頓","t":"s","x":-71.058,"y":42.36,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
 {"id":"h-washingtondc","en":"Washington, D.C.","zh":"華盛頓","t":"s","x":-77.037,"y":38.907,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
 {"id":"h-houston","en":"Houston","zh":"休斯頓","t":"s","x":-95.37,"y":29.76,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-whittier","en":"Whittier, California","zh":"惠提爾","t":"s","x":-118.033,"y":33.979,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-altadena","en":"Altadena, California","zh":"阿塔迪納","t":"s","x":-118.131,"y":34.19,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-lasvegas","en":"Las Vegas","zh":"拉斯維加斯","t":"s","x":-115.14,"y":36.17,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-pasadena","en":"Pasadena, California","zh":"帕薩迪納","t":"s","x":-118.144,"y":34.148,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-taichung","en":"Taichung","zh":"臺中","t":"s","x":120.674,"y":24.148,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
 {"id":"h-moscow","en":"Moscow","zh":"莫斯科","t":"s","x":37.617,"y":55.756,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1}
 ]
