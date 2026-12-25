@@ -76,6 +76,9 @@ CH_PLACES = {
     'seattle': ('西雅圖', 'Seattle', 47.606, -122.332, ''),
     'cleveland': ('克利夫蘭', 'Cleveland, Ohio', 41.499, -81.694, ''),
     'westindies': ('西印度群島', 'West Indies', 18.0, -66.0, ''),
+    'jakarta': ('雅加達', 'Jakarta', -6.2, 106.85, ''),
+    'bangkok': ('曼谷', 'Bangkok', 13.756, 100.502, ''),
+    'tokyo': ('東京', 'Tokyo', 35.68, 139.76, ''),
     'moscow': ('莫斯科', 'Moscow', 55.756, 37.617, ''),
 }
 
@@ -148,6 +151,12 @@ CH_SRC = {
     'lead6': ('《主恢復中帶領的要緊話》第六冊第二章（英文版）', 'Crucial Words of Leading in the Lord’s Recovery, Book 6, ch. 2', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-crucial-words-of-leading-in-the-lords-recovery-book-6-everyone-functioning-for-the-increase-of-the-church-Witness-Lee-read-online/2/'),
     'lesson6': ('《課本第六級：聖經—神的話》第四課（英文版）', 'Lesson Book, Level 6: The Bible—The Word of God, ch. 4', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-lesson-book-level-6-the-biblethe-word-of-god-Witness-Lee-read-online/4/'),
     'dan11': ('《但以理書生命讀經》第十一篇', 'Life-study of Daniel, msg. 11', 'https://www.lsmchinese.org/lifestudy/ot/dan11.html'),
+    'seer13e': ('《倪柝聲—今時代神聖啟示的先見》第十三章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 13', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/13/'),
+    'seer18e': ('《倪柝聲—今時代神聖啟示的先見》第十八章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 18', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/18/'),
+    'seer26e': ('《倪柝聲—今時代神聖啟示的先見》第二十六章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 26', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/26/'),
+    'seer27e': ('《倪柝聲—今時代神聖啟示的先見》第二十七章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 27', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/27/'),
+    'cwwl69': ('《李常受文集一九六九年第二冊》〈藉著操練靈實行召會生活〉第八章', None, 'https://logos-rhema.com/Lee8/881495'),
+    'cwwl72': ('《李常受文集一九七二年第一冊》說明', None, 'https://logos-rhema.com/Lee8/882107.html'),
     'cw1984': ('《李常受文集一九八四年第一冊》〈在真理上得建立並在生命裏長大，以擴展主的見證〉第四章', None, 'https://ministrydigest.twgbr.org/8026-0803/webpg/2-2-6.html'),
 }
 
@@ -411,6 +420,24 @@ CH_EVENTS += [
     (1960, True, '全球約有二百五十處召會，都在遠東', 'There are about two hundred and fifty churches, all in the Far East', [], ['speak1'], 'church', []),
     (1962, True, '李常受在西雅圖決定留在美國，隨後遷到洛杉磯（十月）', 'Witness Lee decides in Seattle to stay in the United States and moves to Los Angeles (October)', ['seattle', 'losangeles'], ['lead6'], 'church', []),
     (1988, True, '李常受開始釋放基督生機身體的信息；九月在克利夫蘭講三一神的生機體', 'Witness Lee begins to speak on the organic Body of Christ, and in September on the organism of the Triune God in Cleveland', ['cleveland'], ['advance1'], 'church', ['John.15.5']),
+]
+
+CH_EVENTS += [
+    (1927, True, '倪柝聲出版《靈修指微》（六月）', 'Watchman Nee publishes The Details of Spiritual Cultivation (June)', [], ['seer27e'], 'church', []),
+    (1928, True, '倪柝聲出版《屬靈人》三冊（秋）；《基督徒報》停刊，《復興報》復刊', 'Watchman Nee publishes The Spiritual Man in three volumes (fall); The Christian ends and The Present Testimony resumes', [], ['seer27e', 'seer26e', 'hclc8'], 'church', ['1Thess.5.23']),
+    (1930, True, '倪柝聲開始出版《講經記錄》（四月）', 'Watchman Nee begins to publish Notes on Scriptural Messages (April)', [], ['seer26e'], 'church', []),
+    (1933, True, '《通問彙刊》創刊，報導各地召會消息（年底；一九三五年七月停刊）', 'The Collection of Newsletters begins, reporting news of the churches (end of the year; ends July 1935)', [], ['seer26e'], 'church', []),
+    (1934, True, '《佳音》創刊（七月）；《基督徒報》復刊，由李常受編輯', 'The Glad Tidings begins (July); The Christian resumes, edited by Witness Lee', ['shanghai'], ['seer26e', 'hclc8'], 'church', []),
+    (1937, True, '倪柝聲在漢口創辦《敞開的門》（九月）', 'Watchman Nee launches The Open Door in Hankow (September)', ['hankou'], ['seer26e'], 'church', []),
+    (1938, True, '倪柝聲在歐洲講羅馬書五至八章與十二章，後來成書《正常的基督徒生活》（至一九三九年）', 'Watchman Nee speaks on Romans 5–8 and 12 in Europe, later published as The Normal Christian Life (to 1939)', ['london', 'copenhagen'], ['seer27e'], 'church', ['Rom.6.6', 'Rom.8.2', 'Rom.12.1']),
+    (1939, True, '倪柝聲接管弟弟的藥廠，以供應同工的需要（年底）', 'Watchman Nee takes over his brother’s pharmaceutical factory, to support the work (end of the year)', ['shanghai'], ['seer13e', 'hclc7'], 'church', []),
+    (1943, True, '倪柝聲回福州處理藥廠的事', 'Watchman Nee returns to Foochow in the course of the factory’s affairs', ['fuzhou'], ['seer13e'], 'church', []),
+    (1948, True, '倪柝聲將藥廠交給工作；《執事報》創刊（七月）', 'Watchman Nee hands the factory over to the work; The Ministers begins (July)', ['shanghai'], ['seer13e', 'seer26e'], 'church', []),
+    (1951, True, '《復興報》出至四月停刊；倪柝聲的刊物至此都停了', 'The Present Testimony ends in April; Watchman Nee’s papers come to an end', [], ['seer26e'], 'church', []),
+    (1951, True, '李常受在馬尼拉作工五個半月後回臺灣，開始訓練；到一九五二年有八十多位全時間服事的人', 'After five and a half months in Manila Witness Lee returns to Taiwan and begins the training; by 1952 there are over eighty full-time serving ones', ['manila', 'taipei'], ['peak2'], 'church', []),
+    (1966, True, '李常受回臺北，在同工特會中看見禱讀主話的路（十月）', 'Witness Lee returns to Taipei; in a co-workers’ conference the way of praying with the Word is seen (October)', ['taipei'], ['cwwl69'], 'church', ['Eph.6.17']),
+    (1971, True, '倪柝聲的妻子張品蕙去世（十一月七日）', 'Charity Chang, the wife of Watchman Nee, passes away (November 7)', ['shanghai'], ['nee', 'hclc10', 'seer18e'], 'church', []),
+    (1972, True, '李常受訪問遠東（一月底至三月底）：臺北、馬尼拉、新加坡、雅加達、曼谷、香港、東京', 'Witness Lee visits the Far East (end of January to end of March): Taipei, Manila, Singapore, Jakarta, Bangkok, Hong Kong and Tokyo', ['taipei', 'manila', 'singapore', 'jakarta', 'bangkok', 'hongkong', 'tokyo'], ['cwwl72'], 'church', []),
 ]
 
 # 人物：(id, 中文, English, 性別, 生年, 卒年, 簡介, note, [出處], [標題裏的其他稱呼])

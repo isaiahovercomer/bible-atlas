@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.7.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.8.0 */
 (async function () {
 'use strict';
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,7 +26,7 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 // ---------- i18n ----------
 const T = {
   zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
-    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
+    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
@@ -35,7 +35,7 @@ const T = {
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
-    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Twelve tribes', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
+    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
@@ -116,8 +116,8 @@ const polLayer = new Map();
 function polityLayer(p) {
   if (!polLayer.has(p)) {
     const tribe = p.k === 'tribe';
-    const ly = L.geoJSON(p.g, { renderer: svgRealm, style: { fillColor: p.col, fillOpacity: tribe ? .30 : .22, color: p.col, weight: tribe ? 1 : 1.4, opacity: .85, dashArray: p.src === 'sketch' ? '5 4' : null } });
-    ly.on('click', e => { L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(`<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : p.zh)}</div><div class="meta">${fmtY(p.y0)} ${t('until')} ${fmtY(p.y1)}${p.src === 'sketch' ? '<br>' + esc(t('sketch')) : ''}</div>`).openOn(map); });
+    const ly = L.geoJSON(p.g, { renderer: svgRealm, style: { fillColor: p.col, fillOpacity: tribe ? .30 : .22, color: p.col, weight: tribe ? 1 : 1.4, opacity: .85, dashArray: tribe || p.src === 'sketch' ? '5 4' : null } });
+    ly.on('click', e => { L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(`<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : p.zh)}</div><div class="meta">${fmtY(p.y0)} ${t('until')} ${fmtY(p.y1)}${p.src === 'sketch' ? '<br>' + esc(t('sketch')) : p.src === 'towns' ? '<br>' + esc(t('towns')) : ''}${p.rf ? '<br>' + p.rf.map(refLink).join(t('sep')) : ''}</div>`).openOn(map); });
     polLayer.set(p, ly);
   }
   return polLayer.get(p);
@@ -475,6 +475,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.8.0</b>　${zh ? '十二支派的地界改用約書亞記的城邑清單推算；新增新約時期的分封：亞基老、希律安提帕、腓力、低加波利、希律亞基帕與羅馬巡撫的猶太；召會歷史再增倪柝聲歷年的書刊等十五則。'
+    : 'The tribal territories are now derived from the town lists in Joshua; New Testament districts were added (Archelaus, Herod Antipas, Philip, the Decapolis, Herod Agrippa and Judea under the Roman governors); and fifteen more events, including Watchman Nee’s publications.'}</p>
   <p><b>v0.7.0</b>　${zh ? '召會歷史與主今日的恢復增到一百五十多則事件、三十位人物；點地名可以看「這裏發生的事」；事件卡片附平行與引用經文；「書卷」頁列出目前年代所記的經文章；圖層多了羅馬大道。'
     : 'Over one hundred and fifty events and thirty people in church history and the Lord’s recovery; tap a place to see what happened there; event cards list parallel and quoting passages; the Books tab lists the chapters recording the current year; and there is a Roman roads layer.'}</p>
   <p><b>v0.6.0</b>　${zh ? '召會歷史也有「人物」了：路德馬丁、新生鐸夫、達祕、和受恩、倪柝聲、李常受等二十二位，附簡介與書報出處；點人名可以看他一生的事件。'
@@ -494,8 +496,8 @@ function buildAbout() {
     : 'Events and periods after AD 100 are compiled from the ministry books of Watchman Nee and Witness Lee; the titles are short summaries written for this site, each with a link to its source. Where the books give only a century, a year from general history is used and marked “c.”.'}</p>
   <h3>${zh ? '人名與地名' : 'Names'}</h3><p>${zh ? '中文譯名是用 Strong 編號從恢復本經文直接取出的，不是另行翻譯；出現次數很少的地名可能擷取有誤，點開會標示「待校對」。'
     : 'Chinese names are read from the Recovery Version text through Strong numbers; rarely mentioned places may contain extraction errors and are flagged.'}</p>
-  <h3>${zh ? '疆域' : 'Territories'}</h3><p>${zh ? '列國疆域取自 Cliopatria 資料集，是示意性的近似範圍，不是測繪成果；各國的年代是一般史學的年代，只有以色列、猶大兩國的起訖依本站採用的傳統年代。洪水以前不顯示列國。虛線邊框的十二支派是本站依經文與地名位置手繪的略圖。'
-    : 'Kingdoms and empires come from the Cliopatria dataset; they are schematic approximations, dated by conventional history, except that Israel and Judah follow the traditional chronology used on this site. Nothing is drawn before the flood. The twelve tribes (dashed outlines) were sketched for this site.'}</p>
+  <h3>${zh ? '疆域' : 'Territories'}</h3><p>${zh ? '列國疆域取自 Cliopatria 資料集，是示意性的近似範圍，不是測繪成果；各國的年代是一般史學的年代，只有以色列、猶大兩國的起訖依本站採用的傳統年代。洪水以前不顯示列國。虛線邊框的十二支派，是用約書亞記十三至二十一章的城邑清單推算的（每一處歸給最近的城邑所屬的支派）；新約時期的分封（亞基老、安提帕、腓力等）是依經文手繪的略圖。'
+    : 'Kingdoms and empires come from the Cliopatria dataset; they are schematic approximations, dated by conventional history, except that Israel and Judah follow the traditional chronology used on this site. Nothing is drawn before the flood. The twelve tribes (dashed outlines) are derived from the town lists in Joshua 13–21, each spot going to the tribe of the nearest town; the New Testament districts (Archelaus, Antipas, Philip and others) are sketches.'}</p>
   <h3>${zh ? '資料來源與授權' : 'Sources & licences'}</h3>
   <table><tr><th>${zh ? '內容' : 'Layer'}</th><th>${zh ? '來源' : 'Source'}</th><th>${zh ? '授權' : 'Licence'}</th></tr>
   <tr><td>${zh ? '地名座標、地區範圍' : 'Place locations, regions'}</td><td>OpenBible.info Bible Geocoding Data</td><td>CC BY 4.0</td></tr>

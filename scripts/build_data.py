@@ -422,6 +422,7 @@ print('events linked to routes:', sum(1 for e in events if e.get('rt')))
 print('routes:', len(routes), '| unmatched files:', unmatched, '| no year:', [r['en'] for r in routes if r['y'] is None])
 
 # ================= polities =================
+lg = unary_union([make_valid(shape(f['geometry'])).intersection(BBOX.buffer(1)) for f in jload(os.path.join(SRC, 'natural-earth', 'ne_10m_land.geojson'))['features']])
 # Kingdoms and empires come from Cliopatria (Seshat, CC BY 4.0), pre-cut by scripts/build_clio.py.
 FLOOD = -2348          # nothing is drawn before the flood of the traditional chronology
 clio = jload(os.path.join(CACHE, 'clio_polities.json'))
@@ -482,8 +483,88 @@ TRIBES = [
  ('t_manasseh_e', '瑪拿西半支派', 'Half-tribe of Manasseh', [(35.60, 32.68), (35.65, 32.90), (35.68, 33.25), (36.20, 33.20), (36.50, 32.80), (36.30, 32.45), (36.00, 32.30), (35.85, 32.55)]),
 ]
 TCOL = ['#7fa650', '#4a7fb5', '#d4a72c', '#b5651d', '#8e7cc3', '#c0504d', '#3f8f7f', '#b08d57', '#7b3f8c', '#8d6e63', '#5b8fb9', '#9a6fb0', '#8e7cc3']
+# Territory by the towns listed in Joshua 13-21: every town pulls the ground nearest to it to its tribe (Voronoi cells).
+# Where no town is listed, points of the old sketch above hold the ground.  Towns too far from their tribe (doubtful sites) are ignored.
+from shapely.geometry import Point, MultiPoint
+from shapely.ops import voronoi_diagram
+TOWN = [('t_simeon', 19, 2, 7), ('t_manasseh_w', 17, 7, 11), ('t_judah', 15, 21, 62), ('t_benjamin', 18, 21, 28), ('t_zebulun', 19, 10, 15), ('t_issachar', 19, 18, 21),
+        ('t_asher', 19, 25, 30), ('t_naphtali', 19, 33, 38), ('t_dan', 19, 41, 46), ('t_reuben', 13, 16, 20), ('t_gad', 13, 24, 27), ('t_manasseh_e', 13, 30, 31), ('t_ephraim', 16, 5, 7),
+        ('t_judah', 21, 11, 16), ('t_benjamin', 21, 17, 18), ('t_ephraim', 21, 20, 22), ('t_dan', 21, 23, 24), ('t_manasseh_w', 21, 25, 25), ('t_manasseh_e', 21, 27, 27), ('t_issachar', 21, 28, 29),
+        ('t_asher', 21, 30, 31), ('t_naphtali', 21, 32, 32), ('t_zebulun', 21, 34, 35), ('t_reuben', 21, 36, 37), ('t_gad', 21, 38, 39)]
+old = {t[0]: Polygon(t[3]).buffer(0) for t in TRIBES}
+anc_refs = {a['id']: {v['osis'] for v in a.get('verses') or []} for a in anc}
+seed, town_n, far = [], collections.Counter(), []
+for p in places:
+    if p.get('h') or p['t'] in ('r', 'w', 'v'):
+        continue
+    for tid, c, v0, v1 in TOWN:
+        if any(f'Josh.{c}.{v}' in anc_refs.get(p['id'], ()) for v in range(v0, v1 + 1)):
+            pt = Point(p['x'], p['y'])
+            if old[tid].distance(pt) <= 0.12:
+                seed.append((pt, tid)); town_n[tid] += 1
+            else:
+                far.append((p['en'], tid))
+            break
+towns = MultiPoint([q for q, _ in seed])
+for tid, g in old.items():
+    x0, y0, x1, y1 = g.bounds
+    x = x0
+    while x < x1:
+        y = y0
+        while y < y1:
+            q = Point(x + 0.0007 * y, y)
+            if g.contains(q) and towns.distance(q) > 0.07 and not (tid == 't_judah' and old['t_simeon'].contains(q)):
+                seed.append((q, tid))
+            y += 0.05
+        x += 0.05
+EAST = {'t_reuben', 't_gad', 't_manasseh_e'}
+trib = {}
+for side in (True, False):
+    ids = [t for t in old if (t in EAST) == side]
+    dom = unary_union([old[t] for t in ids] + [q.buffer(0.03) for q, t in seed if t in ids]).buffer(0.02).buffer(-0.02).intersection(lg)
+    if not side:
+        dom = dom.difference(unary_union([old[t] for t in EAST]))
+    pts = {}
+    for q, t in seed:
+        if t in ids: pts.setdefault((round(q.x, 4), round(q.y, 4)), t)
+    cells = collections.defaultdict(list)
+    for cell in voronoi_diagram(MultiPoint(list(pts)), envelope=dom.buffer(1)).geoms:
+        k = next(k for k in pts if cell.covers(Point(k)))
+        cells[pts[k]].append(cell)
+    for t in ids:
+        g = unary_union(cells[t]).intersection(dom).buffer(0.012).buffer(-0.012)
+        g = polys_only(g)
+        parts = [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.area > 0.0025]
+        trib[t] = unary_union(parts).simplify(0.006)
+for t in trib:      # fill holes (an odd town inside another tribe) and drop the pieces that sat in them; Simeon stays inside Judah
+    trib[t] = unary_union([Polygon(q.exterior) for q in (trib[t].geoms if hasattr(trib[t], 'geoms') else [trib[t]])])
+for t in trib:
+    if t != 't_simeon' and hasattr(trib[t], 'geoms'):
+        big = max(trib[t].geoms, key=lambda q: q.area)
+        trib[t] = unary_union([q for q in trib[t].geoms if q is big or not any(o != t and trib[o].buffer(0.02).contains(q) for o in trib)])
+print('tribe towns:', dict(town_n), '| ignored as too far:', len(far))
 for i, (pid, zh, en, pts) in enumerate(TRIBES):
-    polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': -1444, 'y1': -1055, 'col': TCOL[i], 'k': 'tribe', 'g': P(pts), 'src': 'sketch'})
+    polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': -1444, 'y1': -1055, 'col': TCOL[i], 'k': 'tribe', 'g': rnd(trib[pid], 3), 'src': 'towns', 'rf': [f'Josh.{c}.{v0}' for t, c, v0, v1 in TOWN if t == pid]})
+
+# ---- the land in New Testament times (sketched after Matt. 2, Luke 3 and Acts 12)
+JUD = [(34.86, 32.53), (35.08, 32.62), (35.30, 32.55), (35.48, 32.42), (35.56, 32.30), (35.56, 32.05), (35.55, 31.76), (35.47, 31.55), (35.46, 31.32), (35.35, 31.20), (34.90, 31.15), (34.40, 31.22), (34.25, 31.32), (34.52, 31.62), (34.70, 31.98)]
+GAL = [(35.08, 32.68), (35.12, 32.95), (35.30, 33.08), (35.55, 33.08), (35.62, 32.95), (35.60, 32.72), (35.55, 32.63), (35.30, 32.58), (35.08, 32.64)]
+PER = [(35.56, 32.36), (35.74, 32.36), (35.85, 32.20), (35.85, 31.95), (35.80, 31.60), (35.75, 31.45), (35.57, 31.45), (35.56, 31.76), (35.57, 32.05)]
+PHI = [(35.64, 33.00), (35.63, 33.27), (35.85, 33.35), (36.20, 33.10), (36.60, 33.10), (36.80, 32.75), (36.60, 32.55), (36.20, 32.70), (35.90, 32.72), (35.66, 32.78)]
+DEC = [(35.48, 32.55), (35.56, 32.62), (35.66, 32.77), (35.90, 32.71), (36.20, 32.69), (36.20, 32.40), (36.00, 32.20), (36.00, 31.90), (35.86, 31.95), (35.86, 32.21), (35.75, 32.38), (35.52, 32.40)]
+ABI = [(35.95, 33.52), (36.02, 33.72), (36.22, 33.74), (36.28, 33.60), (36.12, 33.48)]
+for pid, zh, en, y0, y1, col, shapes, rf in (
+        ('d_archelaus', '亞基老的領地', 'Territory of Archelaus', -4, 6, '#7b3f8c', [JUD], ['Matt.2.22']),
+        ('d_judea', '猶太（羅馬巡撫）', 'Judea (Roman governors)', 6, 41, '#7b3f8c', [JUD], ['Luke.3.1', 'Matt.27.2']),
+        ('d_antipas_g', '加利利（希律安提帕）', 'Galilee (Herod Antipas)', -4, 39, '#3f8f7f', [GAL], ['Luke.3.1', 'Matt.14.1']),
+        ('d_antipas_p', '比利亞（希律安提帕）', 'Perea (Herod Antipas)', -4, 39, '#3f8f7f', [PER], ['Matt.19.1']),
+        ('d_philip', '以土利亞和特拉可尼（腓力）', 'Iturea and Trachonitis (Philip)', -4, 34, '#b5651d', [PHI], ['Luke.3.1']),
+        ('d_abilene', '亞比利尼（呂撒聶）', 'Abilene (Lysanias)', 6, 37, '#5b8fb9', [ABI], ['Luke.3.1']),
+        ('d_decapolis', '低加波利', 'Decapolis', -4, 100, '#8d6e63', [DEC], ['Matt.4.25', 'Mark.5.20']),
+        ('d_agrippa', '希律亞基帕一世的國', 'Kingdom of Herod Agrippa I', 41, 44, '#c0504d', [JUD, GAL, PER, PHI], ['Acts.12.1', 'Acts.12.23']),
+        ('d_judea2', '猶太（羅馬巡撫）', 'Judea (Roman governors)', 44, 70, '#7b3f8c', [JUD, GAL, PER], ['Acts.23.24', 'Acts.24.27'])):
+    g = unary_union([Polygon(x).buffer(0.004) for x in shapes]).intersection(lg)
+    polities.append({'id': pid, 'zh': zh, 'en': en, 'y0': y0, 'y1': y1, 'col': col, 'k': 'tribe', 'g': rnd(g, 3), 'src': 'sketch', 'rf': rf})
 
 # ---- named regions (OpenBible boundary files)
 geo = jl(os.path.join(SRC, 'openbible-geocoding', 'data', 'geometry.jsonl'))
@@ -534,7 +615,6 @@ print('polities:', len(polities), '| regions:', len(regions), [r['zh'] for r in 
 # ================= base map =================
 NE = os.path.join(SRC, 'natural-earth')
 land = jload(os.path.join(NE, 'ne_10m_land.geojson'))
-lg = unary_union([make_valid(shape(f['geometry'])) for f in land['features']])
 # simplify first and cut afterwards, so that the cut edges stay exactly on the box (the site leaves those edges without a coastline)
 lg_box = polys_only(make_valid(lg.intersection(BBOX.buffer(1.0)).simplify(0.012, preserve_topology=True)).intersection(BBOX))
 land_gj = rnd(MultiPolygon([q for q in lg_box.geoms if q.area > 0.012 * 0.012 * 4]), 3)
