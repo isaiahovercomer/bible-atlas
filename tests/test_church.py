@@ -73,6 +73,17 @@ class ChurchTest(unittest.TestCase):
         pg.locator('.fam .chipbtn', has_text='利百加').click()
         self.assertEqual(pg.inner_text('.ph.person b'), '利百加')
 
+    def test_church_person_has_note_sources_and_life_events(self):
+        pg = self.open('?y=1922')
+        pg.fill('#q', '倪柝聲')
+        pg.locator('#results > *', has_text='人物').first.click()
+        head = pg.inner_text('.ph.person')
+        self.assertIn('卒 主後 1972 年', head)
+        self.assertIn('出處', head)
+        self.assertNotIn('300', head)
+        self.assertGreater(pg.locator('#pbody .row[data-ev]').count(), 20)
+        self.assertIn('張品蕙', pg.inner_text('.famwrap'))
+
     def test_english_ui_uses_english_titles_and_sources(self):
         pg = self.open('?y=313&l=en', locale='en-US')
         pg.locator('#pbody .row', has_text='Martin Luther').click()

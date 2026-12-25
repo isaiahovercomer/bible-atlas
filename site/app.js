@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.5.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.6.0 */
 (async function () {
 'use strict';
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -280,6 +280,7 @@ function render(full) {
   if (full || S.tab === 'books') renderPanel(); else markPanel();
   if (full) showChip();
 }
+const srcLinks = ks => (ks || []).map(k => SRC[k]).filter(Boolean).map(s => `<a class="ref" href="${esc(s[s.length - 1])}" target="_blank" rel="noopener">${esc(lang === 'zh' || s.length < 3 ? s[0] : s[1])}</a>`).join(t('sep'));
 function renderCard() {
   const c = $('#card');
   if (S.route) { const r = S.route; c.hidden = false; c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${fmtY(r.y)} · ${esc(t('route'))}</div><h2>${esc(nm(r))}</h2><div class="meta">${refLink(r.r)}</div>`; return; }
@@ -289,7 +290,7 @@ function renderCard() {
   const where = ev.p.map(id => PL.get(id)).filter(Boolean).map(p => `<button class="chipbtn" data-pl="${p.id}">${esc(nm(p))}</button>`).join('');
   const rts = (ev.rt || []).map(id => RT.get(id)).filter(Boolean).map(r => `<button class="chipbtn" data-rt="${r.id}">↝ ${esc(nm(r))}</button>`).join('');
   c.hidden = false;
-  const srcs = (ev.src || []).map(k => SRC[k]).filter(Boolean).map(s => `<a class="ref" href="${esc(s[s.length - 1])}" target="_blank" rel="noopener">${esc(lang === 'zh' || s.length < 3 ? s[0] : s[1])}</a>`).join(t('sep'));
+  const srcs = srcLinks(ev.src);
   c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${ev.x ? '' : esc(t('approx'))}${fmtY(ev.y)}</div>${ev.k === 'period' ? `<div class="tag">${esc(t('period'))}</div>` : ''}<h2>${esc(nm(ev))}</h2>
     ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
 }
@@ -326,8 +327,8 @@ function renderPanel() {
       const p = S.person;
       const life = (p.b != null ? `${t('born')} ${fmtY(p.b)}${t('gap')}` : '') + (p.d != null ? `${t('died')} ${fmtY(p.d)}` : '');
       const evs = EVENTS.filter(v => v.w.includes(p.id));
-      const rts = ROUTES.filter(r => (p.zh && r.zh.includes(p.zh)) || r.en.includes(p.en));
-      h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>${t('gap')}<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}<span class="sub">${p.r.map(refLink).join(t('sep'))}${esc(t('paren')(t('nverses')(p.n)))}</span></div>`;
+      const rts = p.h ? [] : ROUTES.filter(r => (p.zh && r.zh.includes(p.zh)) || r.en.includes(p.en));
+      h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>${t('gap')}<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}${p.h ? `<span class="sub note">${esc(lang === 'zh' ? p.nt : p.nte)}</span><span class="sub">${esc(t('src'))}${t('colon')}${srcLinks(p.src)}</span>` : `<span class="sub">${p.r.map(refLink).join(t('sep'))}${esc(t('paren')(t('nverses')(p.n)))}</span>`}</div>`;
       const rel = (lab, arr) => arr.length ? `<div class="fam"><span>${esc(lab)}</span><div>${arr.map(q => `<button class="chipbtn pe" data-pe="${esc(q.id)}">${esc(nm(q))}</button>`).join('')}</div></div>` : '';
       const kids = (KIDS.get(p.id) || []).slice().sort((x, y) => (x.b == null) - (y.b == null) || (x.b || 0) - (y.b || 0));
       const fam = rel(t('father'), [PE.get(p.f)].filter(Boolean)) + rel(t('mother'), [PE.get(p.mo)].filter(Boolean)) + rel(t('spouse'), (p.sp || []).map(id => PE.get(id)).filter(Boolean)) + rel(t('children'), kids);
@@ -433,7 +434,7 @@ function search(q) {
   q = q.trim().toLowerCase(); const box = $('#results');
   if (!q) { box.hidden = true; return; }
   const hit = idx.filter(x => x.s.includes(q)).sort((a, b) => (b.s.split('|').some(s => s === q) - a.s.split('|').some(s => s === q)) || (b.s.split('|').some(s => s.startsWith(q)) - a.s.split('|').some(s => s.startsWith(q))) || b.w - a.w).slice(0, 30);
-  box.innerHTML = hit.map((x, i) => { const o = x.o; const sub = x.k === 'place' ? (lang === 'zh' ? o.en : o.zh || '') : x.k === 'person' ? (o.b != null ? `${t('born')} ${fmtY(o.b)}` : t('nverses')(o.n)) : fmtY(o.y); return `<button data-i="${i}"><span class="k">${esc(t(x.k))}</span><span>${esc(nm(o))}</span><span class="s">${esc(sub)}</span></button>`; }).join('') || `<div class="empty">—</div>`;
+  box.innerHTML = hit.map((x, i) => { const o = x.o; const sub = x.k === 'place' ? (lang === 'zh' ? o.en : o.zh || '') : x.k === 'person' ? (o.b != null ? `${t('born')} ${fmtY(o.b)}` : o.h ? (lang === 'zh' ? o.en : o.zh) : t('nverses')(o.n)) : fmtY(o.y); return `<button data-i="${i}"><span class="k">${esc(t(x.k))}</span><span>${esc(nm(o))}</span><span class="s">${esc(sub)}</span></button>`; }).join('') || `<div class="empty">—</div>`;
   box.hidden = false; box._hit = hit;
 }
 $('#q').addEventListener('input', e => search(e.target.value));
@@ -457,6 +458,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.6.0</b>　${zh ? '召會歷史也有「人物」了：路德馬丁、新生鐸夫、達祕、和受恩、倪柝聲、李常受等二十二位，附簡介與書報出處；點人名可以看他一生的事件。'
+    : 'Church history now has people too: twenty-two of them, including Martin Luther, Zinzendorf, Darby, Margaret Barber, Watchman Nee and Witness Lee, each with a short note, sources and the events of their life.'}</p>
   <p><b>v0.5.0</b>　${zh ? '召會歷史與主今日的恢復擴充到九十則事件：加上聖經的繙譯與流傳（七十士譯本、武加大譯本、欽定本、西乃抄本、馬禮遜、和合本）、歷次得勝聚會、煙臺的復興與移民、鼓嶺訓練，以及召會生活開展到南洋、日本、美洲、歐洲、非洲、紐澳、俄國的年代與地點。'
     : 'Church history and the Lord’s recovery now cover ninety events: the translation and transmission of the Bible (the Septuagint, the Vulgate, the King James Version, Codex Sinaiticus, Morrison, the Chinese Union Version), the overcomer conferences, the revival and migrations from Chefoo, the Kuling training, and the years and places in which the church life spread to Southeast Asia, Japan, the Americas, Europe, Africa, Australasia and Russia.'}</p>
   <p><b>v0.4.0</b>　${zh ? '時間軸接上「召會歷史」和「主今日的恢復」兩個時期：啟示錄二、三章七個召會所豫表的七個時期，從康士坦丁、改教、摩爾維亞弟兄們、英國的弟兄們，到主的恢復在中國、臺灣、美國的進展；每則事件都附職事書報的出處，可以點開讀原文。地圖也延伸到全世界。另外，人物頁多了「家族」：父、母、配偶、子女，點名字就能一路看下去。'

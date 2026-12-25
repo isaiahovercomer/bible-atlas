@@ -3,7 +3,7 @@ import re, collections, glob, os, sys, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from texts_zh import *
-from church_history import CH_PLACES, CH_SRC, CH_EVENTS
+from church_history import CH_PLACES, CH_SRC, CH_EVENTS, CH_PEOPLE, CH_SPOUSES, CH_WHO
 from shapely.geometry import shape, mapping, box, Polygon, MultiPolygon, LineString, MultiLineString
 from shapely.ops import unary_union
 from shapely.validation import make_valid
@@ -297,6 +297,22 @@ for (y, exact, zh, en, pkeys, skeys, kind, refs) in CH_EVENTS:
     if exact:
         ev['x'] = 1
     events.append(ev)
+for (pid, zh, en, g, b, d, note, note_en, skeys, alias) in CH_PEOPLE:
+    assert all(k in CH_SRC for k in skeys), pid
+    hp = {'id': 'hp-' + pid, 'en': en, 'zh': zh, 'g': g, 'n': 300, 'r': [], 'h': 1, 'nt': note, 'nte': note_en, 'src': skeys}
+    if b: hp['b'] = b
+    if d: hp['d'] = d
+    people.append(hp); PE[hp['id']] = hp
+    for e in events:
+        if e.get('src') and any(s in e['zh'].replace('康士坦丁堡', '') for s in [zh] + alias):
+            e['w'].append(hp['id'])
+for (y, head, pids) in CH_WHO:
+    hit = [e for e in events if e.get('src') and e['y'] == y and e['zh'].startswith(head)]
+    assert len(hit) == 1, (y, head, len(hit))
+    hit[0]['w'] += ['hp-' + x for x in pids if 'hp-' + x not in hit[0]['w']]
+for a_, b_ in CH_SPOUSES:
+    PE['hp-' + a_]['sp'] = ['hp-' + b_]; PE['hp-' + b_]['sp'] = ['hp-' + a_]
+print('church people without events:', [p['zh'] for p in people if p.get('h') and not any(p['id'] in e['w'] for e in events)])
 sources = {k: [zh, en, url] if en else [zh, url] for k, (zh, en, url) in CH_SRC.items()}
 # writing of the New Testament books (Recovery Version introductions)
 AUTH = {'Rom': 'Paul', '1Cor': 'Paul', '2Cor': 'Paul', 'Gal': 'Paul', 'Eph': 'Paul', 'Phil': 'Paul', 'Col': 'Paul', '1Thess': 'Paul', '2Thess': 'Paul',

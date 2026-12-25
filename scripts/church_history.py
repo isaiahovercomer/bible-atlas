@@ -47,6 +47,7 @@ CH_PLACES = {
     'germany': ('德國', 'Germany', 51.2, 10.4, ''),
     'nigeria': ('奈及利亞', 'Nigeria', 9.1, 8.7, ''),
     'ghana': ('迦納', 'Ghana', 7.9, -1.0, ''),
+    'gulangyu': ('鼓浪嶼', 'Kulangsu (Gulangyu)', 24.447, 118.066, '廈門'),
     'moscow': ('莫斯科', 'Moscow', 55.756, 37.617, ''),
 }
 
@@ -103,6 +104,10 @@ CH_SRC = {
     'outline6': ('A General Outline of God’s Economy and the Proper Living of a God-man 第六章（英文版）', 'A General Outline of God’s Economy and the Proper Living of a God-man, ch. 6', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-general-outline-of-gods-economy-and-the-proper-living-of-a-god-man-a-Witness-Lee-read-online/6/'),
     'elders3': ('《長老訓練第三冊》第九章（英文版）', "Elders' Training, Book 3, ch. 9", 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-elders-training-book-03-the-way-to-carry-out-the-vision-Witness-Lee-read-online/9/'),
     'organic': ('The Experience of God’s Organic Salvation Equaling Reigning in Christ’s Life 序言（英文版）', 'The Experience of God’s Organic Salvation Equaling Reigning in Christ’s Life, preface', 'https://www.ministrybooks.org/books.cfm?xid=PMFC8HPCG0AHX'),
+    'seer1e': ('《倪柝聲—今時代神聖啟示的先見》第一章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 1', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/1/'),
+    'seer2e': ('《倪柝聲—今時代神聖啟示的先見》第二章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 2', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/2/'),
+    'seer3e': ('《倪柝聲—今時代神聖啟示的先見》第三章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 3', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/3/'),
+    'seer14e': ('《倪柝聲—今時代神聖啟示的先見》第十四章（英文版）', 'Watchman Nee—A Seer of the Divine Revelation in the Present Age, ch. 14', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-watchman-neea-seer-of-the-divine-revelation-in-the-present-age-Witness-Lee-read-online/14/'),
     'cw1984': ('《李常受文集一九八四年第一冊》〈在真理上得建立並在生命裏長大，以擴展主的見證〉第四章', None, 'https://ministrydigest.twgbr.org/8026-0803/webpg/2-2-6.html'),
 }
 
@@ -177,8 +182,8 @@ CH_EVENTS = [
     (1919, True, '中文官話和合譯本完成', 'The Chinese Union Version (Mandarin) is completed',
      [], ['tendency3'], 'church', []),
 
-    (1920, True, '倪柝聲在福州得救（余慈度來福州佈道）', 'Watchman Nee is saved in Foochow through the preaching of Dora Yu',
-     ['fuzhou'], ['hist2', 'hclc3', 'hclc5'], 'church', []),
+    (1920, True, '倪柝聲在福州得救（四月二十九日，時年十七歲；余慈度二月來福州佈道）', 'Watchman Nee is saved in Foochow (April 29, at the age of seventeen) after Dora Yu preaches there in February',
+     ['fuzhou'], ['hist2', 'seer2e', 'hclc3'], 'church', []),
     (1922, True, '倪柝聲與王載夫婦在福州開始擘餅聚會；主的恢復在中國開始', 'Watchman Nee and Leland Wang and his wife begin to break bread in Foochow; the Lord’s recovery begins in China',
      ['fuzhou'], ['hist2', 'life78', 'hclc5'], 'church', []),
     (1923, True, '福州大復興，數以百計的人得救；倪柝聲出版第一分刊物《復興報》', 'A revival in Foochow, hundreds are saved; Watchman Nee publishes his first magazine, “The Present Testimony”',
@@ -193,6 +198,8 @@ CH_EVENTS = [
      ['yantai'], ['hclc9'], 'church', []),
     (1927, True, '上海召會興起（一九二六年底至一九二七年初）', 'The church in Shanghai is raised up (end of 1926 to early 1927)',
      ['shanghai'], ['seer11', 'hclc5', 'hclc7'], 'church', []),
+    (1927, True, '李淵如到上海加入倪柝聲的工作，負責文字編輯；汪佩真已於前一年底遷到上海', 'Ruth Lee joins Watchman Nee in Shanghai and edits his publications; Peace Wang had moved there near the end of the previous year',
+     ['shanghai'], ['seer14e', 'hclc9'], 'church', []),
     (1928, True, '倪柝聲在上海帶領第一次得勝聚會（二月）', 'Watchman Nee conducts the first overcomer conference in Shanghai (February)',
      ['shanghai'], ['seer11', 'hclc5'], 'church', []),
     (1929, True, '和受恩教士被主接去；同年倪柝聲肺病垂危，因主的話得醫治', 'Miss M. E. Barber goes to the Lord; in the same year Watchman Nee, dying of tuberculosis, is healed through the Lord’s word',
@@ -217,6 +224,8 @@ CH_EVENTS = [
      ['yantai', 'shanghai'], ['hclc4', 'hclc5', 'seer19'], 'church', ['Gal.2.20']),
     (1936, True, '李常受到天津、北平作工', 'Witness Lee begins to work in Tientsin and Peking',
      ['tianjin'], ['hclc7', 'hclc10'], 'church', []),
+    (1936, True, '倪柝聲在鼓浪嶼述說自己的見證（十月）', 'Watchman Nee gives his personal testimony at Kulangsu (October)',
+     ['gulangyu'], ['seer2e'], 'church', []),
     (1937, True, '倪柝聲在上海（一月）和漢口（十月）釋放關於地方召會與工作的信息，後來刊印為《工作的再思》', 'Watchman Nee gives messages on the local churches and the work in Shanghai (January) and Hankow (October), later published as “The Normal Christian Church Life”',
      ['shanghai', 'hankou'], ['elders9', 'hclc4', 'hclc5'], 'church', ['1Cor.14.26']),
     (1938, True, '倪柝聲訪問英國與北歐約一年半，參加開西大會', 'Watchman Nee visits England and northern Europe for about a year and a half and attends the Keswick Convention',
@@ -251,6 +260,8 @@ CH_EVENTS = [
      ['manila'], ['hclc5'], 'church', []),
     (1952, True, '倪柝聲因信仰被捕入獄（春）；一九五六年被判十五年', 'Watchman Nee is arrested and imprisoned for his faith (spring); in 1956 he is sentenced to fifteen years',
      [], ['nee', 'seer21', 'hclc5'], 'church', []),
+    (1956, True, '李淵如、汪佩真被捕入獄', 'Ruth Lee and Peace Wang are imprisoned',
+     [], ['seer14e'], 'church', []),
     (1957, True, '召會生活開展到日本', 'The church life spreads to Japan',
      ['japan'], ['hclc5'], 'church', []),
     (1958, True, '召會生活開展到美國舊金山', 'The church life spreads to San Francisco in the United States',
@@ -291,4 +302,38 @@ CH_EVENTS = [
      ['moscow'], ['outline6', 'godman16', 'psa10'], 'church', []),
     (1997, True, '李常受最後一次在公開特會中盡職（二月十四至十七日，安那翰）', 'Witness Lee ministers in a public conference for the last time (February 14–17, Anaheim)',
      ['anaheim'], ['lee', 'organic'], 'church', []),
+]
+
+# 人物：(id, 中文, English, 性別, 生年, 卒年, 簡介, note, [出處], [標題裏的其他稱呼])
+#   生卒年只收書報裏寫明的；事件標題出現名字就自動連上，標題沒寫名字的列在 CH_WHO。
+CH_PEOPLE = [
+    ('constantine', '康士坦丁', 'Constantine', 'M', 280, 337, '羅馬皇帝，使基督教成為羅馬帝國所接納的宗教。', 'Roman emperor under whom Christianity was accepted by the empire.', ['ac11'], []),
+    ('ignatius', '以格那提', 'Ignatius', 'M', None, None, '第二世紀初的教師，後來殉道。', 'A teacher of the early second century who was martyred.', ['hclc1', 'hclc2'], []),
+    ('jerome', '耶柔米', 'Jerome', 'M', None, None, '拉丁文武加大譯本的譯者。', 'Translator of the Latin Vulgate.', ['tendency3'], []),
+    ('luther', '路德馬丁', 'Martin Luther', 'M', 1483, 1546, '改教的先鋒，恢復因信稱義的真理，並將聖經譯成德文。', 'Leader of the Reformation; recovered justification by faith and translated the Bible into German.', ['ac11', 'ac12', 'tendency3'], []),
+    ('guyon', '蓋恩夫人', 'Madame Guyon', 'F', None, None, '十七世紀的奧祕派，對內裏生命很有經歷。', 'A seventeenth-century mystic with much experience of the inner life.', ['jos12', 'hclc3'], []),
+    ('fenelon', '芬乃倫', 'Fénelon', 'M', None, None, '奧祕派的一位，羅馬天主教的神父。', 'One of the mystics, a Roman Catholic priest.', ['jos12'], []),
+    ('lawrence', '勞倫斯弟兄', 'Brother Lawrence', 'M', None, None, '奧祕派的一位。', 'One of the mystics.', ['jos12'], []),
+    ('zinzendorf', '新生鐸夫', 'Count Zinzendorf', 'M', None, None, '十八世紀摩爾維亞弟兄們的帶領者。', 'Leader of the Moravian brothers in the eighteenth century.', ['jos12', 'hclc3'], []),
+    ('wesley', '衛斯理約翰', 'John Wesley', 'M', None, None, '十八世紀被主使用的傳道人，得過摩爾維亞弟兄們的幫助。', 'An eighteenth-century preacher helped by the Moravian brothers.', ['heb11'], []),
+    ('morrison', '馬禮遜', 'Robert Morrison', 'M', None, None, '第一位到中國的更正教傳教士，將聖經譯成中文。', 'The first Protestant missionary to China; translated the Bible into Chinese.', ['tendency3', 'hclc9'], []),
+    ('darby', '達祕', 'J. N. Darby', 'M', None, None, '英國弟兄們中間的帶領者，著有《聖經略解》。', 'A leader among the Brethren and author of the Synopsis of the Books of the Bible.', ['orth6', 'course14'], []),
+    ('newton', '牛頓', 'B. W. Newton', 'M', None, None, '英國弟兄們中間的教師，主張災後被提。', 'A teacher among the Brethren who held a post-tribulation rapture.', ['ac32'], []),
+    ('murray', '慕安得烈', 'Andrew Murray', 'M', None, None, '內裏生命的教師，認識內住的基督。', 'An inner-life teacher who knew the indwelling Christ.', ['course14', 'jos12'], []),
+    ('pennlewis', '賓路易師母', 'Jessie Penn-Lewis', 'F', None, None, '內裏生命的教師，傳講與基督同釘十字架的真理。', 'An inner-life teacher who spoke on being crucified with Christ.', ['course14', 'jos12'], []),
+    ('doraYu', '余慈度', 'Dora Yu', 'F', None, None, '中國的女佈道家。往英國學醫途中，在馬賽決定回中國傳福音；倪柝聲因她的傳揚得救。', 'A Chinese evangelist. On her way to study medicine in England she turned back at Marseilles to preach in China; Watchman Nee was saved through her preaching.', ['seer2e', 'seer14e'], []),
+    ('barber', '和受恩', 'Margaret E. Barber', 'F', None, 1929, '到福建的英國女教士，住在福州城外，成全了年輕的倪柝聲。離世年份書報有一九二九、一九三〇兩說。', 'A British missionary to Fukien who lived outside Foochow and perfected the young Watchman Nee. The books give both 1929 and 1930 for her death.', ['hclc4', 'seer3e'], []),
+    ('nee', '倪柝聲', 'Watchman Nee', 'M', None, 1972, '原名倪述祖，福州人，第三代基督徒。一九二〇年十七歲得救，一九二二年在福州開始召會生活；一九五二年為主下監，二十年後殉道。', 'Born Nee Shu-tsu, of Foochow, a third-generation Christian. Saved in 1920 at seventeen; began the church life in Foochow in 1922; imprisoned for the Lord in 1952 and died a martyr twenty years later.', ['seer1e', 'seer2e', 'nee'], []),
+    ('charity', '張品蕙', 'Charity Chang (Mrs. Nee)', 'F', None, 1971, '倪柝聲的妻子，一九三四年結婚；倪柝聲被囚期間，只有她得允許探望。', 'Wife of Watchman Nee, married in 1934; the only one allowed to visit him in prison.', ['seer13', 'hclc7', 'nee'], []),
+    ('lelandWang', '王載', 'Leland Wang', 'M', None, None, '原在海軍，後來全時間傳道；福州第一次擘餅聚會在他家裏。', 'Left the navy to preach full time; the first bread-breaking meeting in Foochow was in his home.', ['life78', 'hist2'], []),
+    ('ruthLee', '李淵如', 'Ruth Lee', 'F', 1894, None, '倪柝聲的同工，一九二七年起負責他書刊的編輯；一九五六年下監，約七十五歲離世。', 'A co-worker of Watchman Nee who edited his publications from 1927; imprisoned in 1956, died at about seventy-five.', ['seer14e'], []),
+    ('peaceWang', '汪佩真', 'Peace Wang', 'F', 1899, None, '倪柝聲的同工，李常受聽她傳福音得救；一九五六年下監，約七十歲離世。', 'A co-worker of Watchman Nee through whose preaching Witness Lee was saved; imprisoned in 1956, died at about seventy.', ['seer14e', 'hclc9'], []),
+    ('lee', '李常受', 'Witness Lee', 'M', 1905, None, '生於華北，一九二五年在煙臺得救，一九三三年起與倪柝聲同工；一九四九年到臺灣，一九六二年到美國，著有全本聖經的生命讀經，主譯恢復本。', 'Born in north China, saved in Chefoo in 1925, a co-worker of Watchman Nee from 1933; sent to Taiwan in 1949 and came to the United States in 1962. Author of the Life-studies and chief translator of the Recovery Version.', ['lee', 'hclc9'], []),
+]
+CH_SPOUSES = [('nee', 'charity')]
+# (年, 標題開頭, [人物 id])：標題沒有寫出名字的事件
+CH_WHO = [
+    (1927, '上海召會興起', ['nee']), (1931, '上海第二次得勝聚會', ['nee']), (1934, '上海第三次得勝聚會', ['nee']),
+    (1934, '杭州第四次得勝聚會', ['nee', 'charity']), (1932, '煙臺召會興起', ['nee', 'lee']), (1942, '煙臺大復興', ['lee']),
+    (1985, '新約二十七卷', ['lee']), (1986, '臺北開始正式的全時間訓練', ['lee']), (1991, '主的恢復開展到俄國', ['lee']),
 ]
