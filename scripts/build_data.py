@@ -1,6 +1,7 @@
 """Build the compact data files used by the site."""
 import re, collections, glob, os, sys, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from place_fix import FIX, DESC, EXTRA
 from common import *
 from texts_zh import *
 from church_history import CH_PLACES, CH_SRC, CH_EVENTS, CH_PEOPLE, CH_SPOUSES, CH_WHO
@@ -100,6 +101,17 @@ TYPE = {'settlement': 's', 'region': 'r', 'mountain': 'm', 'mountain range': 'm'
         'spring': 'w', 'well': 'w', 'pool': 'w', 'valley': 'v', 'island': 'i', 'campsite': 'c', 'natural area': 'n'}
 places, pl_by_name = [], collections.defaultdict(list)
 skipped = collections.Counter()
+unproved, _rcv = [], {}
+
+
+def rcv_text(osis):
+    b, c, v = osis.split('.')
+    if (b, c) not in _rcv:
+        f = os.path.join(RCV, 'rcv-zh', b, c + '.json')
+        _rcv[b, c] = {x['n']: x['text'] for x in jload(f)['verses']} if os.path.exists(f) else {}
+    return _rcv[b, c].get(int(v), '')
+
+
 for a in anc:
     types = a.get('types') or []
     t = next((TYPE[x] for x in types if x in TYPE), None)
@@ -129,12 +141,22 @@ for a in anc:
     p = {'id': a['id'], 'en': nm.get('enRcv') if (nm.get('enRcv') and norm(nm['enRcv']) == norm(en)) else en, 'zh': nm.get('zh'), 't': t,
          'x': round(lon, 4), 'y': round(lat, 4), 'c': conf, 'm': modern if norm(modern) != norm(en) else '', 'n': len(refs),
          'r': refs[:40], 'y0': min(ys) if ys else None, 'y1': max(ys) if ys else None, 'e': eras, 'u': a.get('url_slug')}
-    if nm.get('zh') and nm.get('n', 0) <= 2 and nm.get('how') != 'manual':
-        p['q'] = 1          # Chinese name read from very few verses: to be proof-read
+    # every name read from few verses was compared with the Recovery Version text on 2026-12-25 (place_fix.py)
+    if a['id'] in FIX:
+        p['zh'] = FIX[a['id']]
+    elif a['id'] in DESC:
+        p['zh'] = DESC[a['id']]
+    elif a['id'] in EXTRA:
+        p['zh'], p['q'] = EXTRA[a['id']], 1          # not a Recovery Version rendering
+    if refs and p['zh'] and a['id'] not in DESC and a['id'] not in EXTRA and nm.get('n', 0) <= 2:
+        if not any(p['zh'] in rcv_text(r) for r in refs):
+            p['q'] = 1
+            unproved.append((a['id'], en, p['zh'], refs[0]))
     places.append(p)
     pl_by_name[norm(en)].append(p)
     pl_by_name[norm(a['friendly_id'])].append(p)
 print('places kept:', len(places), '| with zh:', sum(1 for p in places if p['zh']), '| skipped:', dict(skipped.most_common(8)))
+print('place names not found in their verses:', unproved)
 PL = {p['id']: p for p in places}
 
 

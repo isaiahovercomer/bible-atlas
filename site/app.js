@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline — v0.8.0 */
 (async function () {
 'use strict';
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
