@@ -139,7 +139,7 @@ function placePopup(p) {
 }
 function openPlace(p, fly) {
   if (fly) map.flyTo([p.y, p.x], Math.max(map.getZoom(), 8), { duration: .8 });
-  L.popup({ maxWidth: 290, offset: [0, -2] }).setLatLng([p.y, p.x]).setContent(placePopup(p)).openOn(map);
+  L.popup({ maxWidth: 290, maxHeight: Math.max(150, Math.min(260, map.getSize().y * .42)), offset: [0, -2] }).setLatLng([p.y, p.x]).setContent(placePopup(p)).openOn(map);
 }
 
 // ---------- Roman roads (loaded when the layer is first switched on) ----------
@@ -378,7 +378,7 @@ $('#pbody').addEventListener('click', e => {
   else if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
   else if (b.dataset.rt) showRoute(ROUTES.find(r => r.id === b.dataset.rt));
 });
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { S.tab = b.dataset.tab; renderPanel(); } });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { S.tab = b.dataset.tab; renderPanel(); if (S.tab === 'books' || S.person) $('#pbody').scrollTop = 0; } });
 function togglePanel(on) { const p = $('#panel'); p.hidden = on === undefined ? !p.hidden : !on; $('#btn-list').setAttribute('aria-pressed', String(!p.hidden)); if (!p.hidden) renderPanel(); setTimeout(() => { map.invalidateSize(); drawTicks(); }, 60); }
 $('#btn-list').onclick = () => togglePanel();
 $('#panel-x').onclick = () => togglePanel(false);
