@@ -84,6 +84,27 @@ class ChurchTest(unittest.TestCase):
         self.assertGreater(pg.locator('#pbody .row[data-ev]').count(), 20)
         self.assertIn('張品蕙', pg.inner_text('.famwrap'))
 
+    def test_place_popup_lists_events_and_opens_one(self):
+        pg = self.open('?y=1949')
+        pg.fill('#q', '煙臺')
+        pg.locator('#results > *', has_text='地名').first.click()
+        pg.wait_for_timeout(1200)
+        self.assertGreater(pg.locator('.lk[data-ev]').count(), 5)
+        pg.locator('.lk[data-ev]', has_text='移民內蒙古').click()
+        self.assertIn('1943', pg.inner_text('#year'))
+
+    def test_books_tab_lists_chapters_of_the_year(self):
+        pg = self.open('?y=-1491')
+        pg.locator('.tab[data-tab=books]').click()
+        self.assertIn('出埃及記', pg.inner_text('.chn'))
+
+    def test_roman_roads_layer_loads(self):
+        pg = self.open('?y=50')
+        pg.click('#btn-layers')
+        with pg.expect_response('**/data/roads.json') as r:
+            pg.locator('#layers input[data-k=road]').check()
+        self.assertEqual(r.value.status, 200)
+
     def test_english_ui_uses_english_titles_and_sources(self):
         pg = self.open('?y=313&l=en', locale='en-US')
         pg.locator('#pbody .row', has_text='Martin Luther').click()

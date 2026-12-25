@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.6.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.7.0 */
 (async function () {
 'use strict';
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,7 +26,7 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 // ---------- i18n ----------
 const T = {
   zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
-    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
+    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
@@ -35,7 +35,7 @@ const T = {
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
-    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Twelve tribes', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
+    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Twelve tribes', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
@@ -61,7 +61,7 @@ function refLabel(osis) { const [b, c, v] = osis.split('.'); const bk = BK.get(b
 const refLink = osis => { const [b, c] = osis.split('.'); return `<a class="ref" href="${IL}#${b}.${c}" target="_blank" rel="noopener" title="${esc(t('open'))}">${esc(refLabel(osis))}</a>`; };
 
 // ---------- state ----------
-const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, tribe: true, region: true, place: true, route: true, river: true, modern: false, allpl: false }, tab: 'events', ev: null, route: null, person: null, playing: null };
+const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, tribe: true, region: true, place: true, route: true, river: true, road: false, modern: false, allpl: false }, tab: 'events', ev: null, route: null, person: null, playing: null };
 if (S.year === 0 || S.year < Y_MIN || S.year > Y_MAX) S.year = -1921;
 const eraIdx = y => { for (let i = 0; i < ERAS.length; i++) if (y < ERAS[i].y1) return i; return ERAS.length - 1; };
 const evEra = v => v.er != null ? v.er : eraIdx(v.y);
@@ -124,19 +124,31 @@ function polityLayer(p) {
 }
 let activePol = [], activeReg = [], activeRoutes = [], shownPlaces = [];
 
+function eventsHere(p) {
+  const l = EVENTS.filter(v => v.p.includes(p.id));
+  return l.length ? `<div class="refs here"><b>${esc(t('here'))}${esc(t('paren')(t('nev')(l.length)))}</b><div class="hl">${l.map(v => `<button class="lk" data-ev="${v.id}">${fmtY(v.y)}${t('gap')}${esc(nm(v))}</button>`).join('')}</div></div>` : '';
+}
+$('#map').addEventListener('click', e => { const b = e.target.closest('.lk[data-ev]'); if (!b) return; e.stopPropagation(); const ev = EVENTS.find(v => v.id == b.dataset.ev); map.closePopup(); setYear(ev.y, { event: ev, fly: true }); }, true);
 function placePopup(p) {
-  if (p.h) return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>${p.m ? `<div class="meta">${esc(t('modern'))}${t('colon')}${esc(p.m)}</div>` : ''}`;
+  if (p.h) return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>${p.m ? `<div class="meta">${esc(t('modern'))}${t('colon')}${esc(p.m)}</div>` : ''}${eventsHere(p)}`;
   const refs = p.r.map(refLink).join(t('sep'));
   const more = p.n > p.r.length ? ` …${t('paren')(t('nrefs')(p.n))}` : '';
   return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>
   <div class="meta">${esc(T[lang].type[p.t] || '')} · ${esc(t('conf')[p.c])}${p.m ? `<br>${esc(t('modern'))}${t('colon')}${esc(p.m)}` : ''}${p.q && lang === 'zh' ? `<br>${esc(t('proof'))}` : ''}</div>
-  <div class="refs"><b>${esc(t('refs'))}</b>${t('gap')}${refs}${more}</div>`;
+  ${eventsHere(p)}<div class="refs"><b>${esc(t('refs'))}</b>${t('gap')}${refs}${more}</div>`;
 }
 function openPlace(p, fly) {
   if (fly) map.flyTo([p.y, p.x], Math.max(map.getZoom(), 8), { duration: .8 });
   L.popup({ maxWidth: 290, offset: [0, -2] }).setLatLng([p.y, p.x]).setContent(placePopup(p)).openOn(map);
 }
 
+// ---------- Roman roads (loaded when the layer is first switched on) ----------
+let gRoads = null;
+async function showRoads() {
+  if (!S.layers.road) { if (gRoads) gRoads.remove(); return; }
+  if (!gRoads) { const d = await load('roads').catch(() => null); if (!d) return; gRoads = L.polyline(d.roads.map(l => l.map(c => [c[1], c[0]])), { renderer: svgLines, color: '#8a4b2a', weight: 1.4, opacity: .75, interactive: false }); }
+  if (S.layers.road) gRoads.addTo(map);
+}
 // ---------- drawing by year ----------
 function eraMask() {
   const i = curEra();
@@ -292,7 +304,7 @@ function renderCard() {
   c.hidden = false;
   const srcs = srcLinks(ev.src);
   c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${ev.x ? '' : esc(t('approx'))}${fmtY(ev.y)}</div>${ev.k === 'period' ? `<div class="tag">${esc(t('period'))}</div>` : ''}<h2>${esc(nm(ev))}</h2>
-    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
+    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
 }
 $('#card').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -345,7 +357,10 @@ function renderPanel() {
   } else {
     const y = S.year;
     const cur = b => (b.c && y >= b.c[0] && y <= b.c[1]) || (b.w != null && (Array.isArray(b.w) ? y >= b.w[0] && y <= b.w[1] : y === b.w));
-    h = BOOKS.map(b => `<div class="row${cur(b) ? ' on' : ''}"><span class="y">${esc(lang === 'zh' ? b.zh : b.en)}</span><span>${b.c ? `${esc(t('covers'))}${t('colon')}${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}<br>` : ''}${b.w != null ? `${esc(t('written'))}${t('colon')}${fmtW(b.w)}` : ''}${b.wn && lang === 'zh' ? `　${esc(t('wplace'))}：${esc(b.wn)}` : ''}${b.n && lang === 'zh' ? `<span class="sub">${esc(b.n)}</span>` : ''}</span></div>`).join('');
+    const by = new Map();
+    for (const [b, c, y0, y1] of core.chapters || []) if (y >= y0 && y <= y1) { if (!by.has(b)) by.set(b, []); by.get(b).push(c); }
+    const rng = cs => { const o = []; for (const c of cs) { const l = o[o.length - 1]; if (l && l[1] === c - 1) l[1] = c; else o.push([c, c]); } return o; };
+    h = `<div class="sh">${esc(t('chnow'))}</div><div class="famwrap chn">${[...by].map(([b, cs]) => { const bk = BK.get(b); return `<div>${esc(nm(bk))} ${rng(cs).map(([a, z]) => `<a class="ref" href="${IL}#${b}.${a}" target="_blank" rel="noopener">${a === z ? a : a + '–' + z}</a>`).join(t('sep'))}</div>`; }).join('') || '—'}</div>` + BOOKS.map(b => `<div class="row${cur(b) ? ' on' : ''}"><span class="y">${esc(lang === 'zh' ? b.zh : b.en)}</span><span>${b.c ? `${esc(t('covers'))}${t('colon')}${fmtW(b.c[0] === b.c[1] ? b.c[0] : b.c)}<br>` : ''}${b.w != null ? `${esc(t('written'))}${t('colon')}${fmtW(b.w)}` : ''}${b.wn && lang === 'zh' ? `　${esc(t('wplace'))}：${esc(b.wn)}` : ''}${b.n && lang === 'zh' ? `<span class="sub">${esc(b.n)}</span>` : ''}</span></div>`).join('');
   }
   body.innerHTML = h;
   markPanel(true);
@@ -414,11 +429,12 @@ addEventListener('resize', () => { buildTimeline(); });
 
 // ---------- layers ----------
 function buildLayers() {
-  $('#layers').innerHTML = ['realm', 'tribe', 'region', 'place', 'route', 'river', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
+  $('#layers').innerHTML = ['realm', 'tribe', 'region', 'place', 'route', 'river', 'road', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
 }
 $('#layers').addEventListener('change', e => {
   const k = e.target.dataset.k; S.layers[k] = e.target.checked;
   if (k === 'river') S.layers.river ? gWater.addTo(map) : gWater.remove();
+  if (k === 'road') showRoads();
   if (k === 'modern') S.layers.modern ? gModern.addTo(map) : gModern.remove();
   render();
 });
@@ -459,6 +475,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.7.0</b>　${zh ? '召會歷史與主今日的恢復增到一百五十多則事件、三十位人物；點地名可以看「這裏發生的事」；事件卡片附平行與引用經文；「書卷」頁列出目前年代所記的經文章；圖層多了羅馬大道。'
+    : 'Over one hundred and fifty events and thirty people in church history and the Lord’s recovery; tap a place to see what happened there; event cards list parallel and quoting passages; the Books tab lists the chapters recording the current year; and there is a Roman roads layer.'}</p>
   <p><b>v0.6.0</b>　${zh ? '召會歷史也有「人物」了：路德馬丁、新生鐸夫、達祕、和受恩、倪柝聲、李常受等二十二位，附簡介與書報出處；點人名可以看他一生的事件。'
     : 'Church history now has people too: twenty-two of them, including Martin Luther, Zinzendorf, Darby, Margaret Barber, Watchman Nee and Witness Lee, each with a short note, sources and the events of their life.'}</p>
   <p><b>v0.5.0</b>　${zh ? '召會歷史與主今日的恢復擴充到九十則事件：加上聖經的繙譯與流傳（七十士譯本、武加大譯本、欽定本、西乃抄本、馬禮遜、和合本）、歷次得勝聚會、煙臺的復興與移民、鼓嶺訓練，以及召會生活開展到南洋、日本、美洲、歐洲、非洲、紐澳、俄國的年代與地點。'
@@ -486,6 +504,8 @@ function buildAbout() {
   <tr><td>${zh ? '專有名詞與 Strong 編號' : 'Proper names & Strong numbers'}</td><td>STEPBible TIPNR (Tyndale House, Cambridge)</td><td>CC BY 4.0</td></tr>
   <tr><td>${zh ? '列國疆域' : 'Kingdoms & empires'}</td><td>Cliopatria (Seshat Global History Databank)</td><td>CC BY 4.0</td></tr>
   <tr><td>${zh ? '召會歷史' : 'Church history'}</td><td>${zh ? '倪柝聲、李常受職事書報（各則事件所附出處）' : 'Ministry books of Watchman Nee and Witness Lee (linked from each event)'} © Living Stream Ministry／${zh ? '臺灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr>
+  <tr><td>${zh ? '平行與引用經文' : 'Parallel passages'}</td><td>UBS Parallel Passages © United Bible Societies</td><td>CC BY-SA 4.0</td></tr>
+  <tr><td>${zh ? '羅馬大道' : 'Roman roads'}</td><td>Ancient World Mapping Center (AWMC geodata)</td><td>ODbL 1.0</td></tr>
   <tr><td>${zh ? '海岸線、河流、現代國界' : 'Coastline, rivers, modern borders'}</td><td>Natural Earth</td><td>${zh ? '公有領域' : 'Public domain'}</td></tr>
   <tr><td>${zh ? '譯名、各卷年代' : 'Names, book dates'}</td><td>${zh ? '聖經恢復本' : 'Holy Bible Recovery Version'} © Living Stream Ministry／${zh ? '台灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr></table>
   <p>${zh ? '功能設計參考開源專案「江山時序」（DeanChensj/jiangshan-map）；本站程式為另行撰寫。' : 'Feature design inspired by the open-source Jiangshan Atlas (DeanChensj/jiangshan-map); this site is written separately.'}</p></div>`;

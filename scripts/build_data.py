@@ -128,7 +128,7 @@ for a in anc:
     en = re.sub(r'\s+\d+$', '', a['friendly_id'])
     p = {'id': a['id'], 'en': nm.get('enRcv') if (nm.get('enRcv') and norm(nm['enRcv']) == norm(en)) else en, 'zh': nm.get('zh'), 't': t,
          'x': round(lon, 4), 'y': round(lat, 4), 'c': conf, 'm': modern if norm(modern) != norm(en) else '', 'n': len(refs),
-         'r': refs[:10], 'y0': min(ys) if ys else None, 'y1': max(ys) if ys else None, 'e': eras, 'u': a.get('url_slug')}
+         'r': refs[:40], 'y0': min(ys) if ys else None, 'y1': max(ys) if ys else None, 'e': eras, 'u': a.get('url_slug')}
     if nm.get('zh') and nm.get('n', 0) <= 2 and nm.get('how') != 'manual':
         p['q'] = 1          # Chinese name read from very few verses: to be proof-read
     places.append(p)
@@ -327,6 +327,27 @@ for b in books:
     events.append({'id': nid, 'y': y, 'en': f"{b['en']} written" + (f" ({b['wp']})" if b['wp'] else ''), 'zh': f"《{b['zh']}》寫成" + (f"（{b['wn']}）" if b['wn'] else ''),
                    'k': 'book', 'r': [f"{b['id']}.1.1"], 'p': [p['id']] if p else [], 'w': [], 's': y + 0.5})
 events.sort(key=lambda e: (e['y'], e['s']))
+UB = dict(zip('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(), sorted(BOOK_IDX, key=BOOK_IDX.get)))
+# Gospels and Acts: chapter years follow the (adjusted) event years, not the raw verse years
+nt_ch = collections.defaultdict(list)
+for e in events:
+    if e['y'] > -10 and not e.get('src') and e['k'] != 'book':
+        for bk_, c_ in e.get('_ch') or ():
+            if bk_ in ('Matt', 'Mark', 'Luke', 'John', 'Acts'): nt_ch[(bk_, int(c_))].append(e['y'])
+para = collections.defaultdict(list)     # verse -> parallel or quoting passages (UBS)
+for blk in re.findall(r'<Passage>(.*?)</Passage>', open(os.path.join(SRC, 'ubs-open-license', 'parallel passages', 'ParallelPassages.xml'), encoding='utf-8-sig').read(), re.S):
+    vs = []
+    for b_, c_, v_ in re.findall(r'>(\w{3}) (\d+):(\d+)', blk):
+        if b_ in UB: vs.append(f'{UB[b_]}.{int(c_)}.{int(v_)}')
+    for v_ in vs: para[v_] += [w for w in vs if w.split('.')[0] != v_.split('.')[0]]
+for e in events:
+    have = {tuple(r.split('.')[:2]) for r in (e.get('_refs') or e['r'])}; seen = []
+    for r in (e.get('_refs') or []):
+        for w in para.get(r, []):
+            k = tuple(w.split('.')[:2])
+            if k not in have: have.add(k); seen.append(w)
+    if seen: e['pp'] = sorted(seen, key=ref_sort_key)[:8]
+print('events with parallel passages:', sum(1 for e in events if e.get('pp')))
 for e in events:
     e.pop('s')
     e.setdefault('_ch', set()); e.setdefault('_refs', [])
@@ -545,6 +566,40 @@ for f in jload(os.path.join(NE, 'ne_50m_admin_0_countries.geojson'))['features']
 print('rivers:', len(rivers), '| lakes:', len(lakes), '| modern countries:', len(borders))
 
 # the rest of the world, coarse, for the church-history eras (drawn outside the detailed box)
+# Roman roads (AWMC, ODbL): kept in their own file with their own licence
+rb = box(-13, 28, 45, 54); roads = []
+for f in jload(os.path.join(SRC, 'awmc-geodata', 'Cultural-Data', 'roads', 'roads.geojson'))['features']:
+    if not f.get('geometry') or str(f['properties'].get('Major_or_M')) != '1':
+        continue
+    g = shape(f['geometry']).intersection(rb).simplify(0.015)
+    for q in (g.geoms if hasattr(g, 'geoms') else [g]):
+        if q.geom_type == 'LineString' and q.length > 0.03:
+            roads.append([[round(x, 2), round(y, 2)] for x, y in q.coords])
+roads = [list(x) for x in {json.dumps(r): r for r in roads}.values()]
+print('roman roads:', len(roads))
+# chapters of the Bible by the year they record
+chap = {}
+for ref, y in vy_raw.items():
+    if y is None: continue
+    bk, c, _ = ref.split('.')
+    if BOOK_IDX[bk] >= BOOK_IDX['Matt'] or (bk == '1Chr' and int(c) < 10): continue
+    y = astro_to_hist(y)
+    a = chap.setdefault((bk, int(c)), [y, y]); a[0] = min(a[0], y); a[1] = max(a[1], y)
+for (bk, c), ys in nt_ch.items():
+    chap[(bk, c)] = [min(ys), max(ys)]
+last = None
+for bk, n_ in (('Matt', 28), ('Mark', 16), ('Luke', 24), ('John', 21), ('Acts', 28)):   # chapters without an event of their own
+    for c in range(1, n_ + 1):
+        if (bk, c) not in chap:
+            prev = chap.get((bk, c - 1)) or next(chap[(bk, k)] for k in range(c, n_ + 1) if (bk, k) in chap)
+            chap[(bk, c)] = [prev[1], prev[1]]
+import itertools
+NCH = {bk: max(int(r.split('.')[1]) for r in g) for bk, g in itertools.groupby(sorted(vy_raw, key=ref_sort_key), key=lambda r: r.split('.')[0])}
+for b in books:                                    # epistles, Revelation and Haggai: the year of writing
+    if (BOOK_IDX[b['id']] > BOOK_IDX['Acts'] or b['id'] == 'Hag') and b['w'] is not None:
+        w = b['w'] if isinstance(b['w'], (list, tuple)) else [b['w'], b['w']]
+        for c in range(1, NCH[b['id']] + 1): chap[(b['id'], c)] = [w[0], w[1]]
+chapters = [[bk, c, a[0], a[1]] for (bk, c), a in sorted(chap.items(), key=lambda z: (BOOK_IDX[z[0][0]], z[0][1]))]
 wg = unary_union([make_valid(shape(f['geometry'])) for f in jload(os.path.join(NE, 'ne_50m_land.geojson'))['features']])
 wg = polys_only(make_valid(wg.simplify(0.07, preserve_topology=True)).intersection(box(-180, -57, 180, 84)).difference(box(-12.95, 2.05, 81.95, 53.95)))
 wg = MultiPolygon([q for q in wg.geoms if q.area > 0.06])
@@ -553,11 +608,13 @@ print('world polygons:', len(wg.geoms), '| vertices:', sum(len(q.exterior.coords
 
 eras = [{'id': e[0], 'zh': e[1], 'en': e[2], 'y0': e[3], 'y1': e[4], 'w': e[5], 'col': e[6]} for e in ERAS]
 sizes = {}
-sizes['core'] = jdump({'eras': eras, 'books': books, 'events': events, 'routes': routes, 'people': people, 'sources': sources}, os.path.join(OUT, 'core.json'))
+sizes['core'] = jdump({'eras': eras, 'books': books, 'events': events, 'routes': routes, 'people': people, 'sources': sources, 'chapters': chapters}, os.path.join(OUT, 'core.json'))
 with open(os.path.join(OUT, 'places.json'), 'w', encoding='utf-8') as fh:
     fh.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in places) + '\n]\n')
 sizes['places'] = os.path.getsize(os.path.join(OUT, 'places.json'))
 sizes['polities'] = jdump({'polities': polities, 'regions': regions}, os.path.join(OUT, 'polities.json'))
 sizes['base'] = jdump({'land': land_gj, 'rivers': rivers, 'lakes': lakes, 'borders': borders}, os.path.join(OUT, 'base.json'))
+sizes['roads'] = jdump({'licence': 'ODbL 1.0, Ancient World Mapping Center', 'roads': roads}, os.path.join(OUT, 'roads.json'))
 sizes['world'] = jdump({'land': world_gj}, os.path.join(OUT, 'world.json'))
+assert len(UB) == 66
 print('sizes (KB):', {k: round(v / 1024) for k, v in sizes.items()})

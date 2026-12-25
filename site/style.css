@@ -121,3 +121,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .fam{display:flex;align-items:baseline;gap:6px;font-size:13px;line-height:1.9}
 .fam>span{flex:none;min-width:2.6em;color:var(--ink2);font-size:12px}
 .fam .chipbtn{font-size:12.5px}
+
+/* v0.7.0 */
+.here .hl{max-height:130px;overflow:auto;margin:2px 0 6px}
+.lk{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 0;font-size:12.5px;line-height:1.35;color:#7a4b12;cursor:pointer}
+.lk:hover{text-decoration:underline}
+.chn{font-size:13px;line-height:1.9;max-height:220px;overflow:auto}

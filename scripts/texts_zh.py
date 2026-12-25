@@ -80,7 +80,6 @@ EXTRA_EVENTS = [
  (-301, '多利買王朝（南方王）管轄猶大地', 'The Ptolemies (king of the south) rule Judea', 'Jerusalem', ['Dan.11.5'], 'world'),
  (-198, '西流基王朝（北方王）奪取猶大地', 'The Seleucids (king of the north) take Judea', 'Jerusalem', ['Dan.11.16'], 'world'),
  (-167, '安提阿古以比凡尼褻瀆聖殿', 'Antiochus Epiphanes profanes the temple', 'Jerusalem', ['Dan.8.11', 'Dan.11.31'], 'world'),
- (-164, '馬加比潔淨聖殿（獻殿節的由來）', 'The Maccabees cleanse the temple (origin of the Feast of Dedication)', 'Jerusalem', ['John.10.22'], 'world'),
  (-142, '哈斯摩尼家使猶大地獨立', 'Judea independent under the Hasmoneans', 'Jerusalem', [], 'world'),
  (-63, '羅馬將軍龐培攻取耶路撒冷', 'The Roman general Pompey takes Jerusalem', 'Jerusalem', [], 'world'),
  (-37, '大希律在耶路撒冷作王', 'Herod the Great becomes king in Jerusalem', 'Jerusalem', ['Matt.2.1'], 'world'),
