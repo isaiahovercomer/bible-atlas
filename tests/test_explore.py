@@ -28,7 +28,7 @@ class Explore(unittest.TestCase):
         return g
 
     def tearDown(self):
-        self.assertEqual(self.er, [])
+        self.assertEqual(getattr(self, 'er', []), [])
 
     def test_tour_steps_and_link(self):
         g = self.page('?y=-1000'); g.click('#btn-play'); g.click('[data-tour=paul1]'); g.wait_for_selector('#tour h2')
