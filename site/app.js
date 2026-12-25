@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.4.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.4.1 */
 (async function () {
 'use strict';
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -278,6 +278,7 @@ function render(full) {
   document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', S.zoomEra != null || +s.dataset.i === curEra()));
   drawRealms(); drawRoutes(); drawHot(); refreshLabels(); renderCard();
   if (full || S.tab === 'books') renderPanel(); else markPanel();
+  if (full) showChip();
 }
 function renderCard() {
   const c = $('#card');
@@ -396,6 +397,9 @@ bar.addEventListener('pointerdown', e => { drag = true; bar.setPointerCapture(e.
 bar.addEventListener('pointermove', e => { if (drag) setYear(barYear(e)); });
 bar.addEventListener('pointerup', () => { drag = false; });
 bar.addEventListener('pointercancel', () => { drag = false; });
+// the row of period buttons can be wider than the window (English names): scroll it with the mouse wheel, and keep the current period in sight
+$('#chips').addEventListener('wheel', e => { const c = $('#chips'); if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+function showChip() { const c = $('#chips'), b = c.querySelector(`.chip[data-i="${curEra()}"]`); if (!b || c.scrollWidth <= c.clientWidth) return; const x0 = b.offsetLeft - c.offsetLeft; if (x0 < c.scrollLeft || x0 + b.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = Math.max(0, x0 - (c.clientWidth - b.offsetWidth) / 2); }
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   const i = +b.dataset.i;

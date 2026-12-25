@@ -28,11 +28,11 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 - 地形暈渲底圖（AWS Terrain Tiles 沙箱連不到，之後另想辦法）
 - 路線與事件的中文名稱、說明
 
-## 現況（2026-12-25，main 為 v0.4.0）
+## 現況（2026-12-25，main 為 v0.4.1）
 - 線上：https://bible-timemap.pages.dev/ （Cloudflare Pages 專案 `bible-timemap`（2026-12-24 由 `bible-timeline-atlas` 改名重建，舊專案已刪），連 GitHub `isaiahovercomer/bible-atlas`，輸出目錄 `site`，推到 main 就自動部署）
   - 自動部署的前提：GitHub 上「Cloudflare Workers and Pages」應用程式的 Repository access 要包含 `bible-atlas`（github.com/settings/installations → Configure；要帳號本人輸入密碼確認）。沒加之前，Cloudflare 專案頁會顯示「This project is disconnected from your Git account」，推送不會觸發部署；加好之後要再推一次（可用空提交）才會部署。
   - 授權還沒完成時的手動部署法（2026-12-24 的 v0.3.0 這樣上線）：專案頁上已經沒有「Create deployment」按鈕，改成直接上傳——把 `site/` 裏的檔案打包成 zip（檔案放在 zip 的最上層，不要多包一層資料夾），用 Claude in Chrome 開 `https://dash.cloudflare.com/6c7f1d85ae4ab8153c47617a0bacb938/pages/view/bible-timemap/deployments/new`，環境選 Production，用 file_upload 把 zip 放進「file」那個上傳欄，再按「Save and deploy」。剛部署完的前幾秒，個別檔案可能還抓到舊版，等一下再驗。
-  - 2026-12-25 的狀態：線上與 main 都是 v0.4.0；GitHub 授權仍未完成，推送後要用上面的手動部署法。另有 Codex 工作階段在這個 repo 推過提交（語言自動選擇、tests/test_lang.py），動手前先 git pull。
+  - 2026-12-25 的狀態：線上與 main 都是 v0.4.1；GitHub 授權仍未完成，推送後要用上面的手動部署法。另有 Codex 工作階段在這個 repo 推過提交（語言自動選擇、tests/test_lang.py），動手前先 git pull。
   - 網頁總覽（repo isaiahovercomer.github.io）可能同時有別的對話在推送：推之前先 fetch／rebase，再打包上傳 isaiah-hub，免得把別人的更新蓋掉。
 - 已加進網頁總覽與百寶箱（repo `isaiahovercomer.github.io` 的 links.json 等；isaiah-hub.pages.dev 是直接上傳的專案，要在 Cloudflare 後台「Create deployment」上傳 zip）
 - 使用者的決定：年代＝恢復本為準、缺的用傳統年代補；範圍＝亞當到使徒時代，之後延伸到召會歷史；列祖與出埃及、士師與王國、被擄與歸回、主耶穌與使徒行程四段都要做細；名稱「聖經史地時間軸」
