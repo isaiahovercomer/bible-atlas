@@ -21,6 +21,7 @@ An interactive timeline atlas of the lands and history of the Bible (Chinese / E
 | 內容 | 來源 | 授權 |
 |---|---|---|
 | 地名座標、地區範圍 | [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) | CC BY 4.0 |
+| 遺址照片（`photos/`、`site/data/photos.json`） | Wikimedia Commons 等，由 OpenBible.info 選輯；已裁切、縮小 | 逐張標示（`site/data/photos.json` 的 `i`：作者、授權、出處、英文說明、中文說明）；縮圖沿用各原圖的授權 |
 | 人物、事件、經節年代 | [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) | CC BY-SA 4.0 |
 | 平行與引用經文 | [UBS Parallel Passages](https://github.com/ubsicap/ubs-open-license) | CC BY-SA 4.0 |
 | 地形（線上讀取） | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | 開放資料，須註明來源 |

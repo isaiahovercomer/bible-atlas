@@ -58,7 +58,7 @@ window.BAGlobe = async function (A) {
     on: false,
     cam: {
       zoom: () => map.getZoom() + 1,
-      point: (lat, lon, z, dur = .8) => map.flyTo({ center: [lon, lat], offset: [0, -A.padB() / 2], zoom: z - 1, pitch: z >= 7 ? 48 : z >= 5 ? 30 : 0, duration: Math.max(1100, dur * 1700) }),
+      point: (lat, lon, z, dur = .8, drop = 0) => map.flyTo({ center: [lon, lat], offset: [0, drop - A.padB() / 2], zoom: z - 1, pitch: z >= 7 ? 48 : z >= 5 ? 30 : 0, duration: Math.max(1100, dur * 1700) }),
       bounds: (b, o = {}) => {
         const [[s, w], [n, e]] = b;
         if (e - w > 100) { map.flyTo({ center: [(w + e) / 2, (s + n) / 2], offset: [0, -A.padB() / 2], zoom: .9, pitch: 0, duration: 1600 }); return; }

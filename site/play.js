@@ -6,13 +6,13 @@ window.BAPlay = async function (A) {
   const TOURS = await A.load('tours'), TM = new Map(TOURS.map(t => [t.id, t]));
   const W = {
     zh: { explore: '探索', tours: '導覽故事', games: '小遊戲', passage: '從經文看地圖', passage_d: '選一章聖經，看那章提到的地方、人物和事件', close: '關閉', stops: n => `${n} 站`, prev: '上一站', next: '下一站', play: '自動播放', pause: '暫停', share: '分享', end: '結束導覽', done: '導覽到此結束', again: '從頭再看', more: '看別的導覽',
-      daily: '每日五題', daily_d: '每天五題，大家的題目都一樣', gera: '看圖猜時期', gera_d: '看疆域圖，猜是聖經的哪個時期', gdot: '紅點是哪裏', gdot_d: '看地圖上的紅點，選出地名', gtap: '點圖找地方', gtap_d: '在地圖上點出題目所說的地方', gev: '這是哪個時期的事', gev_d: '看事件，選出所屬的時期', gwhere: '這事發生在哪裏', gwhere_d: '看事件，選出發生的地點', gfirst: '哪一件最早', gfirst_d: '四件事裏，選出最早發生的',
+      daily: '每日五題', daily_d: '每天五題，大家的題目都一樣', gphoto: '看照片認地方', gphoto_d: '看遺址照片，選出是哪個地方', qphoto: '這是甚麼地方？', gera: '看圖猜時期', gera_d: '看疆域圖，猜是聖經的哪個時期', gdot: '紅點是哪裏', gdot_d: '看地圖上的紅點，選出地名', gtap: '點圖找地方', gtap_d: '在地圖上點出題目所說的地方', gev: '這是哪個時期的事', gev_d: '看事件，選出所屬的時期', gwhere: '這事發生在哪裏', gwhere_d: '看事件，選出發生的地點', gfirst: '哪一件最早', gfirst_d: '四件事裏，選出最早發生的',
       q: (i, n) => `第 ${i} 題，共 ${n} 題`, qera: '這張圖是哪個時期？', qdot: '紅點是甚麼地方？', qtap: n => `請點出「${n}」在哪裏`, qev: '這件事屬於哪個時期？', qwhere: '這件事發生在哪裏？', qfirst: '哪一件事最早發生？', ok: '答對了', no: '答錯了', ans: '答案', nextq: '下一題', result: '看成績', score: (a, n) => `答對 ${a} 題，共 ${n} 題`, best: b => `最好成績 ${b}`, retry: '再玩一次', back: '回到探索', played: '今天已經做過了，成績如下；可以再練習，但不會改變成績。', off: km => `差了約 ${km} 公里`, zoomin: '點地圖作答',
       s5: '全對，太棒了！', s3: '很好，再試一次看看能不能全對。', s0: '沒關係，回地圖上看看再來。',
       hist: '歷代歸屬', hist_d: '這個地方在各年代屬於哪一國（依一般史書，疆域為約略）。點一列，地圖就到那個年代。', nohist: '沒有這個地方的疆域資料。', free: '沒有列國記載',
       copy: '複製連結', copied: '已複製', nocopy: '請長按網址複製', line: '用 LINE 分享', other: '其他方式', share_d: '對方打開連結，會看到同樣的年代和位置。', site: '聖經史地時間軸' },
     en: { explore: 'Explore', tours: 'Guided tours', games: 'Games', passage: 'From a passage to the map', passage_d: 'Choose a chapter and see its places, people and events', close: 'Close', stops: n => `${n} stops`, prev: 'Previous', next: 'Next', play: 'Play', pause: 'Pause', share: 'Share', end: 'End the tour', done: 'The tour ends here', again: 'Start again', more: 'Other tours',
-      daily: 'Daily five', daily_d: 'Five questions a day, the same for everyone', gera: 'Which period?', gera_d: 'Look at the borders and guess the period of the Bible', gdot: 'What is the red dot?', gdot_d: 'Name the place marked on the map', gtap: 'Find the place', gtap_d: 'Tap the place on the map', gev: 'When did it happen?', gev_d: 'Match an event with its period', gwhere: 'Where did it happen?', gwhere_d: 'Match an event with its place', gfirst: 'Which came first?', gfirst_d: 'Pick the earliest of four events',
+      daily: 'Daily five', daily_d: 'Five questions a day, the same for everyone', gphoto: 'Name the photo', gphoto_d: 'Look at a photograph and choose the place', qphoto: 'Which place is this?', gera: 'Which period?', gera_d: 'Look at the borders and guess the period of the Bible', gdot: 'What is the red dot?', gdot_d: 'Name the place marked on the map', gtap: 'Find the place', gtap_d: 'Tap the place on the map', gev: 'When did it happen?', gev_d: 'Match an event with its period', gwhere: 'Where did it happen?', gwhere_d: 'Match an event with its place', gfirst: 'Which came first?', gfirst_d: 'Pick the earliest of four events',
       q: (i, n) => `Question ${i} of ${n}`, qera: 'Which period does this map show?', qdot: 'What is this place?', qtap: n => `Tap “${n}” on the map`, qev: 'Which period does this belong to?', qwhere: 'Where did this happen?', qfirst: 'Which of these came first?', ok: 'Correct', no: 'Not quite', ans: 'Answer', nextq: 'Next question', result: 'See the result', score: (a, n) => `${a} of ${n} correct`, best: b => `Best ${b}`, retry: 'Play again', back: 'Back to Explore', played: 'You have done today’s five already; this is your result. You can practise again, but it will not change.', off: km => `About ${km} km away`, zoomin: 'Tap the map to answer',
       s5: 'All correct, well done!', s3: 'Good. Try again for a perfect score.', s0: 'Have a look at the map and try again.',
       hist: 'Who ruled here', hist_d: 'The realms this place belonged to (from general histories; borders are approximate). Tap a row to go to that time.', nohist: 'No border data for this place.', free: 'No realm recorded',
@@ -25,7 +25,7 @@ window.BAPlay = async function (A) {
   const x = () => `<button class="close" data-a="close">${esc(t('close'))}</button>`;
 
   // ---------- menu ----------
-  const GAMES = ['era', 'dot', 'tap', 'ev', 'where', 'first'];
+  const GAMES = ['photo', 'era', 'dot', 'tap', 'ev', 'where', 'first'];
   function menu() {
     const d = mem.get('daily'), done = d && d.d === today();
     open(`${x()}<h2>${esc(t('explore'))}</h2>
@@ -109,7 +109,14 @@ window.BAPlay = async function (A) {
   const EVP = EV.filter(v => v.p.length === 1 && KNOWN.includes(PL.get(v.p[0])) && !v.zh.includes(PL.get(v.p[0]).zh) && !v.en.includes(PL.get(v.p[0]).en));
   const eraOf = v => A.evEra(v), polsAt = y => A.pol.polities.filter(p => p.k === 'realm' && y >= p.y0 && y < p.y1), sig = y => polsAt(y).map(p => p.id).sort().join();
   const MAPERAS = ERAS.map((e, i) => i).filter(i => { const e = ERAS[i], m = Math.round((e.y0 + e.y1) / 2); return e.y1 <= 101 && polsAt(m).length >= 3; });
+  // photographs that show something of the place itself, one place per picture
+  await A.phReady;
+  const used = new Set(), SHOT = A.PLACES.slice().sort((a, b) => b.n - a.n).filter(p => { const h = !p.h && p.zh && !p.q && p.n >= 8 && p.c >= 1 && A.photo(p); return h && /ruins|cityscape|gate|pyramid|theater|library|citadel|castle|church|waterfall|beehive|Sea|Mount |Jebel|Jabal|River|pool|coast|acropolis|dome/i.test(h.en) && !/artifact|recent|historical|region/.test(h.en) && !used.has(h.src) && used.add(h.src); }).filter((p, i, l) => l.findIndex(q => q.zh === p.zh) === i);
   const MAKE = {
+    photo() {
+      const p = pick(SHOT), h = A.photo(p), like = SHOT.filter(q => q.t === p.t), o = mix([p, ...mix((like.length > 7 ? like : SHOT).filter(q => q !== p && Math.hypot(q.x - p.x, q.y - p.y) > .3 && !(q.zh.includes(p.zh) || p.zh.includes(q.zh)))).slice(0, 3)]);
+      return { kind: 'photo', ask: t('qphoto'), place: p, img: h.src, credit: A.phCredit(h), opts: o.map(nm), ok: o.indexOf(p), note: `${h.cap}\n${noteP(p)}` };
+    },
     era() {
       for (let n = 0; n < 60; n++) {
         const i = pick(MAPERAS), e = ERAS[i], y = Math.round(e.y0 + (e.y1 - e.y0) * (.25 + rnd() * .5)) || 1, s = sig(y);
@@ -160,7 +167,7 @@ window.BAPlay = async function (A) {
   function ask() {
     const q = G.q = G.qs[G.n]; G.done = false;
     open(`${x()}<h2>${esc(t(G.kind === 'daily' ? 'daily' : 'g' + G.kind))}</h2><div class="hint">${esc(t('q')(G.n + 1, G.qs.length))}</div>
-      <div class="ask">${esc(q.ask)}</div>${q.text ? `<div class="qt">${esc(q.text)}</div>` : ''}${q.box ? `<canvas class="gm" aria-label="${esc(q.ask)}"></canvas>` : ''}
+      <div class="ask">${esc(q.ask)}</div>${q.text ? `<div class="qt">${esc(q.text)}</div>` : ''}${q.img ? `<img class="gp" src="${esc(q.img)}" alt="">` : ''}${q.box ? `<canvas class="gm" aria-label="${esc(q.ask)}"></canvas>` : ''}
       ${q.opts ? `<div class="opts">${q.opts.map((o, i) => `<button data-o="${i}">${esc(o)}</button>`).join('')}</div>` : ''}<div id="fb" role="status"></div>`);
     if (q.box) { drawMap(q); if (q.kind === 'tap') dlg.querySelector('canvas').onclick = e => tapped(e); }
   }
@@ -200,7 +207,7 @@ window.BAPlay = async function (A) {
   function settle(ok, extra) {
     G.done = true; if (ok) G.score++;
     const q = G.q, last = G.n === G.qs.length - 1;
-    $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '✓ ' + esc(t('ok')) : '✗ ' + esc(t('no'))}</b>${extra ? ` <span>${esc(extra)}</span>` : ''}<div class="fn">${esc(q.note)}</div>${q.ev && q.kind !== 'first' ? `<div>${q.ev.r.slice(0, 3).map(refLink).join(A.t('sep'))}</div>` : ''}<div class="tools"><button data-a="next" class="go">${esc(t(last ? 'result' : 'nextq'))}</button></div></div>`;
+    $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '✓ ' + esc(t('ok')) : '✗ ' + esc(t('no'))}</b>${extra ? ` <span>${esc(extra)}</span>` : ''}<div class="fn">${esc(q.note)}</div>${q.credit ? `<small>${q.credit}</small>` : ''}${q.ev && q.kind !== 'first' ? `<div>${q.ev.r.slice(0, 3).map(refLink).join(A.t('sep'))}</div>` : ''}<div class="tools"><button data-a="next" class="go">${esc(t(last ? 'result' : 'nextq'))}</button></div></div>`;
     $('#fb').scrollIntoView({ block: 'end', behavior: 'smooth' });
   }
   function nextQ() { if (G.n < G.qs.length - 1) { G.n++; ask(); } else { if (G.kind === 'daily') { if (!G.practice) mem.set('daily', { d: G.day, s: G.score }); } else if (G.score > (mem.get('best.' + G.kind) || 0)) mem.set('best.' + G.kind, G.score); result(false); } }

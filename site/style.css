@@ -235,3 +235,9 @@ canvas.gm{display:block;width:100%;border-radius:8px;border:1px solid var(--line
 @media(min-width:761px){main:has(#panel:not([hidden])) #tour{left:calc(50% - 170px);max-width:calc(100% - 380px)}}
 .touring .leaflet-bottom,.touring .maplibregl-ctrl-bottom-right,.touring .maplibregl-ctrl-bottom-left{display:none}
 @media(max-width:760px){#card{max-height:44%;overflow:auto}#card.min{max-height:none;padding:7px 34px 7px 12px;cursor:pointer}#card.min>*:not(.yr):not(h2):not(.x){display:none}#card.min h2{font-size:15px}}
+.pho{margin:7px 0 8px}
+.pho img{display:block;width:100%;height:150px;object-fit:cover;border-radius:7px;background:#ded4bd}
+.pho figcaption{font-size:12.5px;line-height:1.45;color:var(--ink2);margin-top:3px}
+.pho small,.fb small{display:block;font-size:11.5px;color:#7d6f5d}
+img.gp{display:block;width:min(100%,400px);aspect-ratio:1;max-height:46vh;object-fit:cover;margin:0 auto 10px;border-radius:9px;background:#ded4bd}
+.fb small a{color:inherit}

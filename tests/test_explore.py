@@ -58,7 +58,7 @@ class Explore(unittest.TestCase):
 
     def test_games(self):
         g = self.page()
-        for k in ('era', 'dot', 'tap', 'ev', 'where', 'first', 'daily'):
+        for k in ('photo', 'era', 'dot', 'tap', 'ev', 'where', 'first', 'daily'):
             g.goto(self.u + '?g=' + k); g.wait_for_selector('#explore .ask')
             for i in range(5):
                 if g.locator('.opts button').count(): g.locator('.opts button').nth(i % 4).click()
@@ -67,6 +67,19 @@ class Explore(unittest.TestCase):
             self.assertIn('★' if g.locator('.st').inner_text().count('★') else '☆', g.inner_text('.st'))
         first = g.evaluate("localStorage['ba.daily']"); self.assertTrue(first)
         g.goto(self.u + '?g=daily'); g.wait_for_selector('.res'); self.assertIn('今天已經做過', g.inner_text('.res'))
+
+    def test_photos(self):
+        """照片資料：每張有作者、授權、出處、中英說明，縮圖檔存在"""
+        import json, os
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        d = json.load(open(os.path.join(root, 'site/data/photos.json'), encoding='utf-8'))
+        ids = {p['id'] for p in json.load(open(os.path.join(root, 'site/data/places.json'), encoding='utf-8'))}
+        self.assertGreater(len(d['p']), 700)
+        for p, k in d['p'].items():
+            self.assertIn(p, ids); self.assertIn(k, d['i'])
+        for k, v in d['i'].items():
+            self.assertEqual(len(v), 5); self.assertTrue(all(v), k); self.assertNotEqual(v[1], 'GPL')
+            self.assertTrue(os.path.exists(os.path.join(root, 'photos', k + '.webp')), k)
 
     def test_question_pool(self):
         g = self.page()
