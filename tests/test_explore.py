@@ -80,6 +80,12 @@ class Explore(unittest.TestCase):
         g.click('#pbody [data-bk=""]'); g.click('#pbody [data-bk="Rom"]')
         self.assertIn('哥林多', g.inner_text('.bi'))
 
+    def test_name_history(self):
+        """名稱沿革：伯特利原名路斯；用今名「安曼」搜得到拉巴"""
+        g = self.page('?p=a64f355&y=-1921'); g.wait_for_selector('.nh')
+        g.click('.nh summary'); self.assertIn('路斯', g.inner_text('.nh'))
+        g.fill('#q', '安曼'); self.assertIn('拉巴', g.locator('#results button').first.inner_text())
+
     def test_photos(self):
         """照片資料：每張有作者、授權、出處、中英說明，縮圖檔存在"""
         import json, os

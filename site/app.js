@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -31,7 +31,7 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 // ---------- i18n ----------
 const T = {
   zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
-    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
+    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', nhist: '名稱沿革', nh_b: '聖經裏的別名', nh_h: '歷代名稱', nh_m: '今名或今地', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', wherebk: '新約各卷寫於何處', where_d: '依聖經恢復本各卷介言；點地名可以在地圖上看', perhaps: '，不確定', onmap: '在地圖上看', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
@@ -40,7 +40,7 @@ const T = {
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
-    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
+    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', nhist: 'Names through the ages', nh_b: 'Other names in the Bible', nh_h: 'Names in later sources', nh_m: 'Today', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', wherebk: 'Where the New Testament books were written', where_d: 'From the book introductions of the Recovery Version; tap a place to see it on the map', perhaps: ', uncertain', onmap: 'Show on the map', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
@@ -164,6 +164,17 @@ const placeTools = p => `<div class="tools">${inBox(p) ? `<button data-hist="${e
 let PHOTO = null;
 const PH = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@main/photos/';
 const phReady = load('photos').then(d => { PHOTO = d; }).catch(() => {});
+// names through the ages: other names in the Bible, names in later sources, the name today (names.json)
+let NAMES = null;
+const nmReady = load('names').then(d => { NAMES = d; for (const x of idx) if (x.k === 'place') { const h = nameHist(x.o); if (h) x.s += '|' + [...h.b.flatMap(n => [n[0], n[1]]), ...h.h.map(n => n[0]), ...(h.m || [])].join('|').toLowerCase(); } }).catch(() => {});
+const nameHist = p => { let h = NAMES && NAMES[p.id]; if (typeof h === 'string') h = NAMES[h]; return h || null; };
+const nhHtml = p => {
+  const h = nameHist(p); if (!h) return ''; const zh = lang === 'zh', main = PL.get(typeof NAMES[p.id] === 'string' ? NAMES[p.id] : p.id);
+  const li = [];
+  for (const [z, e, ref] of main === p ? h.b : [[main.zh, main.en, null], ...h.b.filter(n => n[0] !== p.zh)]) li.push(`<li><b>${esc(zh ? z : e)}</b>${zh ? ` <i>${esc(e)}</i>` : ''}${ref ? ` ${refLink(ref)}` : ''}</li>`);
+  const old = h.h.map(([n, z, e]) => `<li><b>${esc(n)}</b> <i>${esc(zh ? z : e)}</i></li>`);
+  return `<details class="nh"><summary>${esc(t('nhist'))}</summary>${li.length ? `<div>${esc(t('nh_b'))}</div><ul>${li.join('')}</ul>` : ''}${old.length ? `<div>${esc(t('nh_h'))}</div><ul>${old.join('')}</ul>` : ''}${h.m ? `<div>${esc(t('nh_m'))}</div><ul><li><b>${esc(h.m[zh ? 0 : 1])}</b>${zh ? ` <i>${esc(h.m[1])}</i>` : ''}</li></ul>` : ''}</details>`;
+};
 function licence(l) {
   const m = l.match(/^CC-(BY(?:-SA)?)-(\d\.\d)(?:-(\w+))?$/);
   if (m) return [`CC ${m[1]} ${m[2]}${m[3] ? ' ' + m[3] : ''}`, `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3] ? m[3].toLowerCase() + '/' : ''}`];
@@ -182,7 +193,7 @@ function placePopup(p) {
   const more = p.n > p.r.length ? ` …${t('paren')(t('nrefs')(p.n))}` : '';
   return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>
   <div class="meta">${esc(T[lang].type[p.t] || '')} · ${esc(t('conf')[p.c])}${p.m ? `<br>${esc(t('modern'))}${t('colon')}${esc(p.m)}` : ''}${p.q && lang === 'zh' ? `<br>${esc(t('proof'))}` : ''}</div>
-  ${phHtml(p)}${eventsHere(p)}<div class="refs"><b>${esc(t('refs'))}</b>${t('gap')}${refs}${more}</div>${placeTools(p)}`;
+  ${phHtml(p)}${nhHtml(p)}${eventsHere(p)}<div class="refs"><b>${esc(t('refs'))}</b>${t('gap')}${refs}${more}</div>${placeTools(p)}`;
 }
 function openPlace(p, fly) {
   if (innerWidth < 760) $('#card').classList.add('min');      // on a phone the card would cover the popup: keep its title only
@@ -665,6 +676,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v1.3.0</b>　${zh ? '六十多處重要地點有了「名稱沿革」：聖經裏的別名（附經節）、歷代的名稱和今名，例如伯特利原名路斯、拉巴今名安曼；用今名也能搜尋，試試「安曼」「伊茲密爾」「帕米拉」。主今日的恢復再增十三則。'
+    : 'More than sixty important places now list their names through the ages: other names in the Bible with references, names in later sources, and the name today, such as Luz for Bethel and Amman for Rabbah. You can search by the modern name too; try “Amman”, “İzmir” or “Palmyra”. Thirteen more events in church history.'}</p>
   <p><b>v1.2.0</b>　${zh ? '「書卷」頁新增「新約各卷寫於何處」：從羅馬、以弗所、哥林多到拔摩海島，一次在地圖上看見各卷的著地；點開一卷書，也列出著時、著地和所記時期。主今日的恢復再增四十多則書報信息釋放的時間和地點，包括一九七〇年在臺中的特會。'
     : 'The Books tab now shows where the New Testament books were written, from Rome, Ephesus and Corinth to Patmos, all on one map; each book also lists when and where it was written. More than forty further ministry messages with their dates and places.'}</p>
   <p><b>v1.1.0</b>　${zh ? '點地名可以看遺址照片：八百多處地方，從耶路撒冷、耶利哥、迦百農到以弗所、哥林多、羅馬，每張都附說明、攝影者和授權。小遊戲多了「看照片認地方」。主今日的恢復再增書報信息釋放的時間和地點。'
@@ -701,6 +714,7 @@ function buildAbout() {
   <h3>${zh ? '資料來源與授權' : 'Sources & licences'}</h3>
   <table><tr><th>${zh ? '內容' : 'Layer'}</th><th>${zh ? '來源' : 'Source'}</th><th>${zh ? '授權' : 'Licence'}</th></tr>
   <tr><td>${zh ? '地名座標、地區範圍' : 'Place locations, regions'}</td><td>OpenBible.info Bible Geocoding Data</td><td>CC BY 4.0</td></tr>
+  <tr><td>${zh ? '歷代名稱' : 'Names through the ages'}</td><td><a href="https://pleiades.stoa.org/" target="_blank" rel="noopener">Pleiades</a>（${zh ? '核對用；經人工選定' : 'used as reference; selected by hand'}）</td><td>CC BY 3.0</td></tr>
   <tr><td>${zh ? '遺址照片' : 'Photographs'}</td><td>${zh ? 'Wikimedia Commons 等，由 OpenBible.info 選輯；已裁切、縮小。作者與出處列在每張照片下面' : 'Wikimedia Commons and others, selected by OpenBible.info; cropped and resized. Author and source are shown under each photograph'}</td><td>${zh ? '逐張標示' : 'shown per photograph'}</td></tr>
   <tr><td>${zh ? '人物、事件、經節年代' : 'People, events, verse years'}</td><td>Theographic Bible Metadata (viz.bible)</td><td>CC BY-SA 4.0</td></tr>
   <tr><td>${zh ? '行程路線' : 'Routes'}</td><td>UBS Bible Routes © United Bible Societies 2023 (Dr. Leen Ritmeyer)</td><td>CC BY-SA 4.0</td></tr>
@@ -781,7 +795,7 @@ showRelief();
   else if (g('c')) { const [b, c] = g('c').split('.'); openChapter(b, +c); }
   else if (g('r') && by(RT, 'r')) showRoute(by(RT, 'r'));
   else if (g('e')) { const ev = EVENTS.find(v => v.y === S.year && hash(v.zh) === g('e')); if (ev) setYear(ev.y, { event: ev, fly: true }); }
-  if (g('p') && by(PL, 'p')) await Promise.race([phReady, new Promise(f => setTimeout(f, 1500))]), openPlace(by(PL, 'p'), true);
+  if (g('p') && by(PL, 'p')) await Promise.race([Promise.all([phReady, nmReady]), new Promise(f => setTimeout(f, 1500))]), openPlace(by(PL, 'p'), true);
   if (g('w') && by(PE, 'w')) showPerson(by(PE, 'w'));
 })();
 })();

@@ -243,3 +243,8 @@ img.gp{display:block;width:min(100%,400px);aspect-ratio:1;max-height:46vh;object
 .fb small a{color:inherit}
 .bi{padding:8px 12px;font-size:14px;line-height:1.8;color:var(--ink2)}
 .row.wh .y{color:var(--accent);font-weight:700}
+.nh{margin:6px 0;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:13px}
+.nh summary{cursor:pointer;font-weight:700;min-height:24px;line-height:24px}
+.nh div{color:var(--ink2);font-size:12px;margin-top:5px}
+.nh ul{list-style:none;margin:0;padding:0;line-height:1.75}
+.nh i{font-style:normal;color:var(--ink2);font-size:12.5px}
