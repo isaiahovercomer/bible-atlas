@@ -91,6 +91,23 @@ class Explore(unittest.TestCase):
         g.click('#btn-lang'); g.wait_for_timeout(500); self.assertEqual(g.inner_text('#btn-3d'), 'Flat')
         g.click('#btn-3d'); g.wait_for_timeout(500); self.assertTrue(g.is_hidden('#globe')); self.assertGreater(g.locator('.leaflet-realm-pane path').count(), 0)
 
+    def test_globe_opens_without_elevation_server(self):
+        g = self.b.new_context(locale='zh-TW', viewport={'width': 390, 'height': 800}).new_page(); self.er = []
+        g.route('**/elevation-tiles-prod/**', lambda r: r.abort()); g.goto(self.u + '?t=exodus.8&v=3')
+        g.wait_for_function('window.BA&&BA.globe&&BA.globe.on&&BA.S.tour', timeout=60000); g.wait_for_timeout(3500)
+        y = g.evaluate("BA.globe.map.project([33.97,28.54]).y+document.querySelector('main').getBoundingClientRect().top"); self.assertLess(y, g.evaluate("document.getElementById('tour').getBoundingClientRect().top"))
+
+    def test_tour_plays_by_itself(self):
+        g = self.page('?t=rome.1'); g.wait_for_selector('#tour h2'); g.click('[data-t=a]')
+        g.wait_for_function("document.querySelector('#tour .th i').textContent.startsWith('2')", timeout=15000)
+
+    def test_old_page_with_new_program_reloads(self):
+        g = self.b.new_context(locale='zh-TW').new_page(); self.er = []; n = []
+        def old(r):
+            n.append(1); b = open('site/index.html', encoding='utf-8').read()
+            r.fulfill(body=b.replace('id="btn-3d"', 'id="gone"') if len(n) == 1 else b, content_type='text/html')
+        g.route(self.u, old); g.goto(self.u); g.wait_for_function('window.BA', timeout=8000); self.assertEqual(len(n), 2)
+
     def test_english(self):
         g = self.page('?y=52', 'en-US'); g.click('#btn-play'); g.wait_for_selector('.cards'); s = g.inner_text('#explore')
         self.assertFalse(re.search('[\u4e00-\u9fff]', s), re.findall('[\u4e00-\u9fff]+', s)[:5])

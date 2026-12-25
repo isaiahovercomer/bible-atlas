@@ -1,7 +1,12 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
+// Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
+if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
+  let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
+  if (n < 4) { setTimeout(() => location.reload(), 600 + n * 1500); return; }
+} else { try { sessionStorage.removeItem('ba.retry'); } catch (e) {} }
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -122,7 +127,7 @@ const padB = () => S.tour ? Math.min($('#tour').offsetHeight + 14, $('main').cli
 const cam2 = {
   zoom: () => map.getZoom(),
   point: (lat, lon, z, dur = .8) => map.flyTo(map.unproject(map.project([lat, lon], z).add([0, padB() / 2]), z), z, { duration: dur }),
-  bounds: (b, o = {}) => map.flyToBounds(b, { paddingTopLeft: [o.pad || 60, padB() ? 40 : o.pad || 60], paddingBottomRight: [o.pad || 60, (padB() ? 30 : o.pad || 60) + padB()], maxZoom: o.max || 9, duration: o.dur || .8 }),
+  bounds: (b, o = {}) => map.flyToBounds(b, { paddingTopLeft: [o.pad || 60, padB() ? 40 : o.pad || 60], paddingBottomRight: [o.pad || 60, (padB() ? 46 : o.pad || 60) + padB()], maxZoom: o.max || 9, duration: o.dur || .8 }),
   has: (lat, lon, pad = -.2) => map.getBounds().pad(pad).contains([lat, lon]),
   popup: (lat, lon, html, w = 280) => L.popup({ maxWidth: w, autoPanPaddingTopLeft: [8, 66], autoPanPaddingBottomRight: [8, 8], maxHeight: Math.max(150, Math.min(260, map.getSize().y * .42)), offset: [0, -2] }).setLatLng([lat, lon]).setContent(html).openOn(map),
   close: () => map.closePopup()

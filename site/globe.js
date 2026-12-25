@@ -50,7 +50,7 @@ window.BAGlobe = async function (A) {
   map.addControl(new M.AttributionControl({ compact: true }), 'bottom-left');
   map.touchPitch.enable();
   const at0 = box.querySelector('.maplibregl-ctrl-attrib'); if (at0) { at0.removeAttribute('open'); at0.classList.remove('maplibregl-compact-show'); }
-  await new Promise((ok, no) => { map.once('load', ok); map.once('error', e => { if (!map.isStyleLoaded()) no(e.error || e); }); setTimeout(() => map.isStyleLoaded() ? ok() : no(new Error('globe timeout')), 25000); });
+  await new Promise((ok, no) => { map.once('style.load', ok); setTimeout(() => no(new Error('globe timeout')), 25000); });
   map.on('error', () => {});       // a missing elevation tile must not disturb the page
   const vis = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   let popup = null, roads = null, prevPol = '', raf = 0;
@@ -62,9 +62,9 @@ window.BAGlobe = async function (A) {
       bounds: (b, o = {}) => {
         const [[s, w], [n, e]] = b;
         if (e - w > 100) { map.flyTo({ center: [(w + e) / 2, (s + n) / 2], offset: [0, -A.padB() / 2], zoom: .9, pitch: 0, duration: 1600 }); return; }
-        const P = Math.min(o.pad || 60, box.clientWidth / 5), B = A.padB() / 2;
-        const c = map.cameraForBounds([[w, s], [e, n]], { padding: { left: P, right: P, top: A.padB() ? 40 : P, bottom: P }, maxZoom: (o.max || 9) - 1 });
-        if (c) map.flyTo({ center: c.center, offset: [0, -B], zoom: Math.max(.6, c.zoom - (B ? .7 : .25)), pitch: c.zoom > 5 ? 40 : c.zoom > 3 ? 22 : 0, bearing: 0, duration: 1600 });
+        const P = Math.min(o.pad || 60, box.clientWidth / 5);
+        const c = map.cameraForBounds([[w, s], [e, n]], { padding: { left: P, right: P, top: A.padB() ? 56 : P, bottom: A.padB() ? A.padB() + 26 : P }, maxZoom: (o.max || 9) - 1 });
+        if (c) map.flyTo({ center: c.center, zoom: Math.max(.6, c.zoom - .25), pitch: c.zoom > 5 ? 40 : c.zoom > 3 ? 22 : 0, bearing: 0, duration: 1600 });
       },
       has: (lat, lon) => { const c = map.getCenter(), r = Math.PI / 180, d = Math.acos(Math.min(1, Math.sin(lat * r) * Math.sin(c.lat * r) + Math.cos(lat * r) * Math.cos(c.lat * r) * Math.cos((lon - c.lng) * r))) / r; if (d > 75) return false; const p = map.project([lon, lat]), w = box.clientWidth, h = box.clientHeight; return p.x > w * .12 && p.x < w * .88 && p.y > h * .15 && p.y < h * .85; },
       popup: (lat, lon, html, w = 280) => { G.cam.close(); popup = new M.Popup({ maxWidth: w + 'px', focusAfterOpen: false }).setLngLat([lon, lat]).setHTML(html).addTo(map); },

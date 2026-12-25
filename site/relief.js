@@ -30,7 +30,8 @@
   }
   // The same tile as a picture in the Terrarium encoding, for the 3D map.
   async function encoded(z, x, y) {
-    const e = await elevation(z, x, y), c = document.createElement('canvas'); c.width = c.height = N;
+    // elevation server out of reach: flat land, so that the globe still opens
+    const e = await elevation(z, x, y).catch(() => new Float32Array(N * N)), c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data;
     for (let i = 0; i < e.length; i++) { const v = e[i] + 32768; d[i * 4] = v >> 8; d[i * 4 + 1] = v & 255; d[i * 4 + 2] = (v % 1) * 256; d[i * 4 + 3] = 255; }
     g.putImageData(im, 0, 0);
