@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>走進現場｜聖經史地時間軸</title>
+<link rel="icon" href="icons/favicon.svg">
+<style>
+:root{--ink:#33261c;--ink2:#6b5b4b;--paper:#fbf7ee;--paper2:#f3ead6;--line:#d8cbb0;--accent:#b03a2e;--serif:"Noto Serif TC","Songti TC",Georgia,serif;--sans:system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1c2a1c;font-family:var(--sans);color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+#hud{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;z-index:20;flex-wrap:wrap;max-width:60vw}
+#hud button,#hud a{border:1px solid rgba(255,255,255,.5);background:rgba(40,30,22,.55);color:#fff;border-radius:8px;padding:7px 11px;font-size:14px;min-height:38px;text-decoration:none;display:inline-flex;align-items:center;backdrop-filter:blur(4px)}
+#hud button[aria-pressed=true]{background:#e3c88b;color:#33261c;border-color:#e3c88b}
+#vp{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));width:min(320px,calc(100vw - 16px));max-height:46vh;overflow:auto;background:rgba(251,247,238,.94);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;z-index:15;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:opacity .6s,transform .6s;-webkit-user-select:text;user-select:text}
+#vp[hidden]{display:block;opacity:0;transform:translateY(-8px);pointer-events:none}
+#vp .tag{display:inline-block;font-size:11.5px;background:#e9dcbc;color:#5a4526;border-radius:20px;padding:1px 9px;margin-bottom:4px}
+#vp p{margin:5px 0 0;font-family:var(--serif);font-size:17px;line-height:1.7;white-space:pre-line}
+#vp p.new{animation:glow 1.6s}
+#vp sup{font-family:var(--sans);font-size:11.5px;color:var(--accent);margin-right:4px;font-weight:700}
+@keyframes glow{from{background:#f6e3a8}to{background:transparent}}
+#prompt{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;background:rgba(40,30,22,.72);color:#fff;border-radius:22px;padding:9px 18px;font-size:16px;max-width:calc(100vw - 24px);text-align:center;transition:opacity .4s;backdrop-filter:blur(4px)}
+#prompt:empty{opacity:0}
+#prompt button{margin-left:10px;border:1px solid #fff;background:transparent;color:#fff;border-radius:16px;padding:4px 12px;font-size:14px;min-height:34px}
+#stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);z-index:14}
+#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.72)}
+@media(hover:hover) and (pointer:fine){#stick{opacity:.35}}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:12;overflow:hidden}
+#labels span,#labels button{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:14px;border-radius:14px;padding:2px 10px;background:rgba(251,247,238,.9);border:1px solid var(--line);will-change:transform}
+#labels button{pointer-events:auto;min-height:40px;min-width:56px;font-size:16px;background:#fff8e2;border:2px solid #c08a2e;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#labels .dim{opacity:.55}
+#fade{position:fixed;inset:0;background:#0b0f0b;opacity:0;pointer-events:none;transition:opacity 1.4s;z-index:18}
+#card{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,16,12,.5);padding:14px}
+#card[hidden]{display:none}
+#card .c{background:var(--paper);border-radius:14px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.4);-webkit-user-select:text;user-select:text}
+#card h1{font-family:var(--serif);font-size:23px;margin:2px 0 4px}
+#card h2{font-family:var(--serif);font-size:18px;margin:0 0 6px}
+#card .meta{color:var(--ink2);font-size:13.5px;line-height:1.7}
+#card p{line-height:1.7;margin:8px 0}
+#card .v{font-family:var(--serif);font-size:16.5px;line-height:1.75;margin:6px 0;white-space:pre-line}
+#card .v sup{font-family:var(--sans);font-size:11.5px;color:var(--accent);margin-right:4px;font-weight:700}
+#card .tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 10px;background:#f3d9d4;color:#7a1f16;margin-bottom:6px}
+#card .tag.ok{background:#dcebd6;color:#27421e}
+#card .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#card .tools button,#card .tools a{flex:1 1 auto;min-height:44px;border:1px solid #cdbf9c;border-radius:9px;background:var(--paper2);padding:6px 14px;font-size:15px;text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center}
+#card .tools .go{background:var(--accent);border-color:var(--accent);color:#fff}
+#card input{width:100%;font:inherit;font-size:20px;font-family:var(--serif);padding:10px 12px;border:1.5px solid #cdbf9c;border-radius:9px;background:#fff;-webkit-user-select:text;user-select:text}
+#card small{color:var(--ink2);font-size:12.5px;line-height:1.6;display:block;margin-top:8px}
+#card a{color:#8a4b12}
+#load{position:fixed;inset:0;z-index:40;background:#1c2a1c;color:#e9dcbc;display:flex;align-items:center;justify-content:center;font-size:16px;text-align:center;padding:20px}
+#ver{position:fixed;right:8px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:13;color:rgba(255,255,255,.7);font-size:11px;text-shadow:0 1px 2px #000}
+@media(max-width:700px){#vp{top:calc(56px + env(safe-area-inset-top));max-height:36vh}#vp p{font-size:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="hud"></div>
+<div id="vp" hidden></div>
+<div id="prompt"></div>
+<div id="stick"><i></i></div>
+<div id="fade"></div>
+<div id="card" hidden></div>
+<div id="load">載入中…</div>
+<div id="ver"></div>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

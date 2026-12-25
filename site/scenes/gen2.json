@@ -1,0 +1,42 @@
+{
+  "id": "gen2",
+  "book": "Gen", "ch": 2, "from": 18, "to": 25,
+  "year": -4004,
+  "title": {"zh": "那人獨居不好", "en": "It Is Not Good for the Man to Be Alone"},
+  "place": {"zh": "伊甸園", "en": "The garden of Eden"},
+  "intro": {"zh": "你是亞當。神把活物帶到你面前，你要給牠們起名，並且尋找：誰能作你的配偶？", "en": "You are Adam. God brings the living creatures to you. Name them, and look: who can be your counterpart?"},
+  "animals": [
+    {"f": "dairy-cow", "zh": "牛", "en": "ox", "s": 1.25},
+    {"f": "white-horse", "zh": "馬", "en": "horse", "s": 1.25},
+    {"f": "donkey", "zh": "驢", "en": "donkey", "s": 1.0},
+    {"f": "deer-doe", "zh": "鹿", "en": "deer", "s": 0.95},
+    {"f": "woolly-sheep", "zh": "羊", "en": "sheep", "s": 0.62},
+    {"f": "gray-wolf", "zh": "狼", "en": "wolf", "s": 0.78},
+    {"f": "red-fox", "zh": "狐狸", "en": "fox", "s": 0.5},
+    {"f": "purple-bird", "zh": "鳥", "en": "bird", "s": 0.34, "fly": 1.1}
+  ],
+  "beats": {
+    "go": {"v": [18], "ask": {"zh": "往光那裏走", "en": "Walk toward the light"}},
+    "name": {"v": [19], "ask": {"zh": "點一隻活物，給牠起名", "en": "Tap a creature and give it a name"},
+      "dlg": {"zh": "你叫牠甚麼？", "en": "What will you call it?"}, "ok": {"zh": "就叫這個名", "en": "That is its name"}},
+    "seek": {"v": [19, 20], "ask": {"zh": "這些活物當中，有沒有一個能作你的配偶？點一隻看看", "en": "Is there one among them to be your counterpart? Tap one and see"},
+      "no": {"zh": "{n}是你起了名的活物，和你卻不是同類，不能作你的配偶。", "en": "You named the {n}, but it is not of your kind and cannot be your counterpart."},
+      "src": {"zh": "參《創世記生命讀經》第六十一篇", "en": "See Life-study of Genesis, msg. 61", "u": "https://www.lsmchinese.org/lifestudy/ot/gen061.html"},
+      "none": {"zh": "都找不到", "en": "None of them"}, "need": 2},
+    "pick": {"v": [21], "ask": {"zh": "那人沉睡了。經上說，神從他身上取了甚麼？點一處", "en": "The man is in a deep sleep. What does the Scripture say God took from him? Tap a part"},
+      "parts": [
+        {"k": "head", "zh": "頭", "en": "Head"},
+        {"k": "rib", "zh": "肋旁", "en": "Side", "ok": 1},
+        {"k": "hand", "zh": "手", "en": "Hand"},
+        {"k": "foot", "zh": "腳", "en": "Foot"}
+      ],
+      "no": {"zh": "經文沒有說神取了他的{n}。", "en": "The Scripture does not say that God took from his {n}."},
+      "yes": {"zh": "亞當的沉睡，豫表基督在十字架上的死；從他肋旁取出的肋骨，豫表從基督肋旁流出的生命，為著產生召會（約十九34）。", "en": "Adam’s sleep typifies the death of Christ on the cross; the rib taken from his side typifies the life that flowed from Christ’s side to produce the church (John 19:34)."},
+      "src": {"zh": "參《創世記生命讀經》第十七篇", "en": "See Life-study of Genesis, msg. 17", "u": "https://www.lsmchinese.org/lifestudy/ot/gen017.html"}},
+    "built": {"v": [22], "ask": {"zh": "你醒了。有一位向你走來", "en": "You wake. Someone is coming toward you"}},
+    "say": {"v": [23, 24, 25]}
+  },
+  "end": {"zh": "這一段經文到此結束", "en": "The passage ends here",
+    "links": [{"zh": "《創世記生命讀經》第十七篇", "en": "Life-study of Genesis, msg. 17", "u": "https://www.lsmchinese.org/lifestudy/ot/gen017.html"}]},
+  "credits": {"zh": "動物與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。場景是想像還原，聖經沒有記載園子的樣子。", "en": "Animal and tree models: Quaternius and Kenney (CC0); Three.js (MIT). The scenery is imagined; the Bible does not describe how the garden looked."}
+}
