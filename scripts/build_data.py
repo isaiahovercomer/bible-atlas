@@ -1,6 +1,7 @@
 """Build the compact data files used by the site."""
 import re, collections, glob, os, sys, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from people_fix import PFIX, PDESC
 from place_fix import FIX, DESC, EXTRA
 from common import *
 from texts_zh import *
@@ -175,7 +176,7 @@ verses = jload(os.path.join(T, 'verses.json'))
 vid2osis = {v['id']: v['fields']['osisRef'] for v in verses}
 people_raw = jload(os.path.join(T, 'people.json'))
 pid2slug = {p['id']: (p['fields'].get('slug') or p['fields'].get('personLookup')) for p in people_raw}
-people = []
+people, unproved_p = [], []
 for p in people_raw:
     f = p['fields']
     nm = names['people'].get(p['id'], {})
@@ -184,6 +185,15 @@ for p in people_raw:
         continue
     refs = sorted({vid2osis[v] for v in (f.get('verses') or []) if v in vid2osis}, key=ref_sort_key)
     d = {'id': pid2slug[p['id']], 'en': f.get('name'), 'zh': nm.get('zh'), 'g': (f.get('gender') or '')[:1], 'n': n, 'r': refs[:3]}
+    z = d['zh'] or ''
+    if len(z) >= 4 and z[:len(z) // 2] * 2 == z:
+        z = z[:len(z) // 2]
+    if z[:1] == '子' and len(z) > 2:                      # 「某某的兒子 X」
+        z = z[1:]
+    z = PDESC.get(d['id']) or PFIX.get(d['id']) or z
+    if z and d['id'] in PFIX and not any(z in rcv_text(r) for r in refs):
+        unproved_p.append((d['id'], z, refs[:2]))
+    d['zh'] = z or None
     if nm.get('enRcv') and norm(nm['enRcv']) != norm(f.get('name')):
         d['en2'] = nm['enRcv']
     if f.get('birthYear'):
@@ -208,6 +218,10 @@ for p in people:            # keep only relatives that are themselves in the lis
 # the patriarch is listed in the source as "Israel"; show him under the name he is usually looked up by
 if 'israel_682' in PE and PE['israel_682'].get('en2') == 'Jacob':
     PE['israel_682'].update({'zh': '雅各', 'en': 'Jacob', 'en2': 'Israel'})
+for p in people:                            # Luke 3:38: the lines on the chart begin with Adam and Eve
+    if p.get('f') == 'god_1324':
+        p.pop('f')
+print('people names not found in their verses:', unproved_p)
 print('people kept:', len(people), '| with zh:', sum(1 for p in people if p['zh']))
 pe_by_name = collections.defaultdict(list)
 for p in people:

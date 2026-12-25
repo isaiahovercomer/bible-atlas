@@ -127,3 +127,28 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lk{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 0;font-size:12.5px;line-height:1.35;color:#7a4b12;cursor:pointer}
 .lk:hover{text-decoration:underline}
 .chn{font-size:13px;line-height:1.9;max-height:220px;overflow:auto}
+
+/* family tree */
+.treebtn{margin-top:4px;font-weight:600}
+#tree{width:min(680px,94vw)}
+.anc{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;margin:6px 0;font-size:13px}
+.anc i{font-style:normal;color:var(--ink2)}
+.anc button{border:0;background:none;padding:3px 4px;border-radius:5px;font:inherit;color:inherit;cursor:pointer}
+.anc button.on{background:var(--ink);color:#fff}
+.dlg .hint{margin:4px 0 8px;font-size:12px;color:var(--ink2)}
+.tr,.tr ul{list-style:none;margin:0;padding:0}
+.tr ul{margin-left:13px;border-left:1.5px solid #cdbf9c}
+.tr ul>li{position:relative;padding-left:13px}
+.tr ul>li::before{content:"";position:absolute;left:0;top:16px;width:11px;border-top:1.5px solid #cdbf9c}
+.tr ul>li:last-child::after{content:"";position:absolute;left:-2px;top:17.5px;bottom:0;width:3px;background:var(--paper)}
+.tn{display:flex;align-items:center;gap:5px;min-height:33px}
+.tn small{color:var(--ink2);font-size:11.5px;min-width:0}
+.tn .tg{flex:none;box-sizing:border-box;width:36px;height:24px;font-size:11px;font-style:normal;text-align:center}
+.tn button.tg{border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink2);cursor:pointer;padding:0}
+.tn button.tg::before{content:"▸ "}.tn button.tg[aria-expanded=true]::before{content:"▾ "}
+.tn i.tg{width:4px}
+.nmb{flex:none;border:0;background:none;font:inherit;font-size:14.5px;color:var(--ink);padding:4px 5px;border-radius:5px;cursor:pointer}
+.tn.on .nmb{background:#f3e3bd;font-weight:700}
+.tr{overflow-x:auto}
+.tr .tn{white-space:nowrap}
+@media(max-width:600px){.tr .tn small{white-space:normal;line-height:1.35}}

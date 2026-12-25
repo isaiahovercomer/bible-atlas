@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.8.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '0.8.1';
+const VERSION = '0.9.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,7 +17,7 @@ const { eras: ERAS, books: BOOKS, events: EVENTS, routes: ROUTES, people: PEOPLE
 const PL = new Map(PLACES.map(p => [p.id, p]));
 const PE = new Map(PEOPLE.map(p => [p.id, p]));
 const SRC = core.sources || {};
-const KIDS = new Map();
+const KIDS = new Map(), JESUS = 'jesus_905';
 for (const p of PEOPLE) for (const k of [p.f, p.mo]) if (k) { if (!KIDS.has(k)) KIDS.set(k, []); KIDS.get(k).push(p); }
 const BK = new Map(BOOKS.map(b => [b.id, b]));
 const RT = new Map(ROUTES.map(r => [r.id, r]));
@@ -31,7 +31,7 @@ const T = {
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
     showroute: '看路線', born: '生', died: '卒', open: '在原文聖經開啟', proof: '譯名由經文自動擷取，待校對', bc: y => `主前 ${y} 年`, ad: y => `主後 ${y} 年`, approx: '約',
-    family: '家族', father: '父', mother: '母', spouse: '配偶', children: '子女', src: '出處', period: '召會的七個時期（啟示錄二至三章）',
+    tree: '系譜圖', tree_all: '聖經系譜（從亞當起）', kin: '配偶', husb: '馬利亞的丈夫', treehint: '點 ▸ 展開下一代；點人名看他的生平；點上面先祖的名字，從那一位看起。', family: '家族', father: '父', mother: '母', spouse: '配偶', children: '子女', src: '出處', period: '召會的七個時期（啟示錄二至三章）',
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
@@ -40,7 +40,7 @@ const T = {
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
     showroute: 'Show route', born: 'b.', died: 'd.', open: 'Open in the interlinear Bible', proof: 'Chinese name extracted automatically; to be proof-read', bc: y => `${y} BC`, ad: y => `AD ${y}`, approx: 'c. ',
-    family: 'Family', father: 'Father', mother: 'Mother', spouse: 'Spouse', children: 'Children', src: 'Source', period: 'The seven periods of the church (Revelation 2–3)',
+    tree: 'Family tree', tree_all: 'Bible genealogy (from Adam)', kin: 'spouse', husb: 'Husband of Mary', treehint: 'Tap ▸ for the next generation, a name for that person’s life, or an ancestor above to start from there.', family: 'Family', father: 'Father', mother: 'Mother', spouse: 'Spouse', children: 'Children', src: 'Source', period: 'The seven periods of the church (Revelation 2–3)',
     sep: ', ', colon: ': ', gap: ' ', paren: s => ` (${s})`, nev: n => n === 1 ? '1 event' : `${n} events`, nverses: n => n === 1 ? '1 verse' : `${n} verses`, nrefs: n => `${n} refs`,
     a_lang: '中 / EN: switch language', a_map: 'Map', a_close: 'Close', a_prev: 'Previous event', a_next: 'Next event', a_play: 'Play', a_pause: 'Pause', a_speed: 'Playback speed', a_zin: 'Zoom in', a_zout: 'Zoom out' }
 };
@@ -344,15 +344,15 @@ function renderPanel() {
       h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>${t('gap')}<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}${p.h ? `<span class="sub note">${esc(lang === 'zh' ? p.nt : p.nte)}</span><span class="sub">${esc(t('src'))}${t('colon')}${srcLinks(p.src)}</span>` : `<span class="sub">${p.r.map(refLink).join(t('sep'))}${esc(t('paren')(t('nverses')(p.n)))}</span>`}</div>`;
       const rel = (lab, arr) => arr.length ? `<div class="fam"><span>${esc(lab)}</span><div>${arr.map(q => `<button class="chipbtn pe" data-pe="${esc(q.id)}">${esc(nm(q))}</button>`).join('')}</div></div>` : '';
       const kids = (KIDS.get(p.id) || []).slice().sort((x, y) => (x.b == null) - (y.b == null) || (x.b || 0) - (y.b || 0));
-      const fam = rel(t('father'), [PE.get(p.f)].filter(Boolean)) + rel(t('mother'), [PE.get(p.mo)].filter(Boolean)) + rel(t('spouse'), (p.sp || []).map(id => PE.get(id)).filter(Boolean)) + rel(t('children'), kids);
-      if (fam) h += `<div class="sh">${esc(t('family'))}</div><div class="famwrap">${fam}</div>`;
+      const fam = rel(t(p.id === JESUS ? 'husb' : 'father'), [PE.get(p.f)].filter(Boolean)) + rel(t('mother'), [PE.get(p.mo)].filter(Boolean)) + rel(t('spouse'), (p.sp || []).map(id => PE.get(id)).filter(Boolean)) + rel(t('children'), kids);
+      if (fam) h += `<div class="sh">${esc(t('family'))}</div><div class="famwrap">${fam}${p.h ? '' : `<button class="chipbtn treebtn" data-tree="${esc(p.id)}">${esc(t('tree'))}</button>`}</div>`;
       if (evs.length) h += `<div class="sh">${esc(t('life'))}</div>` + evs.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('');
       if (rts.length) h += `<div class="sh">${esc(t('rel_routes'))}</div>` + rts.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}</span></button>`).join('');
     } else {
       const ids = new Map();
       for (const v of EVENTS) if (evEra(v) === i) for (const id of v.w) ids.set(id, (ids.get(id) || 0) + 1);
       const list = [...ids.keys()].map(id => PE.get(id)).filter(Boolean).sort((x, y) => ids.get(y.id) - ids.get(x.id) || y.n - x.n).slice(0, 60);
-      h += `<div class="sh">${esc(t('era_people'))}</div>` + (list.map(p => `<button class="row" data-pe="${esc(p.id)}"><span class="y">${esc(t('nev')(ids.get(p.id)))}</span><span>${esc(nm(p))}<span class="sub">${esc(lang === 'zh' ? p.en : p.zh || '')}${p.b != null ? t('gap') + t('born') + ' ' + fmtY(p.b) : ''}</span></span></button>`).join('') || `<div class="empty">${esc(t('nopeople'))}</div>`);
+      h += `<button class="row back" data-tree="adam_78">${esc(t('tree_all'))}</button><div class="sh">${esc(t('era_people'))}</div>` + (list.map(p => `<button class="row" data-pe="${esc(p.id)}"><span class="y">${esc(t('nev')(ids.get(p.id)))}</span><span>${esc(nm(p))}<span class="sub">${esc(lang === 'zh' ? p.en : p.zh || '')}${p.b != null ? t('gap') + t('born') + ' ' + fmtY(p.b) : ''}</span></span></button>`).join('') || `<div class="empty">${esc(t('nopeople'))}</div>`);
     }
   } else {
     const y = S.year;
@@ -374,6 +374,7 @@ function markPanel(scroll) {
 $('#pbody').addEventListener('click', e => {
   const b = e.target.closest('.row, .chipbtn'); if (!b) return;
   if (b.dataset.back) { S.person = null; renderPanel(); }
+  else if (b.dataset.tree) showTree(b.dataset.tree);
   else if (b.dataset.pe) showPerson(PE.get(b.dataset.pe));
   else if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
   else if (b.dataset.rt) showRoute(ROUTES.find(r => r.id === b.dataset.rt));
@@ -468,6 +469,40 @@ $('#results').addEventListener('click', e => {
   }
 });
 
+// ---------- family tree ----------
+const childrenOf = p => (KIDS.get(p.id) || []).slice().sort((x, y) => (x.b == null) - (y.b == null) || (x.b || 0) - (y.b || 0));
+const lineOf = p => { const o = []; for (let q = p; q && !o.includes(q); q = PE.get(q.f)) o.unshift(q); return o; };
+function treeNode(p, path, depth) {
+  const kids = childrenOf(p), on = path.includes(p), open = kids.length > 0 && depth === 0;
+  const sp = (p.sp || []).map(id => PE.get(id)).filter(Boolean).map(nm).join(t('sep'));
+  return `<li data-id="${esc(p.id)}"><div class="tn${on ? ' on' : ''}">${kids.length ? `<button class="tg" aria-expanded="${!!open}" aria-label="${esc(t('children'))}">${kids.length}</button>` : '<i class="tg"></i>'}<button class="nmb" data-pe="${esc(p.id)}">${esc(nm(p))}</button>${p.id === JESUS || !sp ? '' : `<small>${esc(t('kin'))}${t('colon')}${esc(sp)}</small>`}</div>${open ? treeKids(p, path, depth) : ''}</li>`;
+}
+const treeKids = (p, path, depth) => `<ul>${childrenOf(p).map(k => treeNode(k, path, depth + 1)).join('')}</ul>`;
+function showTree(id, focus) {
+  const root = PE.get(id); if (!root) return;
+  const f = PE.get(focus) || root, line = lineOf(f), at = line.indexOf(root), path = at < 0 ? [root] : line.slice(at);
+  const start = focus || !root.f || childrenOf(root).length ? root : PE.get(root.f);
+  const d = $('#tree');
+  d.dataset.focus = f.id;
+  d.innerHTML = `<div class="dlg"><button class="close">${lang === 'zh' ? '關閉' : 'Close'}</button><h2>${esc(t('tree'))}${t('gap')}<small>${esc(nm(f))}</small></h2>
+  <div class="anc">${line.map(q => `<button data-root="${esc(q.id)}" class="${q === start ? 'on' : ''}">${esc(nm(q))}${q.id === 'joseph_1715' && f.id === JESUS ? `<small>${esc(t('paren')(t('husb')))}</small>` : ''}</button>`).join('<i>›</i>')}</div>
+  <p class="hint">${esc(t('treehint'))}</p><ul class="tr">${treeNode(start, start === root ? path : [start, root], 0)}</ul></div>`;
+  if (!d.open) d.showModal();
+  d.firstElementChild.scrollTop = 0;
+}
+$('#tree').addEventListener('click', e => {
+  const d = $('#tree'), b = e.target.closest('button');
+  if (e.target === d || (b && b.classList.contains('close'))) return d.close();
+  if (!b) return;
+  if (b.dataset.root) showTree(b.dataset.root, d.dataset.focus);
+  else if (b.dataset.pe) { d.close(); showPerson(PE.get(b.dataset.pe)); }
+  else if (b.classList.contains('tg')) {
+    const li = b.closest('li'), ul = li.querySelector(':scope > ul');
+    if (ul) ul.remove(); else li.insertAdjacentHTML('beforeend', treeKids(PE.get(li.dataset.id), [], 0));
+    b.setAttribute('aria-expanded', String(!ul));
+  }
+});
+
 // ---------- about ----------
 function buildAbout() {
   const zh = lang === 'zh';
@@ -475,6 +510,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.9.0</b>　${zh ? '人物頁新增「系譜圖」：上面是從亞當起的先祖，下面可以一代一代展開後裔；兩千多個地名和人名逐一對過恢復本經文；召會歷史增到二百五十多則，加上漢城、東京、亞特蘭大、多倫多、聖保羅等地。'
+    : 'People now have a family tree: ancestors from Adam above, descendants opening generation by generation below. Chinese names of places and people were checked against the Recovery Version text, and church history grew to over two hundred and fifty events, adding Seoul, Tokyo, Atlanta, Toronto and São Paulo.'}</p>
   <p><b>v0.8.0</b>　${zh ? '十二支派的地界改用約書亞記的城邑清單推算；新增新約時期的分封：亞基老、希律安提帕、腓力、低加波利、希律亞基帕與羅馬巡撫的猶太；召會歷史增到二百多則，包括許多書報信息釋放的時間和地點。'
     : 'The tribal territories are now derived from the town lists in Joshua; New Testament districts were added (Archelaus, Herod Antipas, Philip, the Decapolis, Herod Agrippa and Judea under the Roman governors); and church history now has over two hundred events, including when and where many of the ministry books were spoken.'}</p>
   <p><b>v0.7.0</b>　${zh ? '召會歷史與主今日的恢復增到一百五十多則事件、三十位人物；點地名可以看「這裏發生的事」；事件卡片附平行與引用經文；「書卷」頁列出目前年代所記的經文章；圖層多了羅馬大道。'
@@ -560,5 +597,5 @@ if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.host
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-window.BA = { S, setYear, map };
+window.BA = { S, setYear, map, showTree, showPerson, PE };
 })();
