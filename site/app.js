@@ -305,6 +305,7 @@ function showPerson(p) {
   if (!p) return;
   S.person = p; S.tab = 'people';
   if ($('#panel').hidden) togglePanel(true); else renderPanel();
+  $('#pbody').scrollTop = 0;   // start at the name and note, not at the current event
 }
 function showRoute(r) {
   setYear(r.y, { route: r, event: null });
