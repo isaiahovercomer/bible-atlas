@@ -331,7 +331,7 @@ function renderPanel() {
   let h = `<div class="ph" style="border-left:5px solid ${e.col}">${esc(nm(e))}${t('gap')}${fmtY(e.y0)} — ${fmtY(e.y1)}</div>`;
   if (S.tab === 'events') {
     const list = EVENTS.filter(v => evEra(v) === i);
-    h += list.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : v.k === 'period' ? ' period' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('') || `<div class="empty">${esc(t('noevent'))}</div>`;
+    h += list.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' || (v.k === 'book' && v.src) ? ' minor' : v.k === 'period' ? ' period' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('') || `<div class="empty">${esc(t('noevent'))}</div>`;
   } else if (S.tab === 'routes') {
     const list = ROUTES.filter(r => r.y >= e.y0 && r.y < e.y1);
     h += list.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}<span class="sub">${esc(refLabel(r.r))}</span></span></button>`).join('') || `<div class="empty">${esc(t('noroute'))}</div>`;
@@ -475,8 +475,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
-  <p><b>v0.8.0</b>　${zh ? '十二支派的地界改用約書亞記的城邑清單推算；新增新約時期的分封：亞基老、希律安提帕、腓力、低加波利、希律亞基帕與羅馬巡撫的猶太；召會歷史再增倪柝聲歷年的書刊等十五則。'
-    : 'The tribal territories are now derived from the town lists in Joshua; New Testament districts were added (Archelaus, Herod Antipas, Philip, the Decapolis, Herod Agrippa and Judea under the Roman governors); and fifteen more events, including Watchman Nee’s publications.'}</p>
+  <p><b>v0.8.0</b>　${zh ? '十二支派的地界改用約書亞記的城邑清單推算；新增新約時期的分封：亞基老、希律安提帕、腓力、低加波利、希律亞基帕與羅馬巡撫的猶太；召會歷史增到二百多則，包括許多書報信息釋放的時間和地點。'
+    : 'The tribal territories are now derived from the town lists in Joshua; New Testament districts were added (Archelaus, Herod Antipas, Philip, the Decapolis, Herod Agrippa and Judea under the Roman governors); and church history now has over two hundred events, including when and where many of the ministry books were spoken.'}</p>
   <p><b>v0.7.0</b>　${zh ? '召會歷史與主今日的恢復增到一百五十多則事件、三十位人物；點地名可以看「這裏發生的事」；事件卡片附平行與引用經文；「書卷」頁列出目前年代所記的經文章；圖層多了羅馬大道。'
     : 'Over one hundred and fifty events and thirty people in church history and the Lord’s recovery; tap a place to see what happened there; event cards list parallel and quoting passages; the Books tab lists the chapters recording the current year; and there is a Roman roads layer.'}</p>
   <p><b>v0.6.0</b>　${zh ? '召會歷史也有「人物」了：路德馬丁、新生鐸夫、達祕、和受恩、倪柝聲、李常受等二十二位，附簡介與書報出處；點人名可以看他一生的事件。'

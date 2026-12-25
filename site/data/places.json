@@ -1324,5 +1324,11 @@
 {"id":"h-jakarta","en":"Jakarta","zh":"雅加達","t":"s","x":106.85,"y":-6.2,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
 {"id":"h-bangkok","en":"Bangkok","zh":"曼谷","t":"s","x":100.502,"y":13.756,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
 {"id":"h-tokyo","en":"Tokyo","zh":"東京","t":"s","x":139.76,"y":35.68,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-sacramento","en":"Sacramento","zh":"沙加緬度","t":"s","x":-121.49,"y":38.58,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-chicago","en":"Chicago","zh":"芝加哥","t":"s","x":-87.63,"y":41.878,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-irving","en":"Irving, Texas","zh":"歐文","t":"s","x":-96.949,"y":32.814,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-stuttgart","en":"Stuttgart","zh":"斯圖加特","t":"s","x":9.183,"y":48.776,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-quanzhou","en":"Chuenchow (Quanzhou)","zh":"泉州","t":"s","x":118.676,"y":24.874,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
+{"id":"h-jianou","en":"Kien-ou (Jian’ou)","zh":"建甌","t":"s","x":118.3,"y":27.02,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1},
 {"id":"h-moscow","en":"Moscow","zh":"莫斯科","t":"s","x":37.617,"y":55.756,"c":3,"m":"","n":300,"r":[],"y0":null,"y1":null,"e":32768,"h":1}
 ]
