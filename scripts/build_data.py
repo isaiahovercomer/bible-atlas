@@ -3,6 +3,7 @@ import re, collections, glob, os, sys, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from texts_zh import *
+from church_history import CH_PLACES, CH_SRC, CH_EVENTS
 from shapely.geometry import shape, mapping, box, Polygon, MultiPolygon, LineString, MultiLineString
 from shapely.ops import unary_union
 from shapely.validation import make_valid
@@ -170,8 +171,21 @@ for p in people_raw:
     for k, kk in (('father', 'f'), ('mother', 'mo')):
         if f.get(k):
             d[kk] = pid2slug.get(f[k][0])
+    if f.get('partners'):
+        d['sp'] = [pid2slug.get(x) for x in f['partners']]
     people.append(d)
 PE = {p['id']: p for p in people}
+for p in people:            # keep only relatives that are themselves in the list
+    for kk in ('f', 'mo'):
+        if kk in p and p[kk] not in PE:
+            p.pop(kk)
+    if 'sp' in p:
+        p['sp'] = [x for x in p['sp'] if x in PE]
+        if not p['sp']:
+            p.pop('sp')
+# the patriarch is listed in the source as "Israel"; show him under the name he is usually looked up by
+if 'israel_682' in PE and PE['israel_682'].get('en2') == 'Jacob':
+    PE['israel_682'].update({'zh': '雅各', 'en': 'Jacob', 'en2': 'Israel'})
 print('people kept:', len(people), '| with zh:', sum(1 for p in people if p['zh']))
 pe_by_name = collections.defaultdict(list)
 for p in people:
@@ -263,6 +277,27 @@ for (y, zh, en, pname, refs, kind) in EXTRA_EVENTS:
     nid += 1
     p = find_place(pname) if pname else None
     events.append({'id': nid, 'y': y, 'en': en, 'zh': zh, 'k': kind, 'r': refs, 'p': [p['id']] if p else [], 'w': [], 's': y})
+# church history (after the apostles): places outside the Bible lands, the seven periods of Rev. 2-3, and the Lord's recovery
+ch_place = {}
+for key, (zh, en, lat, lon, modern) in CH_PLACES.items():
+    hp = {'id': 'h-' + key, 'en': en, 'zh': zh, 't': 's', 'x': lon, 'y': lat, 'c': 3, 'm': modern, 'n': 300, 'r': [], 'y0': None, 'y1': None, 'e': 0, 'h': 1}
+    places.append(hp); PL[hp['id']] = hp; ch_place[key] = hp
+nid = 9500
+for (y, exact, zh, en, pkeys, skeys, kind, refs) in CH_EVENTS:
+    nid += 1
+    pls = []
+    for k in pkeys:
+        hp = find_place(k[3:]) if k.startswith('ob:') else ch_place[k]
+        assert hp, k
+        hp['e'] |= 1 << era_of(y)
+        pls.append(hp['id'])
+    for k in skeys:
+        assert k in CH_SRC, k
+    ev = {'id': nid, 'y': y, 'en': en, 'zh': zh, 'k': kind, 'r': refs, 'p': pls, 'w': [], 's': y + (0.2 if kind == 'period' else 0.1), 'src': skeys}
+    if exact:
+        ev['x'] = 1
+    events.append(ev)
+sources = {k: [zh, en, url] if en else [zh, url] for k, (zh, en, url) in CH_SRC.items()}
 # writing of the New Testament books (Recovery Version introductions)
 AUTH = {'Rom': 'Paul', '1Cor': 'Paul', '2Cor': 'Paul', 'Gal': 'Paul', 'Eph': 'Paul', 'Phil': 'Paul', 'Col': 'Paul', '1Thess': 'Paul', '2Thess': 'Paul',
         '1Tim': 'Paul', '2Tim': 'Paul', 'Titus': 'Paul', 'Phlm': 'Paul', 'Heb': None, 'Jas': 'James', '1Pet': 'Peter', '2Pet': 'Peter',
@@ -463,7 +498,9 @@ print('polities:', len(polities), '| regions:', len(regions), [r['zh'] for r in 
 NE = os.path.join(SRC, 'natural-earth')
 land = jload(os.path.join(NE, 'ne_10m_land.geojson'))
 lg = unary_union([make_valid(shape(f['geometry'])) for f in land['features']])
-land_gj = clip_poly(mapping(lg), 0.012, 3)
+# simplify first and cut afterwards, so that the cut edges stay exactly on the box (the site leaves those edges without a coastline)
+lg_box = polys_only(make_valid(lg.intersection(BBOX.buffer(1.0)).simplify(0.012, preserve_topology=True)).intersection(BBOX))
+land_gj = rnd(MultiPolygon([q for q in lg_box.geoms if q.area > 0.012 * 0.012 * 4]), 3)
 rivers = []
 for f in jload(os.path.join(NE, 'ne_10m_rivers_lake_centerlines.geojson'))['features']:
     if not f.get('geometry'):
@@ -491,12 +528,20 @@ for f in jload(os.path.join(NE, 'ne_50m_admin_0_countries.geojson'))['features']
                         'x': round(pr.get('LABEL_X') or 0, 2), 'y': round(pr.get('LABEL_Y') or 0, 2), 'g': gj})
 print('rivers:', len(rivers), '| lakes:', len(lakes), '| modern countries:', len(borders))
 
+# the rest of the world, coarse, for the church-history eras (drawn outside the detailed box)
+wg = unary_union([make_valid(shape(f['geometry'])) for f in jload(os.path.join(NE, 'ne_50m_land.geojson'))['features']])
+wg = polys_only(make_valid(wg.simplify(0.07, preserve_topology=True)).intersection(box(-180, -57, 180, 84)).difference(box(-12.95, 2.05, 81.95, 53.95)))
+wg = MultiPolygon([q for q in wg.geoms if q.area > 0.06])
+world_gj = rnd(wg, 2)
+print('world polygons:', len(wg.geoms), '| vertices:', sum(len(q.exterior.coords) + sum(len(r.coords) for r in q.interiors) for q in wg.geoms))
+
 eras = [{'id': e[0], 'zh': e[1], 'en': e[2], 'y0': e[3], 'y1': e[4], 'w': e[5], 'col': e[6]} for e in ERAS]
 sizes = {}
-sizes['core'] = jdump({'eras': eras, 'books': books, 'events': events, 'routes': routes, 'people': people}, os.path.join(OUT, 'core.json'))
+sizes['core'] = jdump({'eras': eras, 'books': books, 'events': events, 'routes': routes, 'people': people, 'sources': sources}, os.path.join(OUT, 'core.json'))
 with open(os.path.join(OUT, 'places.json'), 'w', encoding='utf-8') as fh:
     fh.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in places) + '\n]\n')
 sizes['places'] = os.path.getsize(os.path.join(OUT, 'places.json'))
 sizes['polities'] = jdump({'polities': polities, 'regions': regions}, os.path.join(OUT, 'polities.json'))
 sizes['base'] = jdump({'land': land_gj, 'rivers': rivers, 'lakes': lakes, 'borders': borders}, os.path.join(OUT, 'base.json'))
+sizes['world'] = jdump({'land': world_gj}, os.path.join(OUT, 'world.json'))
 print('sizes (KB):', {k: round(v / 1024) for k, v in sizes.items()})

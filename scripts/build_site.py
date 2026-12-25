@@ -12,7 +12,7 @@ def inline(m):
     return '<script>\n' + body.replace('</script>', '<\\/script>') + '\n</script>'
 
 html = re.sub(r'<!--INLINE:([^>]+?)-->.*?<!--/INLINE-->', inline, html, flags=re.S)
-data = {n: json.load(open(os.path.join(SITE, 'data', n + '.json'), encoding='utf-8')) for n in ('core', 'places', 'polities', 'base')}
+data = {n: json.load(open(os.path.join(SITE, 'data', n + '.json'), encoding='utf-8')) for n in ('core', 'places', 'polities', 'base', 'world')}
 blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = html.replace('<!--DATA-->', '<script>window.BA_DATA=' + blob + ';</script>')
 html = re.sub(r'<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?', '', html)

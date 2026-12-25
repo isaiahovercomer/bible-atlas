@@ -1,6 +1,6 @@
 # 聖經史地時間軸 Bible History & Geography Timeline
 
-拖動時間軸，看聖經所記載的歷史在地圖上展開：列國疆域、十二支派、地名、事件與人物行程路線。
+拖動時間軸，看聖經所記載的歷史在地圖上展開：列國疆域、十二支派、地名、事件與人物行程路線。使徒時代以後接上「召會歷史」與「主今日的恢復」：啟示錄二、三章七個召會所豫表的七個時期，以及主恢復的進展，每則事件附職事書報出處。
 An interactive timeline atlas of the lands and history of the Bible (Chinese / English).
 
 **線上 Live：https://bible-timemap.pages.dev/**
@@ -22,6 +22,7 @@ An interactive timeline atlas of the lands and history of the Bible (Chinese / E
 |---|---|---|
 | 地名座標、地區範圍 | [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) | CC BY 4.0 |
 | 人物、事件、經節年代 | [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) | CC BY-SA 4.0 |
+| 召會歷史（主後 100 年以後）的事件與分期 | 倪柝聲、李常受職事書報（出處與網址列在 `scripts/church_history.py` 的 `CH_SRC`；事件標題為本專案自行撰寫的短句） | © Living Stream Ministry／臺灣福音書房 |
 | 行程路線 | [UBS Bible Routes](https://github.com/ubsicap/ubs-open-license) © United Bible Societies 2023（Dr. Leen Ritmeyer） | CC BY-SA 4.0 |
 | 專有名詞與 Strong 編號 | [STEPBible TIPNR](https://github.com/STEPBible/STEPBible-Data)（Tyndale House, Cambridge） | CC BY 4.0 |
 | 列國疆域 | [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria)（Seshat Global History Databank） | CC BY 4.0 |
@@ -41,7 +42,7 @@ git clone --depth 1 https://github.com/robertrouse/theographic-bible-metadata so
 git clone --depth 1 https://github.com/STEPBible/STEPBible-Data sources/stepbible-data
 git clone --depth 1 https://github.com/Seshat-Global-History-Databank/cliopatria sources/cliopatria   # 解壓 cliopatria.geojson.zip
 git clone --depth 1 https://github.com/ubsicap/ubs-open-license sources/ubs-open-license
-# Natural Earth：ne_10m_land、ne_10m_lakes、ne_10m_rivers_lake_centerlines、ne_50m_admin_0_countries 的 geojson 放 sources/natural-earth/
+# Natural Earth：ne_10m_land、ne_10m_lakes、ne_10m_rivers_lake_centerlines、ne_50m_admin_0_countries、ne_50m_land 的 geojson 放 sources/natural-earth/
 
 # 2. 譯名（需要逐詞對到 Strong 編號的恢復本資料，放 user-repos/interlinear-bible/data/；
 #    沒有這份資料時可跳過，直接用 repo 內的 cache/names.json）

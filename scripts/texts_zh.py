@@ -212,7 +212,8 @@ ERAS = [
  ('e12', '兩約之間', 'Between the Testaments', -430, -5, 5, '#8c6f3f'),
  ('e13', '主耶穌在地上', 'The Lord Jesus on Earth', -5, 31, 10, '#b03a2e'),
  ('e14', '使徒時代', 'The Apostles', 31, 100, 10, '#c0622d'),
- ('e15', '召會歷史', 'Church History', 100, 2026, 4, '#4a6d7c'),
+ ('e15', '召會歷史', 'Church History', 100, 1920, 7, '#4a6d7c'),
+ ('e16', '主今日的恢復', 'The Lord’s Recovery Today', 1920, 2026, 7, '#2f7d6d'),
 ]
 
 

@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline — v0.3.0 */
+/* 聖經史地時間軸 Bible History & Geography Timeline — v0.4.0 */
 (async function () {
 'use strict';
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,6 +16,9 @@ const [core, PLACES, pol, base] = await Promise.all([load('core'), load('places'
 const { eras: ERAS, books: BOOKS, events: EVENTS, routes: ROUTES, people: PEOPLE } = core;
 const PL = new Map(PLACES.map(p => [p.id, p]));
 const PE = new Map(PEOPLE.map(p => [p.id, p]));
+const SRC = core.sources || {};
+const KIDS = new Map();
+for (const p of PEOPLE) for (const k of [p.f, p.mo]) if (k) { if (!KIDS.has(k)) KIDS.set(k, []); KIDS.get(k).push(p); }
 const BK = new Map(BOOKS.map(b => [b.id, b]));
 const RT = new Map(ROUTES.map(r => [r.id, r]));
 const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
@@ -26,16 +29,18 @@ const T = {
     all: '全部', l_realm: '列國疆域', l_tribe: '十二支派', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
-    written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。', church: '召會歷史這一段目前只有骨架，內容會在下一階段從職事書報整理補上。',
+    written: '著時', covers: '所記時期', wplace: '著地', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
     showroute: '看路線', born: '生', died: '卒', open: '在原文聖經開啟', proof: '譯名由經文自動擷取，待校對', bc: y => `主前 ${y} 年`, ad: y => `主後 ${y} 年`, approx: '約',
+    family: '家族', father: '父', mother: '母', spouse: '配偶', children: '子女', src: '出處', period: '召會的七個時期（啟示錄二至三章）',
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
     all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Twelve tribes', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
-    written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.', church: 'Church history is only a skeleton for now; the content will be added in the next stage.',
+    written: 'Written', covers: 'Period covered', wplace: 'Place', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
     showroute: 'Show route', born: 'b.', died: 'd.', open: 'Open in the interlinear Bible', proof: 'Chinese name extracted automatically; to be proof-read', bc: y => `${y} BC`, ad: y => `AD ${y}`, approx: 'c. ',
+    family: 'Family', father: 'Father', mother: 'Mother', spouse: 'Spouse', children: 'Children', src: 'Source', period: 'The seven periods of the church (Revelation 2–3)',
     sep: ', ', colon: ': ', gap: ' ', paren: s => ` (${s})`, nev: n => n === 1 ? '1 event' : `${n} events`, nverses: n => n === 1 ? '1 verse' : `${n} verses`, nrefs: n => `${n} refs`,
     a_lang: '中 / EN: switch language', a_map: 'Map', a_close: 'Close', a_prev: 'Previous event', a_next: 'Next event', a_play: 'Play', a_pause: 'Pause', a_speed: 'Playback speed', a_zin: 'Zoom in', a_zout: 'Zoom out' }
 };
@@ -63,7 +68,7 @@ const evEra = v => v.er != null ? v.er : eraIdx(v.y);
 const curEra = () => S.ev ? evEra(S.ev) : eraIdx(S.year);
 
 // ---------- map ----------
-const map = L.map('map', { zoomControl: false, minZoom: 3, maxZoom: 11, maxBounds: [[0, -16], [56, 85]], maxBoundsViscosity: .8, attributionControl: false, zoomSnap: .5, wheelPxPerZoomLevel: 90 });
+const map = L.map('map', { zoomControl: false, minZoom: 2, maxZoom: 11, maxBounds: [[-60, -200], [85, 200]], maxBoundsViscosity: .8, attributionControl: false, zoomSnap: .5, wheelPxPerZoomLevel: 90 });
 map.setView([31.9, 35.6], innerWidth < 760 ? 6.5 : 7);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
@@ -71,10 +76,39 @@ for (const [n, z] of [['base', 200], ['realm', 300], ['lines', 420], ['pts', 440
 map.getPane('labels').classList.add('leaflet-zoom-hide');
 map.getPane('labels').style.pointerEvents = 'none';
 const cvBase = L.canvas({ pane: 'base', padding: .4 }), cvPts = L.canvas({ pane: 'pts', padding: .4, tolerance: 9 }), svgRealm = L.svg({ pane: 'realm', padding: .4 }), svgLines = L.svg({ pane: 'lines', padding: .4 });
-L.geoJSON(base.land, { renderer: cvBase, interactive: false, style: { fillColor: '#f3ecda', fillOpacity: 1, color: '#b3a88d', weight: 1 } }).addTo(map);
+// Land is filled without an outline and the coastline is drawn as lines, so the straight edges where the detailed box
+// meets the coarse rest of the world (loaded afterwards, for the church-history eras) do not show. The land-coloured
+// outline widens each fill by half a pixel, which closes the hairline between the two fills when zoomed far out.
+const LAND = { fillColor: '#f3ecda', fillOpacity: 1, color: '#f3ecda', weight: 1.2 }, COAST = { renderer: cvBase, interactive: false, color: '#b3a88d', weight: 1 };
+const CUTX = new Set([-13, 82, -12.95, 81.95, -180, 180]), CUTY = new Set([2, 54, 2.05, 53.95, -57, 84]);
+function coast(gj) {
+  const out = [];
+  for (const poly of gj.type === 'Polygon' ? [gj.coordinates] : gj.coordinates) for (const ring of poly) {
+    let cur = [];
+    for (let i = 0; i < ring.length - 1; i++) {
+      const p = ring[i], q = ring[i + 1];
+      if ((p[0] === q[0] && CUTX.has(p[0])) || (p[1] === q[1] && CUTY.has(p[1]))) { if (cur.length > 1) out.push(cur); cur = []; continue; }
+      if (!cur.length) cur.push([p[1], p[0]]);
+      cur.push([q[1], q[0]]);
+    }
+    if (cur.length > 1) out.push(cur);
+  }
+  return out;
+}
+L.geoJSON(base.land, { renderer: cvBase, interactive: false, style: LAND }).addTo(map);
+L.polyline(coast(base.land), COAST).addTo(map);
+load('world').then(w => {
+  if (!w || !w.land) return;
+  L.polyline(coast(w.land), COAST).addTo(map).bringToBack();
+  L.geoJSON(w.land, { renderer: cvBase, interactive: false, style: LAND }).addTo(map).bringToBack();
+}).catch(() => {});
 const gWater = L.layerGroup().addTo(map);
 for (const lk of base.lakes) L.geoJSON(lk.g, { renderer: cvBase, interactive: false, style: { fillColor: '#d3e2e8', fillOpacity: 1, color: '#8fb1c4', weight: .8 } }).addTo(gWater);
-for (const rv of base.rivers) L.geoJSON(rv.g, { renderer: cvBase, interactive: false, style: { color: '#8fb1c4', weight: rv.k <= 4 ? 2 : rv.k <= 7 ? 1.3 : .8, opacity: .9 } }).addTo(gWater);
+// minor rivers are left out when zoomed far out
+const RIV = [3, 5, 7, 99].map(k => [k, L.layerGroup()]);
+for (const rv of base.rivers) L.geoJSON(rv.g, { renderer: cvBase, interactive: false, style: { color: '#8fb1c4', weight: rv.k <= 4 ? 2 : rv.k <= 7 ? 1.3 : .8, opacity: .9 } }).addTo(RIV.find(g => rv.k <= g[0])[1]);
+function riversByZoom() { const z = map.getZoom(), lim = z < 4 ? 3 : z < 5 ? 5 : z < 6 ? 7 : 99; for (const [k, g] of RIV) { if (k <= lim) gWater.addLayer(g); else gWater.removeLayer(g); } }
+map.on('zoomend', riversByZoom); riversByZoom();
 const gModern = L.layerGroup();
 for (const c of base.borders) L.geoJSON(c.g, { renderer: cvBase, interactive: false, style: { fill: false, color: '#9a9a9a', weight: .8, dashArray: '3 4' } }).addTo(gModern);
 const gRealm = L.layerGroup().addTo(map), gRegion = L.layerGroup().addTo(map), gRoute = L.layerGroup().addTo(map), gPts = L.layerGroup().addTo(map), gHot = L.layerGroup().addTo(map);
@@ -91,6 +125,7 @@ function polityLayer(p) {
 let activePol = [], activeReg = [], activeRoutes = [], shownPlaces = [];
 
 function placePopup(p) {
+  if (p.h) return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>${p.m ? `<div class="meta">${esc(t('modern'))}${t('colon')}${esc(p.m)}</div>` : ''}`;
   const refs = p.r.map(refLink).join(t('sep'));
   const more = p.n > p.r.length ? ` …${t('paren')(t('nrefs')(p.n))}` : '';
   return `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' ? p.en : (p.zh || ''))}</div>
@@ -228,7 +263,11 @@ function setYear(y, o = {}) {
     const bb = S.ev.rt.map(id => RT.get(id).bb).reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])]);
     const bounds = L.latLngBounds([[bb[1], bb[0]], [bb[3], bb[2]]]);
     if (!map.getBounds().contains(bounds) || map.getBoundsZoom(bounds) - map.getZoom() > 2) map.flyToBounds(bounds, { padding: [60, 60], maxZoom: 9, duration: .8 });
-  } else if (o.fly && S.ev && S.ev.p.length) { const p = PL.get(S.ev.p[0]); if (p && !map.getBounds().pad(-.2).contains([p.y, p.x])) map.flyTo([p.y, p.x], Math.max(map.getZoom(), 6.5), { duration: .7 }); }
+  } else if (o.fly && S.ev && S.ev.p.length) {
+    const ps = S.ev.p.map(id => PL.get(id)).filter(Boolean), p = ps[0];
+    if (ps.length > 1 && ps.some(q => q.h)) map.flyToBounds(ps.map(q => [q.y, q.x]), { padding: [90, 90], maxZoom: 6, duration: .8 });
+    else if (p && !map.getBounds().pad(-.2).contains([p.y, p.x])) map.flyTo([p.y, p.x], p.h ? clamp(map.getZoom(), 4.5, 6) : Math.max(map.getZoom(), 6.5), { duration: .7 });
+  }
   try { const u = new URL(location.href); u.searchParams.set('y', y); langParam(u); history.replaceState(null, '', u); } catch (e) {}
 }
 function render(full) {
@@ -249,8 +288,9 @@ function renderCard() {
   const where = ev.p.map(id => PL.get(id)).filter(Boolean).map(p => `<button class="chipbtn" data-pl="${p.id}">${esc(nm(p))}</button>`).join('');
   const rts = (ev.rt || []).map(id => RT.get(id)).filter(Boolean).map(r => `<button class="chipbtn" data-rt="${r.id}">↝ ${esc(nm(r))}</button>`).join('');
   c.hidden = false;
-  c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${esc(t('approx'))}${fmtY(ev.y)}</div><h2>${esc(nm(ev))}</h2>
-    <div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
+  const srcs = (ev.src || []).map(k => SRC[k]).filter(Boolean).map(s => `<a class="ref" href="${esc(s[s.length - 1])}" target="_blank" rel="noopener">${esc(lang === 'zh' || s.length < 3 ? s[0] : s[1])}</a>`).join(t('sep'));
+  c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${ev.x ? '' : esc(t('approx'))}${fmtY(ev.y)}</div>${ev.k === 'period' ? `<div class="tag">${esc(t('period'))}</div>` : ''}<h2>${esc(nm(ev))}</h2>
+    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}`;
 }
 $('#card').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -276,7 +316,7 @@ function renderPanel() {
   let h = `<div class="ph" style="border-left:5px solid ${e.col}">${esc(nm(e))}${t('gap')}${fmtY(e.y0)} — ${fmtY(e.y1)}</div>`;
   if (S.tab === 'events') {
     const list = EVENTS.filter(v => evEra(v) === i);
-    h += list.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('') || `<div class="empty">${esc(i === 14 ? t('church') : t('noevent'))}</div>`;
+    h += list.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : v.k === 'period' ? ' period' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('') || `<div class="empty">${esc(t('noevent'))}</div>`;
   } else if (S.tab === 'routes') {
     const list = ROUTES.filter(r => r.y >= e.y0 && r.y < e.y1);
     h += list.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}<span class="sub">${esc(refLabel(r.r))}</span></span></button>`).join('') || `<div class="empty">${esc(t('noroute'))}</div>`;
@@ -287,6 +327,10 @@ function renderPanel() {
       const evs = EVENTS.filter(v => v.w.includes(p.id));
       const rts = ROUTES.filter(r => (p.zh && r.zh.includes(p.zh)) || r.en.includes(p.en));
       h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>${t('gap')}<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}<span class="sub">${p.r.map(refLink).join(t('sep'))}${esc(t('paren')(t('nverses')(p.n)))}</span></div>`;
+      const rel = (lab, arr) => arr.length ? `<div class="fam"><span>${esc(lab)}</span><div>${arr.map(q => `<button class="chipbtn pe" data-pe="${esc(q.id)}">${esc(nm(q))}</button>`).join('')}</div></div>` : '';
+      const kids = (KIDS.get(p.id) || []).slice().sort((x, y) => (x.b == null) - (y.b == null) || (x.b || 0) - (y.b || 0));
+      const fam = rel(t('father'), [PE.get(p.f)].filter(Boolean)) + rel(t('mother'), [PE.get(p.mo)].filter(Boolean)) + rel(t('spouse'), (p.sp || []).map(id => PE.get(id)).filter(Boolean)) + rel(t('children'), kids);
+      if (fam) h += `<div class="sh">${esc(t('family'))}</div><div class="famwrap">${fam}</div>`;
       if (evs.length) h += `<div class="sh">${esc(t('life'))}</div>` + evs.map(v => `<button class="row${v.k === 'birth' || v.k === 'death' ? ' minor' : ''}" data-ev="${v.id}"><span class="y">${fmtY(v.y).replace(/ 年$/, '')}</span><span>${esc(nm(v))}</span></button>`).join('');
       if (rts.length) h += `<div class="sh">${esc(t('rel_routes'))}</div>` + rts.map(r => `<button class="row" data-rt="${r.id}"><span class="y">${fmtY(r.y).replace(/ 年$/, '')}</span><span>${esc(nm(r))}</span></button>`).join('');
     } else {
@@ -310,7 +354,7 @@ function markPanel(scroll) {
   if (on && !$('#panel').hidden) on.scrollIntoView({ block: 'nearest' });
 }
 $('#pbody').addEventListener('click', e => {
-  const b = e.target.closest('.row'); if (!b) return;
+  const b = e.target.closest('.row, .chipbtn'); if (!b) return;
   if (b.dataset.back) { S.person = null; renderPanel(); }
   else if (b.dataset.pe) showPerson(PE.get(b.dataset.pe));
   else if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
@@ -409,6 +453,8 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v0.4.0</b>　${zh ? '時間軸接上「召會歷史」和「主今日的恢復」兩個時期：啟示錄二、三章七個召會所豫表的七個時期，從康士坦丁、改教、摩爾維亞弟兄們、英國的弟兄們，到主的恢復在中國、臺灣、美國的進展；每則事件都附職事書報的出處，可以點開讀原文。地圖也延伸到全世界。另外，人物頁多了「家族」：父、母、配偶、子女，點名字就能一路看下去。'
+    : 'The timeline now continues through “Church History” and “The Lord’s Recovery Today”: the seven periods signified by the seven churches in Revelation 2–3, from Constantine, the Reformation, the Moravian brothers and the Brethren in England to the Lord’s recovery in China, Taiwan and the United States. Every event links to its source in the ministry books, and the map now covers the whole world. A person’s page also shows the family: father, mother, spouse and children.'}</p>
   <p><b>v0.3.0</b>　${zh ? '列國疆域換成更細的資料，隨年代變化：示拿地、亞甲、埃及各時期、赫人、米坦尼、亞述帝國、巴比倫帝國、瑪代、波斯、希臘、多利買與西流基王朝、羅馬等；地圖上小國會疊在大帝國之上，可以直接點。另外補上一批先前沒有中文的人名、地名。'
     : 'Much finer kingdoms and empires that change through time: Shinar, Accad, the periods of Egypt, the Hittites, Mitanni, the Assyrian and Babylonian empires, Media, Persia, Greece, the Ptolemies and Seleucids, Rome and more. More Chinese names of people and places were filled in.'}</p>
   <p><b>v0.2.0</b>　${zh ? '「人物」頁籤：列出每個時期的人物，點人名可看他的生平事件和相關路線；事件卡片上的人名也可以直接點。' : 'People tab: browse the people of each period and open a person to see the events of their life and related routes; names on an event card are clickable too.'}</p>
@@ -416,6 +462,8 @@ function buildAbout() {
     : `${PLACES.length} places, ${PEOPLE.length} people, ${EVENTS.length} events, ${ROUTES.length} routes, ${pol.polities.length} territory outlines, ${pol.regions.length} regions.`}</p>
   <h3>${zh ? '年代' : 'Chronology'}</h3><p>${zh ? '各卷的著時與所記時期依聖經恢復本各卷介言；事件年代採同一套傳統年代（創造約主前 4004 年、出埃及約主前 1491 年），被擄歸回以後與使徒行傳的事件，按恢復本各卷介言的年代校正。所有年代都是約數。'
     : 'Dates of writing and periods covered follow the book introductions of the Recovery Version. Event dates use the same traditional chronology and are adjusted to those introductions for the post-exilic period and Acts. All dates are approximate.'}</p>
+  <h3>${zh ? '召會歷史' : 'Church history'}</h3><p>${zh ? '主後一百年以後的事件與分期，依倪柝聲、李常受職事書報的說法整理，標題是本站自己寫的短句，每則都附出處連結。書報只說到「第幾世紀」的，用一般史書的年份補上，並標「約」。'
+    : 'Events and periods after AD 100 are compiled from the ministry books of Watchman Nee and Witness Lee; the titles are short summaries written for this site, each with a link to its source. Where the books give only a century, a year from general history is used and marked “c.”.'}</p>
   <h3>${zh ? '人名與地名' : 'Names'}</h3><p>${zh ? '中文譯名是用 Strong 編號從恢復本經文直接取出的，不是另行翻譯；出現次數很少的地名可能擷取有誤，點開會標示「待校對」。'
     : 'Chinese names are read from the Recovery Version text through Strong numbers; rarely mentioned places may contain extraction errors and are flagged.'}</p>
   <h3>${zh ? '疆域' : 'Territories'}</h3><p>${zh ? '列國疆域取自 Cliopatria 資料集，是示意性的近似範圍，不是測繪成果；各國的年代是一般史學的年代，只有以色列、猶大兩國的起訖依本站採用的傳統年代。洪水以前不顯示列國。虛線邊框的十二支派是本站依經文與地名位置手繪的略圖。'
@@ -427,6 +475,7 @@ function buildAbout() {
   <tr><td>${zh ? '行程路線' : 'Routes'}</td><td>UBS Bible Routes © United Bible Societies 2023 (Dr. Leen Ritmeyer)</td><td>CC BY-SA 4.0</td></tr>
   <tr><td>${zh ? '專有名詞與 Strong 編號' : 'Proper names & Strong numbers'}</td><td>STEPBible TIPNR (Tyndale House, Cambridge)</td><td>CC BY 4.0</td></tr>
   <tr><td>${zh ? '列國疆域' : 'Kingdoms & empires'}</td><td>Cliopatria (Seshat Global History Databank)</td><td>CC BY 4.0</td></tr>
+  <tr><td>${zh ? '召會歷史' : 'Church history'}</td><td>${zh ? '倪柝聲、李常受職事書報（各則事件所附出處）' : 'Ministry books of Watchman Nee and Witness Lee (linked from each event)'} © Living Stream Ministry／${zh ? '臺灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr>
   <tr><td>${zh ? '海岸線、河流、現代國界' : 'Coastline, rivers, modern borders'}</td><td>Natural Earth</td><td>${zh ? '公有領域' : 'Public domain'}</td></tr>
   <tr><td>${zh ? '譯名、各卷年代' : 'Names, book dates'}</td><td>${zh ? '聖經恢復本' : 'Holy Bible Recovery Version'} © Living Stream Ministry／${zh ? '台灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr></table>
   <p>${zh ? '功能設計參考開源專案「江山時序」（DeanChensj/jiangshan-map）；本站程式為另行撰寫。' : 'Feature design inspired by the open-source Jiangshan Atlas (DeanChensj/jiangshan-map); this site is written separately.'}</p></div>`;
@@ -464,7 +513,13 @@ $('#btn-list').setAttribute('aria-pressed', String(!$('#panel').hidden));
 map.invalidateSize();
 applyLang();
 const i0 = evIndexAt(S.year);
-if (i0 >= 0 && EVENTS[i0].y === S.year) { const first = EVENTS.find(v => v.y === S.year && v.k === 'event') || EVENTS[i0]; setYear(S.year, { event: first }); }
+if (i0 >= 0 && EVENTS[i0].y === S.year) {
+  const first = EVENTS.find(v => v.y === S.year && (v.k === 'event' || v.k === 'church')) || EVENTS[i0];
+  setYear(S.year, { event: first });
+  // a link to a year whose event lies outside the opening view (church history): start the map there
+  const p0 = qs.get('y') && first.p.length ? PL.get(first.p[0]) : null;
+  if (p0 && !map.getBounds().contains([p0.y, p0.x])) map.setView([p0.y, p0.x], p0.h ? 5 : map.getZoom(), { animate: false });
+}
 if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.hostname)) {
   const had = !!navigator.serviceWorker.controller;
   let reloaded = false;
