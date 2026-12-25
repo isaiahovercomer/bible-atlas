@@ -273,6 +273,23 @@ CH_SRC = {
     'mb91': ('《詩篇中所啟示並豫表的基督與召會》序言（英文版，中文書名暫譯）', 'Christ and the Church Revealed and Typified in the Psalms, preface', 'https://www.ministrybooks.org/books.cfm?xid=6FO2I2G49K3AU'),
     'mb92': ('《人生的意義與正確的奉獻》序言（英文版，中文書名暫譯）', 'The Meaning of Human Life and a Proper Consecration, preface', 'https://www.ministrybooks.org/books.cfm?xid=QI8P2W4C9GQUX'),
     'mb93': ('《不住的禱告與活在靈中》序言（英文版，中文書名暫譯）', 'Praying Unceasingly and Living in the Spirit, preface', 'https://www.ministrybooks.org/books.cfm?xid=V77T1ASI8W8I9'),
+    'cwwn57': ('《倪柝聲文集》第三輯第五十七冊目錄（英文版）', 'The Collected Works of Watchman Nee, Set 3, vol. 57, contents', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-collected-works-of-watchman-nee-the-set-3-vol-57-the-resumption-of-watchman-nees-ministry-Watchman-Nee-read-online/'),
+    'mb94': ('《享受基督活而實際的路》序言（英文版，中文書名暫譯）', 'The Living and Practical Way to Enjoy Christ, preface', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-living-and-practical-way-to-enjoy-christ-the-Witness-Lee-read-online/'),
+    'mb95': ('《雅歌中所描繪的生命與建造》序言（英文版，中文書名暫譯）', 'Life and Building as Portrayed in the Song of Songs, preface', 'https://www.ministrybooks.org/books.cfm?xid=FWRZCNDKQOLNA'),
+    'mb96': ('《聖經中最大的豫言及其應驗》序言（英文版，中文書名暫譯）', 'The Greatest Prophecy in the Bible and Its Fulfillment, preface', 'https://bibleread.online/all-books-by-Watchman-Nee-and-Witness-Lee/book-greatest-prophecy-in-the-bible-and-its-fulfillment-the-Witness-Lee-read-online/'),
+    'mb97': ('《各年齡層為著主的見證》序言（英文版，中文書名暫譯）', 'All Ages for the Lord’s Testimony, preface', 'https://www.ministrybooks.org/books.cfm?xid=GBWOZDWSD0OKF'),
+    'mb98': ('《那靈與身體》序言（英文版，中文書名暫譯）', 'The Spirit and the Body, preface', 'https://www.ministrybooks.org/books.cfm?xid=4O1JK07EJXQ9M'),
+    'mb99': ('《在大學校園傳福音》序言（英文版，中文書名暫譯）', 'Preaching the Gospel on the College Campuses, preface', 'https://www.ministrybooks.org/books.cfm?xid=6CCOLVS9F8MRQ'),
+    'mb100': ('《一個新人》序言（英文版，中文書名暫譯）', 'The One New Man, preface', 'https://www.ministrybooks.org/books.cfm?xid=JQIWHKY6DL59J'),
+    'mb101': ('《使徒的教訓與新約的領導》序言（英文版，中文書名暫譯）', 'The Apostles’ Teaching and the New Testament Leadership, preface', 'https://www.ministrybooks.org/books.cfm?xid=CAPTPAJNGRC2Y'),
+    'mb102': ('《三一神作三部分人的生命》序言（英文版，中文書名暫譯）', 'The Triune God to Be Life to the Tripartite Man, preface', 'https://www.ministrybooks.org/books.cfm?xid=034WGXQZIHRXH'),
+    'mb103': ('《使徒的教訓》序言（英文版，中文書名暫譯）', 'The Apostles’ Teaching, preface', 'https://www.ministrybooks.org/books.cfm?xid=9FLGU8YL9JHU5'),
+    'mb104': ('《那靈》序言（英文版，中文書名暫譯）', 'The Spirit, preface', 'https://www.ministrybooks.org/books.cfm?xid=CQABOJOXVOXJ9'),
+    'mb105': ('《排聚集的實行》序言（英文版，中文書名暫譯）', 'The Practice of the Group Meetings, preface', 'https://www.ministrybooks.org/books.cfm?xid=GEVZDDKSH6YRF'),
+    'mb106': ('《申言的實行》序言（英文版，中文書名暫譯）', 'The Practice of Prophesying, preface', 'https://www.ministrybooks.org/books.cfm?xid=KGPX7FUVIBQ9N'),
+    'mb107': ('《神命定之路與長老職分》序言（英文版，中文書名暫譯）', 'The God-ordained Way and the Eldership, preface', 'https://www.ministrybooks.org/books.cfm?xid=71PZQ2OUAF7VK'),
+    'mb108': ('《世界局勢與主行動的方向》序言（英文版，中文書名暫譯）', 'The World Situation and the Direction of the Lord’s Move, preface', 'https://www.ministrybooks.org/books.cfm?xid=3659BMVJ4YJLG'),
+    'mb109': ('《神聖啟示的中心路線》序言（英文版，中文書名暫譯）', 'The Central Line of the Divine Revelation, preface', 'https://www.ministrybooks.org/books.cfm?xid=HZ2HHKXT8ZBKN'),
     'cw1984': ('《李常受文集一九八四年第一冊》〈在真理上得建立並在生命裏長大，以擴展主的見證〉第四章', None, 'https://ministrydigest.twgbr.org/8026-0803/webpg/2-2-6.html'),
 }
 
@@ -669,6 +686,28 @@ CH_EVENTS += [
     (1969, True, '李常受在洛杉磯釋放《詩篇中所啟示並豫表的基督與召會》的信息（夏天）', 'Witness Lee gives the messages of “Christ and the Church Revealed and Typified in the Psalms” in Los Angeles (summer)', ['losangeles'], ['mb91'], 'book', []),
     (1971, True, '李常受在臺北釋放《人生的意義與正確的奉獻》的信息（一月五至九日，青年訓練）', 'Witness Lee gives the messages of “The Meaning of Human Life and a Proper Consecration” in Taipei (January 5–9, young people’s training)', ['taipei'], ['mb92'], 'book', []),
     (1979, True, '李常受在臺北、香港釋放《不住的禱告與活在靈中》的信息（十月十五至三十日）', 'Witness Lee gives the messages of “Praying Unceasingly and Living in the Spirit” in Taipei, Hong Kong (October 15–30)', ['taipei', 'hongkong'], ['mb93'], 'book', []),
+]
+
+# 第四批書報序言（mb94 起）
+CH_EVENTS += [
+    (1947, True, '倪柝聲在福州與同工談話（九月）', 'Watchman Nee gives talks in Foochow (September)', ['fuzhou'], ['cwwn57'], 'church', []),
+    (1948, True, '倪柝聲在上海釋放信息，論今日事奉的路（四至五月）', 'Watchman Nee gives messages in Shanghai on the way of service today (April–May)', ['shanghai'], ['cwwn57'], 'church', []),
+    (1972, True, '李常受在洛杉磯釋放《享受基督活而實際的路》的信息（三月三十日至四月二日）', 'Witness Lee gives the messages of “The Living and Practical Way to Enjoy Christ” in Los Angeles (March 30–April 2)', ['losangeles'], ['mb94'], 'book', []),
+    (1972, True, '李常受在洛杉磯釋放《雅歌中所描繪的生命與建造》的信息（四月十八日至六月七日）', 'Witness Lee gives the messages of “Life and Building as Portrayed in the Song of Songs” in Los Angeles (April 18–June 7)', ['losangeles'], ['mb95'], 'book', []),
+    (1972, True, '李常受在洛杉磯釋放《聖經中最大的豫言及其應驗》的信息（十二月二十二至二十五日）', 'Witness Lee gives the messages of “The Greatest Prophecy in the Bible and Its Fulfillment” in Los Angeles (December 22–25)', ['losangeles'], ['mb96'], 'book', []),
+    (1977, True, '李常受在安那翰釋放《各年齡層為著主的見證》的信息（五月二十八至三十日）', 'Witness Lee gives the messages of “All Ages for the Lord’s Testimony” in Anaheim (May 28–30)', ['anaheim'], ['mb97'], 'book', []),
+    (1977, True, '李常受在安那翰、克利夫蘭釋放《那靈與身體》的信息（七月，八至九月在克利夫蘭續講）', 'Witness Lee gives the messages of “The Spirit and the Body” in Anaheim, Cleveland, Ohio (July, continued in Cleveland in August and September)', ['anaheim', 'cleveland'], ['mb98'], 'book', []),
+    (1977, True, '李常受在安那翰釋放《在大學校園傳福音》的信息（九月二十四、二十五日）', 'Witness Lee gives the messages of “Preaching the Gospel on the College Campuses” in Anaheim (September 24–25)', ['anaheim'], ['mb99'], 'book', []),
+    (1977, True, '李常受在安那翰釋放《一個新人》的信息（十一月二十四日至十二月十八日）', 'Witness Lee gives the messages of “The One New Man” in Anaheim (November 24–December 18)', ['anaheim'], ['mb100'], 'book', []),
+    (1989, True, '李常受在安那翰釋放《使徒的教訓與新約的領導》的信息（十二月二十九、三十日）', 'Witness Lee gives the messages of “The Apostles’ Teaching and the New Testament Leadership” in Anaheim (December 29–30)', ['anaheim'], ['mb101'], 'book', []),
+    (1990, True, '李常受在安那翰釋放《三一神作三部分人的生命》的信息（二月六日至次年六月十八日）', 'Witness Lee gives the messages of “The Triune God to Be Life to the Tripartite Man” in Anaheim (February 6 to June 18 of the next year)', ['anaheim'], ['mb102'], 'book', []),
+    (1990, True, '李常受在安那翰釋放《使徒的教訓》的信息（二月七日至六月十三日，全時間訓練）', 'Witness Lee gives the messages of “The Apostles’ Teaching” in Anaheim (February 7–June 13, full-time training)', ['anaheim'], ['mb103'], 'book', []),
+    (1990, True, '李常受在安那翰釋放《那靈》的信息（二月九日至六月十五日，全時間訓練）', 'Witness Lee gives the messages of “The Spirit” in Anaheim (February 9–June 15, full-time training)', ['anaheim'], ['mb104'], 'book', []),
+    (1990, True, '李常受在安那翰釋放《排聚集的實行》的信息（二月十日至五月十九日，全時間訓練）', 'Witness Lee gives the messages of “The Practice of the Group Meetings” in Anaheim (February 10–May 19, full-time training)', ['anaheim'], ['mb105'], 'book', []),
+    (1990, True, '李常受在安那翰釋放《申言的實行》的信息（五月二十六日至六月十六日，全時間訓練）', 'Witness Lee gives the messages of “The Practice of Prophesying” in Anaheim (May 26–June 16, full-time training)', ['anaheim'], ['mb106'], 'book', []),
+    (1991, True, '李常受在安那翰釋放《神命定之路與長老職分》的信息（一月三、四日，對長老與同工）', 'Witness Lee gives the messages of “The God-ordained Way and the Eldership” in Anaheim (January 3–4, to elders and co-workers)', ['anaheim'], ['mb107'], 'book', []),
+    (1991, True, '李常受在安那翰釋放《世界局勢與主行動的方向》的信息（五月二十五至二十七日，特會）', 'Witness Lee gives the messages of “The World Situation and the Direction of the Lord’s Move” in Anaheim (May 25–27, conference)', ['anaheim'], ['mb108'], 'book', []),
+    (1991, True, '李常受在安那翰釋放《神聖啟示的中心路線》的信息（八月二十七日至十二月十七日）', 'Witness Lee gives the messages of “The Central Line of the Divine Revelation” in Anaheim (August 27–December 17)', ['anaheim'], ['mb109'], 'book', []),
 ]
 
 # 人物：(id, 中文, English, 性別, 生年, 卒年, 簡介, note, [出處], [標題裏的其他稱呼])
