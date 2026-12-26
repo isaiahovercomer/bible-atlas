@@ -1,4 +1,5 @@
 [
+  {"id": "gen1", "ev": 1, "zh": "起初", "en": "In the Beginning", "rz": "創1:1–2:3", "re": "Gen. 1:1–2:3", "dz": "旁觀六日的創造和第七日的安息，景象跟着經文改變", "de": "Look on as the six days of creation and the seventh day unfold with the verses"},
   {"id": "gen2a", "ev": 2, "zh": "伊甸園", "en": "The Garden in Eden", "rz": "創2:7–17", "re": "Gen. 2:7–17", "dz": "園子當中的樹、流出來的河、神交給人的工作和吩咐", "de": "The trees in the middle, the river, the work God gives and His command"},
   {"id": "gen2", "ev": 2, "zh": "那人獨居不好", "en": "It is not good for the man to be alone", "rz": "創2:18–25", "re": "Gen. 2:18–25", "dz": "以亞當的眼光走進伊甸園：給活物起名、尋找配偶", "de": "Walk into Eden as Adam: name the creatures and look for a counterpart"},
   {"id": "gen3", "ev": 3, "zh": "人的墮落", "en": "The Fall of Man", "rz": "創3:1–24", "re": "Gen. 3:1–24", "dz": "蛇的話、神的呼喚、皮子的衣服，人被打發出伊甸園", "de": "The serpent's words, God's call, the coats of skin, and man sent out of Eden"}

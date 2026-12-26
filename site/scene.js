@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.6.1 試作';
+const VERSION = '0.7.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -33,6 +33,7 @@ const SC = await fetch(`scenes/${(qs.get('s') || 'gen2').replace(/\W/g, '')}.jso
 const VERSES = {};
 const verseReady = fetch(`${RCV}rcv-${lang}/${SC.book}/${SC.ch}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[v.n] = v.text; }).then(() => Promise.all((SC.also || []).map(c => fetch(`${RCV}rcv-${lang}/${SC.book}/${c}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[`${c}:${v.n}`] = v.text; })))).catch(() => {});
 const BOOKS = { Gen: ['創', 'Gen.'] };
+const spanRef = () => SC.ref ? L(SC.ref) : `${refOf(SC.from)}–${SC.to}`, allVerses = () => { const a = []; for (let n = SC.from; n <= SC.to; n++) a.push(n); return a.concat(SC.more || []); };
 const refOf = n => `${BOOKS[SC.book][zh ? 0 : 1]}${zh ? '' : ' '}${typeof n === 'string' ? n : SC.ch + ':' + n}`;
 const TX = k => L(SC.text[k]);
 // progress: { xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n,wrong,hints,t,b:'Gen',i:2}} } — kept on this device; when signed in the same object is merged with the account's copy.
@@ -86,18 +87,20 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.shadowMap.enabled = !!Q.shadow; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xd3e2e4, .0085);
+const LAYER = { trees: [], eden: [], river: [], grass: [], deep: [], sun: [], moon: [], stars: [], fish: [] };      // parts of the world a scene's beats can show or hide (`world`)
 const camera = new THREE.PerspectiveCamera(68, 1, .1, 900);
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 72 : 62; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 31), THREE.MathUtils.degToRad(148));
+let skyDome;
 { // sky: a soft gradient dome
   const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), r = g.createLinearGradient(0, 0, 0, 256);
   r.addColorStop(0, '#3f78b8'); r.addColorStop(.38, '#7fb0d8'); r.addColorStop(.5, '#d6e6ea'); r.addColorStop(.52, '#cfdcc8'); r.addColorStop(1, '#8fa27a'); g.fillStyle = r; g.fillRect(0, 0, 8, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false })));
+  skyDome = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false })); scene.add(skyDome);
 }
-scene.add(new THREE.HemisphereLight(0xdfeeff, 0x7f8f5f, 1.25));
+const hemi = new THREE.HemisphereLight(0xdfeeff, 0x7f8f5f, 1.25); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); scene.add(sun, sun.target);
 if (Q.shadow) { sun.castShadow = true; sun.shadow.mapSize.setScalar(Q.shadow); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 160; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; }
 
@@ -124,7 +127,7 @@ function ground(x, z) {
   const pts = [], idx = []; const N = 80;
   for (let i = 0; i <= N; i++) { const z = -160 + i * 4, x = riverX(z); pts.push(x - 6.4, -1.05, z, x + 6.4, -1.05, z); if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); rg.setIndex(idx); rg.computeVertexNormals();
-  scene.add(new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x3f8fa8, roughness: .12, metalness: .1, transparent: true, opacity: .86 })));
+  const rv = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x3f8fa8, roughness: .12, metalness: .1, transparent: true, opacity: .86 })); scene.add(rv); LAYER.river.push(rv);
 }
 const uTime = { value: 0 }; let grass = null;
 if (Q.grass) {
@@ -139,7 +142,7 @@ if (Q.grass) {
     o.position.set(x, h, z); o.rotation.set(0, rnd() * 3.14, 0); o.scale.set(.6 + rnd() * .7, .5 + rnd() * .9, 1); o.updateMatrix(); im.setMatrixAt(n, o.matrix);
     im.setColorAt(n++, c.setHSL(.24 + rnd() * .07, .5, .3 + rnd() * .16));
   }
-  im.frustumCulled = false; scene.add(im); grass = im;
+  im.frustumCulled = false; scene.add(im); grass = im; LAYER.grass.push(im);
 }
 
 // ---------- models ----------
@@ -164,11 +167,11 @@ const treeOf = {};
   for (let n = 0; n < Q.trees;) {
     const r = 16 + 95 * Math.sqrt(rnd()), a = rnd() * 6.283, x = HOME.x + r * Math.cos(a), z = HOME.y + r * Math.sin(a);
     if (Math.abs(x - riverX(z)) < 11 || (Math.abs(x) < 7 && z > 0 && z < 44) || Math.hypot(x, z + 23) < 16) continue;
-    const t = TREES[rnd() < .5 ? 0 : rnd() < .5 ? 1 : rnd() < .6 ? 3 : 2].clone(); t.position.set(x, ground(x, z) - .1, z); t.scale.setScalar(4.5 + rnd() * 4); t.rotation.y = rnd() * 6.283; scene.add(t); n++;
+    const t = TREES[rnd() < .5 ? 0 : rnd() < .5 ? 1 : rnd() < .6 ? 3 : 2].clone(); t.position.set(x, ground(x, z) - .1, z); t.scale.setScalar(4.5 + rnd() * 4); t.rotation.y = rnd() * 6.283; scene.add(t); LAYER.trees.push(t); n++;
   }
   // in the middle of the garden: the tree of life and the tree of the knowledge of good and evil (Gen. 2:9)
   treeOf.life = TREES[0].clone(); treeOf.life.position.set(-9, 0, -22); treeOf.life.scale.setScalar(11); scene.add(treeOf.life);
-  treeOf.know = TREES[3].clone(); treeOf.know.position.set(9, 0, -24); treeOf.know.scale.setScalar(9); scene.add(treeOf.know);
+  treeOf.know = TREES[3].clone(); treeOf.know.position.set(9, 0, -24); treeOf.know.scale.setScalar(9); scene.add(treeOf.know); LAYER.eden.push(treeOf.life, treeOf.know);
 }
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(.35, 'rgba(255,240,190,.55)'); r.addColorStop(1, 'rgba(255,235,170,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 const glow = (s, op = 1) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op, fog: false })); sp.scale.setScalar(s); return sp; };
@@ -202,6 +205,37 @@ function stepGuide(t) {
   const a = Math.atan2(GOAL.x - P.x, GOAL.z - P.z), bob = .16 * Math.sin(t * 4), fp = P.mode === 'fp';
   const x = P.x + (fp ? -Math.sin(P.yaw) * 3.2 : 0) + Math.sin(a) * bob, z = P.z + (fp ? -Math.cos(P.yaw) * 3.2 : 0) + Math.cos(a) * bob;
   guide.position.set(x, ground(P.x, P.z) + (fp ? .85 : 2.4), z); guide.rotation.set(fp ? .5 : 0, P.yaw, 0, 'YXZ'); guideIn.rotation.y = a - P.yaw; guide.scale.setScalar(fp ? .7 : 1.7);
+}
+
+// ---------- the deep, the lights of heaven and the living things of the waters (used by scenes that set `world`) ----------
+const W = { lum: 1, fog: .0085, deep: -9, lift: 0, to: { lum: 1, fog: .0085, deep: -9, lift: 0 } };       // current values ease toward `to`
+{
+  const deep = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x27536b, roughness: .18, metalness: .15, transparent: true, opacity: .93 })); deep.rotation.x = -Math.PI / 2; deep.position.y = -9; scene.add(deep); LAYER.deep.push(deep);
+  const far = sunDir.clone().multiplyScalar(560), sunS = glow(190, 1), sunC = glow(70, 1); sunS.position.copy(far); sunC.position.copy(far); scene.add(sunS, sunC); LAYER.sun.push(sunS, sunC);
+  const mp = new THREE.Vector3(-.45, .5, -.74).normalize().multiplyScalar(560), moon = new THREE.Mesh(new THREE.SphereGeometry(17, 24, 16), new THREE.MeshBasicMaterial({ color: 0xe9eefc, fog: false })), mg = glow(110, .5); moon.position.copy(mp); mg.position.copy(mp); scene.add(moon, mg); LAYER.moon.push(moon, mg);
+  const sp = []; let seed = 99; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 700; i++) { const u = rnd() * 6.283, v = Math.acos(rnd() * .95 + .03); sp.push(Math.cos(u) * Math.sin(v) * 620, Math.cos(v) * 620, Math.sin(u) * Math.sin(v) * 620); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2.4, sizeAttenuation: false, fog: false, transparent: true, opacity: .95 })); scene.add(stars); LAYER.stars.push(stars);
+  const fm = new THREE.MeshStandardMaterial({ color: 0x9fc4d6, roughness: .35, metalness: .3 });
+  for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), fm); f.scale.set(.5, .7, i === 0 ? 4.2 : 1.9 + (i % 3) * .4); if (i === 0) f.scale.multiplyScalar(2.4); f.userData = { z: -4 + i * 4.5, ph: i * 1.37, big: i === 0 }; scene.add(f); LAYER.fish.push(f); }
+  for (const k of ['deep', 'sun', 'moon', 'stars', 'fish']) for (const o of LAYER[k]) o.visible = false;
+}
+// a beat's `world` says which parts are there and how light it is: { lum, fog, deep (height of the waters), trees, grass, river, eden, sun, moon, stars, fish, animals:[file names]|'all'|0 }
+function setWorld(w, now) {
+  if (!w) return;
+  for (const k in LAYER) if (w[k] != null && k !== 'deep') for (const o of LAYER[k]) o.visible = !!w[k];
+  if (w.deep != null) { for (const o of LAYER.deep) o.visible = true; W.to.deep = w.deep; }
+  if (w.lum != null) W.to.lum = w.lum; if (w.fog != null) W.to.fog = w.fog; if (w.lift != null) W.to.lift = w.lift;
+  if (w.animals != null) for (const b of beasts) { const on = w.animals === 'all' || (Array.isArray(w.animals) && w.animals.includes(b.a.f)); if (on && !b.g.visible) { b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, STAND); } b.g.visible = on; }
+  if (now) Object.assign(W, W.to);          // (lift: how far above the ground the onlooker stands, e.g. over the waters)
+}
+const skyCol = new THREE.Color(), fogDay = new THREE.Color(0xd3e2e4);
+function stepWorld(dt, t) {
+  const k = Math.min(1, dt * .9); W.lum += (W.to.lum - W.lum) * k; W.fog += (W.to.fog - W.fog) * k; W.deep += (W.to.deep - W.deep) * Math.min(1, dt * .5); W.lift += (W.to.lift - W.lift) * Math.min(1, dt * .5);
+  sun.intensity = 2.6 * W.lum; hemi.intensity = 1.25 * Math.max(.07, W.lum); skyDome.material.color.setScalar(Math.max(.02, W.lum)); scene.fog.density = W.fog; scene.fog.color.copy(fogDay).multiplyScalar(Math.max(.03, W.lum));
+  for (const o of LAYER.deep) o.position.y = W.deep + Math.sin(t * .7) * .04;
+  for (const f of LAYER.fish) if (f.visible) { const u = f.userData, a = (t * (u.big ? .55 : 1.1) + u.ph) % 6.283, x = riverX(u.z) + Math.cos(a) * (u.big ? 3.4 : 2.2); f.position.set(x, -1.05 + Math.sin(a) * (u.big ? 2.1 : 1.3), u.z + Math.sin(a * .5) * 1.5); f.rotation.set(-Math.cos(a) * .9, 0, 0); }
 }
 
 // ---------- animated figures ----------
@@ -421,10 +455,10 @@ function frame() {
     if (T > exT) { exT = T + .25; explore(); }
   }
   for (const f of tick) f(dt, T);
-  stepBeasts(dt, T); stepGuide(T);
+  stepBeasts(dt, T); stepGuide(T); stepWorld(dt, T);
   const gy = ground(P.x, P.z), walking = moving || P.moving;
   if (P.lock) { camera.position.copy(P.lock.pos); camera.lookAt(P.lock.at); }
-  else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
+  else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + W.lift + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
   else { camera.position.set(P.x + Math.sin(P.yaw) * 6.5, gy + 7.2, P.z + Math.cos(P.yaw) * 6.5); camera.lookAt(P.x, gy + 1.1, P.z); }
   adam.visible = !!P.lock || P.mode === 'top';
   if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, moving && P.face != null ? P.face : P.yaw + Math.PI, 10 * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
@@ -457,7 +491,7 @@ async function intro() {
   await cfgReady;
   if (ACCT) jf('api/scene/save').then(d => { adopt(d.save); sync(0); }).catch(() => {});
   if (/[?&]auth_error=/.test(location.search)) toast(UI.loginFail);
-  let a; do a = await card(`<div class="meta">${esc(refOf(SC.from))}–${SC.to}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small>${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a));
+  let a; do a = await card(`<div class="meta">${esc(spanRef())}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small>${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a));
   AUTO = AUTO || a === 'auto'; hud(); ding([523, 659, 784]);
 }
 async function beatGo() {
@@ -559,9 +593,9 @@ async function beatSay(vs = B.say.v) {
   S.done[SC.id] = { n: (old ? old.n : 0) + 1, wrong: Math.min(RUN.wrong, old ? old.wrong : 99), hints: Math.min(RUN.hints, old ? old.hints : 99), t: Date.now(), b: SC.book, i: SC.piece.i };
   const ps = piecesOf(SC.book), newPiece = !old;
   S.xp += xp; RUN.xp += xp; save(); ding([523, 659, 784, 1047, 1319], .08);
-  const all = []; for (let n = SC.from; n <= SC.to; n++) all.push(vBlock(n));
+  const all = allVerses().map(vBlock);
   for (;;) {
-    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(refOf(SC.from))}–${SC.to}</h1>${all.join('')}<div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button><button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
+    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(spanRef())}</h1>${all.join('')}<div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button><button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
     if (a === 'bag') await bag(); else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
   }
 }
@@ -624,11 +658,13 @@ function stage(b) {
   for (const k of b.hide || []) ACT[k].g.visible = false;
   for (const k in b.move || {}) { const [x, z, ry] = b.move[k], g = ACT[k].g; g.position.set(x, ground(x, z), z); if (ry != null) g.rotation.y = ry; }
   if (b.dusk != null) dusk(!!b.dusk);
+  if (b.stand) { P.x = b.stand[0]; P.z = b.stand[1]; if (b.stand[2] != null) P.yaw = b.stand[2]; P.pitch = b.stand[3] ?? -.03; }
+  setWorld(b.world);
 }
 
 async function run(from = 0) {
   hud(); P.free = true;
-  if (SC.flow) { for (const b of SC.flow.slice(0, from)) stage(b); if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (const b of SC.flow.slice(from)) { stage(b); await FLOW[b.t](b); } return; }
+  if (SC.flow) { setWorld(SC.world, true); for (const b of SC.flow.slice(0, from)) stage(b); if (from > 0) Object.assign(W, W.to); if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (const b of SC.flow.slice(from)) { stage(b); await FLOW[b.t](b); } return; }
   if (from <= 0) await intro();
   if (from <= 1) await beatGo();
   if (from <= 2) await beatName(); else { pillar.visible = false; for (const b of beasts) { b.g.visible = true; b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, STAND); b.name = L(b.a); b.lab = label(b.g, b.g.userData.h + .35, esc(b.name)); } P.x = HOME.x; P.z = STAND; }
@@ -638,5 +674,5 @@ async function run(from = 0) {
 }
 renderer.setAnimationLoop(frame);
 $('#load').remove();
-window.SCENE = { P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+window.SCENE = { P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 run(+qs.get('b') || 0).catch(e => { console.error(e); });
