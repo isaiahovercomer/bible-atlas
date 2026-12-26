@@ -184,6 +184,9 @@
     "k": "fig",
     "zh": "無花果樹的葉子",
     "en": "Fig leaves"
+   },
+   "world": {
+    "lum": 0.72
    }
   },
   {
@@ -325,7 +328,11 @@
    "v": [
     22,
     23
-   ]
+   ],
+   "world": {
+    "lum": 0.5,
+    "sun": 0.5
+   }
   },
   {
    "t": "goto",
@@ -342,6 +349,11 @@
    "ask": {
     "zh": "「耶和華神便打發他出伊甸園去」（創3:23）。往東邊走",
     "en": "“Then Jehovah God sent him forth from the garden of Eden” (Gen. 3:23). Walk east"
+   },
+   "dusk": 0,
+   "world": {
+    "lum": 0.48,
+    "sun": 0.2
    }
   },
   {

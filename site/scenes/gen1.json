@@ -51,7 +51,9 @@
   "moon": 0,
   "stars": 0,
   "fish": 0,
-  "animals": 0
+  "animals": 0,
+  "clouds": 0,
+  "hills": 0
  },
  "animals": [
   {
@@ -197,7 +199,8 @@
    ],
    "world": {
     "lum": 0.95,
-    "fog": 0.0085
+    "fog": 0.0045,
+    "clouds": 1
    }
   },
   {
@@ -209,7 +212,8 @@
    "world": {
     "deep": -1.4,
     "lift": 0,
-    "river": 1
+    "river": 1,
+    "hills": 1
    }
   },
   {
@@ -264,7 +268,8 @@
    ],
    "world": {
     "grass": 1,
-    "trees": 1
+    "trees": 1,
+    "deep": -6
    }
   },
   {
@@ -280,8 +285,8 @@
    "stand": [
     0,
     11.5,
-    2.1,
-    0.42
+    -0.56,
+    0.3
    ]
   },
   {

@@ -22,7 +22,8 @@ class Scene(unittest.TestCase):
         cls.b.close(); cls.p.stop(); cls.srv.kill()
 
     def page(self, **kw):
-        c = self.b.new_context(**kw); c.route('**/scene-assets/*', local_assets); g = c.new_page()
+        c = self.b.new_context(**kw); self.addCleanup(c.close);      # 不關掉的頁面會繼續繪圖，拖慢後面的測試
+        c.route('**/scene-assets/*', local_assets); g = c.new_page()
         self.er = []; g.on('pageerror', lambda e: self.er.append(str(e))); return g
 
     def test_whole_scene(self):

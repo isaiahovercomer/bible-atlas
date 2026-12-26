@@ -1,10 +1,11 @@
 /* 走進現場：3D 子關卡的共用引擎。劇本在 scenes/<id>.json；經文執行時取自原文聖經的資料（恢復本），不放在本站。
    原則見 docs/SCENES.md。網址：scene.html?s=gen2&l=zh|en&q=low|mid|high&auto=1&b=<從第幾幕開始> */
 import * as THREE from 'three';
+import { makeArt } from './scene-art.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.7.1 試作';
+const VERSION = '0.8.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -26,7 +27,7 @@ $('#ver').textContent = 'v' + VERSION;
 // ---------- quality ----------
 const mobile = matchMedia('(pointer:coarse)').matches;
 let tier = qs.get('q') || ((navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 4) <= 4 ? 'low' : mobile ? 'mid' : 'high');
-const Q = { low: { pr: 1, grass: 2500, trees: 34, shadow: 0, aa: false }, mid: { pr: 1.5, grass: 7000, trees: 54, shadow: 1024, aa: false }, high: { pr: 2, grass: 16000, trees: 80, shadow: 2048, aa: true } }[tier] || {};
+const Q = { low: { pr: 1, grass: 2500, trees: 40, shadow: 0, aa: false }, mid: { pr: 1.5, grass: 7000, trees: 80, shadow: 1024, aa: false }, high: { pr: 2, grass: 16000, trees: 130, shadow: 2048, aa: true } }[tier] || {};
 
 // ---------- script, scripture, saved progress ----------
 const SC = await fetch(`scenes/${(qs.get('s') || 'gen2').replace(/\W/g, '')}.json`).then(r => r.json());
@@ -86,23 +87,16 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pr));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
 renderer.shadowMap.enabled = !!Q.shadow; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xd3e2e4, .0085);
-const LAYER = { trees: [], eden: [], river: [], grass: [], deep: [], sun: [], moon: [], stars: [], fish: [] };      // parts of the world a scene's beats can show or hide (`world`)
+scene.fog = new THREE.FogExp2(0xd3e2e4, .0045);
+const LAYER = { trees: [], eden: [], river: [], grass: [], deep: [], hills: [], sun: [], moon: [], stars: [], fish: [] };      // parts of the world a scene's beats can show or hide (`world`)
 const camera = new THREE.PerspectiveCamera(68, 1, .1, 900);
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 72 : 62; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
-const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 31), THREE.MathUtils.degToRad(148));
-let skyDome;
-{ // sky: a soft gradient dome
-  const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), r = g.createLinearGradient(0, 0, 0, 256);
-  r.addColorStop(0, '#3f78b8'); r.addColorStop(.38, '#7fb0d8'); r.addColorStop(.5, '#d6e6ea'); r.addColorStop(.52, '#cfdcc8'); r.addColorStop(1, '#8fa27a'); g.fillStyle = r; g.fillRect(0, 0, 8, 256);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  skyDome = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false })); scene.add(skyDome);
-}
-const hemi = new THREE.HemisphereLight(0xdfeeff, 0x7f8f5f, 1.25); scene.add(hemi);
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 21), THREE.MathUtils.degToRad(148));
+const hemi = new THREE.HemisphereLight(0xcfe0f5, 0x77803f, 1.05); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); scene.add(sun, sun.target);
-if (Q.shadow) { sun.castShadow = true; sun.shadow.mapSize.setScalar(Q.shadow); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 160; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; }
+if (Q.shadow) { sun.castShadow = true; sun.shadow.mapSize.setScalar(Q.shadow); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 190; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; }
 
 // ground: gentle hills, a level clearing in the middle, a river to the east (Gen. 2:10)
 const HOME = new THREE.Vector2(0, 6), STAND = HOME.y + 5.5;
@@ -110,40 +104,11 @@ const riverX = z => 36 + 8 * Math.sin(z * .04);
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function ground(x, z) {
   let h = (1.3 * Math.sin(x * .05) * Math.cos(z * .045) + .6 * Math.sin(x * .11 + 1.3) * Math.sin(z * .09 + .7)) * sstep(13, 42, Math.hypot(x - HOME.x, z - HOME.y));
-  const d = Math.abs(x - riverX(z)); if (d < 8) h -= (1 - d / 8) ** 2 * 2.4;
+  const d = Math.abs(x - riverX(z)); h *= sstep(7, 26, d); if (d < 9.5) h -= sstep(0, 9.5, 9.5 - d) * 2.5;      // the same formula is written in GLSL in scene-art.js (gnd)
   return h;
 }
-{
-  const g = new THREE.PlaneGeometry(320, 320, 150, 150); g.rotateX(-Math.PI / 2);
-  const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), h = ground(x, z); p.setY(i, h);
-    const n = .5 + .5 * Math.sin(x * .31 + Math.sin(z * .27) * 2) * Math.cos(z * .23);
-    c.setHSL(.26 + .04 * n, .5, .2 + .07 * n); if (h < -1) c.lerp(new THREE.Color(0x8d7a55), clamp((-1 - h) * 1.2, 0, 1));
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; scene.add(m);
-  const pts = [], idx = []; const N = 80;
-  for (let i = 0; i <= N; i++) { const z = -160 + i * 4, x = riverX(z); pts.push(x - 6.4, -1.05, z, x + 6.4, -1.05, z); if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
-  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); rg.setIndex(idx); rg.computeVertexNormals();
-  const rv = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x3f8fa8, roughness: .12, metalness: .1, transparent: true, opacity: .86 })); scene.add(rv); LAYER.river.push(rv);
-}
-const uTime = { value: 0 }; let grass = null;
-if (Q.grass) {
-  const g = new THREE.PlaneGeometry(.05, .3, 1, 3); g.translate(0, .15, 0);
-  const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, color: 0xffffff });
-  mat.onBeforeCompile = s => { s.uniforms.uT = uTime; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(uT*1.7 + instanceMatrix[3].x*.6 + instanceMatrix[3].z*.5) * .06 * uv.y * uv.y;'); };
-  const im = new THREE.InstancedMesh(g, mat, Q.grass), o = new THREE.Object3D(), c = new THREE.Color();
-  let n = 0, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  while (n < Q.grass) {
-    const r = 30 * rnd() ** .7, a = rnd() * 6.283, x = HOME.x + r * Math.cos(a), z = HOME.y + 8 + r * Math.sin(a), h = ground(x, z);
-    if (h < -.5) continue;
-    o.position.set(x, h, z); o.rotation.set(0, rnd() * 3.14, 0); o.scale.set(.6 + rnd() * .7, .5 + rnd() * .9, 1); o.updateMatrix(); im.setMatrixAt(n, o.matrix);
-    im.setColorAt(n++, c.setHSL(.24 + rnd() * .07, .5, .3 + rnd() * .16));
-  }
-  im.frustumCulled = false; scene.add(im); grass = im; LAYER.grass.push(im);
-}
+const ART = makeArt({ tier, scene, renderer, sunDir, ground, riverX, home: HOME });
+let grass = null;
 
 // ---------- models ----------
 const loader = new GLTFLoader();
@@ -157,21 +122,29 @@ const load = (f, h) => loader.loadAsync(`${ASSET}${f}.glb`).then(g => {
   g.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false; for (const k of [].concat(m.material)) { k.metalness = 0; k.roughness = .88; } } });
   const w = fit(g.scene, h); w.userData.clips = g.animations; return w;
 });
-let TREES, ANIMALS, MAN;
+let ANIMALS, MAN;
 try {
-  [TREES, ANIMALS, MAN] = await Promise.all([Promise.all(['game-oak-tree', 'savanna-acacia-tree', 'tall-palm-tree', 'autumn-forest-tree'].map(f => load(f))), Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(`${ASSET}Man.glb`)]);
+  [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(`${ASSET}Man.glb`)]);
 } catch (e) { $('#load').textContent = UI.fail; throw e; }
 const treeOf = {};
 {
-  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let n = 0; n < Q.trees;) {
-    const r = 16 + 95 * Math.sqrt(rnd()), a = rnd() * 6.283, x = HOME.x + r * Math.cos(a), z = HOME.y + r * Math.sin(a);
-    if (Math.abs(x - riverX(z)) < 11 || (Math.abs(x) < 7 && z > 0 && z < 44) || Math.hypot(x, z + 23) < 16) continue;
-    const t = TREES[rnd() < .5 ? 0 : rnd() < .5 ? 1 : rnd() < .6 ? 3 : 2].clone(); t.position.set(x, ground(x, z) - .1, z); t.scale.setScalar(4.5 + rnd() * 4); t.rotation.y = rnd() * 6.283; scene.add(t); LAYER.trees.push(t); n++;
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, wood = [];
+  for (let n = 0, k = 0; n < Q.trees && k < 4000; k++) {
+    const r = 17 + 118 * rnd() ** .72, a = rnd() * 6.283, x = HOME.x + r * Math.cos(a), z = HOME.y + r * Math.sin(a);
+    if (Math.abs(x - riverX(z)) < 12 || (Math.abs(x) < 7 && z > 0 && z < 44) || Math.hypot(x, z + 23) < 17 || SC.spots.some(p => p.tree && Math.hypot(x - p.x, z - p.z) < 7) || (SC.keep || []).some(p => Math.hypot(x - p[0], z - p[1]) < 4.5) || wood.some(t => Math.hypot(x - t.x, z - t.z) < 4.2)) continue;
+    const q = rnd(), kind = q < .5 ? 'broad' : q < .8 ? 'olive' : 'slim', s = .8 + rnd() * .55; wood.push({ x, z, kind, v: rnd() < .5 ? 0 : 1, s, sy: .92 + rnd() * .2, ry: rnd() * 6.283, r: kind === 'slim' ? 2 : 3.6 * s }); n++;
   }
+  const eden = !SC.world || SC.world.eden !== 0, big = eden ? [{ x: -9, z: -22, r: 6 }, { x: 9, z: -24, r: 5.5 }] : [];
+  ART.buildGround([...wood, ...big, ...SC.spots.filter(p => p.tree).map(p => ({ x: p.x, z: p.z, r: 4 }))]);
+  LAYER.trees.push(...ART.forest(wood));
   // in the middle of the garden: the tree of life and the tree of the knowledge of good and evil (Gen. 2:9)
-  treeOf.life = TREES[0].clone(); treeOf.life.position.set(-9, 0, -22); treeOf.life.scale.setScalar(11); scene.add(treeOf.life);
-  treeOf.know = TREES[3].clone(); treeOf.know.position.set(9, 0, -24); treeOf.know.scale.setScalar(9); scene.add(treeOf.know); LAYER.eden.push(treeOf.life, treeOf.know);
+  if (eden) {
+    treeOf.life = ART.tree('broad', 11.5, 501, 0xf0b429); treeOf.life.position.set(-9, 0, -22); treeOf.know = ART.tree('know', 10, 733, 0xb8402a); treeOf.know.position.set(9, 0, -24);
+    scene.add(treeOf.life, treeOf.know); LAYER.eden.push(treeOf.life, treeOf.know);
+  }
+  const hills = ART.buildHills(); LAYER.hills.push(hills);
+  LAYER.river.push(ART.water(true)); grass = ART.meadow(); LAYER.grass.push(...grass.meshes);
+  ART.shafts([[-15, -14, 1.5], [-6, -30, 2.2], [3, -20, 1.1], [15, -32, 2.4], [22, -10, 1.3], [-20, 2, 1.2], [12, -8, .9], [-3, -44, 3], [24, 16, 1.4]]); ART.air();
 }
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(.35, 'rgba(255,240,190,.55)'); r.addColorStop(1, 'rgba(255,235,170,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 const glow = (s, op = 1) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op, fog: false })); sp.scale.setScalar(s); return sp; };
@@ -208,10 +181,9 @@ function stepGuide(t) {
 }
 
 // ---------- the deep, the lights of heaven and the living things of the waters (used by scenes that set `world`) ----------
-const W = { lum: 1, fog: .0085, deep: -9, lift: 0, to: { lum: 1, fog: .0085, deep: -9, lift: 0 } };       // current values ease toward `to`
+const W0 = { lum: 1, fog: .0045, deep: -9, lift: 0, sun: 1, clouds: 1, green: 1, grow: 1, hills: 1 }, W = { ...W0, to: { ...W0 } };       // current values ease toward `to`
 {
-  const deep = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x27536b, roughness: .18, metalness: .15, transparent: true, opacity: .93 })); deep.rotation.x = -Math.PI / 2; deep.position.y = -9; scene.add(deep); LAYER.deep.push(deep);
-  const far = sunDir.clone().multiplyScalar(560), sunS = glow(190, 1), sunC = glow(70, 1); sunS.position.copy(far); sunC.position.copy(far); scene.add(sunS, sunC); LAYER.sun.push(sunS, sunC);
+  const deep = ART.water(false); deep.position.y = -9; LAYER.deep.push(deep);
   const mp = new THREE.Vector3(-.45, .5, -.74).normalize().multiplyScalar(560), moon = new THREE.Mesh(new THREE.SphereGeometry(17, 24, 16), new THREE.MeshBasicMaterial({ color: 0xe9eefc, fog: false })), mg = glow(110, .5); moon.position.copy(mp); mg.position.copy(mp); scene.add(moon, mg); LAYER.moon.push(moon, mg);
   const sp = []; let seed = 99; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 700; i++) { const u = rnd() * 6.283, v = Math.acos(rnd() * .95 + .03); sp.push(Math.cos(u) * Math.sin(v) * 620, Math.cos(v) * 620, Math.sin(u) * Math.sin(v) * 620); }
@@ -219,21 +191,23 @@ const W = { lum: 1, fog: .0085, deep: -9, lift: 0, to: { lum: 1, fog: .0085, dee
   const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2.4, sizeAttenuation: false, fog: false, transparent: true, opacity: .95 })); scene.add(stars); LAYER.stars.push(stars);
   const fm = new THREE.MeshStandardMaterial({ color: 0x9fc4d6, roughness: .35, metalness: .3 });
   for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), fm); f.scale.set(.5, .7, i === 0 ? 4.2 : 1.9 + (i % 3) * .4); if (i === 0) f.scale.multiplyScalar(2.4); f.userData = { z: -4 + i * 4.5, ph: i * 1.37, big: i === 0 }; scene.add(f); LAYER.fish.push(f); }
-  for (const k of ['deep', 'sun', 'moon', 'stars', 'fish']) for (const o of LAYER[k]) o.visible = false;
+  for (const k of ['deep', 'moon', 'stars', 'fish']) for (const o of LAYER[k]) o.visible = false;
 }
 // a beat's `world` says which parts are there and how light it is: { lum, fog, deep (height of the waters), trees, grass, river, eden, sun, moon, stars, fish, animals:[file names]|'all'|0 }
 function setWorld(w, now) {
   if (!w) return;
-  for (const k in LAYER) if (w[k] != null && k !== 'deep') for (const o of LAYER[k]) o.visible = !!w[k];
+  for (const k in LAYER) if (w[k] != null && k !== 'deep' && k !== 'hills') for (const o of LAYER[k]) o.visible = !!w[k];
   if (w.deep != null) { for (const o of LAYER.deep) o.visible = true; W.to.deep = w.deep; }
+  for (const k of ['sun', 'clouds', 'hills']) if (w[k] != null) W.to[k] = +w[k]; if (w.grass != null) W.to.green = +!!w.grass; if (w.trees != null) W.to.grow = +!!w.trees;
   if (w.lum != null) W.to.lum = w.lum; if (w.fog != null) W.to.fog = w.fog; if (w.lift != null) W.to.lift = w.lift;
   if (w.animals != null) for (const b of beasts) { const on = w.animals === 'all' || (Array.isArray(w.animals) && w.animals.includes(b.a.f)); if (on && !b.g.visible) { b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, STAND); } b.g.visible = on; }
   if (now) Object.assign(W, W.to);          // (lift: how far above the ground the onlooker stands, e.g. over the waters)
 }
-const skyCol = new THREE.Color(), fogDay = new THREE.Color(0xd3e2e4);
 function stepWorld(dt, t) {
   const k = Math.min(1, dt * .9); W.lum += (W.to.lum - W.lum) * k; W.fog += (W.to.fog - W.fog) * k; W.deep += (W.to.deep - W.deep) * Math.min(1, dt * .5); W.lift += (W.to.lift - W.lift) * Math.min(1, dt * .5);
-  sun.intensity = 2.6 * W.lum; hemi.intensity = 1.25 * Math.max(.07, W.lum); skyDome.material.color.setScalar(Math.max(.02, W.lum)); scene.fog.density = W.fog; scene.fog.color.copy(fogDay).multiplyScalar(Math.max(.03, W.lum));
+  for (const q of ['sun', 'clouds', 'green', 'grow', 'hills']) W[q] += (W.to[q] - W[q]) * Math.min(1, dt * .8);
+  for (const o of LAYER.hills) { o.visible = W.hills > .02; o.scale.y = Math.max(.01, W.hills); }
+  ART.step(dt, t, W, scene.fog, sun, hemi, P.x, P.z);
   for (const o of LAYER.deep) o.position.y = W.deep + Math.sin(t * .7) * .04;
   for (const f of LAYER.fish) if (f.visible) { const u = f.userData, a = (t * (u.big ? .55 : 1.1) + u.ph) % 6.283, x = riverX(u.z) + Math.cos(a) * (u.big ? 3.4 : 2.2); f.position.set(x, -1.05 + Math.sin(a) * (u.big ? 2.1 : 1.3), u.z + Math.sin(a * .5) * 1.5); f.rotation.set(-Math.cos(a) * .9, 0, 0); }
 }
@@ -257,7 +231,7 @@ const womanA = person(new THREE.MeshBasicMaterial({ color: 0xfff4d2, fog: false 
 const ACT = {};
 for (const a of SC.actors || []) {
   let g, an = null, spin = null;
-  if (a.kind === 'person') { an = person(new THREE.MeshStandardMaterial({ color: a.color ? +a.color : 0xd9b596, roughness: .85 })); g = an.root; if (a.s) g.scale.setScalar(a.s); }
+  if (a.kind === 'person') { an = person(new THREE.MeshStandardMaterial({ color: a.color ? +a.color : 0xd9b596, roughness: .85 })); g = an.root; g.add(ART.contact(1.1, 1.1)); if (a.s) g.scale.setScalar(a.s); }
   else if (a.kind === 'serpent') {
     // coiled about a trunk: a tube wound upward, with a head
     const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, ang = t * Math.PI * 5; pts.push(new THREE.Vector3(Math.cos(ang) * (1.15 - t * .25), .15 + t * 3.1, Math.sin(ang) * (1.15 - t * .25))); }
@@ -268,8 +242,8 @@ for (const a of SC.actors || []) {
     // the cherubim are given no form: two tall lights; between them the flaming sword turning every way
     g = new THREE.Group(); spin = new THREE.Group();
     const blade = new THREE.Mesh(new THREE.OctahedronGeometry(.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb040, fog: false })); blade.scale.set(.22, 3.2, .22);
-    const f1 = glow(4.5, .9), f2 = glow(2.4, 1); f2.position.y = .9; spin.add(blade, f1, f2); spin.position.y = 2.1; spin.rotation.z = .5; g.add(spin);
-    for (const dx of [-3.2, 3.2]) { const c1 = glow(7, .55), c2 = glow(3.5, .8); c1.position.set(dx, 2.6, 0); c2.position.set(dx, 3.4, 0); g.add(c1, c2); }
+    const f1 = glow(3.4, .5), f2 = glow(1.6, .8); f2.position.y = .9; spin.add(blade, f1, f2, ART.flame()); spin.position.y = 2.1; spin.rotation.z = .5; g.add(spin);
+    for (const dx of [-3.2, 3.2]) { const c1 = glow(4.6, .5), c2 = glow(2.2, .8); c1.scale.y = 8; c2.scale.y = 5; c1.position.set(dx, 2.6, 0); c2.position.set(dx, 3.4, 0); g.add(c1, c2); }
   } else continue;
   g.position.set(a.x, ground(a.x, a.z), a.z); g.rotation.y = a.ry || 0; g.visible = false; scene.add(g); ACT[a.k] = { a, g, an, spin };
 }
@@ -370,6 +344,7 @@ const beasts = SC.animals.map((a, i) => {
   const g = ANIMALS[i]; scene.add(g);
   const ang = THREE.MathUtils.degToRad(-25 + i * 7.1), R = i % 2 ? 9.6 : 6.6;      // narrow enough to be seen at once on an upright phone
   const b = { a, g, i, name: null, home: new THREE.Vector2(HOME.x + R * Math.sin(ang), HOME.y - R * Math.cos(ang)), to: null, run: false, lab: null, face: null, ph: i * 1.7, mood: 0, idle: 'Idle', an: a.static ? null : animated(g.children[0], g.userData.clips) };
+  if (!a.fly) g.add(ART.contact(a.h * 1.1, a.h * 1.7));
   g.position.set(HOME.x + 30 * Math.sin(ang * 1.3), 0, HOME.y - 30 * Math.cos(ang * 1.3)); g.visible = false; if (b.an) b.an.play('Idle'); return b;
 });
 const lerpAng = (a, b, k) => { let d = (b - a + Math.PI) % (2 * Math.PI) - Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * Math.min(1, k); };
@@ -402,9 +377,7 @@ const items = SC.items.map(it => {
 });
 for (const s of SC.spots) if (treeOf[s.k]) { const l = label(treeOf[s.k], 9, esc(L(s))); l.far = 34; }
 for (const sp of SC.spots) if (sp.tree) {
-  const t = TREES[0].clone(); t.position.set(sp.x, ground(sp.x, sp.z) - .1, sp.z); t.scale.setScalar(6.5); scene.add(t); treeOf[sp.k] = t;
-  const fm = new THREE.MeshStandardMaterial({ color: 0xe8862a, emissive: 0x8a3a00, emissiveIntensity: .35, roughness: .5 });
-  for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), fm), a = i * 2.4; f.position.set(sp.x + Math.cos(a) * (1.7 + (i % 3) * .5), ground(sp.x, sp.z) + 3.9 + (i % 4) * .45, sp.z + Math.sin(a) * (1.7 + (i % 3) * .5)); scene.add(f); }
+  const t = ART.tree('broad', 7.4, 611, 0xe8862a); t.position.set(sp.x, ground(sp.x, sp.z), sp.z); scene.add(t); treeOf[sp.k] = t;
   const l = label(t, 6.2, esc(L(sp))); l.far = 34;
 }
 let knowAsked = false, exploring = true;
@@ -443,7 +416,7 @@ async function explore() {
 const clock = new THREE.Clock(); let T = 0, frames = 0, since = performance.now(), step = 0, exT = 0;
 const tick = [];
 function frame() {
-  const dt = Math.min(clock.getDelta(), .05); T += dt; uTime.value = T; let moving = false;
+  const dt = Math.min(clock.getDelta(), .05); T += dt; let moving = false;
   if (P.free && !P.lock && !cardOpen) {
     let f = -joy[1], s = joy[0];
     if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1; if (keys.has('KeyD')) s += 1; if (keys.has('KeyA')) s -= 1;
@@ -672,6 +645,7 @@ async function run(from = 0) {
   const g2 = await beatPick();
   await beatBuilt(g2); await beatSay();
 }
+ART.bakeSky();
 renderer.setAnimationLoop(frame);
 $('#load').remove();
 window.SCENE = { P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
