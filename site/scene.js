@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.3.0 試作';
+const VERSION = '0.4.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -14,9 +14,9 @@ const L = o => o ? o[lang] : '';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
-  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
+  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
   : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
-    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
+    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
 const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@63b6e69157/scene-assets/';   // models are served from the open repository
@@ -56,10 +56,10 @@ let toastT = 0;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 function gain(xp, msg, notes) { S.xp += xp; RUN.xp += xp; save(); toast(`${msg}　+${xp} ${UI.xp}`); ding(notes); if (navigator.vibrate) navigator.vibrate(18); }
 
-// ---------- account (optional): the record follows the person from phone to phone ----------
-const AK = 'ba.acct'; let ACCT = (() => { try { return JSON.parse(localStorage.getItem(AK)); } catch (e) { return null; } })(), CFG = null;
-const cfgReady = fetch('api/config').then(r => r.ok ? r.json() : null).then(c => { CFG = c && c.db && (c.line || c.google) ? c : null; }).catch(() => {});
-const call = (path, method = 'GET', body) => fetch('api/' + path, { method, headers: ACCT ? { authorization: 'Bearer ' + ACCT.token } : {}, body: body ? JSON.stringify(body) : undefined }).then(r => { if (r.status === 401 && path !== 'login') { ACCT = null; localStorage.removeItem(AK); } if (!r.ok) throw new Error(r.status); return r.json(); });
+// ---------- account (optional): the site's own sign-in (LINE or Google); the record follows the person ----------
+let ACCT = null, CFG = null;
+const jf = (path, method = 'GET', body) => fetch(path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }).then(r => { if (r.status === 401) ACCT = null; if (!r.ok) throw new Error(r.status); return r.json(); });
+const cfgReady = fetch('api/auth/me', { credentials: 'same-origin' }).then(r => r.json()).then(d => { const p = d.providers || {}; CFG = p.line || p.google ? p : null; ACCT = d.authenticated && d.user ? { name: d.user.displayName || '', pic: d.user.avatarUrl || '' } : null; }).catch(() => {});
 // this device's record and the account's become one; nothing gained is lost (the server merges the same way)
 function adopt(d) {
   d = d || {}; S.xp = Math.max(S.xp, +d.xp || 0);
@@ -69,30 +69,14 @@ function adopt(d) {
   try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {}
 }
 let syncT = 0;
-function sync(ms = 1500) { if (!ACCT) return; clearTimeout(syncT); syncT = setTimeout(() => call('save', 'PUT', { save: S }).then(d => adopt(d.save)).catch(() => {}), ms); }
-const script = src => new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = rej; document.head.append(e); });
-async function signedIn(p, t) { const d = await call('login', 'POST', { p, t }); ACCT = { token: d.token, name: d.user.name, pic: d.user.pic, p }; localStorage.setItem(AK, JSON.stringify(ACCT)); adopt(d.save); sync(0); toast(UI.signed(ACCT.name)); }
-// LINE: the page goes to LINE and comes back; `resume` is the second half, run when the page loads again
-async function lineLogin(resume) {
-  const away = () => { sessionStorage.setItem('ba.login', '1'); window.liff.login({ redirectUri: location.href }); return new Promise(() => {}); };
-  await script('https://static.line-scdn.net/liff/edge/2/sdk.js'); await window.liff.init({ liffId: CFG.line });
-  if (!window.liff.isLoggedIn()) return resume ? null : away();
-  sessionStorage.removeItem('ba.login');
-  try { await signedIn('line', window.liff.getIDToken()); } catch (e) { if (resume) throw e; window.liff.logout(); return away(); }
-}
-async function googleButton(el) {
-  await script('https://accounts.google.com/gsi/client');
-  window.google.accounts.id.initialize({ client_id: CFG.google, callback: r => signedIn('google', r.credential).then(() => { const b = $('#card [data-a=signed]'); if (b) b.click(); }).catch(() => toast(UI.loginFail)) });
-  window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', locale: zh ? 'zh-TW' : 'en' });
-}
-const acctRow = () => !CFG ? '' : ACCT ? `<div class="acct">${ACCT.pic ? `<img src="${esc(ACCT.pic)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(UI.signed(ACCT.name))}</span><button data-a="logout">${esc(UI.logout)}</button></div>`
-  : `<div class="acct"><span>${esc(UI.acct)}</span>${CFG.line ? `<button class="line" data-a="line">${esc(UI.login)}</button>` : ''}${CFG.google ? '<span id="gbtn"></span>' : ''}<button data-a="signed" hidden></button></div>`;
+function sync(ms = 1500) { if (!ACCT) return; clearTimeout(syncT); syncT = setTimeout(() => jf('api/scene/save', 'PUT', { save: S }).then(d => adopt(d.save)).catch(() => {}), ms); }
+const acctRow = () => {
+  if (!CFG) return ''; const next = encodeURIComponent(location.pathname + location.search);
+  return ACCT ? `<div class="acct">${ACCT.pic ? `<img src="${esc(ACCT.pic)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(UI.signed(ACCT.name))}</span><button data-a="logout">${esc(UI.logout)}</button></div>`
+    : `<div class="acct"><span>${esc(UI.acct)}</span>${CFG.line ? `<a class="line" href="api/auth/line/start?next=${next}">${esc(UI.login)}</a>` : ''}${CFG.google ? `<a class="goog" href="api/auth/google/start?next=${next}">${esc(UI.glogin)}</a>` : ''}</div>`;
+};
 // true when the card's button was about the account, so the card is shown again
-async function acctAct(a) {
-  if (a === 'line') { await lineLogin().catch(() => toast(UI.loginFail)); return true; }
-  if (a === 'logout') { call('logout', 'POST').catch(() => {}); ACCT = null; localStorage.removeItem(AK); return true; }
-  return a === 'signed';
-}
+async function acctAct(a) { if (a !== 'logout') return false; await jf('api/auth/logout', 'POST', {}).catch(() => {}); ACCT = null; return true; }
 
 // ---------- renderer and world ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: Q.aa, powerPreference: 'high-performance' });
@@ -196,6 +180,29 @@ const pillar = new THREE.Group();
 }
 pillar.position.set(HOME.x, 0, HOME.y); pillar.visible = false; scene.add(pillar);
 
+// ---------- the guide: a floating arrow that always points to where the story goes on ----------
+let GOAL = null;                                    // { x, z, r }: shown while the player is farther than r from it
+const guide = new THREE.Group(), guideIn = new THREE.Group();      // outer: leans toward the eye; inner: turns to the goal
+{
+  const sh = new THREE.Shape(); [[0, .58], [.4, .08], [.16, .08], [.16, -.46], [-.16, -.46], [-.16, .08], [-.4, .08]].forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y));
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: false }); geo.rotateX(Math.PI / 2);      // flat on the ground plane, pointing +Z
+  const top = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffd24a, fog: false, depthTest: false, transparent: true, opacity: .96 }));
+  const rim = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x6b3d0c, fog: false, depthTest: false, transparent: true, opacity: .9 }));
+  rim.scale.set(1.16, 1, 1.1); rim.position.y = -.05; rim.renderOrder = 998; top.renderOrder = 999;
+  guideIn.add(rim, top); guide.add(guideIn); guide.visible = false; scene.add(guide);
+}
+const go2 = document.createElement('button'); go2.id = 'go2'; go2.hidden = true; document.body.append(go2);
+go2.onclick = async () => { if (!GOAL || !P.free || P.lock || cardOpen) return; const g = GOAL; P.free = false; go2.hidden = true; await walkTo(g.x, g.z, g.r * .5); P.free = true; };
+function stepGuide(t) {
+  const d = GOAL && P.free && !P.lock && !cardOpen ? Math.hypot(GOAL.x - P.x, GOAL.z - P.z) : 0, on = !!GOAL && d > GOAL.r;
+  guide.visible = on; if (go2.hidden === on) go2.hidden = !on;
+  if (!on) return;
+  const txt = UI.go(Math.round(d)); if (go2.textContent !== txt) go2.textContent = txt;
+  const a = Math.atan2(GOAL.x - P.x, GOAL.z - P.z), bob = .16 * Math.sin(t * 4), fp = P.mode === 'fp';
+  const x = P.x + (fp ? -Math.sin(P.yaw) * 2.5 : 0) + Math.sin(a) * bob, z = P.z + (fp ? -Math.cos(P.yaw) * 2.5 : 0) + Math.cos(a) * bob;
+  guide.position.set(x, ground(P.x, P.z) + (fp ? .85 : 2.4), z); guide.rotation.set(fp ? .5 : 0, P.yaw, 0, 'YXZ'); guideIn.rotation.y = a - P.yaw; guide.scale.setScalar(fp ? .6 : 1.7);
+}
+
 // ---------- animated figures ----------
 // one animated thing: a mixer and its named clips, cross-faded
 function animated(group, clips) {
@@ -266,7 +273,7 @@ const cap = async (t, ms = 2600) => { const el = $('#cap'); el.textContent = t; 
 const dusk = on => { $('#dusk').style.opacity = on ? .62 : 0; };
 // the tap that opened a card must not also press a button under the finger, so buttons wait a moment
 let cardOpen = 0;
-function card(html) { const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; cardOpen++; const t0 = performance.now(), gb = c.querySelector('#gbtn'); if (gb) googleButton(gb).catch(() => {}); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; cardOpen--; res(b.dataset.a); } }; }); }
+function card(html) { const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; cardOpen++; const t0 = performance.now(); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; cardOpen--; res(b.dataset.a); } }; }); }
 const srcLine = s => s ? `<small><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(L(s))}</a></small>` : '';
 const vBlock = n => `<div class="v"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || '')}</div>`;
 const fade = async on => { $('#fade').style.opacity = on ? 1 : 0; await wait(1450); };
@@ -382,7 +389,7 @@ function frame() {
     if (T > exT) { exT = T + .25; explore(); }
   }
   for (const f of tick) f(dt, T);
-  stepBeasts(dt, T);
+  stepBeasts(dt, T); stepGuide(T);
   const gy = ground(P.x, P.z), walking = moving || P.moving;
   if (P.lock) { camera.position.copy(P.lock.pos); camera.lookAt(P.lock.at); }
   else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
@@ -415,18 +422,18 @@ const B = SC.beats;
 async function intro() {
   await verseReady;
   await cfgReady;
-  if (CFG && CFG.line && !ACCT && (sessionStorage.getItem('ba.login') || /[?&](code|liff\.state)=/.test(location.search))) await lineLogin(true).catch(() => toast(UI.loginFail));
-  else if (ACCT) call('me').then(d => adopt(d.save)).catch(() => {});
+  if (ACCT) jf('api/scene/save').then(d => { adopt(d.save); sync(0); }).catch(() => {});
+  if (/[?&]auth_error=/.test(location.search)) toast(UI.loginFail);
   let a; do a = await card(`<div class="meta">${esc(refOf(SC.from))}–${SC.to}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small>${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a));
   AUTO = AUTO || a === 'auto'; hud(); ding([523, 659, 784]);
 }
 async function beatGo() {
-  pillar.visible = true; await verses(B.go.v); prompt(L(B.go.ask));
+  pillar.visible = true; GOAL = { x: HOME.x, z: STAND, r: 2.5 }; await verses(B.go.v); prompt(L(B.go.ask));
   if (!AUTO) await until(() => AUTO || Math.hypot(P.x - HOME.x, P.z - STAND) < 3);
   if (AUTO) await walkTo(HOME.x, STAND);
 }
 async function beatName() {
-  prompt(''); await verses(B.name.v);
+  prompt(''); GOAL = { x: HOME.x, z: STAND, r: 11 }; await verses(B.name.v);
   for (const b of beasts) { b.g.visible = true; b.to = b.home.clone(); b.face = new THREE.Vector2(HOME.x, STAND); await wait(450); }
   await until(allHome); pillar.visible = false;
   const count = () => beasts.filter(b => b.name).length;
@@ -467,7 +474,7 @@ async function beatSeek() {
   tapHandler = null; prompt(''); exploring = false; hint(''); await verses(B.seek.v, 6000); await wait(AUTO ? 3500 : 3000);
 }
 async function beatPick() {
-  P.free = false; exploring = false; hint(''); await fade(true);
+  P.free = false; exploring = false; GOAL = null; hint(''); await fade(true);
   for (const b of beasts) { if (b.lab) b.lab.el.style.visibility = 'hidden'; const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y); b.to = new THREE.Vector2(HOME.x + Math.sin(ang) * 22, HOME.y + Math.cos(ang) * 22); b.face = null; }
   const ax = HOME.x, az = STAND, gy = ground(ax, az);
   const lie = () => { adamA.hold = true; adam.position.set(ax, gy + .17, az - .85); adam.rotation.set(-Math.PI / 2, 0, 0); P.lock = { pos: new THREE.Vector3(ax, gy + 3.1, az - .2), at: new THREE.Vector3(ax, gy + .2, az - 1.75) }; P.x = ax; P.z = az; P.yaw = 0; P.pitch = -.1; hud(); };
@@ -536,5 +543,5 @@ async function run(from = 0) {
 }
 renderer.setAnimationLoop(frame);
 $('#load').remove();
-window.SCENE = { P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+window.SCENE = { P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 run(+qs.get('b') || 0).catch(e => { console.error(e); });

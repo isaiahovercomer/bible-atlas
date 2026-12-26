@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '1.3.1';
+const VERSION = '1.5.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -368,6 +368,7 @@ function render(full) {
   if (full) showChip();
 }
 const srcLinks = ks => (ks || []).map(k => SRC[k]).filter(Boolean).map(s => `<a class="ref" href="${esc(s[s.length - 1])}" target="_blank" rel="noopener">${esc(lang === 'zh' || s.length < 3 ? s[0] : s[1])}</a>`).join(t('sep'));
+let SCENES = []; fetch('scenes/index.json').then(r => r.json()).then(d => { SCENES = d; if (S.ev) renderCard(); }).catch(() => {});
 function renderCard() {
   const c = $('#card'); c.classList.remove('min'); c.scrollTop = 0;
   document.body.classList.toggle('touring', !!S.tour);
@@ -382,7 +383,7 @@ function renderCard() {
   c.hidden = false;
   const srcs = srcLinks(ev.src);
   c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${ev.x ? '' : esc(t('approx'))}${fmtY(ev.y)}</div>${ev.k === 'period' ? `<div class="tag">${esc(t('period'))}</div>` : ''}<h2>${esc(nm(ev))}</h2>
-    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools"><button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button></div>`;
+    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools">${SCENES.filter(o => o.ev === ev.id).map(o => `<a class="scenebtn" href="scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}">${esc(lang === 'zh' ? '走進現場 ›' : 'Walk into the scene ›')}<small>${esc(lang === 'zh' ? o.rz : o.re)}</small></a>`).join('')}<button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button></div>`;
 }
 $('#card').addEventListener('click', e => {
   if ($('#card').classList.contains('min') && !e.target.closest('.x')) { $('#card').classList.remove('min'); cam.close(); return; }
@@ -676,6 +677,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v1.5.0</b>　${zh ? '新的「走進現場」：用第一人稱或頭頂視角走進聖經的場景。第一關是創世記二章，以亞當的眼光給活物起名、尋找配偶；走對了，恢復本經文就浮現在旁邊。有立體箭頭指路、揹包、拼圖和經驗，登入後記錄會跟着帳號。從「探索」或「神造亞當和夏娃」這則事件進入。' : 'New: “Walk into the scene”. Enter a Bible scene in first person or from above. The first is Genesis 2: as Adam, name the creatures and look for a counterpart, and the Recovery Version verses appear as you go. A 3D arrow shows the way; there is a bag, a puzzle and experience, and your record follows your account when you sign in. Open it from Explore or from the event “Creation of Adam and Eve”.'}</p>
   <p><b>v1.3.0</b>　${zh ? '六十多處重要地點有了「名稱沿革」：聖經裏的別名（附經節）、歷代的名稱和今名，例如伯特利原名路斯、拉巴今名安曼；用今名也能搜尋，試試「安曼」「伊茲密爾」「帕米拉」。主今日的恢復再增十三則。'
     : 'More than sixty important places now list their names through the ages: other names in the Bible with references, names in later sources, and the name today, such as Luz for Bethel and Amman for Rabbah. You can search by the modern name too; try “Amman”, “İzmir” or “Palmyra”. Thirteen more events in church history.'}</p>
   <p><b>v1.2.0</b>　${zh ? '「書卷」頁新增「新約各卷寫於何處」：從羅馬、以弗所、哥林多到拔摩海島，一次在地圖上看見各卷的著地；點開一卷書，也列出著時、著地和所記時期。主今日的恢復再增四十多則書報信息釋放的時間和地點，包括一九七〇年在臺中的特會。'

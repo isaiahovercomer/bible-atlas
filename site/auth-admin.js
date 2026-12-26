@@ -169,6 +169,17 @@
     return text;
   }
 
+  // 「走進現場」進度的一行摘要
+  function sceneLine(sc) {
+    const zh = (document.documentElement.lang || 'zh').toLowerCase().startsWith('zh');
+    const ITEM = { gold: zh ? '金子' : 'gold', pearl: zh ? '珍珠' : 'pearl', onyx: zh ? '紅瑪瑙' : 'onyx' };
+    const lv = (sc.levels || []).map(l => zh ? `${l.id}×${l.n}（最少選錯 ${l.wrong}、提示 ${l.hints}）` : `${l.id}×${l.n} (fewest wrong ${l.wrong}, hints ${l.hints})`).join(zh ? '、' : ', ');
+    const items = (sc.items || []).map(k => ITEM[k] || k).join(zh ? '、' : ', ');
+    return zh
+      ? `走進現場：等級 ${sc.level}（經驗 ${sc.xp}）・過關 ${lv || '—'}・物品 ${items || '—'}・見聞 ${sc.seen}・創世記拼圖 ${(sc.levels || []).filter(l => l.book === 'Gen').length}/40`
+      : `Scenes: level ${sc.level} (${sc.xp} XP) · done ${lv || '—'} · items ${items || '—'} · found ${sc.seen} · Genesis puzzle ${(sc.levels || []).filter(l => l.book === 'Gen').length}/40`;
+  }
+
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -869,7 +880,8 @@
           el('div', { className: 'btm-user-stats' }, [
             el('div', { textContent: tr('eventsCount', { n: u.eventCount ?? 0 }) }),
             el('div', { textContent: formatDate(u.lastActiveAt) }),
-          ]),
+            u.scene ? el('div', { className: 'btm-user-scene', textContent: sceneLine(u.scene) }) : null,
+          ].filter(Boolean)),
         ]
       );
       list.append(row);

@@ -5,13 +5,13 @@ window.BAPlay = async function (A) {
   const $ = s => document.querySelector(s);
   const TOURS = await A.load('tours'), TM = new Map(TOURS.map(t => [t.id, t]));
   const W = {
-    zh: { explore: '探索', tours: '導覽故事', games: '小遊戲', passage: '從經文看地圖', passage_d: '選一章聖經，看那章提到的地方、人物和事件', close: '關閉', stops: n => `${n} 站`, prev: '上一站', next: '下一站', play: '自動播放', pause: '暫停', share: '分享', end: '結束導覽', done: '導覽到此結束', again: '從頭再看', more: '看別的導覽',
+    zh: { explore: '探索', scenes: '走進現場（3D 子關卡）', sdone: '已走過', snew: '試作', tours: '導覽故事', games: '小遊戲', passage: '從經文看地圖', passage_d: '選一章聖經，看那章提到的地方、人物和事件', close: '關閉', stops: n => `${n} 站`, prev: '上一站', next: '下一站', play: '自動播放', pause: '暫停', share: '分享', end: '結束導覽', done: '導覽到此結束', again: '從頭再看', more: '看別的導覽',
       daily: '每日五題', daily_d: '每天五題，大家的題目都一樣', gphoto: '看照片認地方', gphoto_d: '看遺址照片，選出是哪個地方', qphoto: '這是甚麼地方？', gera: '看圖猜時期', gera_d: '看疆域圖，猜是聖經的哪個時期', gdot: '紅點是哪裏', gdot_d: '看地圖上的紅點，選出地名', gtap: '點圖找地方', gtap_d: '在地圖上點出題目所說的地方', gev: '這是哪個時期的事', gev_d: '看事件，選出所屬的時期', gwhere: '這事發生在哪裏', gwhere_d: '看事件，選出發生的地點', gfirst: '哪一件最早', gfirst_d: '四件事裏，選出最早發生的',
       q: (i, n) => `第 ${i} 題，共 ${n} 題`, qera: '這張圖是哪個時期？', qdot: '紅點是甚麼地方？', qtap: n => `請點出「${n}」在哪裏`, qev: '這件事屬於哪個時期？', qwhere: '這件事發生在哪裏？', qfirst: '哪一件事最早發生？', ok: '答對了', no: '答錯了', ans: '答案', nextq: '下一題', result: '看成績', score: (a, n) => `答對 ${a} 題，共 ${n} 題`, best: b => `最好成績 ${b}`, retry: '再玩一次', back: '回到探索', played: '今天已經做過了，成績如下；可以再練習，但不會改變成績。', off: km => `差了約 ${km} 公里`, zoomin: '點地圖作答',
       s5: '全對，太棒了！', s3: '很好，再試一次看看能不能全對。', s0: '沒關係，回地圖上看看再來。',
       hist: '歷代歸屬', hist_d: '這個地方在各年代屬於哪一國（依一般史書，疆域為約略）。點一列，地圖就到那個年代。', nohist: '沒有這個地方的疆域資料。', free: '沒有列國記載',
       copy: '複製連結', copied: '已複製', nocopy: '請長按網址複製', line: '用 LINE 分享', other: '其他方式', share_d: '對方打開連結，會看到同樣的年代和位置。', site: '聖經史地時間軸' },
-    en: { explore: 'Explore', tours: 'Guided tours', games: 'Games', passage: 'From a passage to the map', passage_d: 'Choose a chapter and see its places, people and events', close: 'Close', stops: n => `${n} stops`, prev: 'Previous', next: 'Next', play: 'Play', pause: 'Pause', share: 'Share', end: 'End the tour', done: 'The tour ends here', again: 'Start again', more: 'Other tours',
+    en: { explore: 'Explore', scenes: 'Walk into the scene (3D)', sdone: 'Completed', snew: 'Preview', tours: 'Guided tours', games: 'Games', passage: 'From a passage to the map', passage_d: 'Choose a chapter and see its places, people and events', close: 'Close', stops: n => `${n} stops`, prev: 'Previous', next: 'Next', play: 'Play', pause: 'Pause', share: 'Share', end: 'End the tour', done: 'The tour ends here', again: 'Start again', more: 'Other tours',
       daily: 'Daily five', daily_d: 'Five questions a day, the same for everyone', gphoto: 'Name the photo', gphoto_d: 'Look at a photograph and choose the place', qphoto: 'Which place is this?', gera: 'Which period?', gera_d: 'Look at the borders and guess the period of the Bible', gdot: 'What is the red dot?', gdot_d: 'Name the place marked on the map', gtap: 'Find the place', gtap_d: 'Tap the place on the map', gev: 'When did it happen?', gev_d: 'Match an event with its period', gwhere: 'Where did it happen?', gwhere_d: 'Match an event with its place', gfirst: 'Which came first?', gfirst_d: 'Pick the earliest of four events',
       q: (i, n) => `Question ${i} of ${n}`, qera: 'Which period does this map show?', qdot: 'What is this place?', qtap: n => `Tap “${n}” on the map`, qev: 'Which period does this belong to?', qwhere: 'Where did this happen?', qfirst: 'Which of these came first?', ok: 'Correct', no: 'Not quite', ans: 'Answer', nextq: 'Next question', result: 'See the result', score: (a, n) => `${a} of ${n} correct`, best: b => `Best ${b}`, retry: 'Play again', back: 'Back to Explore', played: 'You have done today’s five already; this is your result. You can practise again, but it will not change.', off: km => `About ${km} km away`, zoomin: 'Tap the map to answer',
       s5: 'All correct, well done!', s3: 'Good. Try again for a perfect score.', s0: 'Have a look at the map and try again.',
@@ -26,14 +26,19 @@ window.BAPlay = async function (A) {
 
   // ---------- menu ----------
   const GAMES = ['photo', 'era', 'dot', 'tap', 'ev', 'where', 'first'];
+  let SCENES = []; fetch('scenes/index.json').then(r => r.json()).then(d => { SCENES = d; if (dlg.open && dlg.querySelector('[data-tour]') && !dlg.querySelector('[data-scene]')) menu(); }).catch(() => {});
+  const sceneDone = () => { try { return (JSON.parse(localStorage.getItem('ba.scene.v1')) || {}).done || {}; } catch (e) { return {}; } };
   function menu() {
     const d = mem.get('daily'), done = d && d.d === today();
+    const sd = sceneDone();
     open(`${x()}<h2>${esc(t('explore'))}</h2>
+      ${SCENES.length ? `<h3>${esc(t('scenes'))}</h3><div class="cards">${SCENES.map(o => `<button data-scene="${esc(o.id)}" class="gold"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(zh() ? o.rz : o.re)}　${esc(sd[o.id] ? t('sdone') : t('snew'))}</i></button>`).join('')}</div>` : ''}
       <h3>${esc(t('tours'))}</h3><div class="cards">${TOURS.map(o => `<button data-tour="${o.id}"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(t('stops')(o.s.length))}</i></button>`).join('')}</div>
       <h3>${esc(t('games'))}</h3><div class="cards"><button data-game="daily" class="gold"><b>${esc(t('daily'))}</b><span>${esc(t('daily_d'))}</span><i>${done ? stars(d.s) : ''}</i></button>${GAMES.map(g => `<button data-game="${g}"><b>${esc(t('g' + g))}</b><span>${esc(t(`g${g}_d`))}</span><i>${mem.get('best.' + g) != null ? esc(t('best')(mem.get('best.' + g) + '/5')) : ''}</i></button>`).join('')}</div>
       <h3>${esc(t('passage'))}</h3><div class="cards"><button data-a="books"><b>${esc(t('passage'))}</b><span>${esc(t('passage_d'))}</span></button></div>`);
   }
   dlg.addEventListener('click', e => {
+    const sc = e.target.closest('[data-scene]'); if (sc) { location.href = `scene.html?s=${sc.dataset.scene}${zh() ? '' : '&l=en'}`; return; }
     if (e.target === dlg) return dlg.close();
     const b = e.target.closest('button'); if (!b) return;
     const a = b.dataset.a;

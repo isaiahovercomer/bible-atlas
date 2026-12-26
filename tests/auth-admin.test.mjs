@@ -637,7 +637,7 @@ test('6. Project config, routes, _worker.js removal, sw.js, headers, and fronten
   assert.ok(routes.exclude.includes('/*.js'));
 
   const sw = readFileSync(new URL('site/sw.js', root), 'utf8');
-  assert.match(sw, /ba-1\.4\.0/);
+  assert.match(sw, /ba-1\.5\.0/);
   assert.match(sw, /auth-admin\.css/);
   assert.match(sw, /auth-admin\.js/);
   assert.match(sw, /url\.pathname\.startsWith\(['"]\/api\/['"]\)/);
@@ -647,7 +647,7 @@ test('6. Project config, routes, _worker.js removal, sw.js, headers, and fronten
   assert.match(headers, /https:\/\/\*\.line-scdn\.net/);
 
   const indexHtml = readFileSync(new URL('site/index.html', root), 'utf8');
-  assert.match(indexHtml, /v1\.4\.0/);
+  assert.match(indexHtml, /v1\.5\.0/);
   assert.match(indexHtml, /auth-admin\.css/);
   assert.match(indexHtml, /auth-admin\.js/);
 

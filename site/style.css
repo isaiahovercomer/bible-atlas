@@ -265,3 +265,5 @@ button,.tab,.tb,#layers label,#speed{min-height:44px}
 .leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important}
 .chip,.chipbtn{min-width:44px;min-height:44px}
 .leaflet-popup-close-button,.x{min-width:44px;min-height:44px}
+
+.scenebtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:9px;background:#b5412f;color:#fff;text-decoration:none;font-weight:600;font-size:14.5px}.scenebtn small{font-weight:400;opacity:.85;font-size:12px}.scenebtn:hover{filter:brightness(1.08)}

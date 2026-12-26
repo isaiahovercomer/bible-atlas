@@ -84,18 +84,20 @@ class Scene(unittest.TestCase):
 
     def test_account(self):
         import json
-        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True); sent = []
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True); sent = []; st = {'in': False}
         def api(route):
             u = route.request.url.split('/api/')[1]
-            if u == 'config': return route.fulfill(json={'line': '1234567890-abcdefgh', 'google': '', 'db': True})
-            if route.request.headers.get('authorization') != 'Bearer tok12345678901234567890': return route.fulfill(status=401, json={})
-            if u == 'me': return route.fulfill(json={'user': {'name': '測試'}, 'save': {'xp': 200, 'items': {'pearl': 1}, 'seen': {}, 'done': {}}})
-            if u == 'save': sent.append(json.loads(route.request.post_data)['save']); return route.fulfill(json={'save': sent[-1]})
-            route.fulfill(json={'ok': True})
+            if u == 'auth/me': return route.fulfill(json={'authenticated': st['in'], 'user': {'displayName': '測試', 'avatarUrl': None} if st['in'] else None, 'providers': {'line': True, 'google': True}})
+            if u == 'auth/logout': st['in'] = False; return route.fulfill(json={'ok': True})
+            if not st['in']: return route.fulfill(status=401, json={})
+            if u == 'scene/save' and route.request.method == 'GET': return route.fulfill(json={'save': {'xp': 200, 'items': {'pearl': 1}, 'seen': {}, 'done': {}}})
+            if u == 'scene/save': sent.append(json.loads(route.request.post_data)['save']); return route.fulfill(json={'save': sent[-1]})
+            route.fulfill(status=404, json={})
         g.context.route('**/api/**', api)
         g.goto('http://localhost:8791/scene.html?q=low'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1')
-        self.assertEqual(g.locator('#card .acct button.line').count(), 1)                    # 沒登入：進場卡片上有 LINE 登入，但不強制
-        g.evaluate("localStorage.setItem('ba.acct', JSON.stringify({token:'tok12345678901234567890', name:'測試', p:'line'}))"); g.reload()
+        self.assertIn('api/auth/line/start?next=%2Fscene.html%3Fq%3Dlow', g.get_attribute('#card .acct a.line', 'href'))   # 沒登入：進場卡片上有登入連結，但不強制
+        self.assertEqual(g.locator('#card .acct a.goog').count(), 1)
+        st['in'] = True; g.reload()
         g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); self.assertIn('已登入：測試', g.inner_text('#card'))
         g.wait_for_function('SCENE.S.xp===200 && SCENE.S.items.pearl===1', timeout=10000)      # 帳號上的記錄合併進來
         g.wait_for_timeout(450); g.click('#card [data-a=go]')
@@ -103,8 +105,29 @@ class Scene(unittest.TestCase):
         g.wait_for_function('SCENE.S.items.gold===1', timeout=20000); g.wait_for_timeout(2500)
         self.assertTrue(sent and sent[-1]['items'] == {'pearl': 1, 'gold': 1} and sent[-1]['xp'] >= 210)   # 撿到東西後同步上去
         g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .acct'); g.wait_for_timeout(450); g.click('#card [data-a=logout]')
-        g.wait_for_selector('#card .acct button.line'); self.assertIsNone(g.evaluate("localStorage.getItem('ba.acct')"))
+        g.wait_for_selector('#card .acct a.line'); self.assertFalse(st['in'])
         self.assertEqual(self.er, [])
+
+    def test_guide(self):
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True)
+        g.goto('http://localhost:8791/scene.html?q=low'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); g.wait_for_timeout(450); g.click('#card [data-a=go]')
+        g.wait_for_function('SCENE.guide.visible', timeout=20000)                             # 立體箭頭出現，指向神說話的光
+        self.assertIn('帶我去', g.inner_text('#go2')); g.screenshot(path='/tmp/shots/guide.jpg', type='jpeg', quality=70)
+        g.evaluate('SCENE.P.yaw=2.5'); g.wait_for_timeout(600); self.assertTrue(g.evaluate('SCENE.guide.visible'))   # 轉向別處，箭頭仍在
+        g.click('#go2')                                                                       # 帶我去：自己走到那裏，劇情接着走
+        g.wait_for_function("document.querySelector('#prompt').textContent.includes('起名')", timeout=90000)
+        self.assertFalse(g.evaluate('SCENE.guide.visible')); self.assertTrue(g.evaluate("document.querySelector('#go2').hidden"))
+        g.evaluate('SCENE.P.z=40'); g.wait_for_function('SCENE.guide.visible', timeout=10000)  # 走遠了，箭頭帶你回來
+        self.assertEqual(self.er, [])
+
+    def test_entry_from_map(self):
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True)
+        g.goto('http://localhost:8791/index.html'); g.wait_for_function('window.BA', timeout=30000); g.evaluate('BA.setYear(-4004,{event:BA.EVENTS.find(v=>v.id===2)})'); g.wait_for_selector('#card a.scenebtn', timeout=15000)      # 「神造亞當和夏娃」事件卡上有入口
+        self.assertIn('scene.html?s=gen2', g.get_attribute('#card a.scenebtn', 'href'))
+        g.goto('http://localhost:8791/index.html'); g.wait_for_selector('#btn-play'); g.wait_for_timeout(1500); g.click('#btn-play')   # 「探索」裏也有
+        g.wait_for_selector('[data-scene=gen2]', timeout=15000); self.assertIn('那人獨居不好', g.inner_text('[data-scene=gen2]'))
+        g.click('[data-scene=gen2]'); g.wait_for_url('**/scene.html?s=gen2', timeout=15000)
+        self.assertEqual([e for e in self.er if 'auth' not in e.lower()], [])
 
     def test_english(self):
         g = self.page(viewport={'width': 1200, 'height': 700}, locale='en-US')

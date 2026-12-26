@@ -84,3 +84,10 @@
 - 後台 `admin.html`：第一個登入後按「成為管理員」的人是管理員，之後不能再認領。
 - 拼圖片數照 `docs/GENESIS-LEVELS.md` 的關卡總表（草案 40 關）。記錄裏每個過關的關卡帶 `b`（書卷）和 `i`（片號）。
 - 測試：`node tests/test_worker.mjs`（後端）、`tests/test_scene.py` 的 `test_account`（前端，用假的後端）。
+
+## 九、v0.4 的更動（取代第八節的後端說明）
+
+- 後端已改成全站共用的登入系統（`functions/api/`，cookie 工作階段，LINE 與 Google OAuth）。走進現場只多一支 `functions/api/scene/save.js`（GET 讀、PUT 合併儲存到 `users.scene_save`）。`site/_worker.js` 已不存在；有 `functions/` 之後不能再用後台拖拉上傳，要用 wrangler 部署。
+- 登入列是連結：`api/auth/line/start?next=<目前網址>`、`api/auth/google/start?next=…`；登出 `POST api/auth/logout`。先前為 LIFF 建的應用程式（2012412693-J4myCazi）已用不到。
+- 指路：劇本的每一幕在引擎裏設 `GOAL = {x, z, r}`；離目標超過 r 就出現立體箭頭和「帶我去」。新關卡照樣設定即可。
+- 關卡清單 `site/scenes/index.json`：`ev` 是主畫面事件的 id，事件卡和「探索」都從這裏列出入口。新增關卡要加一筆。

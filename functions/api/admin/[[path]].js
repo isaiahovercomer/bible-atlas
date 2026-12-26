@@ -188,6 +188,7 @@ async function handleListUsers(request, env) {
     const formatted = formatUser(row, ids, isUserAdmin(row, ids));
     formatted.eventCount = Number(row.event_count || 0);
     formatted.isOwner = isUserOwner(row, ids);
+    formatted.scene = sceneSummary(row.scene_save);
     return formatted;
   });
 
@@ -440,4 +441,20 @@ export async function onRequest(context) {
   }
 
   return jsonResponse({ error: 'not_found' }, 404);
+}
+
+// 「走進現場」的進度摘要，給後台的使用者列表用
+function sceneSummary(raw) {
+  let d = null;
+  try { d = raw ? JSON.parse(raw) : null; } catch { d = null; }
+  if (!d || typeof d !== 'object') return null;
+  const done = d.done && typeof d.done === 'object' ? d.done : {};
+  const xp = Number(d.xp || 0);
+  return {
+    xp,
+    level: Math.floor(Math.sqrt(xp / 50)) + 1,
+    items: Object.keys(d.items && typeof d.items === 'object' ? d.items : {}),
+    seen: Object.keys(d.seen && typeof d.seen === 'object' ? d.seen : {}).length,
+    levels: Object.entries(done).map(([id, v]) => ({ id, n: Number(v?.n || 1), wrong: Number(v?.wrong ?? 0), hints: Number(v?.hints ?? 0), book: v?.b || null })),
+  };
 }
