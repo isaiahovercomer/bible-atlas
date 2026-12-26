@@ -91,3 +91,15 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
   - 「Explore」（探索）面板最上面是「Walk into the scene (3D)」（走進現場），有兩個關卡：The Garden in Eden（伊甸園，Gen. 2:7–17），以及 It is not good for the man to be alone（那人獨居不好，Gen. 2:18–25）。
   - https://scene.bible-timemap.pages.dev/scene.html?s=gen2a 會轉到 `/scene?s=gen2a`，右下角為 `v0.5.0 試作`。
 - 部署後正式站仍為 `f38d14d7`（main `fba5f0f`），未重新部署正式站，也未改 Production 環境變數。正式站頁尾仍為 `v1.4.0`。
+
+### 2026-12-26 正式站部署走進現場 v0.5.0（main c7ca647）
+
+- 站長已同意，將「聖經史地時間軸」部署到正式站。來源：main 最新提交 `c7ca647`（`docs: 記錄走進現場 v0.5.0 預覽部署 4e30ac96`，在 `c216b76` 之後）。以 `git archive` 取出完整樹，`site/` 共 56 個檔案，含 `index.html`，未用 rsync；`functions/` 放在部署目錄旁，從該目錄執行 `wrangler pages deploy site --project-name bible-timemap --branch main`。
+- 部署前測試：`node --test tests/auth-admin.test.mjs tests/owner-lock-gem28.test.mjs tests/scene-save.test.mjs`，8 項通過、0 項失敗。
+- 新正式部署 `d902b83c`（完整編號 `d902b83c-3854-48ab-9987-0e5104660c93`，https://d902b83c.bible-timemap.pages.dev ，正式別名 https://bible-timemap.pages.dev ）。回滾目標為先前的正式部署 `f38d14d7`（完整編號 `f38d14d7-1c64-420f-9053-9266bd3a157e`，來源 main `fba5f0f`）。
+- 環境變數、密鑰和 D1 綁定未改。部署輸出有上傳 Functions bundle。部署後正式站 `/api/config` 回傳 `{"db":true,"google":true,"line":true}`。
+- 部署後檢查：
+  - https://bible-timemap.pages.dev/ 頁尾為 `v1.5.0`。瀏覽器開啟後沒有一直自己重新載入；網址只在載入後改過一次，寫入檢視與語言參數，之後兩次各觀察約 15 秒都保持穩定。
+  - 「探索」面板最上面是「走進現場（3D 子關卡）」，有兩個關卡：伊甸園（創2:7–17），以及那人獨居不好（創2:18–25）。
+  - https://bible-timemap.pages.dev/scene.html?s=gen2a 會轉到 `/scene?s=gen2a`，右下角為 `v0.5.0 試作`。進場卡片上有「Sign in with LINE」和「Sign in with Google」兩個連結（瀏覽器介面為英文）。
+  - 未登入時 https://bible-timemap.pages.dev/api/scene/save 的 GET 與 PUT 都回 401，內容為 `{"error":"unauthorized"}`。
