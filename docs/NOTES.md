@@ -58,3 +58,16 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 4. **召會歷史（e15 召會歷史 100–1920、e16 主今日的恢復 1920–）**：v1.3.0 有 371 則事件、30 位人物（CH_PEOPLE）（scripts/church_history.py）。只用使用者指定的網站（lsmchinese.org、bibleread.online、bibletool.online、ministrybooks.org、logos-rhema.com；ministrydigest.twgbr.org 也在認可清單內），每則都要有出處網址；標題自己寫短句，不抄原文。好用的讀法：bibleread.online 有英文書報全文（網址 …/book-<書名>-Witness-Lee-read-online/<章>/），用 WebFetch 請它只列「年代｜地點｜人物｜事件」；lsmchinese.org 的 books/*.html 也可以。logos-rhema.com 用 WebFetch 與 Chrome 都打不開（2026-12-25），只能靠搜尋摘錄。還缺：李常受被主接去（1997）、全本恢復本出版年份、《歷史與啟示》其餘各篇；沒有疆域圖層，也沒有世界的河流與國界。
 5. **v1.0 架構**：app.js（狀態、時間軸、平面地圖、面板、經文章節）→ 需要時才載入 globe.js（3D）、play.js（導覽、遊戲、歷代歸屬、分享）；兩者都用 `window.BA` 的介面。改疆域或地名後，3D 與遊戲會自動跟著變。導覽內容改 scripts/tours.py。
 6. 尚未做：名稱沿革可再加地點。
+
+## LINE 登入 LIFF（走進現場預覽，2026-12-25）
+
+- LIFF 名稱：聖經史地時間軸 走進現場
+- LIFF ID：`2012412693-J4myCazi`
+- 頻道：Provider「CITC」的 LINE Login channel「活動報名」（Channel ID `2012412693`）
+- Endpoint URL：https://scene.bible-timemap.pages.dev/scene.html
+- Size：Full；scope：openid、profile
+- Cloudflare Pages 專案 `bible-timemap` 的 Preview 環境變數 `LINE_LIFF_ID` 已設為上述 LIFF ID（一般文字變數）。Preview 的 D1 綁定 `DB`（資料庫 bible-timemap）保留。
+- 預覽部署：main `b85d761` 的 `site/` 部署到分支 `scene`，部署 `ba55d8b6`（https://ba55d8b6.bible-timemap.pages.dev ，別名 https://scene.bible-timemap.pages.dev ）。
+- 檢查：https://scene.bible-timemap.pages.dev/api/config 回傳 `"line":"2012412693-J4myCazi"`，且 `"db":true`。
+- 正式站（Production）未改環境變數，也未重新部署。
+- 備註：`/scene.html` 會 308 轉到 `/scene`，LIFF Endpoint 仍依指示設為 `scene.html`。
