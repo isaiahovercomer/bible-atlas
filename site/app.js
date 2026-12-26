@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -14,7 +14,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 // ---------- data ----------
 async function load(name) {
   if (window.BA_DATA) return window.BA_DATA[name];
-  const r = await fetch(`data/${name}.json`);
+  const r = await fetch(`data/${name}.json`, { credentials: 'same-origin' });
   return r.json();
 }
 const [core, PLACES, pol, base] = await Promise.all([load('core'), load('places'), load('polities'), load('base')]);
@@ -778,7 +778,9 @@ if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.host
   let reloaded = false;
   // a newer version took over while this page was open: show it right away
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const registerSW = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  const later = () => { if ('requestIdleCallback' in window) requestIdleCallback(registerSW, { timeout: 2500 }); else setTimeout(registerSW, 1200); };
+  if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
 }
 const API = window.BA = {
   hash, padB, S, core, pol, base, load, EVENTS, ROUTES, ERAS, BOOKS, PLACES, PL, PE, RT, IL, VERSION, map, script, toast, setYear, setView, openPlace, openChapter, showTree, showPerson, showRoute, play, clamp,

@@ -75,6 +75,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ver{position:fixed;right:8px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:13;color:rgba(255,255,255,.7);font-size:11px;text-shadow:0 1px 2px #000}
 @media(max-width:700px){#vp p{font-size:16px}#hud button,#hud a{padding:6px 9px;font-size:13px}#cap{font-size:19px}}
 @media(max-width:700px){#hud{max-width:none;right:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#hud button,#hud a{flex:none}#vp{top:calc(54px + env(safe-area-inset-top))}#toast{top:calc(100px + env(safe-area-inset-top))}#hint{top:calc(146px + env(safe-area-inset-top))}}
+button:focus-visible,a:focus-visible{outline:3px solid #176a9b;outline-offset:2px}
+button:active{filter:brightness(.88)}
+#hud button,#hud a,#vp .vh{min-height:44px}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>

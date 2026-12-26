@@ -248,3 +248,20 @@ img.gp{display:block;width:min(100%,400px);aspect-ratio:1;max-height:46vh;object
 .nh div{color:var(--ink2);font-size:12px;margin-top:5px}
 .nh ul{list-style:none;margin:0;padding:0;line-height:1.75}
 .nh i{font-style:normal;color:var(--ink2);font-size:12.5px}
+
+/* 可辨識的控制狀態與較大的觸控範圍。 */
+:root{--ink2:#594b3d;--gold:#76551f}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #176a9b;outline-offset:2px}
+button:active,.btn:active{filter:brightness(.88)}
+button,.tab,.tb,#layers label,#speed{min-height:44px}
+#ctrl button{width:44px;height:44px}
+#speed{height:44px}
+#bar{height:44px}
+.lb.modern{color:#594b3d}
+#btn-lang span{opacity:1}
+@media(max-width:760px){#top nav{flex-wrap:wrap} #top{max-width:100%} #results{min-width:0} .dlg table{overflow-wrap:anywhere}}
+
+#top button,#top nav button{min-width:44px;min-height:44px}
+.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important}
+.chip,.chipbtn{min-width:44px;min-height:44px}
+.leaflet-popup-close-button,.x{min-width:44px;min-height:44px}
