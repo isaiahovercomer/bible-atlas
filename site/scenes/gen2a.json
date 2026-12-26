@@ -1,0 +1,48 @@
+{
+  "id": "gen2a", "book": "Gen", "ch": 2, "from": 7, "to": 17, "year": -4004,
+  "piece": {"i": 1, "of": 40, "cols": 8},
+  "title": {"zh": "伊甸園", "en": "The Garden in Eden"},
+  "place": {"zh": "伊甸園", "en": "The garden of Eden"},
+  "intro": {"zh": "你是亞當。神用地上的塵土塑造了你，把你安置在祂所栽植的園子裏。跟着箭頭走：園子當中的樹、從伊甸流出來的河、神交給你的工作，還有神的吩咐。", "en": "You are Adam. God formed you from the dust of the ground and put you in the garden He planted. Follow the arrow: the trees in the middle of the garden, the river going out of Eden, the work God gives you, and God's command."},
+  "start": [0, 34],
+  "animals": [],
+  "items": [],
+  "spots": [
+    {"k": "river", "river": 1, "d": 13, "v": [10], "zh": "從伊甸流出來的河", "en": "The river going out of Eden"},
+    {"k": "life", "x": -9, "z": -22, "d": 8, "v": [9], "zh": "生命樹", "en": "The tree of life"},
+    {"k": "know", "x": 9, "z": -24, "d": 8.5, "v": [16, 17], "warn": 1, "zh": "善惡知識樹", "en": "The tree of the knowledge of good and evil"},
+    {"k": "fruit", "x": 7, "z": 12, "d": 5, "v": [9], "tree": 1, "zh": "好作食物的樹", "en": "A tree good for food"}
+  ],
+  "text": {
+    "far": {"zh": "你走遠了，往回走，回到園子當中", "en": "You have gone far. Turn back to the middle of the garden"},
+    "warn": {"zh": "這是善惡知識樹。往回走罷", "en": "This is the tree of the knowledge of good and evil. Turn back"},
+    "fruit": {"zh": "你站在善惡知識樹下。要摘下果子嗎？", "en": "You stand under the tree of the knowledge of good and evil. Take the fruit?"},
+    "fruitNo": {"zh": "不摘，往回走", "en": "No. Turn back"},
+    "fruitYes": {"zh": "摘下果子", "en": "Take the fruit"},
+    "fruitEnd": {"zh": "經上的警告已經說明了結局。這是創世記三章所記的事，不在這一段經文裏。", "en": "The warning in the Scripture has already told the end. That is what Genesis 3 records; it is not part of this passage."},
+    "fruitBack": {"zh": "回到園中", "en": "Back to the garden"}
+  },
+  "flow": [
+    {"t": "wake", "v": [7], "cap": {"zh": "你睜開了眼睛。", "en": "You open your eyes."}},
+    {"t": "goto", "spot": "life", "r": 7, "v": [8, 9], "ask": {"zh": "往園子當中走，那裏有兩棵樹", "en": "Walk to the middle of the garden, where two trees stand"}},
+    {"t": "goto", "spot": "river", "z": -6, "r": 5, "v": [10], "ask": {"zh": "往東走到河邊", "en": "Go east to the river"}},
+    {"t": "choose", "v": [11, 12, 13, 14],
+      "ask": {"zh": "這河從伊甸流出來滋潤那園子。經上說，從那裏分為幾道？", "en": "This river goes out of Eden to water the garden. According to the Scripture, into how many branches does it divide from there?"},
+      "no": {"zh": "經文不是這樣記載。再看一次創2:10。", "en": "The Scripture does not record it so. Read Gen. 2:10 again."},
+      "hint": {"zh": "接下去的四節經文，一節說一道河。", "en": "The next four verses each speak of one river."},
+      "opts": [{"zh": "兩道", "en": "Two"}, {"zh": "三道", "en": "Three"}, {"zh": "四道", "en": "Four", "ok": 1}, {"zh": "七道", "en": "Seven"}]},
+    {"t": "goto", "x": 0, "z": 14, "r": 4, "light": 1, "ask": {"zh": "回到園子裏，往光那裏走", "en": "Go back into the garden, toward the light"}},
+    {"t": "tend", "v": [15], "at": [[-5, 17], [3, 20], [-2, 9]], "xp": 15,
+      "ask": {"zh": "照料園子裏的幼苗", "en": "Tend the young plants in the garden"},
+      "done": {"zh": "照料了園子", "en": "The garden is tended"}},
+    {"t": "hear", "v": [16, 17]},
+    {"t": "goto", "spot": "fruit", "r": 4, "ask": {"zh": "走到那棵結果子的樹下", "en": "Walk to the tree bearing fruit"}},
+    {"t": "choose",
+      "ask": {"zh": "神吩咐了你。現在你要喫哪一棵樹的果子？", "en": "God has commanded you. Now, of which tree will you eat?"},
+      "hint": {"zh": "再讀一次創2:16–17。", "en": "Read Gen. 2:16–17 again."},
+      "opts": [{"zh": "這棵樹上的果子", "en": "The fruit of this tree", "ok": 1, "item": {"k": "fruit", "zh": "園中樹上的果子", "en": "Fruit of a tree of the garden"}}, {"zh": "去喫善惡知識樹的果子", "en": "Go and eat of the tree of the knowledge of good and evil", "warn": 17}]},
+    {"t": "end", "v": []}
+  ],
+  "end": {"zh": "這一段經文到此結束", "en": "The passage ends here", "links": []},
+  "credits": {"zh": "人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。場景是想像還原，聖經沒有記載園子的樣子。", "en": "Figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). The scenery is imagined; the Bible does not describe how the garden looked."}
+}

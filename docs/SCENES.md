@@ -91,3 +91,20 @@
 - 登入列是連結：`api/auth/line/start?next=<目前網址>`、`api/auth/google/start?next=…`；登出 `POST api/auth/logout`。先前為 LIFF 建的應用程式（2012412693-J4myCazi）已用不到。
 - 指路：劇本的每一幕在引擎裏設 `GOAL = {x, z, r}`；離目標超過 r 就出現立體箭頭和「帶我去」。新關卡照樣設定即可。
 - 關卡清單 `site/scenes/index.json`：`ev` 是主畫面事件的 id，事件卡和「探索」都從這裏列出入口。新增關卡要加一筆。
+
+## 十、通用的幕（v0.5）：新關卡只寫劇本
+
+劇本有 `flow` 就照它一幕一幕走（沒有的是第一關 gen2 的專用流程）。每一幕 `{ "t": 種類, ... }`：
+
+| t | 作甚麼 | 欄位 |
+|---|---|---|
+| wake | 黑幕中先出經文，再睜開眼睛 | v、cap |
+| goto | 立體箭頭指到某處，走到了出經文 | spot（spots 的 k）或 x、z；r；v；ask；light（那裏立一道光）；河用 spot:"river" 加 z |
+| choose | 經文裏有答案的選擇；選錯出「聖經不是這樣記載」再重選 | ask、opts[{zh,en,ok,no,warn:節數,item}]、no、hint、v |
+| tend | 動手作的工：依序走到幾個點 | at[[x,z]…]、ask、v、xp、done |
+| hear | 神說話：光立在面前，經文一節一節出現 | v |
+| end | 結局卡（整段經文、收穫、拼圖） | v（可空） |
+
+- `start: [x, z]` 是起點；`spots` 裏加 `tree: 1` 會在那裏長一棵結果子的樹。
+- `scene.html?s=<id>&b=<第幾幕>` 可以直接從某一幕開始；`&auto=1` 是只看故事。
+- 範例：`site/scenes/gen2a.json`（創2:7–17）。新關卡記得在 `site/scenes/index.json` 加一筆。

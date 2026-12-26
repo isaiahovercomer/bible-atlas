@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.4.0 試作';
+const VERSION = '0.5.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -199,8 +199,8 @@ function stepGuide(t) {
   if (!on) return;
   const txt = UI.go(Math.round(d)); if (go2.textContent !== txt) go2.textContent = txt;
   const a = Math.atan2(GOAL.x - P.x, GOAL.z - P.z), bob = .16 * Math.sin(t * 4), fp = P.mode === 'fp';
-  const x = P.x + (fp ? -Math.sin(P.yaw) * 2.5 : 0) + Math.sin(a) * bob, z = P.z + (fp ? -Math.cos(P.yaw) * 2.5 : 0) + Math.cos(a) * bob;
-  guide.position.set(x, ground(P.x, P.z) + (fp ? .85 : 2.4), z); guide.rotation.set(fp ? .5 : 0, P.yaw, 0, 'YXZ'); guideIn.rotation.y = a - P.yaw; guide.scale.setScalar(fp ? .6 : 1.7);
+  const x = P.x + (fp ? -Math.sin(P.yaw) * 3.2 : 0) + Math.sin(a) * bob, z = P.z + (fp ? -Math.cos(P.yaw) * 3.2 : 0) + Math.cos(a) * bob;
+  guide.position.set(x, ground(P.x, P.z) + (fp ? .85 : 2.4), z); guide.rotation.set(fp ? .5 : 0, P.yaw, 0, 'YXZ'); guideIn.rotation.y = a - P.yaw; guide.scale.setScalar(fp ? .7 : 1.7);
 }
 
 // ---------- animated figures ----------
@@ -336,11 +336,17 @@ const allHome = () => beasts.every(b => !b.to);
 
 // ---------- things to find while walking about ----------
 const items = SC.items.map(it => {
-  const g = new THREE.Group(), x = riverX(it.z) - 8.8, m = new THREE.Mesh(it.k === 'pearl' ? new THREE.SphereGeometry(.2, 20, 14) : it.k === 'gold' ? new THREE.IcosahedronGeometry(.24, 0) : new THREE.OctahedronGeometry(.25, 0), new THREE.MeshStandardMaterial({ color: it.c, emissive: it.c, emissiveIntensity: .35, roughness: .3, flatShading: it.k !== 'pearl' }));
+  const g = new THREE.Group(), x = it.x != null ? it.x : riverX(it.z) - 8.8, m = new THREE.Mesh(it.k === 'pearl' ? new THREE.SphereGeometry(.2, 20, 14) : it.k === 'gold' ? new THREE.IcosahedronGeometry(.24, 0) : new THREE.OctahedronGeometry(.25, 0), new THREE.MeshStandardMaterial({ color: it.c, emissive: it.c, emissiveIntensity: .35, roughness: .3, flatShading: it.k !== 'pearl' }));
   g.add(m, glow(2.2, .7)); g.position.set(x, ground(x, it.z) + .55, it.z); g.userData.h = .9; scene.add(g);
   const o = { it, g, m, got: false }; o.lab = label(g, .5, esc(L(it))); o.lab.far = 26; return o;
 });
 for (const s of SC.spots) if (treeOf[s.k]) { const l = label(treeOf[s.k], 9, esc(L(s))); l.far = 34; }
+for (const sp of SC.spots) if (sp.tree) {
+  const t = TREES[0].clone(); t.position.set(sp.x, ground(sp.x, sp.z) - .1, sp.z); t.scale.setScalar(6.5); scene.add(t); treeOf[sp.k] = t;
+  const fm = new THREE.MeshStandardMaterial({ color: 0xe8862a, emissive: 0x8a3a00, emissiveIntensity: .35, roughness: .5 });
+  for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), fm), a = i * 2.4; f.position.set(sp.x + Math.cos(a) * (1.7 + (i % 3) * .5), ground(sp.x, sp.z) + 3.9 + (i % 4) * .45, sp.z + Math.sin(a) * (1.7 + (i % 3) * .5)); scene.add(f); }
+  const l = label(t, 6.2, esc(L(sp))); l.far = 34;
+}
 let knowAsked = false, exploring = true;
 function collect(o) {
   if (o.got) return; o.got = true; o.g.visible = false; unlabel(o.lab);
@@ -517,8 +523,8 @@ async function beatBuilt(g2) {
   await new Promise(res => { const f = dt => { woman.position.z += 1.15 * dt; woman.position.y = ground(woman.position.x, woman.position.z); if (woman.position.z >= az - 5.5) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
   womanA.play('Idle', .5); prompt('');
 }
-async function beatSay() {
-  for (const n of B.say.v) { await verses([n], 60000); await wait(n === 23 ? 6500 : 4200); }
+async function beatSay(vs = B.say.v) {
+  for (const n of vs) { await verses([n], 60000); await wait(n === 23 ? 6500 : 4200); }
   await wait(1000);
   // what this scene gave: experience, and a piece of the book's picture
   const old = S.done[SC.id], lines = [];
@@ -532,8 +538,58 @@ async function beatSay() {
     if (a === 'bag') await bag(); else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
   }
 }
+// ---------- beats any scene can use (a scene's script lists them in `flow`) ----------
+const FLOW = {
+  // the scene opens in the dark; the verse is read, then the eyes open
+  async wake(b) { P.free = false; await fade(true); await verses(b.v, 7000); if (!AUTO && b.cap) await cap(L(b.cap), 2600); else await wait(2500); await fade(false); P.free = true; },
+  // go to a place (the arrow shows the way); the verse appears on arriving
+  async goto(b) {
+    const sp = b.spot ? SC.spots.find(q => q.k === b.spot) : b, x = sp.river ? riverX(b.z ?? 10) - 9.5 : sp.x, z = sp.river ? (b.z ?? 10) : sp.z, r = b.r || 4.5;
+    GOAL = { x, z, r }; if (b.light) { pillar.position.set(x, 0, z); pillar.visible = true; } prompt(L(b.ask));
+    const near = () => Math.hypot(P.x - x, P.z - z) < r;
+    await until(() => AUTO || near()); if (!near()) { P.free = false; await walkTo(x, z, r * .6); P.free = true; }
+    GOAL = null; prompt(''); pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y);
+    if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 3200 : 1600); }
+  },
+  // a question the passage itself answers; a wrong answer is shown as not what the Scripture records, then asked again
+  async choose(b) {
+    await verseReady;
+    for (;;) {
+      const a = AUTO ? b.opts.findIndex(o => o.ok) : +await card(`<h2>${esc(L(b.ask))}</h2><div class="tools col">${b.opts.map((o, i) => `<button data-a="${i}">${esc(L(o))}</button>`).join('')}</div>`), o = b.opts[a];
+      if (o.ok) { if (o.item && !S.items[o.item.k]) { S.items[o.item.k] = 1; gain(10, UI.got(L(o.item)), [784, 988, 1319]); } break; }
+      RUN.wrong++;
+      if (o.warn) { await fade(true); ding([220, 196, 165], .09); await card(`<span class="tag warn">${esc(UI.warning)}</span>${vBlock(o.warn)}<p>${esc(TX('fruitEnd'))}</p><div class="tools"><button class="go" data-a="back">${esc(UI.retry)}</button></div>`); await fade(false); }
+      else await imagined(L(o.no || b.no), L(b.hint));
+    }
+    if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 3500 : 1800); }
+  },
+  // work to do with the hands: go to each marked place in turn
+  async tend(b) {
+    if (b.v) { await verses(b.v, 6000); await wait(1200); }
+    const todo = b.at.map(([x, z]) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.ConeGeometry(.16, .5, 6), new THREE.MeshStandardMaterial({ color: 0x6fae4a, roughness: .8 })); m.position.y = .25; g.add(m, glow(1.6, .55)); g.position.set(x, ground(x, z), z); scene.add(g); return { x, z, g, m, done: false }; });
+    const left = () => todo.filter(o => !o.done), show = () => prompt(`${L(b.ask)}　${todo.length - left().length}/${todo.length}`);
+    show();
+    while (left().length) {
+      const o = left().sort((p, q) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z))[0]; GOAL = { x: o.x, z: o.z, r: 1.7 };
+      const near = () => Math.hypot(P.x - o.x, P.z - o.z) < 1.7;
+      await until(() => AUTO || near()); if (!near()) { P.free = false; await walkTo(o.x, o.z, 1.2); P.free = true; }
+      o.done = true; o.g.children[1].visible = false; ding([659, 784], .05); show();
+      const t0 = T, grow = () => { const k = Math.min(1, (T - t0) / 1.2); o.m.scale.set(1 + k * 1.6, 1 + k * 2.2, 1 + k * 1.6); o.m.position.y = .25 * (1 + k * 2.2); if (k >= 1) tick.splice(tick.indexOf(grow), 1); }; tick.push(grow);
+    }
+    GOAL = null; prompt(''); if (b.xp) gain(b.xp, L(b.done), [659, 880, 1047]); await wait(1400);
+  },
+  // God speaks: the light stands before the man and the verses are read one by one (God is given no form)
+  async hear(b) {
+    P.free = false; pillar.position.set(P.x - Math.sin(P.yaw) * 7, 0, P.z - Math.cos(P.yaw) * 7); pillar.visible = true; ding([392, 523, 659], .06);
+    for (const n of b.v) { await verses([n], 60000); await wait(AUTO ? 4200 : 5200); }
+    pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y); P.free = true;
+  },
+  async end(b) { exploring = false; GOAL = null; hint(''); await beatSay(b.v || []); },
+};
+
 async function run(from = 0) {
   hud(); P.free = true;
+  if (SC.flow) { if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (const b of SC.flow.slice(from)) await FLOW[b.t](b); return; }
   if (from <= 0) await intro();
   if (from <= 1) await beatGo();
   if (from <= 2) await beatName(); else { pillar.visible = false; for (const b of beasts) { b.g.visible = true; b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, STAND); b.name = L(b.a); b.lab = label(b.g, b.g.userData.h + .35, esc(b.name)); } P.x = HOME.x; P.z = STAND; }
