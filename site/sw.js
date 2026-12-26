@@ -1,6 +1,6 @@
 /* 靜態資料先用快取並在背景更新；頁面與程式優先取得最新版。 */
-const V = 'ba-1.3.1';
-const CORE = ['./', 'index.html', 'style.css', 'app.js', 'relief.js', 'globe.js', 'play.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'data/core.json', 'data/places.json', 'data/polities.json', 'data/base.json', 'data/world.json', 'data/tours.json', 'data/chap.json', 'data/photos.json', 'data/names.json', 'icons/favicon.svg'];
+const V = 'ba-1.4.0';
+const CORE = ['./', 'index.html', 'style.css', 'auth-admin.css', 'app.js', 'auth-admin.js', 'relief.js', 'globe.js', 'play.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'data/core.json', 'data/places.json', 'data/polities.json', 'data/base.json', 'data/world.json', 'data/tours.json', 'data/chap.json', 'data/photos.json', 'data/names.json', 'icons/favicon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(path => c.add(path).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ba-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

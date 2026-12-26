@@ -1,0 +1,8 @@
+name = "bible-timemap"
+pages_build_output_dir = "site"
+compatibility_date = "2026-11-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bible-timemap-db"
+database_id = "94786f23-4b82-4140-bf68-12c9e3668949"
