@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.7.0 試作';
+const VERSION = '0.7.1 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';

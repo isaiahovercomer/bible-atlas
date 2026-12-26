@@ -215,8 +215,8 @@
   {
    "t": "choose",
    "ask": {
-    "zh": "旱地露出來了。接着神說，地要長出甚麼？",
-    "en": "The dry land has appeared. Next God said, Let the earth sprout what?"
+    "zh": "旱地露出來了。接着神說的是哪一句？",
+    "en": "The dry land has appeared. Which of these did God say next?"
    },
    "hint": {
     "zh": "讀創1:11。",
@@ -224,24 +224,33 @@
    },
    "opts": [
     {
-     "zh": "大魚和各樣飛鳥",
-     "en": "Great sea creatures and every winged bird",
+     "zh": "水要多多滋生有生命的物",
+     "en": "Let the waters swarm with swarms of living animals",
+     "q": [
+      "1:20"
+     ],
      "no": {
-      "zh": "魚和飛鳥記在第五日（創1:20–23），不是這一日。",
-      "en": "The fish and the birds are recorded on the fifth day (Gen. 1:20–23), not on this day."
+      "zh": "這句記在第五日（創1:20–23），不是這一日。",
+      "en": "This is recorded on the fifth day (Gen. 1:20–23), not on this day."
      }
     },
     {
-     "zh": "青草、結種子的菜蔬、結果子的樹木",
-     "en": "Grass, herbs yielding seed, and fruit trees bearing fruit",
+     "zh": "地要長出青草，和結種子的菜蔬，並結果子的樹木",
+     "en": "Let the earth sprout grass, herbs yielding seed, and fruit trees bearing fruit",
+     "q": [
+      "1:11"
+     ],
      "ok": 1
     },
     {
-     "zh": "牲畜、爬物、走獸",
-     "en": "Cattle, creeping things and animals of the earth",
+     "zh": "地要生出有生命的物，各從其類",
+     "en": "Let the earth bring forth living animals according to their kind",
+     "q": [
+      "1:24"
+     ],
      "no": {
-      "zh": "牲畜、爬物、走獸記在第六日（創1:24–25），不是這一日。",
-      "en": "The cattle, creeping things and animals are recorded on the sixth day (Gen. 1:24–25), not on this day."
+      "zh": "這句記在第六日（創1:24），不是這一日。",
+      "en": "This is recorded on the sixth day (Gen. 1:24), not on this day."
      }
     }
    ]
@@ -341,8 +350,8 @@
   {
    "t": "choose",
    "ask": {
-    "zh": "神說，要按着誰的形像造人？",
-    "en": "God said, Let Us make man in whose image?"
+    "zh": "經上怎樣記載神創造人？",
+    "en": "How does the Scripture record that God created man?"
    },
    "hint": {
     "zh": "讀創1:26–27。",
@@ -350,16 +359,22 @@
    },
    "opts": [
     {
-     "zh": "按着走獸的樣式",
-     "en": "According to the likeness of the animals",
+     "zh": "各從其類",
+     "en": "according to their kind",
+     "q": [
+      "1:25"
+     ],
      "no": {
-      "zh": "走獸是各從其類造的（創1:25）；人不是照牠們的樣式造的。",
-      "en": "The animals were made according to their kind (Gen. 1:25); man was not made according to their likeness."
+      "zh": "「各從其類」（創1:25）說的是走獸、牲畜和爬物，不是人。",
+      "en": "“according to their kind” (Gen. 1:25) is said of the animals and the cattle, not of man."
      }
     },
     {
-     "zh": "按着神自己的形像",
-     "en": "In God's own image",
+     "zh": "按著神的形像",
+     "en": "in the image of God",
+     "q": [
+      "1:27"
+     ],
      "ok": 1
     }
    ]
@@ -388,8 +403,8 @@
   {
    "t": "choose",
    "ask": {
-    "zh": "天地萬物都造齊了。到第七日，神作了甚麼？",
-    "en": "The heavens and the earth and all their host were finished. What did God do on the seventh day?"
+    "zh": "「天地萬物都造齊了」（創2:1）。到第七日，經上怎樣記載？",
+    "en": "“Thus the heavens and the earth and all their host were finished” (Gen. 2:1). What does the Scripture record of the seventh day?"
    },
    "hint": {
     "zh": "讀創2:2。",
@@ -397,16 +412,22 @@
    },
    "opts": [
     {
-     "zh": "又造了別的活物",
-     "en": "He made still other living things",
+     "zh": "又造眾星",
+     "en": "and the stars",
+     "q": [
+      "1:16"
+     ],
      "no": {
-      "zh": "創2:1 說，天地萬物都造齊了。",
-      "en": "Gen. 2:1 says the heavens and the earth and all their host were finished."
+      "zh": "「又造眾星」（創1:16）是第四日的事。",
+      "en": "The stars (Gen. 1:16) belong to the fourth day."
      }
     },
     {
-     "zh": "歇了一切造作的工，安息了",
-     "en": "He rested from all His work which He had done",
+     "zh": "歇了祂一切造作的工，安息了",
+     "en": "He rested on the seventh day from all His work which He had done",
+     "q": [
+      "2:2"
+     ],
      "ok": 1
     }
    ]

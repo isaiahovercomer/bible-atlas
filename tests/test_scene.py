@@ -51,7 +51,7 @@ class Scene(unittest.TestCase):
                 g.click('#card [data-a=sug]')
             g.wait_for_timeout(250)
         self.assertIn('大牛', g.inner_text('#labels'))
-        g.wait_for_function("document.querySelector('#prompt').textContent.includes('配偶')", timeout=10000)
+        g.wait_for_function("document.querySelector('#prompt').textContent.includes('有沒有')", timeout=10000)
         for n, i in enumerate((1, 4)):                                                       # 試兩隻：演一段想像支線，再問要不要重選
             x, y = g.evaluate(POS + f'({i})'); g.touchscreen.tap(x, y)
             g.wait_for_selector('#card .tag', timeout=90000); g.wait_for_timeout(450)
@@ -65,7 +65,7 @@ class Scene(unittest.TestCase):
         self.assertEqual(g.locator('#labels button').count(), 4)
         g.locator('#labels button', has_text='頭').click()                                    # 選錯：醒來仍是獨自一人
         g.wait_for_selector('#card .tag', timeout=90000); g.wait_for_timeout(450); self.assertIn('聖經不是這樣記載', g.inner_text('#card')); g.click('#card [data-a=retry]')
-        g.wait_for_timeout(4500); g.locator('#labels button', has_text='肋旁').click()
+        g.wait_for_timeout(4500); g.locator('#labels button', has_text='肋骨').click()
         g.wait_for_selector('#card .tag.ok', timeout=20000); g.wait_for_timeout(450); self.assertIn('一條肋骨', g.inner_text('#card')); g.click('#card [data-a=next]')
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:18–25')", timeout=120000)   # 結局
         t = g.inner_text('#card'); self.assertIn('骨中的骨', t); self.assertIn('回地圖', t); self.assertIn('得到一片拼圖', t)
@@ -155,7 +155,7 @@ class Scene(unittest.TestCase):
         g.goto('http://localhost:8791/scene.html?s=gen2a&q=low&b=8'); g.wait_for_function('window.SCENE', timeout=90000)   # 最後的選擇：喫哪一棵
         g.wait_for_selector('#card .tools.col button'); g.wait_for_timeout(450); g.locator('#card button', has_text='善惡知識樹').click()
         g.wait_for_selector('#card .tag.warn', timeout=20000); g.wait_for_timeout(450); self.assertIn('必定死', g.inner_text('#card')); g.click('#card [data-a=back]')
-        g.wait_for_selector('#card .tools.col button', timeout=20000); g.wait_for_timeout(450); g.locator('#card button', has_text='這棵樹上的果子').click()
+        g.wait_for_selector('#card .tools.col button', timeout=20000); g.wait_for_timeout(450); g.locator('#card button', has_text='園中各樣樹上的果子').click()
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:7–17')", timeout=60000)
         self.assertEqual(self.er, [])
 
@@ -185,7 +185,7 @@ class Scene(unittest.TestCase):
         t = g.inner_text('#card'); self.assertIn('創2:3', t); self.assertIn('安息了', t); self.assertIn('得到一片拼圖', t)
         self.assertEqual(g.evaluate("JSON.parse(localStorage.getItem('ba.scene.v1')).done.gen1.i"), 0)
         g.goto('http://localhost:8791/scene.html?s=gen1&q=low&b=4'); g.wait_for_function('window.SCENE', timeout=90000)   # 選錯日子：指出那是第幾日的事
-        g.wait_for_selector('#card .tools.col button'); g.wait_for_timeout(450); g.locator('#card button', has_text='大魚').click()
+        g.wait_for_selector('#card .tools.col button'); g.wait_for_timeout(450); g.locator('#card button', has_text='水要多多滋生').click()
         g.wait_for_selector('#card [data-a=retry]'); self.assertIn('第五日', g.inner_text('#card'))
         self.assertEqual(self.er, [])
 
