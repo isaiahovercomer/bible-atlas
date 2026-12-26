@@ -64,10 +64,19 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 - LIFF 名稱：聖經史地時間軸 走進現場
 - LIFF ID：`2012412693-J4myCazi`
 - 頻道：Provider「CITC」的 LINE Login channel「活動報名」（Channel ID `2012412693`）
-- Endpoint URL：https://scene.bible-timemap.pages.dev/scene.html
+- Endpoint URL：https://scene.bible-timemap.pages.dev/ （2026-12-26 由 https://scene.bible-timemap.pages.dev/scene.html 改為網站根目錄，結尾有斜線）
 - Size：Full；scope：openid、profile
 - Cloudflare Pages 專案 `bible-timemap` 的 Preview 環境變數 `LINE_LIFF_ID` 已設為上述 LIFF ID（一般文字變數）。Preview 的 D1 綁定 `DB`（資料庫 bible-timemap）保留。
 - 預覽部署：main `b85d761` 的 `site/` 部署到分支 `scene`，部署 `ba55d8b6`（https://ba55d8b6.bible-timemap.pages.dev ，別名 https://scene.bible-timemap.pages.dev ）。
 - 檢查：https://scene.bible-timemap.pages.dev/api/config 回傳 `"line":"2012412693-J4myCazi"`，且 `"db":true`。
 - 正式站（Production）未改環境變數，也未重新部署。
 - 備註：`/scene.html` 會 308 轉到 `/scene`，LIFF Endpoint 仍依指示設為 `scene.html`。
+
+### 2026-12-26 修正 LINE 400（invalid url）
+
+- 原因：按「LINE 登入」時，LIFF 以目前網址作為 redirectUri。打開 /scene.html 會被 Cloudflare Pages 308 轉到 /scene，而 /scene 不在原本的 Endpoint https://scene.bible-timemap.pages.dev/scene.html 底下，LINE 回 400 Bad Request（invalid url）。
+- LIFF「聖經史地時間軸 走進現場」（LIFF ID 2012412693-J4myCazi，頻道「活動報名」）的 Endpoint URL 已改成 https://scene.bible-timemap.pages.dev/ 。重新載入後讀回一致；Size 仍為 Full，scope 仍為 openid、profile，其餘設定未改。
+- 預覽重新部署：main cd9ab9e 的 site/（git archive，52 個檔案，含 index.html，未用 rsync）部署到 Pages 專案 bible-timemap 的 preview 分支 scene。新部署 3e65c970（https://3e65c970.bible-timemap.pages.dev ，別名 https://scene.bible-timemap.pages.dev ）。回滾目標為先前的預覽部署 ba55d8b6。
+- Preview 環境變數 LINE_LIFF_ID 與 D1 綁定 DB 保留。部署後 https://scene.bible-timemap.pages.dev/api/config 回傳 "line":"2012412693-J4myCazi"，且 "db":true。
+- 檢查：打開 https://scene.bible-timemap.pages.dev/scene.html 會轉到 /scene。進場卡片的登入按鈕（此瀏覽器介面為英文，顯示「Sign in with LINE」）按下去後進入 LINE 登入畫面（access.line.me，標題 LINE Login），不是 400 錯誤頁。送給 LINE 的 redirect_uri 為 https://scene.bible-timemap.pages.dev/?liff.state=%2Fscene 。未完成登入。
+- 正式站（Production）部署在此次預覽部署後仍為 4fcb2f49（main cd9ab9e），未手動部署正式站，也未改 Production 環境變數。正式站 /api/config 仍為 "line":""、"db":false。
