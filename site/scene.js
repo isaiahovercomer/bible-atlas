@@ -1,9 +1,10 @@
 /* 走進現場：3D 子關卡的共用引擎。劇本在 scenes/<id>.json；經文執行時取自原文聖經的資料（恢復本），不放在本站。
-   原則見 docs/SCENES.md。網址：scene.html?s=gen2&l=zh|en&q=low|mid|high&auto=1 */
+   原則見 docs/SCENES.md。網址：scene.html?s=gen2&l=zh|en&q=low|mid|high&auto=1&b=<從第幾幕開始> */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.1.0 試作';
+const VERSION = '0.2.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -12,10 +13,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const L = o => o ? o[lang] : '';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', back: '回到選擇', next: '繼續', notso: '聖經不是這樣記載', bible: '經文 · 恢復本', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', notes: '說明', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）' }
-  : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', back: 'Back to the choice', next: 'Continue', notso: 'The Bible does not record this', bible: 'Scripture · Recovery Version', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', notes: 'Note', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)' };
+const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
+  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
+  : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
+    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
+const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@63b6e69157/scene-assets/';   // models are served from the open repository
 $('#load').textContent = UI.loading;
 $('#ver').textContent = 'v' + VERSION;
 
@@ -24,12 +28,30 @@ const mobile = matchMedia('(pointer:coarse)').matches;
 let tier = qs.get('q') || ((navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 4) <= 4 ? 'low' : mobile ? 'mid' : 'high');
 const Q = { low: { pr: 1, grass: 2500, trees: 34, shadow: 0, aa: false }, mid: { pr: 1.5, grass: 7000, trees: 54, shadow: 1024, aa: false }, high: { pr: 2, grass: 16000, trees: 80, shadow: 2048, aa: true } }[tier] || {};
 
-// ---------- script and scripture ----------
+// ---------- script, scripture, saved progress ----------
 const SC = await fetch(`scenes/${(qs.get('s') || 'gen2').replace(/\W/g, '')}.json`).then(r => r.json());
 const VERSES = {};
 const verseReady = fetch(`${RCV}rcv-${lang}/${SC.book}/${SC.ch}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[v.n] = v.text; }).catch(() => {});
 const BOOKS = { Gen: ['創', 'Gen.'] };
 const refOf = n => `${BOOKS[SC.book][zh ? 0 : 1]}${zh ? '' : ' '}${SC.ch}:${n}`;
+const TX = k => L(SC.text[k]);
+// progress: { xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n,wrong,hints}}, pieces:{Gen:[1]} } — kept on this device for now; an account will sync this same object later
+const SAVE = 'ba.scene.v1', blank = () => ({ xp: 0, items: {}, seen: {}, done: {}, pieces: {} });
+const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) { return blank(); } })();
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
+const levelOf = xp => Math.floor(Math.sqrt(xp / 50)) + 1, xpAt = lv => (lv - 1) ** 2 * 50;
+const RUN = { wrong: 0, hints: 0, xp: 0 };
+let muted = false, actx = null;
+function ding(notes = [660, 880], vol = .07) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    notes.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * .13; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1); });
+  } catch (e) {}
+}
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+function gain(xp, msg, notes) { S.xp += xp; RUN.xp += xp; save(); toast(`${msg}　+${xp} ${UI.xp}`); ding(notes); if (navigator.vibrate) navigator.vibrate(18); }
 
 // ---------- renderer and world ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: Q.aa, powerPreference: 'high-performance' });
@@ -43,7 +65,7 @@ function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.asp
 addEventListener('resize', resize); resize();
 
 const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 31), THREE.MathUtils.degToRad(148));
-{ // sky: a soft gradient dome with the sun's glow
+{ // sky: a soft gradient dome
   const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), r = g.createLinearGradient(0, 0, 0, 256);
   r.addColorStop(0, '#3f78b8'); r.addColorStop(.38, '#7fb0d8'); r.addColorStop(.5, '#d6e6ea'); r.addColorStop(.52, '#cfdcc8'); r.addColorStop(1, '#8fa27a'); g.fillStyle = r; g.fillRect(0, 0, 8, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -54,7 +76,7 @@ const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); scene.add(sun, sun.target
 if (Q.shadow) { sun.castShadow = true; sun.shadow.mapSize.setScalar(Q.shadow); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 160; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; }
 
 // ground: gentle hills, a level clearing in the middle, a river to the east (Gen. 2:10)
-const HOME = new THREE.Vector2(0, 6);
+const HOME = new THREE.Vector2(0, 6), STAND = HOME.y + 5.5;
 const riverX = z => 36 + 8 * Math.sin(z * .04);
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function ground(x, z) {
@@ -73,13 +95,11 @@ function ground(x, z) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; scene.add(m);
-  // river
   const pts = [], idx = []; const N = 80;
   for (let i = 0; i <= N; i++) { const z = -160 + i * 4, x = riverX(z); pts.push(x - 6.4, -1.05, z, x + 6.4, -1.05, z); if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); rg.setIndex(idx); rg.computeVertexNormals();
   scene.add(new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x3f8fa8, roughness: .12, metalness: .1, transparent: true, opacity: .86 })));
 }
-// grass blades that sway
 const uTime = { value: 0 }; let grass = null;
 if (Q.grass) {
   const g = new THREE.PlaneGeometry(.05, .3, 1, 3); g.translate(0, .15, 0);
@@ -98,26 +118,31 @@ if (Q.grass) {
 
 // ---------- models ----------
 const loader = new GLTFLoader();
-const load = f => loader.loadAsync(`scenes/a/${f}.glb`).then(g => {
-  const o = g.scene, b = new THREE.Box3().setFromObject(o);
-  o.position.y -= b.min.y; o.traverse(m => { if (m.isMesh) { m.castShadow = true; for (const k of [].concat(m.material)) { k.metalness = 0; k.roughness = .88; } } });
-  const w = new THREE.Group(); w.add(o); return w;
+// a model stands on the ground and is `h` metres tall; skinned models are measured in their pose
+const fit = (o, h) => {
+  o.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(o, true);
+  if (h) { o.scale.multiplyScalar(h / (b.max.y - b.min.y)); o.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(o, true); }
+  o.position.y -= b.min.y; const w = new THREE.Group(); w.add(o); w.userData.h = b.max.y - b.min.y; return w;
+};
+const load = (f, h) => loader.loadAsync(`${ASSET}${f}.glb`).then(g => {
+  g.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false; for (const k of [].concat(m.material)) { k.metalness = 0; k.roughness = .88; } } });
+  const w = fit(g.scene, h); w.userData.clips = g.animations; return w;
 });
-let TREES, ANIMALS;
+let TREES, ANIMALS, MAN;
 try {
-  TREES = await Promise.all(['game-oak-tree', 'savanna-acacia-tree', 'tall-palm-tree', 'autumn-forest-tree'].map(load));
-  ANIMALS = await Promise.all(SC.animals.map(a => load(a.f)));
+  [TREES, ANIMALS, MAN] = await Promise.all([Promise.all(['game-oak-tree', 'savanna-acacia-tree', 'tall-palm-tree', 'autumn-forest-tree'].map(f => load(f))), Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(`${ASSET}Man.glb`)]);
 } catch (e) { $('#load').textContent = UI.fail; throw e; }
+const treeOf = {};
 {
   let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let n = 0; n < Q.trees;) {
     const r = 16 + 95 * Math.sqrt(rnd()), a = rnd() * 6.283, x = HOME.x + r * Math.cos(a), z = HOME.y + r * Math.sin(a);
-    if (Math.abs(x - riverX(z)) < 9 || (Math.abs(x) < 7 && z > 0 && z < 44)) continue;
+    if (Math.abs(x - riverX(z)) < 11 || (Math.abs(x) < 7 && z > 0 && z < 44) || Math.hypot(x, z + 23) < 16) continue;
     const t = TREES[rnd() < .5 ? 0 : rnd() < .5 ? 1 : rnd() < .6 ? 3 : 2].clone(); t.position.set(x, ground(x, z) - .1, z); t.scale.setScalar(4.5 + rnd() * 4); t.rotation.y = rnd() * 6.283; scene.add(t); n++;
   }
   // in the middle of the garden: the tree of life and the tree of the knowledge of good and evil (Gen. 2:9)
-  const a = TREES[0].clone(); a.position.set(-9, 0, -22); a.scale.setScalar(11); scene.add(a);
-  const b = TREES[3].clone(); b.position.set(9, 0, -24); b.scale.setScalar(9); scene.add(b);
+  treeOf.life = TREES[0].clone(); treeOf.life.position.set(-9, 0, -22); treeOf.life.scale.setScalar(11); scene.add(treeOf.life);
+  treeOf.know = TREES[3].clone(); treeOf.know.position.set(9, 0, -24); treeOf.know.scale.setScalar(9); scene.add(treeOf.know);
 }
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(.35, 'rgba(255,240,190,.55)'); r.addColorStop(1, 'rgba(255,235,170,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 const glow = (s, op = 1) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op, fog: false })); sp.scale.setScalar(s); return sp; };
@@ -129,19 +154,24 @@ const pillar = new THREE.Group();
   m.position.y = 30; const s = glow(7, .45); s.position.y = 2.6; pillar.add(m, s);
 }
 pillar.position.set(HOME.x, 0, HOME.y); pillar.visible = false; scene.add(pillar);
-// simple figures: seen only from above or far off in the light
-function figure(mat) {
-  const g = new THREE.Group(), cap = (r, l) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 6, 12), mat);
-  const body = cap(.19, .46); body.position.y = 1.12; const head = new THREE.Mesh(new THREE.SphereGeometry(.125, 16, 12), mat); head.position.y = 1.62;
-  const part = (x, y, l, rz) => { const m = cap(.065, l); m.position.set(x, y, 0); m.rotation.z = rz; return m; };
-  g.add(body, head, part(-.3, 1.08, .5, .12), part(.3, 1.08, .5, -.12), part(-.1, .42, .68, 0), part(.1, .42, .68, 0));
-  g.traverse(m => { if (m.isMesh) m.castShadow = true; }); return g;
+
+// ---------- animated figures ----------
+// one animated thing: a mixer and its named clips, cross-faded
+function animated(group, clips) {
+  const mixer = new THREE.AnimationMixer(group), act = {}; for (const c of clips || []) act[c.name] = mixer.clipAction(c);
+  const a = { mixer, act, cur: null, play(n, fadeT = .3) { if (a.cur === n || !act[n]) return; act[n].reset().fadeIn(fadeT).play(); if (a.cur) act[a.cur].fadeOut(fadeT); a.cur = n; } };
+  return a;
 }
-const adam = figure(new THREE.MeshStandardMaterial({ color: 0xc9a27e, roughness: .9 })); adam.visible = false; scene.add(adam);
-const woman = figure(new THREE.MeshBasicMaterial({ color: 0xfff4d2, fog: false })); woman.scale.set(.93, .95, .93); { const s = glow(6.5, 1); s.position.y = 1.1; woman.add(s); const k = glow(3, 1); k.position.y = 1.2; woman.add(k); } woman.visible = false; scene.add(woman);
+function person(mat) {
+  const o = skinClone(MAN.scene); o.traverse(m => { if (m.isMesh) { m.material = mat; m.castShadow = true; m.frustumCulled = false; } });
+  const w = fit(o, 1.74), a = animated(o, MAN.animations); a.root = w; a.bone = re => { let f = null; o.traverse(n => { if (!f && n.isBone && re.test(n.name)) f = n; }); return f; }; a.play('Idle'); return a;
+}
+const adamA = person(new THREE.MeshStandardMaterial({ color: 0xc89f7c, roughness: .85 })), adam = adamA.root; adam.visible = false; scene.add(adam);
+const womanA = person(new THREE.MeshBasicMaterial({ color: 0xfff4d2, fog: false })), woman = womanA.root; woman.scale.setScalar(.94);
+{ const s = glow(6.5, 1); s.position.y = 1.1; woman.add(s); const k = glow(3, 1); k.position.y = 1.2; woman.add(k); } woman.visible = false; scene.add(woman);
 
 // ---------- player and camera ----------
-const P = { x: 0, z: 36, yaw: 0, pitch: -.03, mode: 'fp', free: true, lock: null };
+const P = { x: 0, z: 36, yaw: 0, pitch: -.03, mode: 'fp', free: true, lock: null, moving: false, face: null };
 const keys = new Set(); let joy = [0, 0];
 addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT') keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code));
 {
@@ -157,89 +187,167 @@ let tapHandler = null;
   const cv = $('#gl'); let d = null;
   cv.addEventListener('pointerdown', e => { d = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
   cv.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; if (P.free) { P.yaw -= (e.clientX - d.x) * .0046; if (P.mode === 'fp') P.pitch = clamp(P.pitch - (e.clientY - d.y) * .0036, -1.1, 1.0); } d.x = e.clientX; d.y = e.clientY; });
-  const up = e => { if (!d || e.pointerId !== d.id) return; const moved = Math.hypot(e.clientX - d.sx, e.clientY - d.sy), dt = performance.now() - d.t; d = null; if (moved < 9 && dt < 600 && tapHandler) tapHandler(e.clientX, e.clientY); };
+  const up = e => { if (!d || e.pointerId !== d.id) return; const moved = Math.hypot(e.clientX - d.sx, e.clientY - d.sy), dt = performance.now() - d.t; d = null; if (moved < 9 && dt < 600) (tapHandler || tapItems)(e.clientX, e.clientY); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { d = null; });
 }
-const ray = new THREE.Raycaster();
+const ray = new THREE.Raycaster(), v3 = new THREE.Vector3();
+// the thing whose middle the tap passes closest to
 function hit(cx, cy, list) {
   ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight * 2 - 1)), camera);
   let best = null;
-  for (const o of list) { const b = new THREE.Box3().setFromObject(o.g).expandByScalar(.35), p = ray.ray.intersectBox(b, new THREE.Vector3()); if (p) { const dd = p.distanceTo(camera.position); if (!best || dd < best.d) best = { o, d: dd }; } }
+  for (const o of list) { const h = o.g.userData.h; v3.copy(o.g.position); v3.y += h * .5; const d = Math.sqrt(ray.ray.distanceSqToPoint(v3)), r = Math.max(.55, h * .62); if (d < r && (!best || d / r < best.k)) best = { o, k: d / r }; }
   return best && best.o;
 }
 
 // ---------- overlay UI ----------
 const labels = [];
 function label(obj, y, html, btn) { const el = document.createElement(btn ? 'button' : 'span'); el.innerHTML = html; $('#labels').append(el); const l = { obj, y, el }; labels.push(l); return l; }
-function unlabel(l) { l.el.remove(); labels.splice(labels.indexOf(l), 1); }
-const v3 = new THREE.Vector3();
+function unlabel(l) { l.el.remove(); const i = labels.indexOf(l); if (i >= 0) labels.splice(i, 1); }
 function drawLabels() {
   for (const l of labels) {
     l.obj.getWorldPosition(v3); v3.y += l.y; const dist = v3.distanceTo(camera.position); v3.project(camera);
-    const on = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && dist < 60;
+    const on = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && dist < (l.far || 60);
     l.el.style.display = on ? '' : 'none'; if (on) l.el.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v3.y) / 2 * innerHeight).toFixed(1)}px)`;
   }
 }
-const vp = $('#vp'); let shown = [];
-async function verses(ns, replace) {
-  await verseReady; if (replace) shown = [];
-  const add = ns.filter(n => !shown.includes(n)); shown.push(...add);
-  vp.innerHTML = `<span class="tag">${esc(UI.bible)}</span>` + shown.map(n => `<p class="${add.includes(n) ? 'new' : ''}"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || UI.nolink)}</p>`).join('');
-  vp.hidden = false; vp.scrollTop = vp.scrollHeight;
+// the Scripture panel shows for a few seconds, then folds up into a small pill; tap it to open it again
+const vp = $('#vp'); let vpT = 0;
+const vpFold = (min, later) => { clearTimeout(vpT); if (later) vpT = setTimeout(() => vp.classList.add('min'), later); else vp.classList.toggle('min', min); };
+vp.addEventListener('click', e => { if (e.target.closest('.vh')) { const open = vp.classList.contains('min'); vpFold(!open); if (open) vpFold(true, 9000); } });
+async function verses(ns, hold = 4200) {
+  await verseReady; if (!ns.length) { vp.hidden = true; return; }
+  vp.innerHTML = `<button class="vh"><span class="tag">${esc(UI.bible)}</span><b>${esc(refOf(ns[0]))}${ns.length > 1 ? '–' + ns[ns.length - 1] : ''}</b><i>▴</i></button><div class="vb">` + ns.map(n => `<p class="new"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || UI.nolink)}</p>`).join('') + '</div>';
+  vp.hidden = false; vpFold(false); vpFold(true, hold + (ns.length - 1) * 1500); ding([523, 784], .04);
 }
 const prompt = (t, btn) => { $('#prompt').innerHTML = t ? esc(t) + (btn ? `<button>${esc(btn)}</button>` : '') : ''; return $('#prompt button'); };
+const hint = t => { if ($('#hint').textContent !== (t || '')) $('#hint').textContent = t || ''; };
+const cap = async (t, ms = 2600) => { const el = $('#cap'); el.textContent = t; el.classList.add('on'); await wait(ms); el.classList.remove('on'); await wait(500); };
+const dusk = on => { $('#dusk').style.opacity = on ? .62 : 0; };
 // the tap that opened a card must not also press a button under the finger, so buttons wait a moment
-function card(html) { const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; const t0 = performance.now(); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; res(b.dataset.a); } }; }); }
+let cardOpen = 0;
+function card(html) { const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; cardOpen++; const t0 = performance.now(); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; cardOpen--; res(b.dataset.a); } }; }); }
 const srcLine = s => s ? `<small><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(L(s))}</a></small>` : '';
+const vBlock = n => `<div class="v"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || '')}</div>`;
 const fade = async on => { $('#fade').style.opacity = on ? 1 : 0; await wait(1450); };
 let AUTO = qs.get('auto') === '1';
 function hud() {
-  $('#hud').innerHTML = `<a href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.map)}</a><button data-h="view">${esc(P.mode === 'fp' ? UI.top : UI.fp)}</button><button data-h="auto" aria-pressed="${AUTO}">${esc(UI.story)}</button>`;
+  $('#hud').innerHTML = `<a href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.map)}</a><button data-h="view">${esc(P.mode === 'fp' ? UI.top : UI.fp)}</button><button data-h="auto" aria-pressed="${AUTO}">${esc(UI.story)}</button><button data-h="bag">${esc(UI.bag)}</button><button data-h="snd" aria-pressed="${!muted}">${esc(UI.sound)}</button>`;
 }
-$('#hud').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.h === 'view') { if (P.lock) return; P.mode = P.mode === 'fp' ? 'top' : 'fp'; } else AUTO = !AUTO; hud(); });
+$('#hud').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const h = b.dataset.h; if (h === 'view') { if (P.lock) return; P.mode = P.mode === 'fp' ? 'top' : 'fp'; } else if (h === 'auto') AUTO = !AUTO; else if (h === 'snd') { muted = !muted; if (!muted) ding(); } else if (h === 'bag') { if (!cardOpen) bag(); return; } hud(); });
+
+// ---------- bag, puzzle, experience ----------
+function puzzle() {
+  const n = SC.piece.of, cols = 4, rows = n / cols, w = 400, h = 300, cw = w / cols, ch = h / rows, got = S.pieces[SC.book] || [];
+  let cells = ''; for (let i = 0; i < n; i++) { const x = i % cols * cw, y = Math.floor(i / cols) * ch; cells += got.includes(i) ? `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="none" stroke="#fff" stroke-opacity=".5"/>` : `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="#e9dfc8" stroke="#cdbf9c"/><text x="${x + cw / 2}" y="${y + ch / 2 + 8}" text-anchor="middle" font-size="24" fill="#b9aa88">?</text>`; }
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(UI.puzzle)}"><defs><linearGradient id="pz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b90c8"/><stop offset=".55" stop-color="#e8e4c4"/><stop offset=".56" stop-color="#8fb36a"/><stop offset="1" stop-color="#4f7d3c"/></linearGradient></defs>
+  <rect width="${w}" height="${h}" fill="url(#pz)"/><circle cx="300" cy="70" r="34" fill="#fff3c4"/><circle cx="300" cy="70" r="60" fill="#fff3c4" opacity=".3"/>
+  <path d="M0 190 Q90 150 190 180 T400 165 V300 H0Z" fill="#6f9b52"/><path d="M400 180 C330 200 300 230 250 250 S150 280 120 300 H190 C230 280 290 262 330 240 S390 215 400 210Z" fill="#5fa8c4"/>
+  <rect x="96" y="120" width="16" height="80" rx="5" fill="#7a5a3a"/><circle cx="104" cy="104" r="46" fill="#3f7a3a"/><circle cx="78" cy="122" r="26" fill="#4a8a42"/><circle cx="132" cy="120" r="28" fill="#4a8a42"/>
+  <g fill="#e2b33c"><circle cx="92" cy="96" r="5"/><circle cx="118" cy="110" r="5"/><circle cx="104" cy="80" r="5"/></g>${cells}</svg>`;
+}
+function bag() {
+  const lv = levelOf(S.xp), a = xpAt(lv), b = xpAt(lv + 1), got = (S.pieces[SC.book] || []).length;
+  const its = SC.items.map(i => S.items[i.k] ? `<li><i style="background:${esc(i.c)}"></i>${esc(L(i))}<small>${esc(refOf(i.v))}</small></li>` : `<li class="no"><i></i>？<small>${esc(UI.where)}</small></li>`).join('');
+  const seen = SC.spots.map(s => S.seen[`${SC.id}.${s.k}`] ? `<li>${esc(L(s))}<small>${esc(refOf(s.v[0]))}</small></li>` : `<li class="no">？</li>`).join('');
+  return card(`<div class="bag"><h2>${esc(UI.bag)}</h2><div class="meta">${esc(UI.level)} ${lv}　${esc(UI.xp)} ${S.xp} / ${b}</div><div class="xp"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
+  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul><h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}<small>${esc(UI.local)}</small>
+  <div class="tools"><button class="go" data-a="x">${esc(UI.close)}</button></div></div>`);
+}
 
 // ---------- creatures ----------
 const beasts = SC.animals.map((a, i) => {
-  const g = ANIMALS[i]; g.scale.setScalar(a.s * 1.05); scene.add(g);
+  const g = ANIMALS[i]; scene.add(g);
   const ang = THREE.MathUtils.degToRad(-25 + i * 7.1), R = i % 2 ? 9.6 : 6.6;      // narrow enough to be seen at once on an upright phone
-  const b = { a, g, i, name: null, home: new THREE.Vector2(HOME.x + R * Math.sin(ang), HOME.y - R * Math.cos(ang)), to: null, speed: 2.3 + (i % 3) * .5, lab: null, face: null, ph: i * 1.7 };
-  g.position.set(HOME.x + 46 * Math.sin(ang * 1.25), 0, HOME.y - 46 * Math.cos(ang * 1.25)); g.visible = false; return b;
+  const b = { a, g, i, name: null, home: new THREE.Vector2(HOME.x + R * Math.sin(ang), HOME.y - R * Math.cos(ang)), to: null, run: false, lab: null, face: null, ph: i * 1.7, mood: 0, idle: 'Idle', an: a.static ? null : animated(g.children[0], g.userData.clips) };
+  g.position.set(HOME.x + 30 * Math.sin(ang * 1.3), 0, HOME.y - 30 * Math.cos(ang * 1.3)); g.visible = false; if (b.an) b.an.play('Idle'); return b;
 });
+const lerpAng = (a, b, k) => { let d = (b - a + Math.PI) % (2 * Math.PI) - Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * Math.min(1, k); };
 function stepBeasts(dt, t) {
   for (const b of beasts) {
-    if (!b.g.visible) continue; const p = b.g.position; let moving = false;
-    if (b.to) { const dx = b.to.x - p.x, dz = b.to.y - p.z, d = Math.hypot(dx, dz); if (d < .15) b.to = null; else { const s = Math.min(d, b.speed * dt); p.x += dx / d * s; p.z += dz / d * s; b.g.rotation.y = lerpAng(b.g.rotation.y, Math.atan2(dx, dz), 6 * dt); moving = true; } }
-    else if (b.face) b.g.rotation.y = lerpAng(b.g.rotation.y, Math.atan2(b.face.x - p.x, b.face.y - p.z), 3 * dt);
+    if (!b.g.visible) continue; const p = b.g.position; let moving = false, fast = false;
+    if (b.to) {
+      const dx = b.to.x - p.x, dz = b.to.y - p.z, d = Math.hypot(dx, dz); fast = b.run || d > 7;
+      if (d < .15) { b.to = null; b.run = false; } else { const s = Math.min(d, (fast ? 5.2 : 1.5) * dt); p.x += dx / d * s; p.z += dz / d * s; b.g.rotation.y = lerpAng(b.g.rotation.y, Math.atan2(dx, dz), 6 * dt); moving = true; }
+    } else if (b.face) b.g.rotation.y = lerpAng(b.g.rotation.y, Math.atan2(b.face.x - p.x, b.face.y - p.z), 3 * dt);
     const fly = b.a.fly || 0;
-    p.y = ground(p.x, p.z) + fly + (moving ? Math.abs(Math.sin(t * 9 + b.ph)) * .05 * b.a.s : 0) + (fly ? Math.sin(t * 2.2 + b.ph) * .16 : 0);
-    b.g.children[0].rotation.x = moving ? Math.sin(t * 9 + b.ph) * .035 : Math.sin(t * 1.3 + b.ph) * .012;
+    if (b.an) {
+      // a standing creature changes what it does every few seconds: looks about, or lowers its head to eat
+      if (!moving && t > b.mood) { b.idle = ['Idle', 'Idle_2', 'Eating', 'Idle'][Math.floor(Math.random() * 4)]; b.mood = t + 3 + Math.random() * 5; }
+      b.an.play(moving ? (fast ? 'Gallop' : 'Walk') : b.idle); b.an.mixer.update(dt);
+      p.y = ground(p.x, p.z);
+    } else {
+      p.y = ground(p.x, p.z) + fly + (moving ? Math.abs(Math.sin(t * 9 + b.ph)) * .09 : Math.max(0, Math.sin(t * 1.1 + b.ph) - .93) * .9) + (fly ? Math.sin(t * 2.2 + b.ph) * .16 : 0);
+      b.g.children[0].rotation.x = moving ? Math.sin(t * 9 + b.ph) * .06 : Math.sin(t * 1.3 + b.ph) * .02;
+    }
   }
 }
-const lerpAng = (a, b, k) => { let d = (b - a + Math.PI) % (2 * Math.PI) - Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * Math.min(1, k); };
 const allHome = () => beasts.every(b => !b.to);
 
+// ---------- things to find while walking about ----------
+const items = SC.items.map(it => {
+  const g = new THREE.Group(), x = riverX(it.z) - 8.8, m = new THREE.Mesh(it.k === 'pearl' ? new THREE.SphereGeometry(.2, 20, 14) : it.k === 'gold' ? new THREE.IcosahedronGeometry(.24, 0) : new THREE.OctahedronGeometry(.25, 0), new THREE.MeshStandardMaterial({ color: it.c, emissive: it.c, emissiveIntensity: .35, roughness: .3, flatShading: it.k !== 'pearl' }));
+  g.add(m, glow(2.2, .7)); g.position.set(x, ground(x, it.z) + .55, it.z); g.userData.h = .9; scene.add(g);
+  const o = { it, g, m, got: false }; o.lab = label(g, .5, esc(L(it))); o.lab.far = 26; return o;
+});
+for (const s of SC.spots) if (treeOf[s.k]) { const l = label(treeOf[s.k], 9, esc(L(s))); l.far = 34; }
+let knowAsked = false, exploring = true;
+function collect(o) {
+  if (o.got) return; o.got = true; o.g.visible = false; unlabel(o.lab);
+  const first = !S.items[o.it.k]; S.items[o.it.k] = (S.items[o.it.k] || 0) + 1;
+  if (first) gain(10, UI.got(L(o.it)), [784, 988, 1319]); else { save(); toast(UI.got(L(o.it))); ding(); }
+  verses(o.it.k === 'gold' ? [11] : [11, 12]);
+}
+const tapItems = (x, y) => { if (!exploring || !P.free || cardOpen) return; const o = hit(x, y, items.filter(o => !o.got && o.g.position.distanceTo(camera.position) < 8)); if (o) collect(o); };
+async function explore() {
+  if (!exploring || !P.free || P.lock || cardOpen) return;
+  let h = Math.hypot(P.x - HOME.x, P.z - HOME.y) > 52 ? TX('far') : '';
+  for (const o of items) if (!o.got && Math.hypot(P.x - o.g.position.x, P.z - o.g.position.z) < 1.7) collect(o);
+  for (const s of SC.spots) {
+    const d = s.river ? Math.abs(P.x - riverX(P.z)) : Math.hypot(P.x - s.x, P.z - s.z), key = `${SC.id}.${s.k}`;
+    if (d < s.d && !s.on) { s.on = true; verses(s.v); if (!S.seen[key]) { S.seen[key] = 1; gain(10, UI.found(L(s)), [659, 880]); } }
+    if (d > s.d + 4) s.on = false;
+    if (!s.warn) continue;
+    if (d < s.d) h = TX('warn');
+    if (d > 6) knowAsked = false;
+    if (d < 3.6 && !knowAsked) {
+      knowAsked = true; keys.clear(); joy = [0, 0];
+      const a = AUTO ? 'no' : await card(`<span class="tag warn">${esc(UI.warning)}</span>${s.v.map(vBlock).join('')}<p>${esc(TX('fruit'))}</p><div class="tools"><button class="go" data-a="no">${esc(TX('fruitNo'))}</button><button data-a="yes">${esc(TX('fruitYes'))}</button></div>`);
+      if (a === 'yes') {
+        RUN.wrong++; P.free = false; await fade(true); ding([220, 196, 165], .09);
+        await card(`<span class="tag warn">${esc(UI.warning)}</span>${vBlock(17)}<p>${esc(TX('fruitEnd'))}</p><div class="tools"><button class="go" data-a="back">${esc(TX('fruitBack'))}</button></div>`);
+        P.x = HOME.x; P.z = STAND + 6; P.yaw = 0; P.pitch = -.03; await fade(false); P.free = true;
+      } else P.yaw += Math.PI;
+    }
+  }
+  hint(h);
+}
+
 // ---------- frame loop ----------
-const clock = new THREE.Clock(); let T = 0, frames = 0, since = performance.now(), step = 0;
+const clock = new THREE.Clock(); let T = 0, frames = 0, since = performance.now(), step = 0, exT = 0;
 const tick = [];
 function frame() {
-  const dt = Math.min(clock.getDelta(), .05); T += dt; uTime.value = T;
-  if (P.free && !P.lock) {
+  const dt = Math.min(clock.getDelta(), .05); T += dt; uTime.value = T; let moving = false;
+  if (P.free && !P.lock && !cardOpen) {
     let f = -joy[1], s = joy[0];
     if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1; if (keys.has('KeyD')) s += 1; if (keys.has('KeyA')) s -= 1;
     if (keys.has('ArrowLeft')) P.yaw += 1.8 * dt; if (keys.has('ArrowRight')) P.yaw -= 1.8 * dt;
-    const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; }
-    const sp = 4.4, sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
-    let nx = P.x + (-sin * f + cos * s) * sp * dt, nz = P.z + (-cos * f - sin * s) * sp * dt;
+    const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; } moving = m > .12;
+    const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw), dx = -sin * f + cos * s, dz = -cos * f - sin * s, nx = P.x + dx * 4.4 * dt, nz = P.z + dz * 4.4 * dt;
+    if (moving) P.face = Math.atan2(dx, dz);
     if (Math.hypot(nx - HOME.x, nz - HOME.y) < 70 && Math.abs(nx - riverX(nz)) > 6.5) { P.x = nx; P.z = nz; }
+    if (T > exT) { exT = T + .25; explore(); }
   }
   for (const f of tick) f(dt, T);
   stepBeasts(dt, T);
-  const gy = ground(P.x, P.z);
+  const gy = ground(P.x, P.z), walking = moving || P.moving;
   if (P.lock) { camera.position.copy(P.lock.pos); camera.lookAt(P.lock.at); }
-  else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + Math.sin(T * 7) * (Math.hypot(...joy) > .1 ? .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
-  else { camera.position.set(P.x + Math.sin(P.yaw) * 7.5, gy + 12.5, P.z + Math.cos(P.yaw) * 7.5); camera.lookAt(P.x, gy + 1, P.z); }
+  else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
+  else { camera.position.set(P.x + Math.sin(P.yaw) * 6.5, gy + 7.2, P.z + Math.cos(P.yaw) * 6.5); camera.lookAt(P.x, gy + 1.1, P.z); }
   adam.visible = !!P.lock || P.mode === 'top';
-  if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, P.yaw + Math.PI, 0); }
+  if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, moving && P.face != null ? P.face : P.yaw + Math.PI, 10 * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
+  if (adam.visible && !adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' ? 1.6 : 1));
+  if (woman.visible) womanA.mixer.update(dt);
+  for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
   renderer.render(scene, camera); drawLabels();
   // step the quality down when the phone cannot keep up: first sharpness and shadows, then the grass
@@ -254,111 +362,132 @@ function frame() {
     }
   }
 }
-const walkTo = (x, z, stop = 0) => new Promise(res => { const f = dt => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); P.yaw = lerpAng(P.yaw, Math.atan2(-dx, -dz), 3 * dt); P.pitch += (-.03 - P.pitch) * 2 * dt; if (d <= stop + .1) { tick.splice(tick.indexOf(f), 1); res(); } else { const s = Math.min(d - stop, 4.2 * dt); P.x += dx / d * s; P.z += dz / d * s; } }; tick.push(f); });
+const walkTo = (x, z, stop = 0) => new Promise(res => { P.moving = true; const f = dt => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); P.yaw = lerpAng(P.yaw, Math.atan2(-dx, -dz), 3 * dt); P.pitch += (-.03 - P.pitch) * 2 * dt; if (d <= stop + .1) { tick.splice(tick.indexOf(f), 1); P.moving = false; res(); } else { const s = Math.min(d - stop, 4.2 * dt); P.x += dx / d * s; P.z += dz / d * s; } }; tick.push(f); });
 const until = fn => new Promise(res => { const f = () => { if (fn()) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
+const turnTo = (x, z, ms = 900) => new Promise(res => { const t1 = T + ms / 1000, f = dt => { P.yaw = lerpAng(P.yaw, Math.atan2(-(x - P.x), -(z - P.z)), 4 * dt); P.pitch += (-.05 - P.pitch) * 3 * dt; if (T > t1) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
 
 // ---------- the beats ----------
 const B = SC.beats;
 async function intro() {
   await verseReady;
   const a = await card(`<div class="meta">${esc(refOf(SC.from))}–${SC.to}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small><div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`);
-  AUTO = AUTO || a === 'auto'; hud();
+  AUTO = AUTO || a === 'auto'; hud(); ding([523, 659, 784]);
 }
 async function beatGo() {
-  pillar.visible = true; await verses(B.go.v, true); prompt(L(B.go.ask));
-  if (AUTO) await walkTo(HOME.x, HOME.y + 5.5); else await until(() => AUTO || Math.hypot(P.x - HOME.x, P.z - (HOME.y + 5.5)) < 3);
-  if (AUTO) await walkTo(HOME.x, HOME.y + 5.5);
+  pillar.visible = true; await verses(B.go.v); prompt(L(B.go.ask));
+  if (!AUTO) await until(() => AUTO || Math.hypot(P.x - HOME.x, P.z - STAND) < 3);
+  if (AUTO) await walkTo(HOME.x, STAND);
 }
 async function beatName() {
   prompt(''); await verses(B.name.v);
-  for (const b of beasts) { b.g.visible = true; b.to = b.home.clone(); b.face = new THREE.Vector2(HOME.x, HOME.y + 5.5); await wait(350); }
+  for (const b of beasts) { b.g.visible = true; b.to = b.home.clone(); b.face = new THREE.Vector2(HOME.x, STAND); await wait(450); }
   await until(allHome); pillar.visible = false;
   const count = () => beasts.filter(b => b.name).length;
-  const give = (b, n) => { b.name = n; if (b.lab) unlabel(b.lab); b.lab = label(b.g, (b.a.fly ? .9 : 1.25 * b.a.s + .55) , esc(n)); prompt(count() < beasts.length ? `${L(B.name.ask)}　${UI.named(count() + '/' + beasts.length)}` : ''); };
+  const give = (b, n) => { b.name = n; if (b.lab) unlabel(b.lab); b.lab = label(b.g, b.g.userData.h + .35, esc(n)); ding([880], .05); prompt(count() < beasts.length ? `${L(B.name.ask)}　${UI.named(count() + '/' + beasts.length)}` : ''); };
   prompt(L(B.name.ask));
-  let busy = false;
+  let busy = false, nextAuto = 0;
   tapHandler = async (x, y) => {
-    if (busy) return; const b = hit(x, y, beasts.filter(q => !q.name)); if (!b) return; busy = true;
+    if (busy) return; const b = hit(x, y, beasts.filter(q => !q.name)); if (!b) return tapItems(x, y); busy = true;
     const c = $('#card'); const p = card(`<h2>${esc(L(B.name.dlg))}</h2><input id="nm" maxlength="12" placeholder="${esc(L(b.a))}" enterkeyhint="done"><small>${esc(refOf(19))}</small><div class="tools"><button data-a="sug">${esc(UI.suggest)}：${esc(L(b.a))}</button><button class="go" data-a="ok">${esc(L(B.name.ok))}</button></div>`);
     c.querySelector('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') c.querySelector('[data-a=ok]').click(); });
     const a = await p, v = c.querySelector('#nm').value.trim(); give(b, a === 'sug' || !v ? L(b.a) : v); busy = false;
   };
-  if (AUTO) for (const b of beasts) { if (!b.name) { await wait(700); give(b, L(b.a)); } }
-  await until(() => { if (AUTO && !busy) for (const b of beasts) if (!b.name) give(b, L(b.a)); return count() === beasts.length; });
+  await until(() => { if (AUTO && !busy && T > nextAuto) { const b = beasts.find(q => !q.name); if (b) { give(b, L(b.a)); nextAuto = T + .6; } } return count() === beasts.length; });
   tapHandler = null; await wait(900);
+}
+// a wrong road is played out as a short imagined scene; then the player is asked to choose again
+async function imagined(text, hintText, src) {
+  const a = await card(`<span class="tag">${esc(UI.imagine)}</span><p>${esc(text)}</p>${srcLine(src)}<div class="tools"><button data-a="hint">${esc(UI.hint)}</button><button class="go" data-a="retry">${esc(UI.retry)}</button></div>`);
+  if (a === 'hint') { RUN.hints++; await card(`<p>${esc(hintText)}</p><div class="tools"><button class="go" data-a="retry">${esc(UI.retry)}</button></div>`); }
 }
 async function beatSeek() {
   let tried = 0, done = false, busy = false; const ask = () => { const b = prompt(L(B.seek.ask), tried >= B.seek.need ? L(B.seek.none) : ''); if (b) b.onclick = () => { done = true; }; };
-  ask();
+  ask(); exploring = true;
   const tryOne = async b => {
-    busy = true; b.face = new THREE.Vector2(P.x, P.z); await wait(900);
-    const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y); b.to = new THREE.Vector2(b.home.x + Math.sin(ang) * 7, b.home.y + Math.cos(ang) * 7); b.face = null; b.lab.el.classList.add('dim'); b.tried = true;
-    if (!AUTO) await card(`<span class="tag">${esc(UI.notso)}</span><p>${esc(L(B.seek.no).replace('{n}', b.name))}</p>${srcLine(B.seek.src)}<div class="tools"><button class="go" data-a="back">${esc(UI.back)}</button></div>`); else await wait(1300);
-    tried++; busy = false; ask();
+    busy = true; exploring = false; P.free = false; prompt(''); hint(''); vpFold(true); RUN.wrong++;
+    const px = P.x, pz = P.z, d0 = Math.hypot(b.g.position.x - px, b.g.position.z - pz), k = Math.min(1, 2.8 / d0);
+    b.face = new THREE.Vector2(px, pz); b.to = new THREE.Vector2(px + (b.g.position.x - px) * k, pz + (b.g.position.z - pz) * k);   // it comes up close
+    await turnTo(b.g.position.x, b.g.position.z); await until(() => !b.to); b.idle = 'Idle_2'; b.mood = T + 20;
+    if (!AUTO) await cap(TX('talk').replace('{n}', b.name), 2600);
+    if (b.a.f === 'Cow') { b.idle = 'Eating'; await wait(1400); }
+    dusk(true); const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y) + (b.i % 2 ? .5 : -.5); b.face = null; b.run = b.a.f !== 'Cow' && b.a.f !== 'Donkey'; b.to = new THREE.Vector2(b.home.x + Math.sin(ang) * 17, b.home.y + Math.cos(ang) * 17);
+    if (!AUTO) { await cap(L(b.a.end), 2800); await cap(TX('alone'), 2600); await imagined(L(B.seek.no).replace('{n}', b.name), L(B.seek.hint), B.seek.src); } else await wait(1500);
+    dusk(false); b.mood = 0; b.lab.el.classList.add('dim'); b.tried = true; tried++; busy = false; P.free = true; exploring = true; ask();
   };
-  tapHandler = (x, y) => { if (busy) return; const b = hit(x, y, beasts.filter(q => !q.tried)); if (b) tryOne(b); };
-  if (AUTO) { await tryOne(beasts[1]); await tryOne(beasts[4]); done = true; }
-  await until(() => (done || tried >= beasts.length || (AUTO && !busy && (done = true))) && !busy);
-  tapHandler = null; prompt(''); await verses(B.seek.v); await wait(AUTO ? 3500 : 2600);
+  tapHandler = (x, y) => { if (busy) return; const b = hit(x, y, beasts.filter(q => !q.tried)); if (b) tryOne(b); else tapItems(x, y); };
+  if (AUTO) { await tryOne(beasts[1]); done = true; }
+  await until(() => { if (AUTO && !busy) done = true; return (done || tried >= beasts.length) && !busy; });
+  tapHandler = null; prompt(''); exploring = false; hint(''); await verses(B.seek.v, 6000); await wait(AUTO ? 3500 : 3000);
 }
 async function beatPick() {
-  P.free = false; await fade(true);
-  for (const b of beasts) { if (b.lab) b.lab.el.style.visibility = 'hidden'; const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y); b.to = new THREE.Vector2(HOME.x + Math.sin(ang) * 20, HOME.y + Math.cos(ang) * 20); b.face = null; }
-  const ax = HOME.x, az = HOME.y + 5.5, gy = ground(ax, az);
-  adam.position.set(ax + .85, gy + .2, az); adam.rotation.set(-Math.PI / 2, 0, Math.PI / 2, 'YXZ');
-  P.lock = { pos: new THREE.Vector3(ax, gy + 3.5, az + 1.5), at: new THREE.Vector3(ax, gy + .2, az - .1) }; P.x = ax; P.z = az + 2.6; P.yaw = 0; P.pitch = -.1; hud();
-  const g2 = glow(6, .22); g2.position.set(ax, gy + .6, az - 1.2); scene.add(g2);
-  await verses([], true); vp.hidden = true; await fade(false);
-  // where the parts are on the sleeping figure (it lies along the x axis, head toward +x... measured from the figure itself)
-  const mark = {}; const anchor = (k, lx, ly) => { const o = new THREE.Object3D(); o.position.set(lx, ly, 0); adam.add(o); mark[k] = o; };
-  anchor('head', 0, 1.72); anchor('rib', .2, 1.16); anchor('hand', -.4, .78); anchor('foot', .1, .0);
-  prompt(L(B.pick.ask));
+  P.free = false; exploring = false; hint(''); await fade(true);
+  for (const b of beasts) { if (b.lab) b.lab.el.style.visibility = 'hidden'; const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y); b.to = new THREE.Vector2(HOME.x + Math.sin(ang) * 22, HOME.y + Math.cos(ang) * 22); b.face = null; }
+  const ax = HOME.x, az = STAND, gy = ground(ax, az);
+  const lie = () => { adamA.hold = true; adam.position.set(ax, gy + .17, az - .85); adam.rotation.set(-Math.PI / 2, 0, 0); P.lock = { pos: new THREE.Vector3(ax, gy + 3.1, az - .2), at: new THREE.Vector3(ax, gy + .2, az - 1.75) }; P.x = ax; P.z = az; P.yaw = 0; P.pitch = -.1; hud(); };
+  adamA.play('Idle', 0); adamA.mixer.update(.6); lie(); const g2 = glow(6, .22); g2.position.set(ax, gy + .6, az - 1.2); scene.add(g2);
+  vp.hidden = true; await fade(false);
+  const bone = { head: adamA.bone(/head$/i), rib: adamA.bone(/spine.?002$/i), hand: adamA.bone(/hand.?L$/i), foot: adamA.bone(/foot.?L$/i) };
   let ok = false, busy = false; const ls = [];
+  const wrong = async pt => {
+    busy = true; RUN.wrong++; prompt(''); ls.forEach(l => { l.el.style.visibility = 'hidden'; });
+    const g = glow(1.8, 1); bone[pt.k].add(g); ding([392, 330], .06);
+    await cap(TX('light').replace('{n}', zh ? L(pt) : L(pt).toLowerCase()), 2400); await fade(true); g.removeFromParent();
+    // imagined: he wakes, and no one is there
+    adamA.hold = false; P.lock = null; P.mode = 'fp'; P.yaw = 0; P.pitch = 0; g2.visible = false; dusk(true); hud(); await fade(false);
+    await turnTo(P.x - 6, P.z - 4, 1500); await turnTo(P.x + 6, P.z - 4, 1700); await cap(TX('wake'), 2800);
+    await imagined(L(B.pick.no).replace('{n}', zh ? L(pt) : L(pt).toLowerCase()), L(B.pick.hint));
+    await fade(true); dusk(false); adamA.play('Idle', 0); adamA.mixer.update(.6); lie(); g2.visible = true; await fade(false);
+    ls.forEach(l => { l.el.style.visibility = ''; }); prompt(L(B.pick.ask)); busy = false;
+  };
+  prompt(L(B.pick.ask));
   for (const pt of B.pick.parts) {
-    const l = label(mark[pt.k], 0, esc(L(pt)), true); ls.push(l);
-    l.el.onclick = async () => {
-      if (busy || ok) return; busy = true;
-      if (pt.ok) ok = true;
-      else { l.el.classList.add('dim'); await card(`<span class="tag">${esc(UI.notso)}</span><p>${esc(L(B.pick.no).replace('{n}', zh ? L(pt) : L(pt).toLowerCase()))}</p><div class="tools"><button class="go" data-a="back">${esc(UI.back)}</button></div>`); }
-      busy = false;
-    };
+    const l = label(bone[pt.k], .04, esc(L(pt)), true); ls.push(l);
+    l.el.onclick = () => { if (busy || ok) return; if (pt.ok) ok = true; else { l.el.classList.add('dim'); wrong(pt); } };
   }
   if (AUTO) { await wait(2600); ok = true; }
-  await until(() => ok || (AUTO && (ok = true)));
+  await until(() => { if (AUTO && !busy) ok = true; return ok && !busy; });
   ls.forEach(unlabel); prompt('');
-  const g3 = glow(2.2, 1); mark.rib.add(g3); await verses(B.pick.v, true);
+  const g3 = glow(2.2, 1); bone.rib.add(g3); ding([523, 659, 784, 1047]); await verses(B.pick.v, 7000);
   await wait(1200);
-  if (!AUTO) await card(`<span class="tag ok">${esc(UI.typ)}</span><div class="v"><sup>${esc(refOf(21))}</sup>${esc(VERSES[21] || '')}</div><p>${esc(L(B.pick.yes))}</p>${srcLine(B.pick.src)}<div class="tools"><button class="go" data-a="next">${esc(UI.next)}</button></div>`); else await wait(4200);
+  if (!AUTO) await card(`<span class="tag ok">${esc(UI.typ)}</span>${vBlock(21)}<p>${esc(L(B.pick.yes))}</p>${srcLine(B.pick.src)}<div class="tools"><button class="go" data-a="next">${esc(UI.next)}</button></div>`); else await wait(4200);
   g3.removeFromParent(); return g2;
 }
 async function beatBuilt(g2) {
   // the light gathers beside the man and is built into a woman (Gen. 2:22)
-  const ax = HOME.x, az = HOME.y + 5.5; const wz = az - 15;
-  const rise = dt => { g2.position.x += (ax + 0 - g2.position.x) * dt; g2.position.z += (wz - g2.position.z) * .9 * dt; g2.scale.setScalar(Math.max(3, g2.scale.x - 1.2 * dt)); }; tick.push(rise);
-  await verses(B.built.v); await wait(2600); tick.splice(tick.indexOf(rise), 1);
-  await fade(true); g2.removeFromParent(); P.lock = null; P.mode = 'fp'; P.x = ax; P.z = az; P.yaw = 0; P.pitch = 0; hud();
-  woman.position.set(ax, ground(ax, wz), wz); woman.rotation.y = 0; woman.visible = true;
+  const ax = HOME.x, az = STAND, wz = az - 15;
+  const rise = dt => { g2.position.z += (wz - g2.position.z) * .9 * dt; g2.scale.setScalar(Math.max(3, g2.scale.x - 1.2 * dt)); }; tick.push(rise);
+  await verses(B.built.v, 7000); await wait(2600); tick.splice(tick.indexOf(rise), 1);
+  await fade(true); g2.removeFromParent(); adamA.hold = false; P.lock = null; P.mode = 'fp'; P.x = ax; P.z = az; P.yaw = 0; P.pitch = 0; hud();
+  woman.position.set(ax, ground(ax, wz), wz); woman.rotation.y = 0; woman.visible = true; womanA.play('Walk', 0);
   await fade(false); prompt(L(B.built.ask));
-  await new Promise(res => { const f = dt => { woman.position.z += 1.15 * dt; woman.position.y = ground(woman.position.x, woman.position.z); woman.children[0].position.y = 1.12 + Math.sin(T * 5) * .012; if (woman.position.z >= az - 5.5) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
-  prompt('');
+  await new Promise(res => { const f = dt => { woman.position.z += 1.15 * dt; woman.position.y = ground(woman.position.x, woman.position.z); if (woman.position.z >= az - 5.5) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
+  womanA.play('Idle', .5); prompt('');
 }
 async function beatSay() {
-  for (const n of B.say.v) { await verses([n]); await wait(n === 23 ? 6500 : 4200); }
-  await wait(1200);
-  const all = []; for (let n = SC.from; n <= SC.to; n++) all.push(`<div class="v"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || '')}</div>`);
-  const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(refOf(SC.from))}–${SC.to}</h1>${all.join('')}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
-  if (a === 'again') location.reload();
+  for (const n of B.say.v) { await verses([n], 60000); await wait(n === 23 ? 6500 : 4200); }
+  await wait(1000);
+  // what this scene gave: experience, and a piece of the book's picture
+  const old = S.done[SC.id], lines = [];
+  let xp = old ? 20 : 100; if (!RUN.wrong) { xp += 30; lines.push(UI.firstTry); } if (!RUN.hints) { xp += 20; lines.push(UI.noHint); }
+  S.done[SC.id] = { n: (old ? old.n : 0) + 1, wrong: Math.min(RUN.wrong, old ? old.wrong : 99), hints: RUN.hints, t: Date.now() };
+  const ps = S.pieces[SC.book] = S.pieces[SC.book] || [], newPiece = !ps.includes(SC.piece.i); if (newPiece) ps.push(SC.piece.i);
+  S.xp += xp; RUN.xp += xp; save(); ding([523, 659, 784, 1047, 1319], .08);
+  const all = []; for (let n = SC.from; n <= SC.to; n++) all.push(vBlock(n));
+  for (;;) {
+    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(refOf(SC.from))}–${SC.to}</h1>${all.join('')}<div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div><small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button><button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
+    if (a === 'bag') await bag(); else { if (a === 'again') location.reload(); break; }
+  }
 }
 async function run(from = 0) {
   hud(); P.free = true;
   if (from <= 0) await intro();
   if (from <= 1) await beatGo();
-  if (from <= 2) await beatName(); else { pillar.visible = false; for (const b of beasts) { b.g.visible = true; b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, HOME.y + 5.5); b.name = L(b.a); b.lab = label(b.g, b.a.fly ? .9 : 1.25 * b.a.s + .55, esc(b.name)); } P.x = HOME.x; P.z = HOME.y + 5.5; }
+  if (from <= 2) await beatName(); else { pillar.visible = false; for (const b of beasts) { b.g.visible = true; b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, STAND); b.name = L(b.a); b.lab = label(b.g, b.g.userData.h + .35, esc(b.name)); } P.x = HOME.x; P.z = STAND; }
   if (from <= 3) await beatSeek();
   const g2 = await beatPick();
   await beatBuilt(g2); await beatSay();
 }
 renderer.setAnimationLoop(frame);
 $('#load').remove();
-window.SCENE = { P, beasts, tier, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+window.SCENE = { P, beasts, items, tier, S, RUN, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 run(+qs.get('b') || 0).catch(e => { console.error(e); });

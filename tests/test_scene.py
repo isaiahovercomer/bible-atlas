@@ -1,8 +1,13 @@
-"""走進現場第一關（創二18–25）：起名、尋找配偶、取肋骨的支線、結局。自帶 http server。"""
+"""走進現場第一關（創二18–25）：起名、尋找配偶、取肋骨的支線、收集、揹包、結局與記錄。自帶 http server；模型改由本機 scene-assets/ 供應。"""
 import os, subprocess, sys, time, unittest
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-POS = "(i=>{const b=SCENE.beasts[i],v=b.g.position.clone();v.y+=.4*b.a.s;v.project(SCENE.cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]})"
+POS = "(i=>{const b=SCENE.beasts[i],v=b.g.position.clone();v.y+=.5*b.g.userData.h;v.project(SCENE.cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]})"
+
+
+def local_assets(route):
+    f = os.path.join(ROOT, 'scene-assets', route.request.url.rsplit('/', 1)[1])
+    route.fulfill(path=f, content_type='model/gltf-binary', headers={'access-control-allow-origin': '*'})
 
 
 class Scene(unittest.TestCase):
@@ -16,14 +21,26 @@ class Scene(unittest.TestCase):
     def tearDownClass(cls):
         cls.b.close(); cls.p.stop(); cls.srv.kill()
 
+    def page(self, **kw):
+        c = self.b.new_context(**kw); c.route('**/scene-assets/*', local_assets); g = c.new_page()
+        self.er = []; g.on('pageerror', lambda e: self.er.append(str(e))); return g
+
     def test_whole_scene(self):
-        g = self.b.new_context(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True).new_page()
-        er = []; g.on('pageerror', lambda e: er.append(str(e)))
-        g.goto('http://localhost:8791/scene.html?q=low'); g.wait_for_function('window.SCENE', timeout=60000); g.wait_for_selector('#card h1')
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True)
+        g.goto('http://localhost:8791/scene.html?q=low'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1')
         self.assertIn('創2:18–25', g.inner_text('#card')); g.wait_for_timeout(450); g.click('#card [data-a=go]')
         g.wait_for_selector('#vp p'); self.assertIn('那人獨居不好', g.inner_text('#vp'))       # 經文取自原文聖經資料
-        g.evaluate('SCENE.P.z=11.5;SCENE.P.x=0;SCENE.P.yaw=0;SCENE.P.pitch=-.03')                                              # 走到光那裏
-        g.wait_for_function("document.querySelector('#prompt').textContent.includes('起名')", timeout=40000)
+        g.wait_for_function("document.querySelector('#vp').classList.contains('min')", timeout=20000)   # 經文框幾秒後自己收起
+        g.click('#vp .vh'); self.assertFalse(g.evaluate("document.querySelector('#vp').classList.contains('min')"))   # 點一下再打開
+        g.evaluate('(()=>{const p=SCENE.items[0].g.position;SCENE.P.x=p.x-3.5;SCENE.P.z=p.z})()')        # 走到河邊：先看見河
+        g.wait_for_function("SCENE.S.seen['gen2.river']===1", timeout=20000); self.assertIn('創2:10', g.inner_text('#vp')); g.wait_for_timeout(600)
+        g.evaluate('SCENE.P.x+=3')                                                           # 再走近：撿到金子
+        g.wait_for_function('SCENE.S.items.gold===1', timeout=20000)
+        self.assertIn('金子', g.inner_text('#toast')); self.assertIn('創2:11', g.inner_text('#vp'))
+        g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .bag svg'); g.wait_for_timeout(450)       # 揹包
+        t = g.inner_text('#card'); self.assertIn('金子', t); self.assertIn('創世記 0/12', t); g.click('#card [data-a=x]')
+        g.evaluate('SCENE.P.z=11.5;SCENE.P.x=0;SCENE.P.yaw=0;SCENE.P.pitch=-.03')                          # 走到光那裏
+        g.wait_for_function("document.querySelector('#prompt').textContent.includes('起名')", timeout=60000)
         for i in range(8):                                                                   # 給八隻活物起名，第一隻自己取
             x, y = g.evaluate(POS + f'({i})'); g.touchscreen.tap(x, y); g.wait_for_selector('#card #nm'); g.wait_for_timeout(450)
             if i == 0:
@@ -33,23 +50,41 @@ class Scene(unittest.TestCase):
             g.wait_for_timeout(250)
         self.assertIn('大牛', g.inner_text('#labels'))
         g.wait_for_function("document.querySelector('#prompt').textContent.includes('配偶')", timeout=10000)
-        for i in (1, 4):                                                                     # 試兩隻：都不是
-            x, y = g.evaluate(POS + f'({i})'); g.touchscreen.tap(x, y); g.wait_for_selector('#card .tag', timeout=8000); g.wait_for_timeout(450)
-            self.assertIn('聖經不是這樣記載', g.inner_text('#card')); g.click('#card [data-a=back]'); g.wait_for_timeout(300)
+        for n, i in enumerate((1, 4)):                                                       # 試兩隻：演一段想像支線，再問要不要重選
+            x, y = g.evaluate(POS + f'({i})'); g.touchscreen.tap(x, y)
+            g.wait_for_selector('#card .tag', timeout=90000); g.wait_for_timeout(450)
+            self.assertIn('聖經不是這樣記載', g.inner_text('#card'))
+            if n == 0:
+                g.click('#card [data-a=hint]'); g.wait_for_timeout(500)                      # 看提示
+            g.click('#card [data-a=retry]'); g.wait_for_timeout(900)
         g.click('#prompt button')
         g.wait_for_function("document.querySelector('#vp').textContent.includes('沒有找到')", timeout=8000)
-        g.wait_for_selector('#labels button', timeout=20000); g.wait_for_timeout(1700)        # 沉睡：四個部位
+        g.wait_for_selector('#labels button', timeout=30000); g.wait_for_timeout(1700)        # 沉睡：四個部位
         self.assertEqual(g.locator('#labels button').count(), 4)
-        g.locator('#labels button', has_text='頭').click(); g.wait_for_selector('#card .tag'); g.wait_for_timeout(450); self.assertIn('聖經不是這樣記載', g.inner_text('#card')); g.click('#card [data-a=back]')
-        g.locator('#labels button', has_text='肋旁').click()
-        g.wait_for_selector('#card .tag.ok', timeout=8000); g.wait_for_timeout(450); self.assertIn('一條肋骨', g.inner_text('#card')); g.click('#card [data-a=next]')
-        g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:18–25')", timeout=60000)   # 結局
-        t = g.inner_text('#card'); self.assertIn('骨中的骨', t); self.assertIn('回地圖', t)
-        self.assertEqual(er, [])
+        g.locator('#labels button', has_text='頭').click()                                    # 選錯：醒來仍是獨自一人
+        g.wait_for_selector('#card .tag', timeout=90000); g.wait_for_timeout(450); self.assertIn('聖經不是這樣記載', g.inner_text('#card')); g.click('#card [data-a=retry]')
+        g.wait_for_timeout(4500); g.locator('#labels button', has_text='肋旁').click()
+        g.wait_for_selector('#card .tag.ok', timeout=20000); g.wait_for_timeout(450); self.assertIn('一條肋骨', g.inner_text('#card')); g.click('#card [data-a=next]')
+        g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:18–25')", timeout=120000)   # 結局
+        t = g.inner_text('#card'); self.assertIn('骨中的骨', t); self.assertIn('回地圖', t); self.assertIn('得到一片拼圖', t)
+        s = g.evaluate("JSON.parse(localStorage.getItem('ba.scene.v1'))")                    # 記錄存在裝置上
+        self.assertEqual(s['pieces']['Gen'], [1]); self.assertEqual(s['done']['gen2']['n'], 1); self.assertEqual(s['done']['gen2']['hints'], 1); self.assertGreaterEqual(s['xp'], 120)
+        self.assertEqual(self.er, [])
+
+    def test_tree_warning(self):
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True)
+        g.goto('http://localhost:8791/scene.html?q=low'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); g.wait_for_timeout(450); g.click('#card [data-a=go]')
+        g.evaluate('SCENE.P.x=9;SCENE.P.z=-17')                                              # 走近善惡知識樹：先有提示
+        g.wait_for_function("document.querySelector('#hint').textContent.length>0", timeout=20000)
+        g.evaluate('SCENE.P.x=9;SCENE.P.z=-21.5'); g.wait_for_selector('#card .tag.warn', timeout=20000); g.wait_for_timeout(450)
+        self.assertIn('創2:17', g.inner_text('#card')); g.click('#card [data-a=yes]')         # 喫了：另一種結局，然後回到園中
+        g.wait_for_selector('#card [data-a=back]', timeout=20000); g.wait_for_timeout(450); self.assertIn('必定死', g.inner_text('#card')); g.click('#card [data-a=back]')
+        g.wait_for_function('SCENE.P.free&&Math.abs(SCENE.P.x)<1', timeout=20000); self.assertTrue(g.evaluate("!!SCENE.S.seen['gen2.know']"))
+        self.assertEqual(self.er, [])
 
     def test_english(self):
-        g = self.b.new_context(viewport={'width': 1200, 'height': 700}, locale='en-US').new_page()
-        g.goto('http://localhost:8791/scene.html?q=low&l=en'); g.wait_for_function('window.SCENE', timeout=60000); g.wait_for_selector('#card h1')
+        g = self.page(viewport={'width': 1200, 'height': 700}, locale='en-US')
+        g.goto('http://localhost:8791/scene.html?q=low&l=en'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1')
         self.assertIn('Gen. 2:18–25', g.inner_text('#card')); g.wait_for_timeout(450); g.click('#card [data-a=go]')
         g.wait_for_selector('#vp p'); self.assertIn('not good for the man to be alone', g.inner_text('#vp'))
 
