@@ -38,7 +38,9 @@ class Scene(unittest.TestCase):
         g.wait_for_function('SCENE.S.items.gold===1', timeout=20000)
         self.assertIn('金子', g.inner_text('#toast')); self.assertIn('創2:11', g.inner_text('#vp'))
         g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .bag svg'); g.wait_for_timeout(450)       # 揹包
-        t = g.inner_text('#card'); self.assertIn('金子', t); self.assertIn('創世記 0/40', t); g.click('#card [data-a=x]')
+        t = g.inner_text('#card'); self.assertIn('金子', t); self.assertIn('創世記 0/40', t)
+        self.assertEqual(g.locator('#card .lv a').count(), 3); self.assertEqual(g.locator('#card .lv a.on').count(), 0)   # 關卡圖鑑：還沒走過的是灰的
+        self.assertEqual(g.locator('#card svg #pzc rect').count(), 0); g.click('#card [data-a=x]')
         g.evaluate('SCENE.P.z=11.5;SCENE.P.x=0;SCENE.P.yaw=0;SCENE.P.pitch=-.03')                          # 走到光那裏
         g.wait_for_function("document.querySelector('#prompt').textContent.includes('起名')", timeout=60000)
         for i in range(8):                                                                   # 給八隻活物起名，第一隻自己取
@@ -67,6 +69,8 @@ class Scene(unittest.TestCase):
         g.wait_for_selector('#card .tag.ok', timeout=20000); g.wait_for_timeout(450); self.assertIn('一條肋骨', g.inner_text('#card')); g.click('#card [data-a=next]')
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:18–25')", timeout=120000)   # 結局
         t = g.inner_text('#card'); self.assertIn('骨中的骨', t); self.assertIn('回地圖', t); self.assertIn('得到一片拼圖', t)
+        g.click('#card [data-a=bag]'); g.wait_for_selector('#card .lv a.on'); self.assertEqual(g.locator('#card .lv a.on').count(), 1)   # 走過的關卡變彩色，拼圖那一片也是
+        self.assertEqual(g.locator('#card svg #pzc rect').count(), 1); g.screenshot(path='/tmp/shots/bag.jpg', type='jpeg', quality=70)
         s = g.evaluate("JSON.parse(localStorage.getItem('ba.scene.v1'))")                    # 記錄存在裝置上
         self.assertEqual(s['done']['gen2']['i'], 2); self.assertEqual(s['done']['gen2']['b'], 'Gen'); self.assertEqual(s['done']['gen2']['n'], 1); self.assertEqual(s['done']['gen2']['hints'], 1); self.assertGreaterEqual(s['xp'], 120)
         self.assertEqual(self.er, [])

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.6.0 試作';
+const VERSION = '0.6.1 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -14,9 +14,9 @@ const L = o => o ? o[lang] : '';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
-  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
+  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
   : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
-    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
+    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', levels: 'Scenes', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
 const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@63b6e69157/scene-assets/';   // models are served from the open repository
@@ -41,6 +41,7 @@ const SAVE = 'ba.scene.v1', blank = () => ({ xp: 0, items: {}, seen: {}, done: {
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) { return blank(); } })();
 delete S.pieces; if (S.done[SC.id]) Object.assign(S.done[SC.id], { b: SC.book, i: SC.piece.i });
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sync(); };
+let LEVELS = []; fetch('scenes/index.json').then(r => r.json()).then(d => { LEVELS = d; }).catch(() => {});
 const piecesOf = b => Object.values(S.done).filter(d => d.b === b).map(d => d.i);
 const levelOf = xp => Math.floor(Math.sqrt(xp / 50)) + 1, xpAt = lv => (lv - 1) ** 2 * 50;
 const RUN = { wrong: 0, hints: 0, xp: 0 };
@@ -306,13 +307,17 @@ $('#hud').addEventListener('click', e => { const b = e.target.closest('button');
 
 // ---------- bag, puzzle, experience ----------
 function puzzle() {
+  // the whole picture is always there: finished scenes show their piece in colour, the rest in grey
   const n = SC.piece.of, cols = SC.piece.cols || 4, rows = n / cols, w = 400, h = 300, cw = w / cols, ch = h / rows, got = piecesOf(SC.book);
-  let cells = ''; for (let i = 0; i < n; i++) { const x = i % cols * cw, y = Math.floor(i / cols) * ch; cells += got.includes(i) ? `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="none" stroke="#fff" stroke-opacity=".5"/>` : `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="#e9dfc8" stroke="#cdbf9c"/><text x="${x + cw / 2}" y="${y + ch / 2 + 8}" text-anchor="middle" font-size="${cols > 5 ? 17 : 24}" fill="#b9aa88">?</text>`; }
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(UI.puzzle)}"><defs><linearGradient id="pz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b90c8"/><stop offset=".55" stop-color="#e8e4c4"/><stop offset=".56" stop-color="#8fb36a"/><stop offset="1" stop-color="#4f7d3c"/></linearGradient></defs>
-  <rect width="${w}" height="${h}" fill="url(#pz)"/><circle cx="300" cy="70" r="34" fill="#fff3c4"/><circle cx="300" cy="70" r="60" fill="#fff3c4" opacity=".3"/>
+  let clip = '', grid = '';
+  for (let i = 0; i < n; i++) { const x = i % cols * cw, y = Math.floor(i / cols) * ch, on = got.includes(i); if (on) clip += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}"/>`; grid += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="none" stroke="${on ? '#fff' : '#8d8d8d'}" stroke-opacity="${on ? .8 : .45}" stroke-width="${on ? 1.6 : 1}"/>${on ? '' : `<text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="13" fill="#fff" fill-opacity=".75">${i + 1}</text>`}`; }
+  const art = `<rect width="${w}" height="${h}" fill="url(#pz)"/><circle cx="300" cy="70" r="34" fill="#fff3c4"/><circle cx="300" cy="70" r="60" fill="#fff3c4" opacity=".3"/>
   <path d="M0 190 Q90 150 190 180 T400 165 V300 H0Z" fill="#6f9b52"/><path d="M400 180 C330 200 300 230 250 250 S150 280 120 300 H190 C230 280 290 262 330 240 S390 215 400 210Z" fill="#5fa8c4"/>
   <rect x="96" y="120" width="16" height="80" rx="5" fill="#7a5a3a"/><circle cx="104" cy="104" r="46" fill="#3f7a3a"/><circle cx="78" cy="122" r="26" fill="#4a8a42"/><circle cx="132" cy="120" r="28" fill="#4a8a42"/>
-  <g fill="#e2b33c"><circle cx="92" cy="96" r="5"/><circle cx="118" cy="110" r="5"/><circle cx="104" cy="80" r="5"/></g>${cells}</svg>`;
+  <g fill="#e2b33c"><circle cx="92" cy="96" r="5"/><circle cx="118" cy="110" r="5"/><circle cx="104" cy="80" r="5"/></g>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(UI.puzzle)}"><defs><linearGradient id="pz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b90c8"/><stop offset=".55" stop-color="#e8e4c4"/><stop offset=".56" stop-color="#8fb36a"/><stop offset="1" stop-color="#4f7d3c"/></linearGradient>
+  <filter id="pzg"><feColorMatrix type="saturate" values="0"/></filter><clipPath id="pzc">${clip}</clipPath></defs>
+  <g filter="url(#pzg)" opacity=".8">${art}</g><g clip-path="url(#pzc)" class="pzon">${art}</g>${grid}</svg>`;
 }
 async function bag() {
   for (;;) { if (!await acctAct(await bagCard())) return; }
@@ -322,7 +327,7 @@ function bagCard() {
   const its = SC.items.map(i => S.items[i.k] ? `<li><i style="background:${esc(i.c)}"></i>${esc(L(i))}<small>${esc(refOf(i.v))}</small></li>` : `<li class="no"><i></i>？<small>${esc(UI.where)}</small></li>`).join('');
   const seen = SC.spots.map(s => S.seen[`${SC.id}.${s.k}`] ? `<li>${esc(L(s))}<small>${esc(refOf(s.v[0]))}</small></li>` : `<li class="no">？</li>`).join('');
   return card(`<div class="bag"><h2>${esc(UI.bag)}</h2><div class="meta">${esc(UI.level)} ${lv}　${esc(UI.xp)} ${S.xp} / ${b}</div><div class="xp"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
-  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul><h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}${acctRow() || `<small>${esc(UI.local)}</small>`}
+  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul>${LEVELS.length ? `<h3>${esc(UI.levels)}</h3><div class="lv">${LEVELS.map(o => `<a href="scene.html?s=${esc(o.id)}${zh ? '' : '&l=en'}" class="${S.done[o.id] ? 'on' : ''}"><b>${esc(zh ? o.zh : o.en)}</b><small>${esc(zh ? o.rz : o.re)}</small></a>`).join('')}</div>` : ''}<h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}${acctRow() || `<small>${esc(UI.local)}</small>`}
   <div class="tools"><button class="go" data-a="x">${esc(UI.close)}</button></div></div>`);
 }
 
