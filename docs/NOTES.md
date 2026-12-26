@@ -80,3 +80,14 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
 - Preview 環境變數 LINE_LIFF_ID 與 D1 綁定 DB 保留。部署後 https://scene.bible-timemap.pages.dev/api/config 回傳 "line":"2012412693-J4myCazi"，且 "db":true。
 - 檢查：打開 https://scene.bible-timemap.pages.dev/scene.html 會轉到 /scene。進場卡片的登入按鈕（此瀏覽器介面為英文，顯示「Sign in with LINE」）按下去後進入 LINE 登入畫面（access.line.me，標題 LINE Login），不是 400 錯誤頁。送給 LINE 的 redirect_uri 為 https://scene.bible-timemap.pages.dev/?liff.state=%2Fscene 。未完成登入。
 - 正式站（Production）部署在此次預覽部署後仍為 4fcb2f49（main cd9ab9e），未手動部署正式站，也未改 Production 環境變數。正式站 /api/config 仍為 "line":""、"db":false。
+
+### 2026-12-26 走進現場 v0.5.0 預覽部署
+
+- 只部署預覽，未動正式站（Production）。來源：main `c216b76`（走進現場 v0.5.0：新關卡「伊甸園」）。以 `git archive` 取出 `site/`（56 個檔案，含 `index.html`，未用 rsync），並把 repo 根目錄的 `functions/` 一併放在部署目錄旁，從該目錄執行 `wrangler pages deploy site --project-name bible-timemap --branch scene`。
+- 新預覽部署 `4e30ac96`（完整編號 `4e30ac96-913f-43e5-993b-bcdc1ce1fbfa`，https://4e30ac96.bible-timemap.pages.dev ，別名 https://scene.bible-timemap.pages.dev ）。此預覽分支的回滾目標為先前的預覽部署 `3e65c970`。
+- 環境變數與綁定未改。部署後預覽 `/api/config` 回傳 `{"db":true,"google":false,"line":false}`。此版 `functions/api/config.js` 只回傳布林值（`db` 表示 D1 綁定 `DB` 存在，`line` 看的是 `LINE_CHANNEL_ID`，不是 `LINE_LIFF_ID`），所以不能再用它讀出 LIFF ID。
+- 檢查（瀏覽器，介面為英文）：
+  - https://scene.bible-timemap.pages.dev/ 頁尾為 `v1.5.0`。
+  - 「Explore」（探索）面板最上面是「Walk into the scene (3D)」（走進現場），有兩個關卡：The Garden in Eden（伊甸園，Gen. 2:7–17），以及 It is not good for the man to be alone（那人獨居不好，Gen. 2:18–25）。
+  - https://scene.bible-timemap.pages.dev/scene.html?s=gen2a 會轉到 `/scene?s=gen2a`，右下角為 `v0.5.0 試作`。
+- 部署後正式站仍為 `f38d14d7`（main `fba5f0f`），未重新部署正式站，也未改 Production 環境變數。正式站頁尾仍為 `v1.4.0`。
