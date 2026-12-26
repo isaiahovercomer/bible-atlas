@@ -103,3 +103,16 @@ https://isaiahovercomer.github.io/interlinear-bible/ 。沒有各卷介言（著
   - 「探索」面板最上面是「走進現場（3D 子關卡）」，有兩個關卡：伊甸園（創2:7–17），以及那人獨居不好（創2:18–25）。
   - https://bible-timemap.pages.dev/scene.html?s=gen2a 會轉到 `/scene?s=gen2a`，右下角為 `v0.5.0 試作`。進場卡片上有「Sign in with LINE」和「Sign in with Google」兩個連結（瀏覽器介面為英文）。
   - 未登入時 https://bible-timemap.pages.dev/api/scene/save 的 GET 與 PUT 都回 401，內容為 `{"error":"unauthorized"}`。
+
+### 2026-12-26 正式站與預覽部署走進現場 v0.7.0（main a5bb306）
+
+- 站長已同意部署正式站。先前幾次部署要求沒有生效，部署前線上 `scene.js` 仍是 `0.5.0 試作`，這次是重送。來源：`isaiahovercomer/bible-atlas` 的 `main` 最新提交 `a5bb306`（`走進現場 v0.7.0：新關卡「起初」（創1:1–2:3）`）。以 `git archive` 取出完整樹，`site/` 共 58 個檔案，含 `index.html`，未用 rsync；`functions/` 放在部署目錄旁，從該目錄執行 `wrangler pages deploy site`。
+- 部署前測試：`node --test tests/auth-admin.test.mjs tests/owner-lock-gem28.test.mjs tests/scene-save.test.mjs`，8 項通過、0 項失敗。
+- 正式環境（Production，`--branch main`）新部署 `d4429c02`（完整編號 `d4429c02-d59e-49c5-9f6a-b7ab9a29d4ab`，https://d4429c02.bible-timemap.pages.dev ，正式別名 https://bible-timemap.pages.dev ）。回滾目標為先前的正式部署 `d902b83c`（完整編號 `d902b83c-3854-48ab-9987-0e5104660c93`，來源 main `c7ca647`）。
+- 預覽分支 `scene` 新部署 `4a991800`（完整編號 `4a991800-8f45-41ff-af27-f73f2156bee9`，https://4a991800.bible-timemap.pages.dev ，別名 https://scene.bible-timemap.pages.dev ）。回滾目標為先前的預覽部署 `4e30ac96`（完整編號 `4e30ac96-913f-43e5-993b-bcdc1ce1fbfa`，來源 `c216b76`）。
+- 環境變數、密鑰和 D1 綁定未改。兩次部署輸出都有上傳 Functions bundle。部署後正式站 `/api/config` 回傳 `{"db":true,"google":true,"line":true}`。
+- 部署後檢查：
+  - https://bible-timemap.pages.dev/scene.js 裏的 `VERSION` 是 `0.7.0 試作`。預覽 https://scene.bible-timemap.pages.dev/scene.js 同樣是 `0.7.0 試作`。
+  - 主畫面「探索」最上面的「走進現場（3D 子關卡）」有四個關卡，依序為起初（創1:1–2:3）、伊甸園（創2:7–17）、那人獨居不好（創2:18–25）、人的墮落（創3:1–24）。
+  - https://bible-timemap.pages.dev/scene.html?s=gen1 會轉到 `/scene?s=gen1`。瀏覽器語言為英文時，進場卡片標題顯示英文 `In the Beginning`，版本為 `v0.7.0 試作`。加上 `&l=zh` 後，進場卡片標題是「起初」，版本為 `v0.7.0 試作`。
+  - 未登入時 https://bible-timemap.pages.dev/api/scene/save 的 GET 與 PUT 都回 401，內容為 `{"error":"unauthorized"}`。預覽站未登入 GET 同樣回 401。
