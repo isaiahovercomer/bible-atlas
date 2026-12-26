@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://s3.amazonaws.com https://cdn.jsdelivr.net https://*.googleusercontent.com https://accounts.google.com; connect-src 'self' https://s3.amazonaws.com https://cdn.jsdelivr.net https://accounts.google.com https://api.line.me; worker-src 'self' blob:; frame-src https://accounts.google.com https://access.line.me; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://s3.amazonaws.com https://cdn.jsdelivr.net https://*.googleusercontent.com https://accounts.google.com https://profile.line-scdn.net https://*.line-scdn.net; connect-src 'self' https://s3.amazonaws.com https://cdn.jsdelivr.net https://accounts.google.com https://api.line.me; worker-src 'self' blob:; frame-src https://accounts.google.com https://access.line.me; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
