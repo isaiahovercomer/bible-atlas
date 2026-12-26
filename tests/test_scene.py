@@ -38,7 +38,7 @@ class Scene(unittest.TestCase):
         g.wait_for_function('SCENE.S.items.gold===1', timeout=20000)
         self.assertIn('金子', g.inner_text('#toast')); self.assertIn('創2:11', g.inner_text('#vp'))
         g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .bag svg'); g.wait_for_timeout(450)       # 揹包
-        t = g.inner_text('#card'); self.assertIn('金子', t); self.assertIn('創世記 0/12', t); g.click('#card [data-a=x]')
+        t = g.inner_text('#card'); self.assertIn('金子', t); self.assertIn('創世記 0/40', t); g.click('#card [data-a=x]')
         g.evaluate('SCENE.P.z=11.5;SCENE.P.x=0;SCENE.P.yaw=0;SCENE.P.pitch=-.03')                          # 走到光那裏
         g.wait_for_function("document.querySelector('#prompt').textContent.includes('起名')", timeout=60000)
         for i in range(8):                                                                   # 給八隻活物起名，第一隻自己取
@@ -68,7 +68,7 @@ class Scene(unittest.TestCase):
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:18–25')", timeout=120000)   # 結局
         t = g.inner_text('#card'); self.assertIn('骨中的骨', t); self.assertIn('回地圖', t); self.assertIn('得到一片拼圖', t)
         s = g.evaluate("JSON.parse(localStorage.getItem('ba.scene.v1'))")                    # 記錄存在裝置上
-        self.assertEqual(s['pieces']['Gen'], [1]); self.assertEqual(s['done']['gen2']['n'], 1); self.assertEqual(s['done']['gen2']['hints'], 1); self.assertGreaterEqual(s['xp'], 120)
+        self.assertEqual(s['done']['gen2']['i'], 2); self.assertEqual(s['done']['gen2']['b'], 'Gen'); self.assertEqual(s['done']['gen2']['n'], 1); self.assertEqual(s['done']['gen2']['hints'], 1); self.assertGreaterEqual(s['xp'], 120)
         self.assertEqual(self.er, [])
 
     def test_tree_warning(self):
@@ -80,6 +80,30 @@ class Scene(unittest.TestCase):
         self.assertIn('創2:17', g.inner_text('#card')); g.click('#card [data-a=yes]')         # 喫了：另一種結局，然後回到園中
         g.wait_for_selector('#card [data-a=back]', timeout=20000); g.wait_for_timeout(450); self.assertIn('必定死', g.inner_text('#card')); g.click('#card [data-a=back]')
         g.wait_for_function('SCENE.P.free&&Math.abs(SCENE.P.x)<1', timeout=20000); self.assertTrue(g.evaluate("!!SCENE.S.seen['gen2.know']"))
+        self.assertEqual(self.er, [])
+
+    def test_account(self):
+        import json
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True); sent = []
+        def api(route):
+            u = route.request.url.split('/api/')[1]
+            if u == 'config': return route.fulfill(json={'line': '1234567890-abcdefgh', 'google': '', 'db': True})
+            if route.request.headers.get('authorization') != 'Bearer tok12345678901234567890': return route.fulfill(status=401, json={})
+            if u == 'me': return route.fulfill(json={'user': {'name': '測試'}, 'save': {'xp': 200, 'items': {'pearl': 1}, 'seen': {}, 'done': {}}})
+            if u == 'save': sent.append(json.loads(route.request.post_data)['save']); return route.fulfill(json={'save': sent[-1]})
+            route.fulfill(json={'ok': True})
+        g.context.route('**/api/**', api)
+        g.goto('http://localhost:8791/scene.html?q=low'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1')
+        self.assertEqual(g.locator('#card .acct button.line').count(), 1)                    # 沒登入：進場卡片上有 LINE 登入，但不強制
+        g.evaluate("localStorage.setItem('ba.acct', JSON.stringify({token:'tok12345678901234567890', name:'測試', p:'line'}))"); g.reload()
+        g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); self.assertIn('已登入：測試', g.inner_text('#card'))
+        g.wait_for_function('SCENE.S.xp===200 && SCENE.S.items.pearl===1', timeout=10000)      # 帳號上的記錄合併進來
+        g.wait_for_timeout(450); g.click('#card [data-a=go]')
+        g.evaluate('(()=>{const p=SCENE.items[0].g.position;SCENE.P.x=p.x-.5;SCENE.P.z=p.z})()')
+        g.wait_for_function('SCENE.S.items.gold===1', timeout=20000); g.wait_for_timeout(2500)
+        self.assertTrue(sent and sent[-1]['items'] == {'pearl': 1, 'gold': 1} and sent[-1]['xp'] >= 210)   # 撿到東西後同步上去
+        g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .acct'); g.wait_for_timeout(450); g.click('#card [data-a=logout]')
+        g.wait_for_selector('#card .acct button.line'); self.assertIsNone(g.evaluate("localStorage.getItem('ba.acct')"))
         self.assertEqual(self.er, [])
 
     def test_english(self):

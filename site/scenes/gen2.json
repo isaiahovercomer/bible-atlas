@@ -2,7 +2,7 @@
   "id": "gen2",
   "book": "Gen", "ch": 2, "from": 18, "to": 25,
   "year": -4004,
-  "piece": {"i": 1, "of": 12},
+  "piece": {"i": 2, "of": 40, "cols": 8},
   "title": {"zh": "那人獨居不好", "en": "It Is Not Good for the Man to Be Alone"},
   "place": {"zh": "伊甸園", "en": "The garden of Eden"},
   "intro": {"zh": "你是亞當。神把活物帶到你面前，你要給牠們起名，並且尋找：誰能作你的配偶？園子裏還有別的可以發現：東邊的河，和園子當中的兩棵樹。", "en": "You are Adam. God brings the living creatures to you. Name them, and look: who can be your counterpart? There is more to find in the garden: the river to the east, and the two trees in the middle."},

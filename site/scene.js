@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.2.0 試作';
+const VERSION = '0.3.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -14,9 +14,9 @@ const L = o => o ? o[lang] : '';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
-  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
+  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
   : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
-    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
+    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
 const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@63b6e69157/scene-assets/';   // models are served from the open repository
@@ -35,10 +35,13 @@ const verseReady = fetch(`${RCV}rcv-${lang}/${SC.book}/${SC.ch}.json`).then(r =>
 const BOOKS = { Gen: ['創', 'Gen.'] };
 const refOf = n => `${BOOKS[SC.book][zh ? 0 : 1]}${zh ? '' : ' '}${SC.ch}:${n}`;
 const TX = k => L(SC.text[k]);
-// progress: { xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n,wrong,hints}}, pieces:{Gen:[1]} } — kept on this device for now; an account will sync this same object later
-const SAVE = 'ba.scene.v1', blank = () => ({ xp: 0, items: {}, seen: {}, done: {}, pieces: {} });
+// progress: { xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n,wrong,hints,t,b:'Gen',i:2}} } — kept on this device; when signed in the same object is merged with the account's copy.
+// A finished scene is one piece (number i) of its book's picture.
+const SAVE = 'ba.scene.v1', blank = () => ({ xp: 0, items: {}, seen: {}, done: {} });
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) { return blank(); } })();
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
+delete S.pieces; if (S.done[SC.id]) Object.assign(S.done[SC.id], { b: SC.book, i: SC.piece.i });
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sync(); };
+const piecesOf = b => Object.values(S.done).filter(d => d.b === b).map(d => d.i);
 const levelOf = xp => Math.floor(Math.sqrt(xp / 50)) + 1, xpAt = lv => (lv - 1) ** 2 * 50;
 const RUN = { wrong: 0, hints: 0, xp: 0 };
 let muted = false, actx = null;
@@ -52,6 +55,44 @@ function ding(notes = [660, 880], vol = .07) {
 let toastT = 0;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 function gain(xp, msg, notes) { S.xp += xp; RUN.xp += xp; save(); toast(`${msg}　+${xp} ${UI.xp}`); ding(notes); if (navigator.vibrate) navigator.vibrate(18); }
+
+// ---------- account (optional): the record follows the person from phone to phone ----------
+const AK = 'ba.acct'; let ACCT = (() => { try { return JSON.parse(localStorage.getItem(AK)); } catch (e) { return null; } })(), CFG = null;
+const cfgReady = fetch('api/config').then(r => r.ok ? r.json() : null).then(c => { CFG = c && c.db && (c.line || c.google) ? c : null; }).catch(() => {});
+const call = (path, method = 'GET', body) => fetch('api/' + path, { method, headers: ACCT ? { authorization: 'Bearer ' + ACCT.token } : {}, body: body ? JSON.stringify(body) : undefined }).then(r => { if (r.status === 401 && path !== 'login') { ACCT = null; localStorage.removeItem(AK); } if (!r.ok) throw new Error(r.status); return r.json(); });
+// this device's record and the account's become one; nothing gained is lost (the server merges the same way)
+function adopt(d) {
+  d = d || {}; S.xp = Math.max(S.xp, +d.xp || 0);
+  for (const k in d.items || {}) S.items[k] = Math.max(S.items[k] || 0, d.items[k]);
+  for (const k in d.seen || {}) S.seen[k] = 1;
+  for (const k in d.done || {}) { const a = S.done[k], b = d.done[k]; S.done[k] = a ? { ...a, ...b, n: Math.max(a.n || 0, b.n || 0), wrong: Math.min(a.wrong ?? 99, b.wrong ?? 99), hints: Math.min(a.hints ?? 99, b.hints ?? 99) } : b; }
+  try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {}
+}
+let syncT = 0;
+function sync(ms = 1500) { if (!ACCT) return; clearTimeout(syncT); syncT = setTimeout(() => call('save', 'PUT', { save: S }).then(d => adopt(d.save)).catch(() => {}), ms); }
+const script = src => new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = rej; document.head.append(e); });
+async function signedIn(p, t) { const d = await call('login', 'POST', { p, t }); ACCT = { token: d.token, name: d.user.name, pic: d.user.pic, p }; localStorage.setItem(AK, JSON.stringify(ACCT)); adopt(d.save); sync(0); toast(UI.signed(ACCT.name)); }
+// LINE: the page goes to LINE and comes back; `resume` is the second half, run when the page loads again
+async function lineLogin(resume) {
+  const away = () => { sessionStorage.setItem('ba.login', '1'); window.liff.login({ redirectUri: location.href }); return new Promise(() => {}); };
+  await script('https://static.line-scdn.net/liff/edge/2/sdk.js'); await window.liff.init({ liffId: CFG.line });
+  if (!window.liff.isLoggedIn()) return resume ? null : away();
+  sessionStorage.removeItem('ba.login');
+  try { await signedIn('line', window.liff.getIDToken()); } catch (e) { if (resume) throw e; window.liff.logout(); return away(); }
+}
+async function googleButton(el) {
+  await script('https://accounts.google.com/gsi/client');
+  window.google.accounts.id.initialize({ client_id: CFG.google, callback: r => signedIn('google', r.credential).then(() => { const b = $('#card [data-a=signed]'); if (b) b.click(); }).catch(() => toast(UI.loginFail)) });
+  window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', locale: zh ? 'zh-TW' : 'en' });
+}
+const acctRow = () => !CFG ? '' : ACCT ? `<div class="acct">${ACCT.pic ? `<img src="${esc(ACCT.pic)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(UI.signed(ACCT.name))}</span><button data-a="logout">${esc(UI.logout)}</button></div>`
+  : `<div class="acct"><span>${esc(UI.acct)}</span>${CFG.line ? `<button class="line" data-a="line">${esc(UI.login)}</button>` : ''}${CFG.google ? '<span id="gbtn"></span>' : ''}<button data-a="signed" hidden></button></div>`;
+// true when the card's button was about the account, so the card is shown again
+async function acctAct(a) {
+  if (a === 'line') { await lineLogin().catch(() => toast(UI.loginFail)); return true; }
+  if (a === 'logout') { call('logout', 'POST').catch(() => {}); ACCT = null; localStorage.removeItem(AK); return true; }
+  return a === 'signed';
+}
 
 // ---------- renderer and world ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: Q.aa, powerPreference: 'high-performance' });
@@ -225,7 +266,7 @@ const cap = async (t, ms = 2600) => { const el = $('#cap'); el.textContent = t; 
 const dusk = on => { $('#dusk').style.opacity = on ? .62 : 0; };
 // the tap that opened a card must not also press a button under the finger, so buttons wait a moment
 let cardOpen = 0;
-function card(html) { const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; cardOpen++; const t0 = performance.now(); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; cardOpen--; res(b.dataset.a); } }; }); }
+function card(html) { const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; cardOpen++; const t0 = performance.now(), gb = c.querySelector('#gbtn'); if (gb) googleButton(gb).catch(() => {}); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; cardOpen--; res(b.dataset.a); } }; }); }
 const srcLine = s => s ? `<small><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(L(s))}</a></small>` : '';
 const vBlock = n => `<div class="v"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || '')}</div>`;
 const fade = async on => { $('#fade').style.opacity = on ? 1 : 0; await wait(1450); };
@@ -237,20 +278,23 @@ $('#hud').addEventListener('click', e => { const b = e.target.closest('button');
 
 // ---------- bag, puzzle, experience ----------
 function puzzle() {
-  const n = SC.piece.of, cols = 4, rows = n / cols, w = 400, h = 300, cw = w / cols, ch = h / rows, got = S.pieces[SC.book] || [];
-  let cells = ''; for (let i = 0; i < n; i++) { const x = i % cols * cw, y = Math.floor(i / cols) * ch; cells += got.includes(i) ? `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="none" stroke="#fff" stroke-opacity=".5"/>` : `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="#e9dfc8" stroke="#cdbf9c"/><text x="${x + cw / 2}" y="${y + ch / 2 + 8}" text-anchor="middle" font-size="24" fill="#b9aa88">?</text>`; }
+  const n = SC.piece.of, cols = SC.piece.cols || 4, rows = n / cols, w = 400, h = 300, cw = w / cols, ch = h / rows, got = piecesOf(SC.book);
+  let cells = ''; for (let i = 0; i < n; i++) { const x = i % cols * cw, y = Math.floor(i / cols) * ch; cells += got.includes(i) ? `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="none" stroke="#fff" stroke-opacity=".5"/>` : `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="#e9dfc8" stroke="#cdbf9c"/><text x="${x + cw / 2}" y="${y + ch / 2 + 8}" text-anchor="middle" font-size="${cols > 5 ? 17 : 24}" fill="#b9aa88">?</text>`; }
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(UI.puzzle)}"><defs><linearGradient id="pz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b90c8"/><stop offset=".55" stop-color="#e8e4c4"/><stop offset=".56" stop-color="#8fb36a"/><stop offset="1" stop-color="#4f7d3c"/></linearGradient></defs>
   <rect width="${w}" height="${h}" fill="url(#pz)"/><circle cx="300" cy="70" r="34" fill="#fff3c4"/><circle cx="300" cy="70" r="60" fill="#fff3c4" opacity=".3"/>
   <path d="M0 190 Q90 150 190 180 T400 165 V300 H0Z" fill="#6f9b52"/><path d="M400 180 C330 200 300 230 250 250 S150 280 120 300 H190 C230 280 290 262 330 240 S390 215 400 210Z" fill="#5fa8c4"/>
   <rect x="96" y="120" width="16" height="80" rx="5" fill="#7a5a3a"/><circle cx="104" cy="104" r="46" fill="#3f7a3a"/><circle cx="78" cy="122" r="26" fill="#4a8a42"/><circle cx="132" cy="120" r="28" fill="#4a8a42"/>
   <g fill="#e2b33c"><circle cx="92" cy="96" r="5"/><circle cx="118" cy="110" r="5"/><circle cx="104" cy="80" r="5"/></g>${cells}</svg>`;
 }
-function bag() {
-  const lv = levelOf(S.xp), a = xpAt(lv), b = xpAt(lv + 1), got = (S.pieces[SC.book] || []).length;
+async function bag() {
+  for (;;) { if (!await acctAct(await bagCard())) return; }
+}
+function bagCard() {
+  const lv = levelOf(S.xp), a = xpAt(lv), b = xpAt(lv + 1), got = piecesOf(SC.book).length;
   const its = SC.items.map(i => S.items[i.k] ? `<li><i style="background:${esc(i.c)}"></i>${esc(L(i))}<small>${esc(refOf(i.v))}</small></li>` : `<li class="no"><i></i>？<small>${esc(UI.where)}</small></li>`).join('');
   const seen = SC.spots.map(s => S.seen[`${SC.id}.${s.k}`] ? `<li>${esc(L(s))}<small>${esc(refOf(s.v[0]))}</small></li>` : `<li class="no">？</li>`).join('');
   return card(`<div class="bag"><h2>${esc(UI.bag)}</h2><div class="meta">${esc(UI.level)} ${lv}　${esc(UI.xp)} ${S.xp} / ${b}</div><div class="xp"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
-  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul><h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}<small>${esc(UI.local)}</small>
+  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul><h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}${acctRow() || `<small>${esc(UI.local)}</small>`}
   <div class="tools"><button class="go" data-a="x">${esc(UI.close)}</button></div></div>`);
 }
 
@@ -370,7 +414,10 @@ const turnTo = (x, z, ms = 900) => new Promise(res => { const t1 = T + ms / 1000
 const B = SC.beats;
 async function intro() {
   await verseReady;
-  const a = await card(`<div class="meta">${esc(refOf(SC.from))}–${SC.to}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small><div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`);
+  await cfgReady;
+  if (CFG && CFG.line && !ACCT && (sessionStorage.getItem('ba.login') || /[?&](code|liff\.state)=/.test(location.search))) await lineLogin(true).catch(() => toast(UI.loginFail));
+  else if (ACCT) call('me').then(d => adopt(d.save)).catch(() => {});
+  let a; do a = await card(`<div class="meta">${esc(refOf(SC.from))}–${SC.to}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small>${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a));
   AUTO = AUTO || a === 'auto'; hud(); ding([523, 659, 784]);
 }
 async function beatGo() {
@@ -469,13 +516,13 @@ async function beatSay() {
   // what this scene gave: experience, and a piece of the book's picture
   const old = S.done[SC.id], lines = [];
   let xp = old ? 20 : 100; if (!RUN.wrong) { xp += 30; lines.push(UI.firstTry); } if (!RUN.hints) { xp += 20; lines.push(UI.noHint); }
-  S.done[SC.id] = { n: (old ? old.n : 0) + 1, wrong: Math.min(RUN.wrong, old ? old.wrong : 99), hints: RUN.hints, t: Date.now() };
-  const ps = S.pieces[SC.book] = S.pieces[SC.book] || [], newPiece = !ps.includes(SC.piece.i); if (newPiece) ps.push(SC.piece.i);
+  S.done[SC.id] = { n: (old ? old.n : 0) + 1, wrong: Math.min(RUN.wrong, old ? old.wrong : 99), hints: Math.min(RUN.hints, old ? old.hints : 99), t: Date.now(), b: SC.book, i: SC.piece.i };
+  const ps = piecesOf(SC.book), newPiece = !old;
   S.xp += xp; RUN.xp += xp; save(); ding([523, 659, 784, 1047, 1319], .08);
   const all = []; for (let n = SC.from; n <= SC.to; n++) all.push(vBlock(n));
   for (;;) {
-    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(refOf(SC.from))}–${SC.to}</h1>${all.join('')}<div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div><small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button><button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
-    if (a === 'bag') await bag(); else { if (a === 'again') location.reload(); break; }
+    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(refOf(SC.from))}–${SC.to}</h1>${all.join('')}<div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button><button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
+    if (a === 'bag') await bag(); else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
   }
 }
 async function run(from = 0) {
@@ -489,5 +536,5 @@ async function run(from = 0) {
 }
 renderer.setAnimationLoop(frame);
 $('#load').remove();
-window.SCENE = { P, beasts, items, tier, S, RUN, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+window.SCENE = { P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 run(+qs.get('b') || 0).catch(e => { console.error(e); });

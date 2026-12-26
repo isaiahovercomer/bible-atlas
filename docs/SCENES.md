@@ -74,3 +74,13 @@
 7. **記錄格式**（現在存在裝置的 `localStorage['ba.scene.v1']`，以後登入同步就傳這一包）：
    `{ xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n, wrong, hints, t}}, pieces:{Gen:[1]} }`
 8. **測試**：`tests/test_scene.py` 把 jsDelivr 的模型網址導回本機 `scene-assets/`；`scene.html?b=3`、`?b=4` 可以直接跳到第幾幕看畫面。
+
+## 八、帳號、同步與後台（v0.3）
+
+- 後端是 `site/_worker.js`（Cloudflare Pages 進階模式，單一檔案）：`/api/config`、`/api/login`、`/api/me`、`/api/save`、`/api/logout`、`/api/admin/users`、`/api/admin/claim`。資料在 D1（綁定名稱 `DB`），資料表第一次用到時自己建立。
+- 設定（Pages 專案的變數）：`LINE_LIFF_ID`（LINE 登入用的 LIFF ID，前半段就是頻道 ID）、`GOOGLE_CLIENT_ID`（之後加 Google 登入時設）。沒有設定時，頁面上不會出現登入按鈕，其他功能照常。
+- 登入不強制：進場卡片、揹包、結局卡片上都有登入列。登入後本機記錄和帳號記錄合併（只增不減），之後每次有收穫就同步。
+- 只存登入代號、暱稱、頭像網址和遊戲記錄；`DELETE /api/me` 會刪掉帳號和記錄。
+- 後台 `admin.html`：第一個登入後按「成為管理員」的人是管理員，之後不能再認領。
+- 拼圖片數照 `docs/GENESIS-LEVELS.md` 的關卡總表（草案 40 關）。記錄裏每個過關的關卡帶 `b`（書卷）和 `i`（片號）。
+- 測試：`node tests/test_worker.mjs`（後端）、`tests/test_scene.py` 的 `test_account`（前端，用假的後端）。

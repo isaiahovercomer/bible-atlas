@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>走進現場｜管理後台</title>
+<style>
+body{margin:0;font:15px/1.6 system-ui,"Noto Sans TC",sans-serif;background:#f6f1e6;color:#33261c}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 50px}
+h1{font-size:21px;margin:0 0 4px}.sub{color:#7a6a55;font-size:13.5px;margin-bottom:14px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.sum div{background:#fff;border:1px solid #dccfb2;border-radius:10px;padding:8px 16px}.sum b{display:block;font-size:22px}
+.wrap{overflow:auto;background:#fff;border:1px solid #dccfb2;border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:8px 10px;border-bottom:1px solid #eee4cd;text-align:left;vertical-align:top;font-size:14px}
+th{background:#efe6d0;position:sticky;top:0;font-weight:600;white-space:nowrap}
+td img{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.tag{display:inline-block;background:#e9dcbc;border-radius:20px;padding:0 9px;font-size:12.5px;margin:1px 3px 1px 0}.ad{background:#b5412f;color:#fff}
+button,a.b{min-height:42px;border:1px solid #b5412f;background:#b5412f;color:#fff;border-radius:9px;padding:6px 18px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+input{min-height:38px;border:1px solid #cdbf9c;border-radius:9px;padding:4px 12px;font-size:15px;margin-bottom:10px;width:min(320px,100%)}
+footer{color:#9a8b74;font-size:12.5px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>走進現場｜管理後台</h1>
+<div class="sub">每個帳號的過關與收集情形。只有管理員看得到。</div>
+<div id="out">讀取中…</div>
+<footer>後台 v0.3.0</footer>
+</main>
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const acct = (() => { try { return JSON.parse(localStorage.getItem('ba.acct')); } catch (e) { return null; } })();
+const call = (p, m = 'GET') => fetch('api/' + p, { method: m, headers: { authorization: 'Bearer ' + (acct ? acct.token : '') } }).then(async r => ({ s: r.status, d: await r.json().catch(() => ({})) }));
+const day = t => t ? new Date(t * 1000).toLocaleDateString('zh-TW', { year: 'numeric', month: 'numeric', day: 'numeric' }) : '';
+const ITEM = { gold: '金子', pearl: '珍珠', onyx: '紅瑪瑙' }, P = { line: 'LINE', google: 'Google' };
+const level = xp => Math.floor(Math.sqrt(xp / 50)) + 1;
+let USERS = [];
+function rows(q) {
+  return USERS.filter(u => !q || (u.name || '').includes(q)).map(u => {
+    const s = u.save || {}, done = Object.entries(s.done || {});
+    return `<tr><td>${u.pic ? `<img src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer">` : ''}${esc(u.name || '（未命名）')}${u.admin ? ' <span class="tag ad">管理員</span>' : ''}<br><small>${esc(P[u.p] || u.p)}・…${esc(u.id)}</small></td>
+    <td>等級 ${level(u.xp || 0)}<br><small>經驗 ${u.xp || 0}</small></td>
+    <td>${done.map(([k, d]) => `<span class="tag">${esc(k)}　${d.n || 1} 次・最少選錯 ${d.wrong ?? 0}・提示 ${d.hints ?? 0}</span>`).join('') || '—'}</td>
+    <td>${Object.keys(s.items || {}).map(k => `<span class="tag">${esc(ITEM[k] || k)}</span>`).join('') || '—'}<br><small>見聞 ${Object.keys(s.seen || {}).length}・創世記拼圖 ${done.filter(([, d]) => d.b === 'Gen').length}/40</small></td>
+    <td>${day(u.created)}</td><td>${day(u.seen)}</td></tr>`;
+  }).join('');
+}
+async function show() {
+  if (!acct) { $('#out').innerHTML = '<p>請先到關卡頁登入，再回到這一頁。</p><a class="b" href="scene.html">前往關卡頁</a>'; return; }
+  const r = await call('admin/users');
+  if (r.s === 401) { $('#out').innerHTML = '<p>登入已經過期，請到關卡頁重新登入。</p><a class="b" href="scene.html">前往關卡頁</a>'; return; }
+  if (r.s === 403) {
+    if (!r.d.claimable) { $('#out').textContent = '這個帳號不是管理員。'; return; }
+    $('#out').innerHTML = `<p>目前還沒有管理員。以 <b>${esc(acct.name)}</b> 的身分成為管理員？之後別人就不能再認領。</p><button id="claim">成為管理員</button>`;
+    $('#claim').onclick = async () => { await call('admin/claim', 'POST'); show(); }; return;
+  }
+  if (r.s !== 200) { $('#out').textContent = '讀取失敗，請稍後再試。'; return; }
+  USERS = r.d.users;
+  const fin = USERS.filter(u => Object.keys((u.save || {}).done || {}).length).length;
+  $('#out').innerHTML = `<div class="sum"><div><b>${USERS.length}</b>帳號</div><div><b>${fin}</b>過過關的帳號</div><div><b>${USERS.filter(u => u.seen > Date.now() / 1000 - 7 * 86400).length}</b>七天內來過</div></div>
+  <input id="q" placeholder="搜尋名稱"><div class="wrap"><table><thead><tr><th>帳號</th><th>等級</th><th>過關情形</th><th>收集</th><th>第一次來</th><th>最近一次</th></tr></thead><tbody id="tb">${rows('')}</tbody></table></div>`;
+  $('#q').oninput = e => { $('#tb').innerHTML = rows(e.target.value.trim()); };
+}
+show();
+</script>
+</body>
+</html>
