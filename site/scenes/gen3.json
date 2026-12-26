@@ -1,0 +1,64 @@
+{
+  "id": "gen3", "book": "Gen", "ch": 3, "also": [2], "from": 1, "to": 24, "year": -4004,
+  "piece": {"i": 3, "of": 40, "cols": 8},
+  "title": {"zh": "人的墮落", "en": "The Fall of Man"},
+  "place": {"zh": "伊甸園", "en": "The garden of Eden"},
+  "intro": {"zh": "你是亞當。這一段經文記載蛇對女人說的話、人喫了那樹上的果子、神在園中的呼喚、神說的話和神所作的衣服，末了人被打發出伊甸園。經文一節一節出現；有選擇的地方，請照經文回答。", "en": "You are Adam. This passage records what the serpent said to the woman, how man ate of the tree, God's call in the garden, what God spoke and the garments God made; at the end man is sent out of the garden of Eden. The verses appear one by one; where there is a choice, answer according to the Scripture."},
+  "start": [0, 22],
+  "animals": [],
+  "items": [],
+  "actors": [
+    {"k": "woman", "kind": "person", "x": 5.5, "z": -19.5, "ry": 0.9, "s": 0.94, "color": "0xe6c7ad"},
+    {"k": "serpent", "kind": "serpent", "x": 9, "z": -24},
+    {"k": "sword", "kind": "sword", "x": 13, "z": 6, "ry": 1.57}
+  ],
+  "spots": [
+    {"k": "life", "x": -9, "z": -22, "d": 7, "v": [], "zh": "生命樹", "en": "The tree of life"},
+    {"k": "know", "x": 9, "z": -24, "d": 7, "v": [], "zh": "善惡知識樹", "en": "The tree of the knowledge of good and evil"}
+  ],
+  "text": {
+    "far": {"zh": "你走遠了，往回走", "en": "You have gone far. Turn back"},
+    "fruitEnd": {"zh": "", "en": ""}
+  },
+  "flow": [
+    {"t": "goto", "x": 4, "z": -12, "r": 5, "show": ["woman", "serpent"], "v": [1], "ask": {"zh": "往園子當中走，女人在那棵樹旁", "en": "Walk to the middle of the garden; the woman is by the tree"}},
+    {"t": "read", "look": [9, -24], "v": [2, 3]},
+    {"t": "choose", "v": ["2:16", "2:17"],
+      "ask": {"zh": "把創3:1–3 和神原來的吩咐比一比。哪一句是神原來說的？", "en": "Compare Gen. 3:1–3 with what God first commanded. Which is what God actually said?"},
+      "hint": {"zh": "神的吩咐記在創2:16–17。", "en": "God's command is recorded in Gen. 2:16–17."},
+      "opts": [
+        {"zh": "園中所有樹上的果子都不可喫", "en": "You shall not eat of any tree of the garden", "no": {"zh": "這是蛇問話裏的說法（創3:1），不是神說的。", "en": "That is how the serpent put it in his question (Gen. 3:1); God did not say this."}},
+        {"zh": "那棵樹上的果子不可喫，也不可摸", "en": "You shall not eat of that tree, nor touch it", "no": {"zh": "「也不可摸」是女人回答時說的（創3:3）；神的吩咐裏沒有這一句。", "en": "“Nor touch it” is what the woman said in her answer (Gen. 3:3); it is not in God's command."}},
+        {"zh": "各樣樹上的果子可以隨意喫，只是善惡知識樹上的不可喫", "en": "Of every tree you may eat freely, but not of the tree of the knowledge of good and evil", "ok": 1}
+      ]},
+    {"t": "read", "look": [9, -24], "v": [4, 5, 6]},
+    {"t": "read", "dusk": 1, "v": [7], "item": {"k": "fig", "zh": "無花果樹的葉子", "en": "Fig leaves"}},
+    {"t": "read", "v": [8]},
+    {"t": "goto", "x": -20, "z": -8, "r": 4, "hide": ["serpent"], "move": {"woman": [-21.6, -9.4, 1.2]}, "ask": {"zh": "你聽見神的聲音。躲到園裏的樹木中", "en": "You hear the sound of God. Hide among the trees of the garden"}},
+    {"t": "hear", "v": [9]},
+    {"t": "choose", "v": [10],
+      "ask": {"zh": "神呼喚你。你怎麼作？", "en": "God calls to you. What do you do?"},
+      "hint": {"zh": "讀創3:10。", "en": "Read Gen. 3:10."},
+      "opts": [
+        {"zh": "繼續躲着，不出聲", "en": "Stay hidden and keep silent", "no": {"zh": "那人並沒有不出聲。神呼喚他，他就回答了。", "en": "The man did not keep silent. God called to him, and he answered."}},
+        {"zh": "回答神", "en": "Answer God", "ok": 1}
+      ]},
+    {"t": "hear", "v": [11, 12, 13]},
+    {"t": "hear", "v": [14, 15]},
+    {"t": "hear", "v": [16, 17, 18, 19]},
+    {"t": "read", "v": [20]},
+    {"t": "choose", "v": [21],
+      "ask": {"zh": "神為亞當和他妻子作了甚麼給他們穿？", "en": "What did God make for Adam and his wife to wear?"},
+      "hint": {"zh": "讀創3:21。", "en": "Read Gen. 3:21."},
+      "opts": [
+        {"zh": "無花果樹葉子編的裙子", "en": "Aprons of fig leaves sewn together", "no": {"zh": "那是他們為自己編的（創3:7），不是神作的。", "en": "Those they made for themselves (Gen. 3:7); God did not make them."}},
+        {"zh": "皮子作的衣服", "en": "Coats of skin", "ok": 1, "item": {"k": "skin", "zh": "皮子的衣服", "en": "Coats of skin"}}
+      ]},
+    {"t": "hear", "v": [22, 23]},
+    {"t": "goto", "x": 24, "z": 8, "r": 4, "move": {"woman": [25.6, 9.6, -1.6]}, "ask": {"zh": "你被打發出伊甸園去。往東邊走", "en": "You are sent out of the garden of Eden. Walk east"}},
+    {"t": "read", "show": ["sword"], "look": [13, 6], "v": [24]},
+    {"t": "end", "v": []}
+  ],
+  "end": {"zh": "這一段經文到此結束", "en": "The passage ends here", "links": []},
+  "credits": {"zh": "人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。場景是想像還原；蛇、基路伯和發火焰的劍只用簡單的形狀和光表示。", "en": "Figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). The scenery is imagined; the serpent, the cherubim and the flaming sword are shown only as simple shapes and light."}
+}

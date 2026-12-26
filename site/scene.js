@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.5.0 試作';
+const VERSION = '0.6.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -31,9 +31,9 @@ const Q = { low: { pr: 1, grass: 2500, trees: 34, shadow: 0, aa: false }, mid: {
 // ---------- script, scripture, saved progress ----------
 const SC = await fetch(`scenes/${(qs.get('s') || 'gen2').replace(/\W/g, '')}.json`).then(r => r.json());
 const VERSES = {};
-const verseReady = fetch(`${RCV}rcv-${lang}/${SC.book}/${SC.ch}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[v.n] = v.text; }).catch(() => {});
+const verseReady = fetch(`${RCV}rcv-${lang}/${SC.book}/${SC.ch}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[v.n] = v.text; }).then(() => Promise.all((SC.also || []).map(c => fetch(`${RCV}rcv-${lang}/${SC.book}/${c}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[`${c}:${v.n}`] = v.text; })))).catch(() => {});
 const BOOKS = { Gen: ['創', 'Gen.'] };
-const refOf = n => `${BOOKS[SC.book][zh ? 0 : 1]}${zh ? '' : ' '}${SC.ch}:${n}`;
+const refOf = n => `${BOOKS[SC.book][zh ? 0 : 1]}${zh ? '' : ' '}${typeof n === 'string' ? n : SC.ch + ':' + n}`;
 const TX = k => L(SC.text[k]);
 // progress: { xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n,wrong,hints,t,b:'Gen',i:2}} } — kept on this device; when signed in the same object is merged with the account's copy.
 // A finished scene is one piece (number i) of its book's picture.
@@ -218,6 +218,27 @@ const adamA = person(new THREE.MeshStandardMaterial({ color: 0xc89f7c, roughness
 const womanA = person(new THREE.MeshBasicMaterial({ color: 0xfff4d2, fog: false })), woman = womanA.root; woman.scale.setScalar(.94);
 { const s = glow(6.5, 1); s.position.y = 1.1; woman.add(s); const k = glow(3, 1); k.position.y = 1.2; woman.add(k); } woman.visible = false; scene.add(woman);
 
+// ---------- other figures and things a scene's script can place (`actors`), shown and moved by its beats ----------
+const ACT = {};
+for (const a of SC.actors || []) {
+  let g, an = null, spin = null;
+  if (a.kind === 'person') { an = person(new THREE.MeshStandardMaterial({ color: a.color ? +a.color : 0xd9b596, roughness: .85 })); g = an.root; if (a.s) g.scale.setScalar(a.s); }
+  else if (a.kind === 'serpent') {
+    // coiled about a trunk: a tube wound upward, with a head
+    const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, ang = t * Math.PI * 5; pts.push(new THREE.Vector3(Math.cos(ang) * (1.15 - t * .25), .15 + t * 3.1, Math.sin(ang) * (1.15 - t * .25))); }
+    const m = new THREE.MeshStandardMaterial({ color: 0x3d5a2a, emissive: 0x1a2a10, emissiveIntensity: .5, roughness: .45 }), end = pts[pts.length - 1];
+    g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .1, 8), m));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 10), m); head.scale.set(1, .7, 1.5); head.position.copy(end); g.add(head); g.userData.h = 3.4;
+  } else if (a.kind === 'sword') {
+    // the cherubim are given no form: two tall lights; between them the flaming sword turning every way
+    g = new THREE.Group(); spin = new THREE.Group();
+    const blade = new THREE.Mesh(new THREE.OctahedronGeometry(.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb040, fog: false })); blade.scale.set(.22, 3.2, .22);
+    const f1 = glow(4.5, .9), f2 = glow(2.4, 1); f2.position.y = .9; spin.add(blade, f1, f2); spin.position.y = 2.1; spin.rotation.z = .5; g.add(spin);
+    for (const dx of [-3.2, 3.2]) { const c1 = glow(7, .55), c2 = glow(3.5, .8); c1.position.set(dx, 2.6, 0); c2.position.set(dx, 3.4, 0); g.add(c1, c2); }
+  } else continue;
+  g.position.set(a.x, ground(a.x, a.z), a.z); g.rotation.y = a.ry || 0; g.visible = false; scene.add(g); ACT[a.k] = { a, g, an, spin };
+}
+
 // ---------- player and camera ----------
 const P = { x: 0, z: 36, yaw: 0, pitch: -.03, mode: 'fp', free: true, lock: null, moving: false, face: null };
 const keys = new Set(); let joy = [0, 0];
@@ -264,7 +285,7 @@ const vpFold = (min, later) => { clearTimeout(vpT); if (later) vpT = setTimeout(
 vp.addEventListener('click', e => { if (e.target.closest('.vh')) { const open = vp.classList.contains('min'); vpFold(!open); if (open) vpFold(true, 9000); } });
 async function verses(ns, hold = 4200) {
   await verseReady; if (!ns.length) { vp.hidden = true; return; }
-  vp.innerHTML = `<button class="vh"><span class="tag">${esc(UI.bible)}</span><b>${esc(refOf(ns[0]))}${ns.length > 1 ? '–' + ns[ns.length - 1] : ''}</b><i>▴</i></button><div class="vb">` + ns.map(n => `<p class="new"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || UI.nolink)}</p>`).join('') + '</div>';
+  vp.innerHTML = `<button class="vh"><span class="tag">${esc(UI.bible)}</span><b>${esc(refOf(ns[0]))}${ns.length > 1 ? '–' + String(ns[ns.length - 1]).split(':').pop() : ''}</b><i>▴</i></button><div class="vb">` + ns.map(n => `<p class="new"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || UI.nolink)}</p>`).join('') + '</div>';
   vp.hidden = false; vpFold(false); vpFold(true, hold + (ns.length - 1) * 1500); ding([523, 784], .04);
 }
 const prompt = (t, btn) => { $('#prompt').innerHTML = t ? esc(t) + (btn ? `<button>${esc(btn)}</button>` : '') : ''; return $('#prompt button'); };
@@ -361,7 +382,7 @@ async function explore() {
   for (const o of items) if (!o.got && Math.hypot(P.x - o.g.position.x, P.z - o.g.position.z) < 1.7) collect(o);
   for (const s of SC.spots) {
     const d = s.river ? Math.abs(P.x - riverX(P.z)) : Math.hypot(P.x - s.x, P.z - s.z), key = `${SC.id}.${s.k}`;
-    if (d < s.d && !s.on) { s.on = true; verses(s.v); if (!S.seen[key]) { S.seen[key] = 1; gain(10, UI.found(L(s)), [659, 880]); } }
+    if (d < s.d && !s.on) { s.on = true; if (s.v && s.v.length) verses(s.v); if (!S.seen[key]) { S.seen[key] = 1; gain(10, UI.found(L(s)), [659, 880]); } }
     if (d > s.d + 4) s.on = false;
     if (!s.warn) continue;
     if (d < s.d) h = TX('warn');
@@ -404,6 +425,7 @@ function frame() {
   if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, moving && P.face != null ? P.face : P.yaw + Math.PI, 10 * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
   if (adam.visible && !adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' ? 1.6 : 1));
   if (woman.visible) womanA.mixer.update(dt);
+  for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; }
   for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
   renderer.render(scene, camera); drawLabels();
@@ -578,18 +600,30 @@ const FLOW = {
     }
     GOAL = null; prompt(''); if (b.xp) gain(b.xp, L(b.done), [659, 880, 1047]); await wait(1400);
   },
-  // God speaks: the light stands before the man and the verses are read one by one (God is given no form)
-  async hear(b) {
-    P.free = false; pillar.position.set(P.x - Math.sin(P.yaw) * 7, 0, P.z - Math.cos(P.yaw) * 7); pillar.visible = true; ding([392, 523, 659], .06);
-    for (const n of b.v) { await verses([n], 60000); await wait(AUTO ? 4200 : 5200); }
+  // the passage is read verse by verse while the scene is watched; with `light`, God speaks (the light stands before the man; God is given no form)
+  async read(b) {
+    await verseReady; P.free = false;
+    if (b.look) await turnTo(b.look[0], b.look[1], 1300);
+    if (b.light) { pillar.position.set(P.x - Math.sin(P.yaw) * 7, 0, P.z - Math.cos(P.yaw) * 7); pillar.visible = true; ding([392, 523, 659], .06); }
+    for (const n of b.v) { await verses([n], 60000); await wait(clamp(1800 + (VERSES[n] || '').length * (zh ? 80 : 38), 4000, 11000) * (AUTO ? .45 : 1)); }
+    if (b.item && !S.items[b.item.k]) { S.items[b.item.k] = 1; gain(10, UI.got(L(b.item)), [784, 988, 1319]); }
     pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y); P.free = true;
   },
+  hear(b) { return FLOW.read({ ...b, light: 1 }); },
   async end(b) { exploring = false; GOAL = null; hint(''); await beatSay(b.v || []); },
 };
 
+// what a beat changes on the stage before it plays: who is seen, where they stand, the light of day
+function stage(b) {
+  for (const k of b.show || []) ACT[k].g.visible = true;
+  for (const k of b.hide || []) ACT[k].g.visible = false;
+  for (const k in b.move || {}) { const [x, z, ry] = b.move[k], g = ACT[k].g; g.position.set(x, ground(x, z), z); if (ry != null) g.rotation.y = ry; }
+  if (b.dusk != null) dusk(!!b.dusk);
+}
+
 async function run(from = 0) {
   hud(); P.free = true;
-  if (SC.flow) { if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (const b of SC.flow.slice(from)) await FLOW[b.t](b); return; }
+  if (SC.flow) { for (const b of SC.flow.slice(0, from)) stage(b); if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (const b of SC.flow.slice(from)) { stage(b); await FLOW[b.t](b); } return; }
   if (from <= 0) await intro();
   if (from <= 1) await beatGo();
   if (from <= 2) await beatName(); else { pillar.visible = false; for (const b of beasts) { b.g.visible = true; b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, STAND); b.name = L(b.a); b.lab = label(b.g, b.g.userData.h + .35, esc(b.name)); } P.x = HOME.x; P.z = STAND; }

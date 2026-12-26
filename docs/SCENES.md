@@ -108,3 +108,11 @@
 - `start: [x, z]` 是起點；`spots` 裏加 `tree: 1` 會在那裏長一棵結果子的樹。
 - `scene.html?s=<id>&b=<第幾幕>` 可以直接從某一幕開始；`&auto=1` 是只看故事。
 - 範例：`site/scenes/gen2a.json`（創2:7–17）。新關卡記得在 `site/scenes/index.json` 加一筆。
+
+## 十一、v0.6 補充
+
+- `read` 幕：`{t:"read", v:[…], look:[x,z], light:1, item:{k,zh,en}}`，經文一節一節出現，停留時間照字數算；`hear` 就是 `light:1` 的 read。
+- `actors`：`[{k, kind:"person"|"serpent"|"sword", x, z, ry, s, color}]`，預設看不見。任何一幕都可以加 `show:[k…]`、`hide:[k…]`、`move:{k:[x,z,ry]}`、`dusk:1|0`，在那一幕開始前生效。
+- `also:[章…]`：同一卷別章的經文，在劇本裏寫成字串 `"2:16"`。
+- 記載的是人的失敗時（如創3），不把「犯罪」作成使用者要選的正確答案；那一段用 read 旁觀，選擇只放在「神原來怎麼說」「神作了甚麼」這類經文裏有答案的地方。
+- 範例：`site/scenes/gen3.json`。

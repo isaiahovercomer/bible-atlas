@@ -155,6 +155,21 @@ class Scene(unittest.TestCase):
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:7–17')", timeout=60000)
         self.assertEqual(self.er, [])
 
+    def test_gen3(self):
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True)                       # 第三關：先看兩個選擇，再只看故事走到結局
+        g.goto('http://localhost:8791/scene.html?s=gen3&q=low&b=2'); g.wait_for_function('window.SCENE', timeout=90000)
+        g.wait_for_selector('#card .tools.col button'); g.wait_for_timeout(450); self.assertEqual(g.locator('#card .tools.col button').count(), 3)
+        g.locator('#card button', has_text='也不可摸').click(); g.wait_for_selector('#card [data-a=retry]'); g.wait_for_timeout(450); self.assertIn('創3:3', g.inner_text('#card')); g.click('#card [data-a=retry]')
+        g.wait_for_selector('#card .tools.col button'); g.wait_for_timeout(450); g.locator('#card button', has_text='隨意喫').click()
+        g.wait_for_function("document.querySelector('#vp').textContent.includes('創2:16')", timeout=20000)          # 別章的經文也取得到
+        self.assertIn('隨意喫', g.inner_text('#vp'))
+        g.goto('http://localhost:8791/scene.html?s=gen3&q=low&auto=1'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); g.wait_for_timeout(450); g.click('#card [data-a=go]')
+        g.wait_for_function("document.querySelector('#vp').textContent.includes('你在那裏')", timeout=400000)
+        g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創3:1–24')", timeout=500000)
+        t = g.inner_text('#card'); self.assertIn('發火焰的劍', t); self.assertIn('得到一片拼圖', t)
+        s = g.evaluate("JSON.parse(localStorage.getItem('ba.scene.v1'))"); self.assertEqual(s['done']['gen3']['i'], 3); self.assertEqual(sorted(s['items']), ['fig', 'skin'])
+        self.assertEqual(self.er, [])
+
     def test_english(self):
         g = self.page(viewport={'width': 1200, 'height': 700}, locale='en-US')
         g.goto('http://localhost:8791/scene.html?q=low&l=en'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1')
