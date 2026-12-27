@@ -1,11 +1,13 @@
 ## BTM-1227-02 部署預覽分支 scene（走進現場 v0.10.0）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-27T08:34:44Z
-- 結束時間：進行中
-- 部署的提交：1191da9
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
+- 結束時間：2026-12-27T08:36:04Z
+- 部署的提交：893724e（main 最新，包含 1191da9；site/ 與 functions/ 與 1191da9 相同，走進現場 v0.10.0）
+- 部署環境與編號：Preview 分支 scene，4fba6de4-34af-4c75-81ee-cb7e50d44764，https://4fba6de4.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 3733d1b1-f2cb-4c50-8a86-b1be37a14f7f
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 裏的 VERSION 是 0.10.0：通過（實際看到 `const VERSION = '0.10.0 試作'`，內容與 repo 的 site/scene.js 一致。剛部署完第一次讀到舊的 `const VERSION = '0.9.0 試作'`，稍後再讀已是 0.10.0）
+  - (2) https://scene.bible-timemap.pages.dev/scenes/gen11.json 回 200：通過（HTTP 200，content-type application/json，39151 bytes，與 repo 的 site/scenes/gen11.json 一致）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 5fc4ec98-6837-4920-8295-d8bf7f45b158，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.8.0 試作'`。以 git archive 取出完整樹，site/ 共 70 個檔案，含 index.html，未用 rsync；從該目錄根執行 wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-1227-01 部署預覽分支 scene（走進現場 v0.9.0）
