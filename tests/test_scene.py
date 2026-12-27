@@ -1,5 +1,5 @@
 """走進現場第一關（創二18–25）：起名、尋找配偶、取肋骨的支線、收集、背包、結局與記錄。自帶 http server；模型改由本機 scene-assets/ 供應。"""
-import os, subprocess, sys, time, unittest
+import json, os, subprocess, sys, time, unittest
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POS = "(i=>{const b=SCENE.beasts[i],v=b.g.position.clone();v.y+=.5*b.g.userData.h;v.project(SCENE.cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]})"
