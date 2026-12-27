@@ -1,11 +1,15 @@
 ## BTM-1228-03 部署正式站（走進現場 v0.13.0，主站 v1.6.1）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-27T17:44:23Z
-- 結束時間：進行中
+- 結束時間：2026-12-27T17:45:18Z
 - 部署的提交：8c08e94
-- 部署環境與編號：尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
+- 部署環境與編號：Production，main，9c64fb7b-3a2d-42f8-834c-1da7f3ab4fc3，https://9c64fb7b.bible-timemap.pages.dev（正式站 https://bible-timemap.pages.dev）。回滾目標為先前的正式部署 5fc4ec98-6837-4920-8295-d8bf7f45b158
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.13.0：通過（實際看到 `const VERSION = '0.13.0 試作'`，內容與 8c08e94 的 site/scene.js 一致；部署網址 https://9c64fb7b.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.13.0 試作'`）
+  - (2) https://bible-timemap.pages.dev/app.js 內含 1.6.1：通過（實際看到 `const VERSION = '1.6.1'`，內容與 8c08e94 的 site/app.js 一致；部署前正式站是 `const VERSION = '1.5.0'`）
+  - (3) 未登入 PUT /api/scene/save 回 401：通過（HTTP 401，`{"error":"unauthorized"}`）
+  - (4) /api/auth/config 的登入方式照舊：通過（HTTP 200，`{"googleEnabled":true,"lineEnabled":true,"providers":{"google":true,"line":true}}`，與部署前相同）
+- 沒做的事與原因：無。既有的 D1 綁定與密鑰沒有更動。以 git archive 取出 8c08e94 完整樹，site/ 共 76 個檔案，含 index.html，未用 rsync；functions/ 在部署目錄根旁，從該目錄根執行 npx wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-1228-02 部署預覽分支 scene（走進現場 v0.13.0）
