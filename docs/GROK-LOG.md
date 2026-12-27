@@ -1,11 +1,16 @@
 ## BTM-1228-07 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-27T19:06:45Z
-- 結束時間：進行中
-- 部署的提交：待確認（目標 main 226ed6f 或更新）
-- 部署環境與編號：Production，尚未部署。回滾目標：9c64fb7b-3a2d-42f8-834c-1da7f3ab4fc3
-- 檢查結果：尚未檢查
-- 沒做的事與原因：尚未執行
+- 結束時間：2026-12-27T19:07:50Z
+- 部署的提交：9d3fbd2（main，含 226ed6f；相對 226ed6f 只多了本任務的開始紀錄，site/ 與 functions/ 與 226ed6f 相同）
+- 部署環境與編號：Production，6a5489a3-811e-4d16-b37d-5c5f88c7e5b0，https://6a5489a3.bible-timemap.pages.dev（正式站 https://bible-timemap.pages.dev）。回滾目標：9c64fb7b-3a2d-42f8-834c-1da7f3ab4fc3（部署前正式站即為此編號，未回滾）
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.16.0：通過（實際看到 `const VERSION = '0.16.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://6a5489a3.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.16.0 試作'`）
+  - (2) https://bible-timemap.pages.dev/app.js 內含 2.1.0：通過（實際看到 `const VERSION = '2.1.0'`，內容與 repo 的 site/app.js 一致；部署網址同樣是 `const VERSION = '2.1.0'`）
+  - (3) https://bible-timemap.pages.dev/scene-fight.js 回 200：通過（HTTP 200，25467 bytes，內容與 repo 的 site/scene-fight.js 一致）
+  - (4) 首頁 200 且頁面版本是 v2.1.0：通過（HTTP 200，頁面 `<span>v2.1.0</span>`，內容與 repo 的 site/index.html 一致）
+  - (5) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET https://bible-timemap.pages.dev/api/scene/save 為 HTTP 401，`{"error":"unauthorized"}`；/api/auth/config 為 HTTP 200，`{"googleEnabled":true,"lineEnabled":true,"providers":{"google":true,"line":true}}`；auth-admin.js 仍有「使用 Google 帳號登入」「使用 LINE 帳號登入」及對應登入連結；/api/auth/google/start 與 /api/auth/line/start 皆 HTTP 302，分別導向 accounts.google.com 與 access.line.me）
+- 沒做的事與原因：無。以 git archive 取出 9d3fbd2 完整樹，site/ 共 98 個檔案，含 index.html，未用 rsync；functions/ 在部署目錄根旁，從該目錄根執行 wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true，輸出有 Uploading Functions bundle。環境變數與綁定未改。npx wrangler 因 /node_modules/.cache/wrangler 權限失敗，改用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler。首頁與登入檢查通過，未回滾。
 - 需要站長處理的事：無
 
 ## BTM-1228-06 部署預覽分支 scene（走進現場 v0.16.0，主站 v2.1.0）
