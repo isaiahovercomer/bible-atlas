@@ -1,13 +1,17 @@
 ## BTM-1228-09 部署預覽站（不要動正式站）
-- 狀態：開始
+- 狀態：部分完成
 - 開始時間：2026-12-27T20:54:31Z
-- 結束時間：進行中
-- 部署的提交：eb45821
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
-- 需要站長處理的事：無
-
+- 結束時間：2026-12-27T20:56:00Z
+- 部署的提交：eb45821（部署時 main 為 0f0ae9e，只多了本任務的開始紀錄；site/ 與 functions/ 與 eb45821 相同）
+- 部署環境與編號：Preview 分支 scene，0dd76f0d-ecc9-4db6-a6cc-d9a424c2de4e，https://0dd76f0d.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 f5ae3fbf-834a-45b4-9a83-4414da1851e1
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.18.0：通過（實際看到 `const VERSION = '0.18.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://0dd76f0d.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.18.0 試作'`）
+  - (2) https://scene.bible-timemap.pages.dev/app.js 內含 2.3.0：通過（實際看到 `const VERSION = '2.3.0'`，內容與 repo 的 site/app.js 一致；部署網址 https://0dd76f0d.bible-timemap.pages.dev/app.js 同樣是 `const VERSION = '2.3.0'`）
+  - (3) https://scene.bible-timemap.pages.dev/arena.html 回 200：不通過＋實際看到 HTTP 308，Location: /arena。跟隨轉址後 https://scene.bible-timemap.pages.dev/arena 回 HTTP 200，1040 bytes，內容與 repo 的 site/arena.html 一致，標題為「擂台與人物｜聖經史地時間軸」。部署網址 https://0dd76f0d.bible-timemap.pages.dev/arena.html 同樣是 308 轉到 /arena，跟隨後 200 且內容一致。先前的預覽部署 https://f5ae3fbf.bible-timemap.pages.dev/arena.html 現在也是 308 轉到 /arena
+  - (4) https://scene.bible-timemap.pages.dev/people/scene.glb 回 200：通過（HTTP 200，content-type model/gltf-binary，240064 bytes，內容與 repo 的 site/people/scene.glb 一致）
+  - (5) https://scene.bible-timemap.pages.dev/scenes/gen19.json 回 200：通過（HTTP 200，71399 bytes，內容與 repo 的 site/scenes/gen19.json 一致）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 6a5489a3-811e-4d16-b37d-5c5f88c7e5b0，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.16.0 試作'`，app.js 仍是 `const VERSION = '2.1.0'`。以 git archive 取出 0f0ae9e 完整樹，site/ 共 169 個檔案，含 index.html，未用 rsync；functions/ 在部署目錄根旁，從該目錄根執行 wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。
+- 需要站長處理的事：預覽站 /arena.html 本身回 308 轉到 /arena，不是直接 200；轉址後的 /arena 是 200 且內容正確。若要 /arena.html 直接回 200，需要站長決定是否調整。
 ## BTM-1228-08 部署預覽站（不要動正式站）
 - 狀態：完成
 - 開始時間：2026-12-27T20:05:04Z
