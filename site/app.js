@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '1.6.2';
+const VERSION = '2.0.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -30,8 +30,8 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 
 // ---------- i18n ----------
 const T = {
-  zh: { title: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
-    all: '全部', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', nhist: '名稱沿革', nh_b: '聖經裏的別名', nh_h: '歷代名稱', nh_m: '今名或今地', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
+  zh: { title: '聖經史地時間軸', title_s: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
+    all: '全部', l_pin: '走進現場的圖釘', pin_h: '走進現場', pin_q: '經文沒有說明確切的地點，這裏約略標示。', pin_all: '看全部場景與導覽 ›', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', fab_d: '走進現場・導覽・遊戲', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', nhist: '名稱沿革', nh_b: '聖經裏的別名', nh_h: '歷代名稱', nh_m: '今名或今地', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', wherebk: '新約各卷寫於何處', where_d: '依聖經恢復本各卷介言；點地名可以在地圖上看', perhaps: '，不確定', onmap: '在地圖上看', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
@@ -39,8 +39,8 @@ const T = {
     tree: '系譜圖', tree_all: '聖經系譜（從亞當起）', kin: '配偶', husb: '馬利亞的丈夫', treehint: '點 ▸ 展開下一代；點人名看他的生平；點上面先祖的名字，從那一位看起。', family: '家族', father: '父', mother: '母', spouse: '配偶', children: '子女', src: '出處', period: '召會的七個時期（啟示錄二至三章）',
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
-  en: { title: 'Bible History & Geography Timeline', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
-    all: 'All', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', nhist: 'Names through the ages', nh_b: 'Other names in the Bible', nh_h: 'Names in later sources', nh_m: 'Today', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
+  en: { title: 'Bible History & Geography Timeline', title_s: 'Bible Timeline Atlas', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
+    all: 'All', l_pin: 'Pins of the 3D scenes', pin_h: 'Walk into the scene', pin_q: 'The Scripture does not give the exact place; it is marked here only roughly.', pin_all: 'All scenes and tours ›', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', fab_d: 'Scenes, tours and games', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', nhist: 'Names through the ages', nh_b: 'Other names in the Bible', nh_h: 'Names in later sources', nh_m: 'Today', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', wherebk: 'Where the New Testament books were written', where_d: 'From the book introductions of the Recovery Version; tap a place to see it on the map', perhaps: ', uncertain', onmap: 'Show on the map', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
@@ -67,7 +67,7 @@ const refLink = osis => { const [b, c] = osis.split('.'); return `<a class="ref"
 
 const hash = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 // ---------- state ----------
-const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, prov: true, tribe: true, region: true, place: true, route: true, river: true, relief: !(navigator.connection && navigator.connection.saveData), road: false, modern: false, allpl: false }, hot: null, rts: null, chap: null, book: null, tour: null, tab: 'events', ev: null, route: null, person: null, playing: null };
+const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, prov: true, tribe: true, region: true, place: true, route: true, river: true, relief: !(navigator.connection && navigator.connection.saveData), road: false, modern: false, allpl: false, pin: true }, hot: null, rts: null, chap: null, book: null, tour: null, tab: 'events', ev: null, route: null, person: null, playing: null };
 if (S.year === 0 || S.year < Y_MIN || S.year > Y_MAX) S.year = -1921;
 const eraIdx = y => { for (let i = 0; i < ERAS.length; i++) if (y < ERAS[i].y1) return i; return ERAS.length - 1; };
 const evEra = v => v.er != null ? v.er : eraIdx(v.y);
@@ -75,7 +75,7 @@ const curEra = () => S.ev ? evEra(S.ev) : eraIdx(S.year);
 
 // ---------- map ----------
 const map = L.map('map', { zoomControl: false, minZoom: 2, maxZoom: 11, maxBounds: [[-60, -200], [85, 200]], maxBoundsViscosity: .8, attributionControl: false, zoomSnap: .5, wheelPxPerZoomLevel: 90 });
-map.setView([31.9, 35.6], innerWidth < 760 ? 6.5 : 7);
+{ const z = innerWidth < 760 ? 6.5 : 7; map.setView([31.9, 35.6], z, { animate: false }); map.setView(map.unproject(map.project([31.9, 35.6], z).add([0, ((innerWidth < 760 ? 165 : 150) - (innerWidth < 760 ? 118 : 74)) / 2]), z), z, { animate: false }); }
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
 for (const [n, z] of [['base', 200], ['relief', 250], ['realm', 300], ['lines', 420], ['pts', 440], ['labels', 460]]) map.createPane(n).style.zIndex = z;
@@ -85,7 +85,7 @@ const cvBase = L.canvas({ pane: 'base', padding: .4 }), cvPts = L.canvas({ pane:
 // Land is filled without an outline and the coastline is drawn as lines, so the straight edges where the detailed box
 // meets the coarse rest of the world (loaded afterwards, for the church-history eras) do not show. The land-coloured
 // outline widens each fill by half a pixel, which closes the hairline between the two fills when zoomed far out.
-const LAND = { fillColor: '#f3ecda', fillOpacity: 1, color: '#f3ecda', weight: 1.2 }, COAST = { renderer: cvBase, interactive: false, color: '#b3a88d', weight: 1 };
+const LAND = { fillColor: '#ece6da', fillOpacity: 1, color: '#ece6da', weight: 1.2 }, COAST = { renderer: cvBase, interactive: false, color: '#8d9aa0', weight: .9 };
 const CUTX = new Set([-13, 82, -12.95, 81.95, -180, 180]), CUTY = new Set([2, 54, 2.05, 53.95, -57, 84]);
 function coast(gj) {
   const out = [];
@@ -109,10 +109,10 @@ load('world').then(w => {
   L.geoJSON(w.land, { renderer: cvBase, interactive: false, style: LAND }).addTo(map).bringToBack();
 }).catch(() => {});
 const gWater = L.layerGroup().addTo(map);
-for (const lk of base.lakes) L.geoJSON(lk.g, { renderer: cvBase, interactive: false, style: { fillColor: '#d3e2e8', fillOpacity: 1, color: '#8fb1c4', weight: .8 } }).addTo(gWater);
+for (const lk of base.lakes) L.geoJSON(lk.g, { renderer: cvBase, interactive: false, style: { fillColor: '#b7ccd5', fillOpacity: 1, color: '#7f9fae', weight: .8 } }).addTo(gWater);
 // minor rivers are left out when zoomed far out
 const RIV = [3, 5, 7, 99].map(k => [k, L.layerGroup()]);
-for (const rv of base.rivers) L.geoJSON(rv.g, { renderer: cvBase, interactive: false, style: { color: '#8fb1c4', weight: rv.k <= 4 ? 2 : rv.k <= 7 ? 1.3 : .8, opacity: .9 } }).addTo(RIV.find(g => rv.k <= g[0])[1]);
+for (const rv of base.rivers) L.geoJSON(rv.g, { renderer: cvBase, interactive: false, style: { color: '#7f9fae', weight: rv.k <= 4 ? 2 : rv.k <= 7 ? 1.3 : .8, opacity: .9 } }).addTo(RIV.find(g => rv.k <= g[0])[1]);
 function riversByZoom() { const z = map.getZoom(), lim = z < 4 ? 3 : z < 5 ? 5 : z < 6 ? 7 : 99; for (const [k, g] of RIV) { if (k <= lim) gWater.addLayer(g); else gWater.removeLayer(g); } }
 map.on('zoomend', riversByZoom); riversByZoom();
 const gModern = L.layerGroup();
@@ -123,16 +123,19 @@ const polHtml = p => `<h3>${esc(nm(p))}</h3><div class="en">${esc(lang === 'zh' 
 const routeHtml = r => `<h3>${esc(nm(r))}</h3><div class="meta">${fmtY(r.y)} · ${refLink(r.r)}</div>`;
 // The camera and the popups go through `cam`, so the flat map and the globe answer to the same buttons.
 // height of the guided-tour card, which the camera keeps clear of
+const wide = () => innerWidth >= 761;
+// the map fills the page: the bars that float over its top and foot, and the open list beside it, are kept clear too
+const headH = () => $('#top').getBoundingClientRect().bottom, footH = () => innerHeight - $('#tl').getBoundingClientRect().top, sideW = () => wide() && !$('#panel').hidden ? 354 : 0;
 const padB = () => S.tour ? Math.min($('#tour').offsetHeight + 14, $('main').clientHeight * .6) : 0;
 // a popup keeps clear of the event card: below it on a phone, beside it on a wider screen
-const padCard = () => { const c = $('#card'); return c.hidden || !c.offsetHeight ? [8, 14] : innerWidth < 760 ? [8, c.classList.contains('min') ? c.offsetTop + c.offsetHeight + 6 : 66] : [c.offsetLeft + c.offsetWidth + 10, 14]; };
+const padCard = () => { const c = $('#card'); const h = headH() + 8; return c.hidden || !c.offsetHeight ? [8, h] : innerWidth < 760 ? [8, c.classList.contains('min') ? c.offsetTop + c.offsetHeight + 6 : h + 52] : [c.offsetLeft + c.offsetWidth + 10, h]; };
 const cam2 = {
   zoom: () => map.getZoom(),
   // drop: how far below the middle the place should come to rest, to leave room for a popup above it
-  point: (lat, lon, z, dur = .8, drop = 0) => map.flyTo(map.unproject(map.project([lat, lon], z).add([0, padB() / 2 - drop]), z), z, { duration: dur }),
-  bounds: (b, o = {}) => map.flyToBounds(b, { paddingTopLeft: [o.pad || 60, padB() ? 40 : o.pad || 60], paddingBottomRight: [o.pad || 60, (padB() ? 46 : o.pad || 60) + padB()], maxZoom: o.max || 9, duration: o.dur || .8 }),
+  point: (lat, lon, z, dur = .8, drop = 0) => map.flyTo(map.unproject(map.project([lat, lon], z).add([sideW() / 2, (padB() + footH() - headH()) / 2 - drop]), z), z, { duration: dur }),
+  bounds: (b, o = {}) => map.flyToBounds(b, { paddingTopLeft: [Math.min(o.pad || 60, innerWidth / 8), headH() + (padB() ? 26 : 34)], paddingBottomRight: [Math.min(o.pad || 60, innerWidth / 6) + sideW(), footH() + (padB() ? 34 : 70) + padB()], maxZoom: o.max || 9, duration: o.dur || .8 }),
   has: (lat, lon, pad = -.2) => map.getBounds().pad(pad).contains([lat, lon]),
-  popup: (lat, lon, html, w = 280, wait) => L.popup({ autoPan: !wait, maxWidth: w, autoPanPaddingTopLeft: padCard(), autoPanPaddingBottomRight: [8, 8], maxHeight: Math.max(150, Math.min(350, map.getSize().y * .5)), offset: [0, -2] }).setLatLng([lat, lon]).setContent(html).openOn(map),
+  popup: (lat, lon, html, w = 280, wait) => L.popup({ autoPan: !wait, maxWidth: w, autoPanPaddingTopLeft: padCard(), autoPanPaddingBottomRight: [wide() ? 76 + sideW() : 8, footH() + 8], maxHeight: Math.max(150, Math.min(350, (map.getSize().y - headH() - footH()) * .62)), offset: [0, -2] }).setLatLng([lat, lon]).setContent(html).openOn(map),
   close: () => map.closePopup()
 };
 let cam = cam2, globe = null;      // globe: the 3D view (globe.js), loaded when it is first opened
@@ -197,7 +200,7 @@ function placePopup(p) {
 }
 function openPlace(p, fly) {
   if (innerWidth < 760) $('#card').classList.add('min');      // on a phone the card would cover the popup: keep its title only
-  if (fly) cam.point(p.y, p.x, Math.max(cam.zoom(), 8), .8, $('main').clientHeight * .24);
+  if (fly) cam.point(p.y, p.x, Math.max(cam.zoom(), 8), .8, (innerHeight - headH() - footH()) * .3);
   cam.popup(p.y, p.x, placePopup(p), 290, !!fly);
   if (fly && cam === cam2) map.once('moveend', () => { const o = map._popup; if (o && map.hasLayer(o)) { o.options.autoPan = true; o._adjustPan(); } });
 }
@@ -213,7 +216,7 @@ function showRelief() {
 let gRoads = null;
 async function showRoads() {
   if (!S.layers.road) { if (gRoads) gRoads.remove(); return; }
-  if (!gRoads) { const d = await load('roads').catch(() => null); if (!d) return; gRoads = L.polyline(d.roads.map(l => l.map(c => [c[1], c[0]])), { renderer: svgLines, color: '#8a4b2a', weight: 1.4, opacity: .75, interactive: false }); }
+  if (!gRoads) { const d = await load('roads').catch(() => null); if (!d) return; gRoads = L.polyline(d.roads.map(l => l.map(c => [c[1], c[0]])), { renderer: svgLines, color: '#8a5a44', weight: 1.4, opacity: .75, interactive: false }); }
   if (S.layers.road) gRoads.addTo(map);
 }
 // ---------- drawing by year ----------
@@ -244,12 +247,12 @@ function drawRoutes() {
   if (globe && globe.on) return;
   for (const r of activeRoutes) {
     const sel = r === S.route || linked.has(r.id);
-    const ln = L.polyline(r.l.map(l => l.map(c => [c[1], c[0]])), { renderer: svgLines, color: sel ? '#b03a2e' : '#c0622d', weight: sel ? 4 : 3, opacity: sel ? .95 : .75, className: 'route-anim' });
+    const ln = L.polyline(r.l.map(l => l.map(c => [c[1], c[0]])), { renderer: svgLines, color: sel ? '#b2522e' : '#c97a52', weight: sel ? 4 : 3, opacity: sel ? .95 : .75, className: 'route-anim' });
     ln.on('click', e => cam.popup(e.latlng.lat, e.latlng.lng, routeHtml(r)));
     gRoute.addLayer(ln);
     const a = r.l[0][0], l2 = r.l[r.l.length - 1], b = l2[l2.length - 1];
-    gRoute.addLayer(L.circleMarker([a[1], a[0]], { renderer: svgLines, radius: 4, color: '#fff', weight: 1.5, fillColor: '#b03a2e', fillOpacity: 1, interactive: false }));
-    gRoute.addLayer(L.circleMarker([b[1], b[0]], { renderer: svgLines, radius: 5, color: '#b03a2e', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }));
+    gRoute.addLayer(L.circleMarker([a[1], a[0]], { renderer: svgLines, radius: 4, color: '#fff', weight: 1.5, fillColor: '#b2522e', fillOpacity: 1, interactive: false }));
+    gRoute.addLayer(L.circleMarker([b[1], b[0]], { renderer: svgLines, radius: 5, color: '#b2522e', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }));
   }
 }
 const hotIds = () => S.hot || (S.ev ? S.ev.p : []);
@@ -283,7 +286,7 @@ function refreshLabels() {
       .sort((a, c) => (hot.has(c.id) - hot.has(a.id)) || c.n - a.n).slice(0, cap);
     for (const p of cand) {
       const big = p.n >= 40 || hot.has(p.id);
-      const mk = L.circleMarker([p.y, p.x], { renderer: cvPts, radius: big ? 4 : 3, color: '#fff', weight: 1, fillColor: p.t === 'm' ? '#6b4f2a' : p.t === 'w' ? '#3d7ea6' : p.c >= 2 ? '#3b2f24' : '#8a7c69', fillOpacity: 1 });
+      const mk = L.circleMarker([p.y, p.x], { renderer: cvPts, radius: big ? 4 : 3, color: '#fff', weight: 1, fillColor: p.t === 'm' ? '#8a5a44' : p.t === 'w' ? '#4d86a3' : p.c >= 2 ? '#2e3438' : '#7b878d', fillOpacity: 1 });
       mk.on('click', () => openPlace(p));
       gPts.addLayer(mk); shownPlaces.push(p);
     }
@@ -315,7 +318,7 @@ function fracToYear(f) {
 }
 function buildTimeline() {
   const chips = $('#chips');
-  chips.innerHTML = `<button class="chip${S.zoomEra == null ? ' on' : ''}" data-i="-1" style="${S.zoomEra == null ? 'background:#3b2f24' : ''}">${esc(t('all'))}</button>` + ERAS.map((e, i) => `<button class="chip${S.zoomEra === i ? ' on' : ''}" data-i="${i}" style="${S.zoomEra === i ? 'background:' + e.col : 'border-left:4px solid ' + e.col}">${esc(nm(e))}</button>`).join('');
+  chips.innerHTML = `<button class="chip${S.zoomEra == null ? ' on' : ''}" data-i="-1" style="${S.zoomEra == null ? 'background:#34393d' : ''}">${esc(t('all'))}</button>` + ERAS.map((e, i) => `<button class="chip${S.zoomEra === i ? ' on' : ''}" data-i="${i}" style="${S.zoomEra === i ? 'background:' + e.col : 'border-left:4px solid ' + e.col}">${esc(nm(e))}</button>`).join('');
   const segs = $('#segs');
   if (S.zoomEra != null) { const e = ERAS[S.zoomEra]; segs.innerHTML = `<div class="seg on" style="flex:1;background:${e.col}"></div>`; }
   else segs.innerHTML = ERAS.map((e, i) => `<div class="seg" data-i="${i}" style="flex:${e.w};background:${e.col}">${esc(nm(e))}</div>`).join('');
@@ -368,9 +371,31 @@ function render(full) {
   if (full) showChip();
 }
 const srcLinks = ks => (ks || []).map(k => SRC[k]).filter(Boolean).map(s => `<a class="ref" href="${esc(s[s.length - 1])}" target="_blank" rel="noopener">${esc(lang === 'zh' || s.length < 3 ? s[0] : s[1])}</a>`).join(t('sep'));
-let SCENES = []; fetch('scenes/index.json').then(r => r.json()).then(d => { SCENES = d; if (S.ev) renderCard(); }).catch(() => {});
+let SCENES = []; fetch('scenes/index.json').then(r => r.json()).then(d => { SCENES = d; if (S.ev) renderCard(); drawPins(); }).catch(() => {});
+// ---------- a pin on the map for every scene one can walk into; those that would overlap share one ----------
+const gPin = L.layerGroup().addTo(map);
+const sceneDone = () => { try { return (JSON.parse(localStorage.getItem('ba.scene.v1')) || {}).done || {}; } catch (e) { return {}; } };
+const sceneUrl = o => `scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}`;
+function pinGroups() {
+  const k = 256 * 2 ** cam.zoom() / 360, out = [];
+  for (const o of SCENES) { if (!o.at) continue; const g = out.find(q => Math.abs(q.lon - o.at[1]) * k < 46 && Math.abs(q.lat - o.at[0]) * k * 1.2 < 46); if (g) { g.l.push(o); g.q = g.q && !!o.at[2]; } else out.push({ lat: o.at[0], lon: o.at[1], l: [o], q: !!o.at[2] }); }
+  const d = sceneDone(), nx = SCENES.find(o => !d[o.id]);
+  for (const g of out) { const n = g.l.map(o => o.n), a = n[0], b = n[n.length - 1]; g.t = n.length < 2 ? a : b - a === n.length - 1 ? a + '–' + b : '×' + n.length; g.c = (g.l.every(o => d[o.id]) ? ' done' : '') + (g.l.includes(nx) ? ' nx' : '') + (n.length > 1 ? ' m' : ''); g.a = g.l.map(nm).join(lang === 'zh' ? '、' : ', '); }
+  return out;
+}
+const pinHtml = g => `<span class="pin${g.c}"><svg viewBox="0 0 44 58" aria-hidden="true"><use href="#pin-g"/></svg><b>${g.t}</b></span>`;
+const pinPop = g => { const d = sceneDone(); return `<div class="pinpop"><h3>${esc(t('pin_h'))}</h3>${g.q ? `<div class="meta">${esc(t('pin_q'))}</div>` : ''}<div class="pl">${g.l.map(o => `<a href="${sceneUrl(o)}"><img src="scenes/thumb/${esc(o.id)}.webp" alt="" width="84" height="52" loading="lazy"><span><b>${esc(nm(o))}</b><small>${o.n}．${esc(lang === 'zh' ? o.rz : o.re)}${d[o.id] ? '　✓' : ''}</small></span></a>`).join('')}</div><button class="allsc" data-explore="1">${esc(t('pin_all'))}</button></div>`; };
+function drawPins() {
+  gPin.clearLayers(); const on = S.layers.pin ? pinGroups() : [];
+  if (globe && globe.on) { globe.pins(on.map(g => ({ lat: g.lat, lon: g.lon, html: pinHtml(g), label: g.a, open: () => cam.popup(g.lat, g.lon, pinPop(g), 300) }))); return; }
+  if (globe) globe.pins([]);
+  for (const g of on) L.marker([g.lat, g.lon], { icon: L.divIcon({ className: 'pinw', html: pinHtml(g), iconSize: [44, 58], iconAnchor: [22, 55], popupAnchor: [0, -46] }), title: g.a, alt: g.a, riseOnHover: true, zIndexOffset: 500 }).on('click', () => { closeMenus(); if (innerWidth < 760) $('#card').classList.add('min'); cam.popup(g.lat, g.lon, pinPop(g), 300); }).addTo(gPin);
+}
+map.on('zoomend', drawPins);
+document.addEventListener('click', e => { if (e.target.closest('[data-explore]')) { cam.close(); $('#btn-play').click(); } });
 function renderCard() {
-  const c = $('#card'); c.classList.remove('min'); c.scrollTop = 0;
+  const c = $('#card'); c.classList.toggle('min', innerWidth < 760 && !S.chap);      // on a phone it opens small, so that the map is seen; a tap opens it
+  c.scrollTop = 0;
   document.body.classList.toggle('touring', !!S.tour);
   if (S.tour) { c.hidden = true; return; }
   if (S.chap) { chapCard(c); return; }
@@ -386,7 +411,7 @@ function renderCard() {
     ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools">${SCENES.filter(o => o.ev === ev.id).map(o => `<a class="scenebtn" href="scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}">${esc(lang === 'zh' ? '走進現場 ›' : 'Walk into the scene ›')}<small>${esc(lang === 'zh' ? o.rz : o.re)}</small></a>`).join('')}<button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button></div>`;
 }
 $('#card').addEventListener('click', e => {
-  if ($('#card').classList.contains('min') && !e.target.closest('.x')) { $('#card').classList.remove('min'); cam.close(); return; }
+  if ($('#card').classList.contains('min') && !e.target.closest('.x, .scenebtn')) { $('#card').classList.remove('min'); cam.close(); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('x')) { S.ev = null; S.route = null; S.chap = S.hot = null; render(); }
   else if (b.dataset.cv) { const ev = EVENTS.find(v => v.id == b.dataset.cv); setYear(ev.y, { event: ev, fly: true }); }
@@ -582,8 +607,11 @@ async function setView(three) {
     const c = globe.hide(); cam = cam2; document.body.classList.remove('v3');
     map.invalidateSize(); map.setView([c.lat, c.lon], clamp(Math.round(c.zoom * 2) / 2, 2, 11), { animate: false }); render();
   }
-  showRelief(); b.textContent = globe && globe.on ? t('flat') : '3D'; b.setAttribute('aria-label', globe && globe.on ? t('to2d') : t('to3d'));
+  showRelief(); drawPins(); b.textContent = globe && globe.on ? t('flat') : '3D'; b.setAttribute('aria-label', globe && globe.on ? t('to2d') : t('to3d'));
 }
+// the floating bars change height with the language and the width of the screen: whatever is set between them follows
+const fitBars = () => { const r = document.documentElement.style; r.setProperty('--top', Math.round(headH()) + 'px'); r.setProperty('--bot', Math.round(footH()) + 'px'); };
+if (window.ResizeObserver) { const ro = new ResizeObserver(fitBars); ro.observe($('#top')); ro.observe($('#tl')); } addEventListener('resize', fitBars); fitBars();
 $('#btn-3d').onclick = () => setView(!(globe && globe.on));
 let playP = null;
 function withPlay(fn) { (playP || (playP = script('play.js').then(() => window.BAPlay(API)))).then(fn).catch(e => { playP = null; console.error(e); toast(t('g_fail')); }); }
@@ -592,13 +620,14 @@ function endTour() { S.tour = null; $('#tour').hidden = true; withPlay(x => x.to
 
 // ---------- layers ----------
 function buildLayers() {
-  $('#layers').innerHTML = ['realm', 'prov', 'tribe', 'region', 'place', 'route', 'river', 'relief', 'road', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
+  $('#layers').innerHTML = ['pin', 'realm', 'prov', 'tribe', 'region', 'place', 'route', 'river', 'relief', 'road', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
 }
 $('#layers').addEventListener('change', e => {
   const k = e.target.dataset.k; S.layers[k] = e.target.checked;
   if (k === 'river') S.layers.river ? gWater.addTo(map) : gWater.remove();
   if (k === 'road') showRoads();
   if (k === 'relief') showRelief();
+  if (k === 'pin') drawPins();
   if (k === 'modern') S.layers.modern ? gModern.addTo(map) : gModern.remove();
   render();
 });
@@ -677,6 +706,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.0.0</b>　${zh ? '全新的版面：地圖鋪滿整頁，標題、搜尋和時間軸浮在上面；地形依高低上色，山地和平原一眼就分得出來。「探索」成了畫面下方的大按鈕，每個場景都有自己的圖，地圖上也有立體圖釘，一按就能走進去。走完一關，可以直接接着走下一關。' : 'A new look: the map fills the page, with the title, search and timeline floating over it, and the land is coloured by its height. Explore is now the large button at the foot of the map, and every scene has its own picture and a pin on the map to enter it by. At the end of a scene you can go straight on to the next.'}</p>
   <p><b>v1.6.2</b>　${zh ? '「走進現場」有十八個場景，從起初、伊甸園、造方舟、洪水、巴別，到亞伯蘭蒙召、下埃及、救回羅得、數星、夏甲、幔利橡樹下。經文進行中隨時會有「這一刻」讓你選，選不同的路就演出不同的結果；每個場景有三種結局，另有兩個隱藏的，要靠途中的小動作引出來。' : '“Walk into the scene” has eighteen scenes, from the beginning, Eden, the ark, the flood and Babel to the call of Abram, Egypt, the rescue of Lot, the stars, Hagar and the oaks of Mamre. Moments to choose come up while the verses go on, and different roads are acted out differently; each scene has three endings and two hidden ones, brought about by small things done on the way.'}</p>
   <p><b>v1.5.0</b>　${zh ? '新的「走進現場」：用第一人稱或頭頂視角走進聖經的場景。第一關是創世記二章，以亞當的眼光給活物起名、尋找配偶；走對了，恢復本經文就浮現在旁邊。有立體箭頭指路、背包、拼圖和經驗，登入後記錄會跟着帳號。從「探索」或「神造亞當和夏娃」這則事件進入。' : 'New: “Walk into the scene”. Enter a Bible scene in first person or from above. The first is Genesis 2: as Adam, name the creatures and look for a counterpart, and the Recovery Version verses appear as you go. A 3D arrow shows the way; there is a bag, a puzzle and experience, and your record follows your account when you sign in. Open it from Explore or from the event “Creation of Adam and Eve”.'}</p>
   <p><b>v1.3.0</b>　${zh ? '六十多處重要地點有了「名稱沿革」：聖經裏的別名（附經節）、歷代的名稱和今名，例如伯特利原名路斯、拉巴今名安曼；用今名也能搜尋，試試「安曼」「伊茲密爾」「帕米拉」。主今日的恢復再增十三則。'
@@ -741,6 +771,7 @@ function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
   document.title = t('title');
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  if (innerWidth < 761) $('#title').textContent = t('title_s');
   $('#q').placeholder = t('search');
   const bl = $('#btn-lang');
   bl.innerHTML = `<span lang="zh-Hant"${lang === 'zh' ? ' class="on"' : ''}>中</span> / <span lang="en"${lang === 'en' ? ' class="on"' : ''}>EN</span>`;
@@ -753,7 +784,7 @@ function applyLang() {
   polLayer.clear();
   $('#btn-3d').textContent = globe && globe.on ? t('flat') : '3D'; $('#btn-3d').setAttribute('aria-label', globe && globe.on ? t('to2d') : t('to3d'));
   if (S.tour) withPlay(x => x.redraw());
-  buildLayers(); buildTimeline(); render(true);
+  buildLayers(); buildTimeline(); render(true); drawPins();
 }
 $('#btn-lang').onclick = () => {
   lang = lang === 'zh' ? 'en' : 'zh';
@@ -786,7 +817,7 @@ if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.host
   if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
 }
 const API = window.BA = {
-  hash, padB, S, core, pol, base, load, EVENTS, ROUTES, ERAS, BOOKS, PLACES, PL, PE, RT, IL, VERSION, map, script, toast, setYear, setView, openPlace, openChapter, showTree, showPerson, showRoute, play, clamp,
+  hash, drawPins, padB, headH, footH, sideW, S, core, pol, base, load, EVENTS, ROUTES, ERAS, BOOKS, PLACES, PL, PE, RT, IL, VERSION, map, script, toast, setYear, setView, openPlace, openChapter, showTree, showPerson, showRoute, play, clamp,
   esc, nm, t, fmtY, refLink, refLabel, chapLabel, placePopup, photo, phCredit, phReady, polHtml, routeHtml, hotIds, eraIdx, evEra, eraMask, closeMenus,
   get lang() { return lang; }, get cam() { return cam; }, get globe() { return globe; }, get pols() { return activePol; }, get regs() { return activeReg; }, get routes() { return activeRoutes; }
 };

@@ -5,13 +5,13 @@ window.BAPlay = async function (A) {
   const $ = s => document.querySelector(s);
   const TOURS = await A.load('tours'), TM = new Map(TOURS.map(t => [t.id, t]));
   const W = {
-    zh: { explore: '探索', scenes: '走進現場（3D 子關卡）', sdone: '已走過', snew: '試作', tours: '導覽故事', games: '小遊戲', passage: '從經文看地圖', passage_d: '選一章聖經，看那章提到的地方、人物和事件', close: '關閉', stops: n => `${n} 站`, prev: '上一站', next: '下一站', play: '自動播放', pause: '暫停', share: '分享', end: '結束導覽', done: '導覽到此結束', again: '從頭再看', more: '看別的導覽',
+    zh: { explore: '探索', scenes: '走進現場（3D 子關卡）', s_go: '接着走下一關 ›', s_start: '從這裏開始 ›', sdone: '已走過', snew: '試作', tours: '導覽故事', games: '小遊戲', passage: '從經文看地圖', passage_d: '選一章聖經，看那章提到的地方、人物和事件', close: '關閉', stops: n => `${n} 站`, prev: '上一站', next: '下一站', play: '自動播放', pause: '暫停', share: '分享', end: '結束導覽', done: '導覽到此結束', again: '從頭再看', more: '看別的導覽',
       daily: '每日五題', daily_d: '每天五題，大家的題目都一樣', gphoto: '看照片認地方', gphoto_d: '看遺址照片，選出是哪個地方', qphoto: '這是甚麼地方？', gera: '看圖猜時期', gera_d: '看疆域圖，猜是聖經的哪個時期', gdot: '紅點是哪裏', gdot_d: '看地圖上的紅點，選出地名', gtap: '點圖找地方', gtap_d: '在地圖上點出題目所說的地方', gev: '這是哪個時期的事', gev_d: '看事件，選出所屬的時期', gwhere: '這事發生在哪裏', gwhere_d: '看事件，選出發生的地點', gfirst: '哪一件最早', gfirst_d: '四件事裏，選出最早發生的',
       q: (i, n) => `第 ${i} 題，共 ${n} 題`, qera: '這張圖是哪個時期？', qdot: '紅點是甚麼地方？', qtap: n => `請點出「${n}」在哪裏`, qev: '這件事屬於哪個時期？', qwhere: '這件事發生在哪裏？', qfirst: '哪一件事最早發生？', ok: '答對了', no: '答錯了', ans: '答案', nextq: '下一題', result: '看成績', score: (a, n) => `答對 ${a} 題，共 ${n} 題`, best: b => `最好成績 ${b}`, retry: '再玩一次', back: '回到探索', played: '今天已經做過了，成績如下；可以再練習，但不會改變成績。', off: km => `差了約 ${km} 公里`, zoomin: '點地圖作答',
       s5: '全對，太棒了！', s3: '很好，再試一次看看能不能全對。', s0: '沒關係，回地圖上看看再來。',
       hist: '歷代歸屬', hist_d: '這個地方在各年代屬於哪一國（依一般史書，疆域為約略）。點一列，地圖就到那個年代。', nohist: '沒有這個地方的疆域資料。', free: '沒有列國記載',
       copy: '複製連結', copied: '已複製', nocopy: '請長按網址複製', line: '用 LINE 分享', other: '其他方式', share_d: '對方打開連結，會看到同樣的年代和位置。', site: '聖經史地時間軸' },
-    en: { explore: 'Explore', scenes: 'Walk into the scene (3D)', sdone: 'Completed', snew: 'Preview', tours: 'Guided tours', games: 'Games', passage: 'From a passage to the map', passage_d: 'Choose a chapter and see its places, people and events', close: 'Close', stops: n => `${n} stops`, prev: 'Previous', next: 'Next', play: 'Play', pause: 'Pause', share: 'Share', end: 'End the tour', done: 'The tour ends here', again: 'Start again', more: 'Other tours',
+    en: { explore: 'Explore', scenes: 'Walk into the scene (3D)', s_go: 'On to the next scene ›', s_start: 'Begin here ›', sdone: 'Completed', snew: 'Preview', tours: 'Guided tours', games: 'Games', passage: 'From a passage to the map', passage_d: 'Choose a chapter and see its places, people and events', close: 'Close', stops: n => `${n} stops`, prev: 'Previous', next: 'Next', play: 'Play', pause: 'Pause', share: 'Share', end: 'End the tour', done: 'The tour ends here', again: 'Start again', more: 'Other tours',
       daily: 'Daily five', daily_d: 'Five questions a day, the same for everyone', gphoto: 'Name the photo', gphoto_d: 'Look at a photograph and choose the place', qphoto: 'Which place is this?', gera: 'Which period?', gera_d: 'Look at the borders and guess the period of the Bible', gdot: 'What is the red dot?', gdot_d: 'Name the place marked on the map', gtap: 'Find the place', gtap_d: 'Tap the place on the map', gev: 'When did it happen?', gev_d: 'Match an event with its period', gwhere: 'Where did it happen?', gwhere_d: 'Match an event with its place', gfirst: 'Which came first?', gfirst_d: 'Pick the earliest of four events',
       q: (i, n) => `Question ${i} of ${n}`, qera: 'Which period does this map show?', qdot: 'What is this place?', qtap: n => `Tap “${n}” on the map`, qev: 'Which period does this belong to?', qwhere: 'Where did this happen?', qfirst: 'Which of these came first?', ok: 'Correct', no: 'Not quite', ans: 'Answer', nextq: 'Next question', result: 'See the result', score: (a, n) => `${a} of ${n} correct`, best: b => `Best ${b}`, retry: 'Play again', back: 'Back to Explore', played: 'You have done today’s five already; this is your result. You can practise again, but it will not change.', off: km => `About ${km} km away`, zoomin: 'Tap the map to answer',
       s5: 'All correct, well done!', s3: 'Good. Try again for a perfect score.', s0: 'Have a look at the map and try again.',
@@ -31,16 +31,20 @@ window.BAPlay = async function (A) {
   function menu() {
     const d = mem.get('daily'), done = d && d.d === today();
     const sd = sceneDone();
+    const n = SCENES.filter(o => sd[o.id]).length, nx = SCENES.find(o => !sd[o.id]) || SCENES[0], pic = o => `scenes/thumb/${esc(o.id)}.webp`;
     open(`${x()}<h2>${esc(t('explore'))}</h2>
-      ${SCENES.length ? `<h3>${esc(t('scenes'))}</h3><div class="cards">${SCENES.map(o => `<button data-scene="${esc(o.id)}" class="gold"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(zh() ? o.rz : o.re)}　${esc(sd[o.id] ? t('sdone') : t('snew'))}</i></button>`).join('')}</div>` : ''}
-      <h3>${esc(t('tours'))}</h3><div class="cards">${TOURS.map(o => `<button data-tour="${o.id}"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(t('stops')(o.s.length))}</i></button>`).join('')}</div>
-      <h3>${esc(t('games'))}</h3><div class="cards"><button data-game="daily" class="gold"><b>${esc(t('daily'))}</b><span>${esc(t('daily_d'))}</span><i>${done ? stars(d.s) : ''}</i></button>${GAMES.map(g => `<button data-game="${g}"><b>${esc(t('g' + g))}</b><span>${esc(t(`g${g}_d`))}</span><i>${mem.get('best.' + g) != null ? esc(t('best')(mem.get('best.' + g) + '/5')) : ''}</i></button>`).join('')}</div>
-      <h3>${esc(t('passage'))}</h3><div class="cards"><button data-a="books"><b>${esc(t('passage'))}</b><span>${esc(t('passage_d'))}</span></button></div>`);
+      ${nx ? `<button class="hero" data-scene="${esc(nx.id)}"><img src="${pic(nx)}" alt="" width="640" height="400"><span><small>${esc(t('scenes').replace(/\s*[（(].*/, ''))}　${n}/${SCENES.length}</small><b>${esc(nm(nx))}</b><em>${esc(zh() ? nx.dz : nx.de)}</em><i>${esc(t(n ? 's_go' : 's_start'))}</i></span></button>` : ''}
+      <nav class="jump">${[['scenes', 'scenes'], ['tours', 'tours'], ['games', 'games'], ['passage', 'passage']].filter(q => q[0] !== 'scenes' || SCENES.length).map(q => `<button data-jump="${q[0]}">${esc(t(q[1]).replace(/\s*[（(].*/, ''))}</button>`).join('')}</nav>
+      ${SCENES.length ? `<h3 id="x-scenes">${esc(t('scenes'))}</h3><div class="cards pics">${SCENES.map(o => `<button data-scene="${esc(o.id)}"${sd[o.id] ? ' class="done"' : ''}><img src="${pic(o)}" alt="" loading="lazy" width="320" height="200"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(zh() ? o.rz : o.re)}　${esc(sd[o.id] ? t('sdone') : t('snew'))}</i></button>`).join('')}</div>` : ''}
+      <h3 id="x-tours">${esc(t('tours'))}</h3><div class="cards">${TOURS.map(o => `<button data-tour="${o.id}"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(t('stops')(o.s.length))}</i></button>`).join('')}</div>
+      <h3 id="x-games">${esc(t('games'))}</h3><div class="cards"><button data-game="daily" class="gold"><b>${esc(t('daily'))}</b><span>${esc(t('daily_d'))}</span><i>${done ? stars(d.s) : ''}</i></button>${GAMES.map(g => `<button data-game="${g}"><b>${esc(t('g' + g))}</b><span>${esc(t(`g${g}_d`))}</span><i>${mem.get('best.' + g) != null ? esc(t('best')(mem.get('best.' + g) + '/5')) : ''}</i></button>`).join('')}</div>
+      <h3 id="x-passage">${esc(t('passage'))}</h3><div class="cards"><button data-a="books"><b>${esc(t('passage'))}</b><span>${esc(t('passage_d'))}</span></button></div>`);
   }
   dlg.addEventListener('click', e => {
     const sc = e.target.closest('[data-scene]'); if (sc) { location.href = `scene.html?s=${sc.dataset.scene}${zh() ? '' : '&l=en'}`; return; }
     if (e.target === dlg) return dlg.close();
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.jump) { const h = dlg.querySelector('#x-' + b.dataset.jump), w = dlg.querySelector('.dlg'); w.scrollTo({ top: h.offsetTop - dlg.querySelector('.jump').offsetHeight - 8, behavior: 'smooth' }); return; }
     const a = b.dataset.a;
     if (a === 'close') dlg.close();
     else if (a === 'menu') menu();
@@ -185,16 +189,16 @@ window.BAPlay = async function (A) {
     const cy = (my(s) + my(n)) / 2, cx = (w + e) / 2, k = Math.min(W0 / (e - w), H / (my(n) - my(s))); q.f = { k, cx, cy, W: W0, H };
     const X = lo => W0 / 2 + (lo - cx) * k, Y = la => H / 2 - (my(la) - cy) * k, g = cv.getContext('2d'); g.scale(d, d);
     const path = (geo) => { g.beginPath(); for (const po of geo.type === 'Polygon' ? [geo.coordinates] : geo.type === 'MultiPolygon' ? geo.coordinates : []) for (const r of po) { r.forEach((c, i) => i ? g.lineTo(X(c[0]), Y(c[1])) : g.moveTo(X(c[0]), Y(c[1]))); g.closePath(); } };
-    g.fillStyle = '#c3d8e2'; g.fillRect(0, 0, W0, H);
-    path(A.base.land); g.fillStyle = '#f3ecda'; g.fill('evenodd'); g.strokeStyle = '#b3a88d'; g.lineWidth = .8; g.stroke();
+    g.fillStyle = '#b7ccd5'; g.fillRect(0, 0, W0, H);
+    path(A.base.land); g.fillStyle = '#ece6da'; g.fill('evenodd'); g.strokeStyle = '#8d9aa0'; g.lineWidth = .8; g.stroke();
     if (q.kind === 'era') for (const p of polsAt(q.y).sort((a, b) => b.a - a.a)) { path(p.g); g.globalAlpha = .42; g.fillStyle = p.col; g.fill('evenodd'); g.globalAlpha = 1; g.strokeStyle = p.col; g.lineWidth = 1.2; g.stroke(); }
-    for (const l of A.base.lakes) { path(l.g); g.fillStyle = '#c3d8e2'; g.fill('evenodd'); }
-    g.strokeStyle = '#8fb1c4'; g.lineWidth = 1; for (const r of A.base.rivers) if (r.k <= (e - w < 5 ? 99 : 5)) { g.beginPath(); for (const li of r.g.type === 'LineString' ? [r.g.coordinates] : r.g.coordinates) li.forEach((c, i) => i ? g.lineTo(X(c[0]), Y(c[1])) : g.moveTo(X(c[0]), Y(c[1]))); g.stroke(); }
-    const dot = (p, c, name) => { g.beginPath(); g.arc(X(p.x), Y(p.y), 8, 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); if (name) { g.font = '700 15px serif'; g.lineWidth = 4; g.strokeStyle = '#fffaf0'; const r = X(p.x) > W0 * .7; g.textAlign = r ? 'right' : 'left'; g.strokeText(name, X(p.x) + (r ? -13 : 13), Y(p.y) + 5); g.fillStyle = '#33261c'; g.fillText(name, X(p.x) + (r ? -13 : 13), Y(p.y) + 5); } };
-    if (q.kind === 'tap') for (const p of KNOWN.slice(0, 5)) if (p !== q.place && p.x > w && p.x < e && p.y > s && p.y < n && !mark) { g.globalAlpha = .75; dot({ x: p.x, y: p.y }, '#8a7c69', nm(p)); g.globalAlpha = 1; }
-    if (q.kind === 'era') { g.textAlign = 'center'; g.font = '700 13px serif'; g.lineWidth = 3.5; g.strokeStyle = '#fffaf0'; const used = []; for (const p of polsAt(q.y).sort((a, b) => b.a - a.a).slice(0, 9)) { const a = X(p.c[0]), b = Y(p.c[1]), l = nm(p).replace(/（.*）/, ''), m = g.measureText(l).width / 2; if (a - m < 2 || a + m > W0 - 2 || b < 12 || b > H - 6 || used.some(u => Math.abs(u[0] - a) < u[2] + m && Math.abs(u[1] - b) < 15)) continue; used.push([a, b, m]); g.strokeText(l, a, b + 4); g.fillStyle = '#33261c'; g.fillText(l, a, b + 4); } }
-    if (q.dot) dot(q.dot, '#b03a2e', mark ? nm(q.dot) : '');
-    if (mark) { if (mark.x != null) dot(mark, '#6b5b4b'); dot(q.place, '#b03a2e', nm(q.place)); }
+    for (const l of A.base.lakes) { path(l.g); g.fillStyle = '#b7ccd5'; g.fill('evenodd'); }
+    g.strokeStyle = '#7f9fae'; g.lineWidth = 1; for (const r of A.base.rivers) if (r.k <= (e - w < 5 ? 99 : 5)) { g.beginPath(); for (const li of r.g.type === 'LineString' ? [r.g.coordinates] : r.g.coordinates) li.forEach((c, i) => i ? g.lineTo(X(c[0]), Y(c[1])) : g.moveTo(X(c[0]), Y(c[1]))); g.stroke(); }
+    const dot = (p, c, name) => { g.beginPath(); g.arc(X(p.x), Y(p.y), 8, 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); if (name) { g.font = '700 15px serif'; g.lineWidth = 4; g.strokeStyle = '#ffffff'; const r = X(p.x) > W0 * .7; g.textAlign = r ? 'right' : 'left'; g.strokeText(name, X(p.x) + (r ? -13 : 13), Y(p.y) + 5); g.fillStyle = '#33261c'; g.fillText(name, X(p.x) + (r ? -13 : 13), Y(p.y) + 5); } };
+    if (q.kind === 'tap') for (const p of KNOWN.slice(0, 5)) if (p !== q.place && p.x > w && p.x < e && p.y > s && p.y < n && !mark) { g.globalAlpha = .75; dot({ x: p.x, y: p.y }, '#7b878d', nm(p)); g.globalAlpha = 1; }
+    if (q.kind === 'era') { g.textAlign = 'center'; g.font = '700 13px serif'; g.lineWidth = 3.5; g.strokeStyle = '#ffffff'; const used = []; for (const p of polsAt(q.y).sort((a, b) => b.a - a.a).slice(0, 9)) { const a = X(p.c[0]), b = Y(p.c[1]), l = nm(p).replace(/（.*）/, ''), m = g.measureText(l).width / 2; if (a - m < 2 || a + m > W0 - 2 || b < 12 || b > H - 6 || used.some(u => Math.abs(u[0] - a) < u[2] + m && Math.abs(u[1] - b) < 15)) continue; used.push([a, b, m]); g.strokeText(l, a, b + 4); g.fillStyle = '#33261c'; g.fillText(l, a, b + 4); } }
+    if (q.dot) dot(q.dot, '#b2522e', mark ? nm(q.dot) : '');
+    if (mark) { if (mark.x != null) dot(mark, '#575c5f'); dot(q.place, '#b2522e', nm(q.place)); }
   }
   function tapped(ev) {
     if (G.done) return;

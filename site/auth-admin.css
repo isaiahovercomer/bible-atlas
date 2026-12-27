@@ -1,14 +1,14 @@
 /* Bible Timemap (聖經史地時間軸) — Account, Google/LINE Linking & Admin Console Styles
-   Warm parchment theme matching #3b2f24, #f6f1e6, #dccfb2 & serif headings */
+   Warm parchment theme matching #2e3031, #ebeff1, #bfc9cf & serif headings */
 
 :root {
-  --btm-ink: #3b2f24;
-  --btm-ink2: #6b5b4b;
-  --btm-paper: #f6f1e6;
-  --btm-card: #fffdf8;
-  --btm-line: #dccfb2;
-  --btm-accent: #b03a2e;
-  --btm-gold: #a07a3c;
+  --btm-ink: #2e3031;
+  --btm-ink2: #575c5f;
+  --btm-paper: #ebeff1;
+  --btm-card: #fafcfd;
+  --btm-line: #bfc9cf;
+  --btm-accent: #b2522e;
+  --btm-gold: #61717b;
   --btm-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
 }
 
@@ -17,9 +17,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid #8a755d;
-  background: rgba(246, 241, 230, 0.08);
-  color: #f6efe0;
+  border: 1px solid #6e7579;
+  background: rgba(235,239,241, 0.08);
+  color: #e7ecef;
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 13px;
@@ -31,19 +31,19 @@
 }
 
 #top nav .btm-auth-btn:hover {
-  background: rgba(227, 201, 143, 0.22);
-  border-color: #e3c98f;
+  background: rgba(174,188,196, 0.22);
+  border-color: #aebcc4;
 }
 
 #top nav .btm-auth-btn-admin {
-  border-color: #d6b16a;
-  background: rgba(214, 177, 106, 0.2);
-  color: #f9e8c3;
+  border-color: #92a3ae;
+  background: rgba(146,163,174, 0.2);
+  color: #d4e0e8;
 }
 
 #top nav .btm-auth-btn-admin:hover {
-  background: #e3c98f;
-  color: #3b2f24;
+  background: #aebcc4;
+  color: #2e3031;
 }
 
 .btm-avatar-sm {
@@ -52,8 +52,8 @@
   border-radius: 50%;
   object-fit: cover;
   flex: none;
-  background: #e9dcbc;
-  color: #3b2f24;
+  background: #cad4db;
+  color: #2e3031;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -78,21 +78,21 @@
   max-width: min(520px, calc(100vw - 24px));
   padding: 11px 16px;
   border-radius: 12px;
-  background: #3b2f24;
-  color: #f6f1e6;
+  background: #2e3031;
+  color: #ebeff1;
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 12px 30px rgba(59, 47, 36, 0.35);
+  box-shadow: 0 12px 30px rgba(46,48,49, 0.35);
   display: flex;
   align-items: center;
   gap: 12px;
   line-height: 1.5;
-  border: 1px solid #6b5b4b;
+  border: 1px solid #575c5f;
 }
 
 .btm-toast.is-error {
-  background: #8f2d2a;
-  border-color: #c26460;
+  background: #97492c;
+  border-color: #c27a60;
 }
 
 .btm-toast-close {
@@ -118,7 +118,7 @@ dialog.btm-dialog {
   border-radius: 14px;
   background: var(--btm-paper);
   color: var(--btm-ink);
-  box-shadow: 0 24px 64px rgba(59, 47, 36, 0.34);
+  box-shadow: 0 24px 64px rgba(46,48,49, 0.34);
   overflow: hidden;
 }
 
@@ -127,7 +127,7 @@ dialog.btm-dialog-admin {
 }
 
 dialog.btm-dialog::backdrop {
-  background: rgba(42, 32, 23, 0.52);
+  background: rgba(31,33,34, 0.52);
   backdrop-filter: blur(2px);
 }
 
@@ -171,7 +171,7 @@ dialog.btm-dialog::backdrop {
 }
 
 .btm-dialog-close:hover {
-  background: #ebe2cd;
+  background: #d6dde2;
 }
 
 .btm-dialog-body {
@@ -193,9 +193,9 @@ dialog.btm-dialog::backdrop {
   margin: 0 0 14px;
   padding: 10px 13px;
   border-radius: 10px;
-  background: #fdf2dc;
-  border: 1px solid #d9b87c;
-  color: #6b4917;
+  background: #e6eef3;
+  border: 1px solid #9eadb7;
+  color: #3a4348;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -230,8 +230,8 @@ dialog.btm-dialog::backdrop {
 .btm-oauth-google {
   background: #ffffff;
   color: var(--btm-ink);
-  border-color: #c9bca6;
-  box-shadow: 0 2px 6px rgba(59, 47, 36, 0.08);
+  border-color: #b3b9bc;
+  box-shadow: 0 2px 6px rgba(46,48,49, 0.08);
 }
 
 .btm-oauth-line {
@@ -257,7 +257,7 @@ dialog.btm-dialog::backdrop {
   border-radius: 50%;
   object-fit: cover;
   flex: none;
-  background: #e9dcbc;
+  background: #cad4db;
   color: var(--btm-ink);
   display: inline-flex;
   align-items: center;
@@ -361,14 +361,14 @@ dialog.btm-dialog::backdrop {
 }
 
 .btm-badge-revoked {
-  background: #fbe6e5;
-  color: #9e2d2a;
+  background: #f9ece7;
+  color: #a64d2c;
 }
 
 .btm-badge-owner {
-  background: #f6e6c2;
-  color: #7a4b12;
-  border: 1px solid #d9b87c;
+  background: #d2dee6;
+  color: #3e484e;
+  border: 1px solid #9eadb7;
 }
 
 .btm-btn {
@@ -390,7 +390,7 @@ dialog.btm-dialog::backdrop {
 }
 
 .btm-btn:hover:not(:disabled) {
-  background: #efe6d0;
+  background: #dae1e5;
 }
 
 .btm-btn:disabled {
@@ -405,17 +405,17 @@ dialog.btm-dialog::backdrop {
 }
 
 .btm-btn-primary:hover:not(:disabled) {
-  background: #514031;
+  background: #3e4244;
 }
 
 .btm-btn-danger {
-  background: #fff6f5;
-  color: #a43431;
-  border-color: #e6b8b6;
+  background: #fdf9f7;
+  color: #ac5333;
+  border-color: #e6c3b6;
 }
 
 .btm-btn-danger:hover:not(:disabled) {
-  background: #fbe3e2;
+  background: #f8eae5;
 }
 
 .btm-account-footer {
@@ -471,7 +471,7 @@ dialog.btm-dialog::backdrop {
   min-height: 38px;
   padding: 6px 11px;
   border-radius: 8px;
-  border: 1px solid #c9bca6;
+  border: 1px solid #b3b9bc;
   background: var(--btm-card);
   color: var(--btm-ink);
   font-size: 14px;
@@ -519,7 +519,7 @@ dialog.btm-dialog::backdrop {
 
 .btm-user-row:hover {
   border-color: var(--btm-gold);
-  background: #fbf4e4;
+  background: #ebf1f4;
 }
 
 .btm-user-main {
@@ -603,7 +603,7 @@ dialog.btm-dialog::backdrop {
 .btm-summary-chip {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #efe6d0;
+  background: #dae1e5;
   color: var(--btm-ink);
   font-size: 12px;
   font-weight: 600;
@@ -660,7 +660,7 @@ body.btm-admin-page {
 
 .btm-admin-topbar {
   background: var(--btm-ink);
-  color: #f6efe0;
+  color: #e7ecef;
   padding: 12px 16px;
   display: flex;
   align-items: center;
@@ -677,16 +677,16 @@ body.btm-admin-page {
 }
 
 .btm-admin-topbar a {
-  color: #f6efe0;
+  color: #e7ecef;
   text-decoration: none;
-  border: 1px solid #8a755d;
+  border: 1px solid #6e7579;
   border-radius: 6px;
   padding: 5px 11px;
   font-size: 13px;
 }
 
 .btm-admin-topbar a:hover {
-  background: #e3c98f;
+  background: #aebcc4;
   color: var(--btm-ink);
 }
 
@@ -732,4 +732,4 @@ body.btm-admin-page {
   }
 }
 
-.btm-user-scene{font-size:12.5px;color:#7a4a10;margin-top:2px;max-width:420px;white-space:normal}
+.btm-user-scene{font-size:12.5px;color:#3d474d;margin-top:2px;max-width:420px;white-space:normal}

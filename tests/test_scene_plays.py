@@ -19,7 +19,7 @@ class Plays(Scene):
 def story(i):
     def f(self):
         g = self.start(f's={i}&spd=6&auto=1'); g.wait_for_selector('#card h1'); g.wait_for_timeout(450); g.click('#card [data-a=go]')
-        g.wait_for_selector('#card .fin', timeout=400000); t = g.inner_text('#card'); self.assertRegex(t, '這一趟的結局|隱藏的結局'); self.assertIn('看別的結局', t); self.assertEqual(g.locator('#card .fin li').count(), 5); self.assertIn('看別的結局', t)
+        g.wait_for_selector('#card .fin', timeout=400000); t = g.inner_text('#card'); self.assertRegex(t, '這一趟的結局|隱藏的結局'); self.assertIn('看別的結局', t); self.assertIn('回首頁', t); nx = g.get_attribute('#card .tools.end .go', 'href'); self.assertRegex(nx, r'scene\.html\?s=gen'); self.assertEqual(nx.split('s=')[1], (IDS + IDS[:1])[IDS.index(i) + 1]); self.assertEqual(g.locator('#card .fin li').count(), 5); self.assertIn('看別的結局', t)
         s = json.loads(g.evaluate("localStorage.getItem('ba.scene.v1')")); self.assertIn(i, s['done']); self.assertEqual(sum(k.startswith(f'{i}.end.') for k in s['seen']), 1)
         g.wait_for_timeout(450); g.click('#card [data-a=other]'); g.wait_for_selector('#card .tools.col button', timeout=90000); g.wait_for_timeout(450); g.locator('#card .tools.col button').nth(1).click()      # 看別的結局
         g.wait_for_selector('#card .fin', timeout=120000); self.assertEqual(g.locator('#card .fin li.on').count(), 2); self.assertEqual(self.con, []); self.assertEqual(self.er, [])

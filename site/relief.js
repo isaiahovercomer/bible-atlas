@@ -38,14 +38,18 @@
     return new Promise((ok, no) => c.toBlob(b => b ? b.arrayBuffer().then(ok, no) : no(new Error('png')), 'image/png'));
   }
   // Hill shading: light from the north-west, drawn as brown shadow and white light on a transparent tile.
+  const TINT = [[-430, 185, 195, 164], [0, 198, 209, 178], [180, 214, 211, 174], [500, 230, 199, 158], [1000, 219, 166, 124], [1900, 201, 138, 100], [3200, 226, 211, 198], [4600, 246, 243, 239]];
   function shade(cv, e, z, y) {
     const g = cv.getContext('2d'), im = g.createImageData(N, N), d = im.data;
     const m = 40075016 * Math.cos(lat(z, y + .5) * Math.PI / 180) / 2 ** z / N, k = 2.2 * Math.min(1, z / 7 + .2) * (z < 7 ? 2 ** ((7 - z) * .55) : 1) / m / 2;
     for (let j = 0, i = 0; j < N; j++) for (let q = 0; q < N; q++, i++) {
       const a = e[i + (q < N - 1 ? 1 : 0)] - e[i - (q ? 1 : 0)], b = e[i + (j < N - 1 ? N : 0)] - e[i - (j ? N : 0)];
       const s = (a + b) * k * ((q && q < N - 1) && (j && j < N - 1) ? 1 : 1.6), o = i * 4;      // >0: facing the light
-      if (s > 0) { d[o] = d[o + 1] = 255; d[o + 2] = 250; d[o + 3] = Math.min(150, s * 210); }
-      else { d[o] = 78; d[o + 1] = 58; d[o + 2] = 38; d[o + 3] = Math.min(135, -s * 190); }
+      // the land is tinted by its height (sage in the low places, apricot and terracotta in the hills, pale at the top); light and shadow lie over the tint
+      const h = e[i]; let al = 0, r0 = 255, g0 = 255, b0 = 255;
+      if (h !== 0) { let t = 1; while (t < TINT.length - 1 && TINT[t][0] < h) t++; const u = TINT[t - 1], v = TINT[t], f = Math.max(0, Math.min(1, (h - u[0]) / (v[0] - u[0]))); r0 = u[1] + (v[1] - u[1]) * f; g0 = u[2] + (v[2] - u[2]) * f; b0 = u[3] + (v[3] - u[3]) * f; al = h < 0 ? .72 : Math.min(1, h / 12) * .72; }
+      const sa = s > 0 ? Math.min(.5, s * .8) : Math.min(.56, -s * .85), sr = s > 0 ? 255 : 92, sg = s > 0 ? 252 : 58, sb = s > 0 ? 246 : 44, A = sa + al * (1 - sa);
+      if (A > 0) { d[o] = (sr * sa + r0 * al * (1 - sa)) / A; d[o + 1] = (sg * sa + g0 * al * (1 - sa)) / A; d[o + 2] = (sb * sa + b0 * al * (1 - sa)) / A; d[o + 3] = A * 255; }
     }
     g.putImageData(im, 0, 0);
   }

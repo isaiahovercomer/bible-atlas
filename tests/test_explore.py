@@ -51,6 +51,14 @@ class Explore(unittest.TestCase):
         g.locator('#card [data-ch]').last.click(); g.wait_for_function("document.querySelector('#card h2').textContent.includes('18')")
         g.click('#btn-list'); g.click('.tab[data-tab=books]'); g.wait_for_selector('.chg button'); self.assertEqual(g.locator('.chg button').count(), 31)
 
+    def test_pins(self):
+        """地圖上的立體圖釘：十八關都標到，點了列出場景，可以進入，也可以開探索；圖層可關"""
+        g = self.page(); g.wait_for_selector('.pin'); n = g.evaluate("fetch('scenes/index.json').then(r=>r.json()).then(d=>d.filter(o=>o.at&&o.n).length===d.length&&d.length)"); self.assertGreaterEqual(n, 18)
+        g.locator('.pinw').last.dispatch_event('click'); g.wait_for_selector('.pinpop a'); self.assertIn('scene.html?s=gen', g.locator('.pinpop a').first.get_attribute('href'))
+        self.assertEqual(g.evaluate("Promise.all([...document.querySelectorAll('.pinpop img')].map(i=>fetch(i.src).then(r=>r.ok))).then(a=>a.every(Boolean))"), True)
+        g.click('.allsc'); g.wait_for_selector('#explore .cards.pics button'); self.assertEqual(g.locator('#explore .cards.pics button').count(), n); g.click('#explore [data-a=close]')
+        g.click('#btn-layers'); g.click('#layers [data-k=pin]'); self.assertEqual(g.locator('.pinw').count(), 0)
+
     def test_history(self):
         g = self.page(); g.evaluate("BA.openPlace(BA.PL.get('a15257a'),false)"); g.click('[data-hist]'); g.wait_for_selector('.hist button')
         s = g.inner_text('.hist'); print(re.sub(r'\n+', ' ', s)[:400])
@@ -108,7 +116,7 @@ class Explore(unittest.TestCase):
 
     def test_shared_links(self):
         g = self.page('?y=-1000'); g.evaluate("(()=>{const v=BA.EVENTS.find(e=>e.zh==='大衛殺歌利亞');BA.setYear(v.y,{event:v})})()")
-        g.click('#card [data-share=e]'); url = g.input_value('#surl'); g.goto(url); g.wait_for_timeout(900)
+        g.click('#card h2'); g.click('#card [data-share=e]'); url = g.input_value('#surl'); g.goto(url); g.wait_for_timeout(900)
         self.assertEqual(g.inner_text('#card h2'), '大衛殺歌利亞')
         g.goto(self.u + '?y=-1000&p=a69c1d4'); g.wait_for_selector('.leaflet-popup h3'); self.assertEqual(g.inner_text('.leaflet-popup h3'), '大馬色')
         g.goto(self.u + '?c=Gen.12'); g.wait_for_function("document.querySelector('#card h2')?.textContent==='創世記 12 章'")

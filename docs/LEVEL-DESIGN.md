@@ -53,7 +53,8 @@
 3. 從這些小動作裏挑兩個最不起眼的，用第 15 條的作法各想一個隱藏結局。
 4. 寫三種看得見的結局：一個近、一個遠、一個和人在一起。
 5. 寫進 `scripts/scene_new.py`（主線）和 `scripts/scene_moments.py`（這一刻、隱藏結局、payback），執行 `python3 -I scripts/scene_acts.py`。
-6. 跑 `tests/test_level_rules.py`、`tests/test_scene_text.py`、`tests.test_scene_plays`，再把每個結局拍出來看一次。
+6. 在 `scene_acts.py` 的 `AT` 加上地圖座標，拍一張縮圖放進 `site/scenes/thumb/`。
+7. 跑 `tests/test_level_rules.py`、`tests/test_scene_text.py`、`tests.test_scene_plays`，再把每個結局拍出來看一次。
 
 ## 七、經驗紀錄
 - **2026-12-27 v0.12**：盤點十二關，選擇多半夾在兩段經文中間，像考題；有的地方連過十一節沒有事作。三種結局都攤在卡片上，所以不意外。改成在經文中間觸發、結局藏起來。

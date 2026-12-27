@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#3b2f24"/><rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2e3031"/><rect width="512" height="512" rx="112" fill="url(#bg)"/>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d3c2d"/><stop offset="1" stop-color="#2b2118"/></linearGradient>
-    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8f1df"/><stop offset="1" stop-color="#ead9b4"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#475058"/><stop offset="1" stop-color="#262c30"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd9b8"/><stop offset="1" stop-color="#d99a70"/></linearGradient>
     <clipPath id="card"><rect x="72" y="78" width="368" height="274" rx="30"/></clipPath>
     <clipPath id="bar"><rect x="72" y="386" width="368" height="30" rx="15"/></clipPath>
   </defs>
@@ -12,16 +12,16 @@
     <path d="M318,170 C328,192 308,206 322,234" fill="none" stroke="#6fa7c0" stroke-width="8" stroke-linecap="round"/>
     <ellipse cx="316" cy="150" rx="15" ry="20" fill="#6fa7c0"/>
     <ellipse cx="328" cy="264" rx="14" ry="32" fill="#6fa7c0"/>
-    <path d="M112,310 C150,346 214,342 254,314 S356,302 376,252 S356,196 286,206" fill="none" stroke="#b03a2e" stroke-width="11" stroke-linecap="round" stroke-dasharray="18 17"/>
-    <circle cx="112" cy="310" r="15" fill="#b03a2e" stroke="#fff" stroke-width="6"/>
-    <circle cx="282" cy="206" r="17" fill="#fff" stroke="#b03a2e" stroke-width="9"/>
+    <path d="M112,310 C150,346 214,342 254,314 S356,302 376,252 S356,196 286,206" fill="none" stroke="#b2522e" stroke-width="11" stroke-linecap="round" stroke-dasharray="18 17"/>
+    <circle cx="112" cy="310" r="15" fill="#b2522e" stroke="#ffffff" stroke-width="6"/>
+    <circle cx="282" cy="206" r="17" fill="#ffffff" stroke="#b2522e" stroke-width="9"/>
   </g>
-  <rect x="72" y="78" width="368" height="274" rx="30" fill="none" stroke="#c9b68a" stroke-width="4"/>
+  <rect x="72" y="78" width="368" height="274" rx="30" fill="none" stroke="#a1abb2" stroke-width="4"/>
   <g clip-path="url(#bar)">
     <rect x="72" y="386" width="52" height="30" fill="#a07a3c"/><rect x="124" y="386" width="46" height="30" fill="#b5651d"/>
     <rect x="170" y="386" width="46" height="30" fill="#6b7f3a"/><rect x="216" y="386" width="52" height="30" fill="#7b3f8c"/>
     <rect x="268" y="386" width="58" height="30" fill="#3f5f8c"/><rect x="326" y="386" width="40" height="30" fill="#2e7d6b"/>
     <rect x="366" y="386" width="40" height="30" fill="#b03a2e"/><rect x="406" y="386" width="34" height="30" fill="#c0622d"/>
   </g>
-  <rect x="294" y="372" width="16" height="58" rx="8" fill="#fff" stroke="#2b2118" stroke-width="5"/>
+  <rect x="294" y="372" width="16" height="58" rx="8" fill="#ffffff" stroke="#202223" stroke-width="5"/>
 </svg>
