@@ -1,11 +1,15 @@
 ## BTM-1228-08 部署預覽站（不要動正式站）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-27T20:05:04Z
-- 結束時間：進行中
-- 部署的提交：a8f5a1c
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
+- 結束時間：2026-12-27T20:06:49Z
+- 部署的提交：a8f5a1c（部署時 main 為 35edde7，只多了本任務的開始紀錄；site/ 與 functions/ 與 a8f5a1c 相同）
+- 部署環境與編號：Preview 分支 scene，f5ae3fbf-834a-45b4-9a83-4414da1851e1，https://f5ae3fbf.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 c7ed5146-51de-422f-b43b-2ae58d471332
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.17.0：通過（實際看到 `const VERSION = '0.17.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://f5ae3fbf.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.17.0 試作'`）
+  - (2) https://scene.bible-timemap.pages.dev/app.js 內含 2.2.0：通過（實際看到 `const VERSION = '2.2.0'`，內容與 repo 的 site/app.js 一致；部署網址 https://f5ae3fbf.bible-timemap.pages.dev/app.js 同樣是 `const VERSION = '2.2.0'`。別名剛部署完第一次讀到舊的 2.1.0，約一分鐘後再查已是 2.2.0）
+  - (3) https://scene.bible-timemap.pages.dev/arena.html 回 200：通過（HTTP 200，1040 bytes，內容與 repo 的 site/arena.html 一致，標題為「擂台與人物｜聖經史地時間軸」。別名剛部署完第一次回的是舊的首頁內容 7064 bytes，約一分鐘後再查已與 repo 一致）
+  - (4) https://scene.bible-timemap.pages.dev/people/cain.glb 回 200：通過（HTTP 200，content-type model/gltf-binary，846772 bytes，內容與 repo 的 site/people/cain.glb 一致）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 6a5489a3-811e-4d16-b37d-5c5f88c7e5b0，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.16.0 試作'`，app.js 仍是 `const VERSION = '2.1.0'`。以 git archive 取出 35edde7 完整樹，site/ 共 145 個檔案，含 index.html，未用 rsync；functions/ 在部署目錄根旁，從該目錄根執行 wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-1228-07 部署正式站（Production）
