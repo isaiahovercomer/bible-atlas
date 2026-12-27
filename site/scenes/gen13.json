@@ -453,6 +453,60 @@
       "a": "Hit_Chest"
      }
     ]
+   },
+   "moments": {
+    "7": {
+     "ask": {
+      "zh": "一隻羊擠到你腿邊。你不知道牠是誰的。",
+      "en": "A sheep pushes up against your leg. You cannot tell whose it is."
+     },
+     "opts": [
+      {
+       "zh": "看看牠的耳朵",
+       "en": "Look at its ear",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           -1.4,
+           1.2,
+           8
+          ],
+          "at": "f:woolly-sheep5",
+          "s": 2
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "是羅得的。牠卻一直跟着你的羊喫草。",
+          "en": "It is Lot’s. Yet it has been grazing with your sheep all along."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "ear"
+      },
+      {
+       "zh": "由牠擠着",
+       "en": "Let it be",
+       "play": [
+        {
+         "w": 600
+        },
+        {
+         "cap": {
+          "zh": "是誰的都要喝水。",
+          "en": "Whoever it belongs to, it needs water."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1224,6 +1278,83 @@
       "w": 1600
      }
     ]
+   },
+   "moments": {
+    "12": {
+     "ask": {
+      "zh": "羅得走遠了。",
+      "en": "Lot is far off now."
+     },
+     "opts": [
+      {
+       "zh": "舉起手來揮一揮",
+       "en": "Raise your hand and wave",
+       "play": [
+        {
+         "show": "lot"
+        },
+        {
+         "cam": {
+          "to": [
+           9,
+           1.9,
+           9.4
+          ],
+          "at": "adam",
+          "s": 1.6
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "cap": {
+          "zh": "太遠了。你不知道他有沒有看見。",
+          "en": "It is too far. You do not know whether he saw."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "wave"
+      },
+      {
+       "zh": "一直看到看不見",
+       "en": "Watch until he is out of sight",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           12,
+           2.4,
+           6
+          ],
+          "at": [
+           40,
+           2,
+           -20
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 1200
+        },
+        {
+         "cap": {
+          "zh": "最後不見的，是牲畜揚起的塵土。",
+          "en": "The last thing to vanish is the dust of the herds."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1378,8 +1509,99 @@
        3
       ],
       "sp": 1.6
+     },
+     {
+      "if": "water",
+      "then": [
+       {
+        "bto": "woolly-sheep0",
+        "to": [
+         -3,
+         4.4
+        ]
+       },
+       {
+        "bto": "woolly-sheep1",
+        "to": [
+         -5,
+         4.6
+        ],
+        "nb": 1
+       }
+      ]
      }
     ]
+   },
+   "moments": {
+    "16": {
+     "ask": {
+      "zh": "你抓起一把塵沙。",
+      "en": "You take up a handful of dust."
+     },
+     "opts": [
+      {
+       "zh": "數數看",
+       "en": "Try to count it",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.5,
+           0.4,
+           1.2
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Crouch_Idle",
+         "s": 2
+        },
+        {
+         "cap": {
+          "zh": "一、二、三……風一吹，又要從頭數。",
+          "en": "One, two, three … a breath of wind, and you must begin again."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "count"
+      },
+      {
+       "zh": "讓它從手裏流下去",
+       "en": "Let it run through your fingers",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.6,
+           0.4,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "fx": "dust",
+         "at": "adam",
+         "h": 1,
+         "n": 40,
+         "r": 0.15
+        },
+        {
+         "cap": {
+          "zh": "流了很久。原來一把有這麼多。",
+          "en": "It runs for a long time. So much, in a single handful."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1790,7 +2012,238 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "走回來的羊",
+    "en": "The sheep that came back",
+    "title": {
+     "zh": "走回來的羊",
+     "en": "The sheep that came back"
+    },
+    "riddle": {
+     "zh": "你向遠處揮過手",
+     "en": "You waved to one far off"
+    },
+    "say": {
+     "zh": "天快黑了，羅得的一隻羊自己走了回來，站在你的羊群中間。沒有人告訴牠，兩家已經分開了。",
+     "en": "It is almost dark when one of Lot’s sheep walks back by itself and stands among yours. No one has told it that the two houses have parted."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.55,
+       "sun": 0.4
+      }
+     },
+     {
+      "hide": [
+       "h1",
+       "h2",
+       "h3",
+       "lot"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        3,
+        8,
+        1.8
+       ]
+      }
+     },
+     {
+      "bput": {
+       "woolly-sheep0": [
+        1.6,
+        4.4
+       ],
+       "woolly-sheep1": [
+        0.2,
+        5.2
+       ],
+       "woolly-sheep2": [
+        2.6,
+        3.6
+       ],
+       "woolly-sheep5": [
+        22,
+        2
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -1,
+        2,
+        10.6
+       ],
+       "to": [
+        0.4,
+        1.8,
+        10.4
+       ],
+       "at": [
+        8,
+        0.8,
+        4
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 700
+     },
+     {
+      "bto": "woolly-sheep5",
+      "to": [
+       3.4,
+       5
+      ]
+     },
+     {
+      "turn": "adam",
+      "at": "f:woolly-sheep5"
+     },
+     {
+      "w": 1800
+     }
+    ],
+    "need": [
+     "wave"
+    ]
+   },
+   {
+    "zh": "數塵沙的人",
+    "en": "The man who counted dust",
+    "title": {
+     "zh": "數塵沙的人",
+     "en": "The man who counted dust"
+    },
+    "riddle": {
+     "zh": "一、二、三……",
+     "en": "One, two, three …"
+    },
+    "say": {
+     "zh": "撒萊出來叫你喫飯。你還蹲在那裏，手心裏的這一把，才數了一個角。",
+     "en": "Sarai comes out to call you to eat. You are still crouching there. Of the handful in your palm you have counted one corner."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.3,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.4
+      }
+     },
+     {
+      "show": [
+       "tentH",
+       "sarai"
+      ]
+     },
+     {
+      "hide": "lot"
+     },
+     {
+      "put": {
+       "adam": [
+        -11,
+        -1,
+        1.2
+       ],
+       "sarai": [
+        -15,
+        -4,
+        1.2
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "adam"
+     },
+     {
+      "cam": {
+       "from": [
+        -7,
+        1.6,
+        2.4
+       ],
+       "to": [
+        -8.2,
+        1.2,
+        1.2
+       ],
+       "at": [
+        -11.2,
+        0.8,
+        -1.2
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "fx": "dust",
+      "at": [
+       -10.6,
+       0.6,
+       -0.6
+      ],
+      "n": 8,
+      "r": 0.1
+     },
+     {
+      "w": 1500
+     },
+     {
+      "go": "sarai",
+      "to": [
+       -10,
+       -3
+      ]
+     },
+     {
+      "do": "sarai",
+      "a": "Interact"
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "turn": "adam",
+      "at": "sarai"
+     },
+     {
+      "w": 1200
+     }
+    ],
+    "need": [
+     "count"
+    ]
+   }
   ]
  },
- "roads": 8
+ "roads": 17
 }

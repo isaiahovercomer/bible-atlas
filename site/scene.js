@@ -7,7 +7,7 @@ import { makeProps, makeThing } from './scene-props.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.11.0 試作';
+const VERSION = '0.12.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -19,9 +19,9 @@ function clamp0(v) { return Math.max(.5, Math.min(12, v)); }
 const wait = ms => new Promise(r => setTimeout(r, ms / SPD));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
-  bag: '背包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進背包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡', ending: '這一趟的結局', endings: '結局', other: '看別的結局', unseen: '還沒有走到', roads: '走過的路', newEnd: n => `新的結局：${n}`, went: '這一趟', text: '這一段經文' }
+  bag: '背包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進背包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡', ending: '這一趟的結局', endings: '結局', other: '看別的結局', unseen: '還沒有走到', roads: '走過的路', newEnd: n => `新的結局：${n}`, went: '這一趟', now: '這一刻', unasked: '故事還沒有停在這裏……', hidden: '隱藏的結局', text: '這一段經文' }
   : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
-    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', levels: 'Scenes', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed', ending: 'How this walk ended', endings: 'Endings', other: 'See another ending', unseen: 'Not reached yet', roads: 'Roads walked', newEnd: n => `A new ending: ${n}`, went: 'On this walk', text: 'The passage' };
+    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', levels: 'Scenes', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed', ending: 'How this walk ended', endings: 'Endings', other: 'See another ending', unseen: 'Not reached yet', roads: 'Roads walked', newEnd: n => `A new ending: ${n}`, went: 'On this walk', now: 'At this moment', unasked: 'The story does not stop here …', hidden: 'A hidden ending', text: 'The passage' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
 const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@c1af9d0bec/scene-assets/';   // models are served from the open repository
@@ -52,7 +52,7 @@ const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catc
 let LEVELS = []; fetch('scenes/index.json').then(r => r.json()).then(d => { LEVELS = d; }).catch(() => {});
 const piecesOf = b => Object.values(S.done).filter(d => d.b === b).map(d => d.i);
 const levelOf = xp => Math.floor(Math.sqrt(xp / 50)) + 1, xpAt = lv => (lv - 1) ** 2 * 50;
-const RUN = { wrong: 0, hints: 0, xp: 0, flags: {}, went: [], end: -1 };
+const RUN = { wrong: 0, hints: 0, xp: 0, flags: {}, went: [], end: -1, moments: 0, acted: 0 };
 // every road taken at a choice, and every ending reached, is remembered (in `seen`), so that a scene is worth walking again
 const road = k => { const key = `${SC.id}.r.${k}`; RUN.flags[k] = 1; if (!S.seen[key]) { S.seen[key] = 1; save(); } };
 const countSeen = (id, t) => Object.keys(S.seen).filter(k => k.startsWith(`${id}.${t}.`)).length;
@@ -583,16 +583,25 @@ async function beatBuilt(g2) {
   prompt(''); ST.cam({ to: [ax + 3.2, 1.7, az - 3.2], at: [ax, 1.15, az - 5.25], s: 14 }); ST.doClip(ACT.adam, 'Idle_Talking', { loop: 1 });
 }
 // how the walk ends: after the last verse the one who has looked on chooses where to stay, and each choice closes the scene in its own way
-async function finale(b) {
-  const key = i => `${SC.id}.end.${i}`; P.free = false; vpFold(true); if (b.pre) await ST.play(b.pre);
-  let i; if (AUTO) i = Math.max(0, b.opts.findIndex((o, j) => !S.seen[key(j)])); else i = +await card(`<span class="tag">${esc(UI.imagine)}</span><h2>${esc(L(b.ask))}</h2><div class="tools col">${b.opts.map((o, j) => `<button data-a="${j}">${esc(L(o))}${S.seen[key(j)] ? '　✓' : ''}</button>`).join('')}</div>`);
-  const o = b.opts[i]; RUN.end = i; vp.hidden = true; if (o.play) await ST.play(o.play); RUN.say = Object.keys(o.sayIf || {}).filter(k => RUN.flags[k]).map(k => o.sayIf[k])[0] || o.say; if (!AUTO) await cap(L(RUN.say), 4200); else await wait(2600);
-  const first = !S.seen[key(i)]; S.seen[key(i)] = 1; if (first) gain(15, UI.newEnd(L(o.title)), [523, 659, 784, 1047]); else save(); await wait(900);
+// a choice within the verses: the scene stays in view, and it passes by if one lets it (which is also a choice)
+async function moment(m, n) {
+  const el = $('#moment'), ms = m.ms || 12000; vpFold(true); RUN.moments++; let a = null;
+  el.innerHTML = `<small>${esc(UI.now)}</small><p>${esc(L(m.ask))}</p><div>${m.opts.map((o, i) => `<button data-m="${i}">${esc(L(o))}</button>`).join('')}</div><i></i>`; el.hidden = false; ding([523, 784], .04); const bar = el.querySelector('i'), key = i => `m${n}.${i < 0 ? 'x' : i}`;
+  if (AUTO) { await wait(1500); a = m.opts.findIndex((o, i) => !S.seen[`${SC.id}.r.${key(i)}`]); } else { el.onclick = e => { const q = e.target.closest('[data-m]'); if (q) a = +q.dataset.m; }; let left = ms, t = performance.now(); await until(() => { const d = performance.now() - t; t = performance.now(); if (!cardOpen && !document.hidden) left -= d * SPD; bar.style.transform = `scaleX(${Math.max(0, left / ms)})`; if (a === null && left <= 0) a = -1; return a !== null; }); }
+  el.hidden = true; road(key(a)); const o = a < 0 ? m.idle : m.opts[a]; if (a >= 0) { RUN.acted++; RUN.went.push(L(o)); ding([659, 988], .05); } if (!o) return; if (o.flag) RUN.flags[o.flag] = 1; if (o.play) await ST.play(o.play);
 }
-const endBlock = () => { if (!SC.finale) return ''; const o = SC.finale.opts[RUN.end], went = [...new Set(RUN.went)];
-  return `<div class="fin"><small>${esc(UI.ending)}</small><b>${esc(L(o.title))}</b><p>${esc(L(RUN.say))}</p>${went.length ? `<p class="went">${esc(UI.went)}：${went.map(esc).join(zh ? '；' : '; ')}</p>` : ''}<ul>${SC.finale.opts.map((q, j) => S.seen[`${SC.id}.end.${j}`] ? `<li class="on">◆ ${esc(L(q.title))}</li>` : `<li>◇ ${esc(UI.unseen)}</li>`).join('')}</ul>${SC.roads ? `<small>${esc(UI.roads)} ${countSeen(SC.id, 'r')}/${SC.roads}</small>` : ''}</div>`; };
+// how the walk ends (2): some endings are not offered. They come of themselves to one who has done certain things on the way
+async function finale(b, again) {
+  const all = b.opts.concat(b.hidden || []); RUN.flags.still = RUN.moments > 0 && !RUN.acted; RUN.flags.erred = RUN.wrong >= 3;
+  const key = i => `${SC.id}.end.${i}`; P.free = false; vpFold(true);
+  let i = again ? -1 : all.findIndex((o, j) => j >= b.opts.length && !S.seen[key(j)] && o.need.every(k => RUN.flags[k])); const own = i >= 0; if (own) { await cap(UI.unasked, 2400); } else { if (b.pre) await ST.play(b.pre); if (AUTO) i = Math.max(0, b.opts.findIndex((o, j) => !S.seen[key(j)])); else i = +await card(`<span class="tag">${esc(UI.imagine)}</span><h2>${esc(L(b.ask))}</h2><div class="tools col">${all.map((o, j) => j >= b.opts.length && !S.seen[key(j)] ? '' : `<button data-a="${j}">${esc(L(o))}${S.seen[key(j)] ? '　✓' : ''}</button>`).join('')}</div>`); }
+  const o = all[i]; RUN.end = i; vp.hidden = true; if (o.play) await ST.play(o.play); RUN.say = Object.keys(o.sayIf || {}).filter(k => RUN.flags[k]).map(k => o.sayIf[k])[0] || o.say; if (!AUTO) await cap(L(RUN.say), 4200); else await wait(2600);
+  const first = !S.seen[key(i)]; S.seen[key(i)] = 1; if (first) gain(own ? 30 : 15, (own ? UI.hidden + '：' + L(o.title) : UI.newEnd(L(o.title))), [523, 659, 784, 1047]); else save(); await wait(900);
+}
+const endBlock = () => { if (!SC.finale) return ''; const all = SC.finale.opts.concat(SC.finale.hidden || []), nOpen = SC.finale.opts.length, o = all[RUN.end], went = [...new Set(RUN.went)];
+  return `<div class="fin"><small>${esc(RUN.end >= nOpen ? UI.hidden : UI.ending)}</small><b>${esc(L(o.title))}</b><p>${esc(L(RUN.say))}</p>${went.length ? `<p class="went">${esc(UI.went)}：${went.map(esc).join(zh ? '；' : '; ')}</p>` : ''}<ul>${all.map((q, j) => j >= nOpen && !S.seen[`${SC.id}.end.${j}`] ? `<li class="hid">◇ ${zh ? '隱藏：' : 'Hidden: '}${esc(L(q.riddle))}</li>` : S.seen[`${SC.id}.end.${j}`] ? `<li class="on">◆ ${esc(L(q.title))}</li>` : `<li>◇ ${esc(UI.unseen)}</li>`).join('')}</ul>${SC.roads ? `<small>${esc(UI.roads)} ${countSeen(SC.id, 'r')}/${SC.roads}</small>` : ''}</div>`; };
 async function beatSay(vs = B.say.v) {
-  for (const n of vs) { await verses([n], 60000); if (n === 24) ST.play([{ cam: { to: [1.6, 2.3, 10.5], at: 'bride', s: 7 } }, { par: [[{ go: 'adam', to: [-.45, 1], sp: 1.1 }], [{ go: 'bride', to: [.45, 1], sp: 1.1 }]] }]); await wait(n === 23 ? 6500 : 5200); }
+  for (const n of vs) { await verses([n], 60000); if (n === 24) ST.play([{ cam: { to: [1.6, 2.3, 10.5], at: 'bride', s: 7 } }, { par: [[{ go: 'adam', to: [-.45, 1], sp: 1.1 }], [{ go: 'bride', to: [.45, 1], sp: 1.1 }]] }]); await wait(n === 23 ? 6500 : 5200); if (B.say.moments && B.say.moments[n]) await moment(B.say.moments[n], n); }
   await wait(1000);
   if (SC.finale) await finale(SC.finale);
   // what this scene gave: experience, and a piece of the book's picture
@@ -604,7 +613,7 @@ async function beatSay(vs = B.say.v) {
   const all = allVerses().map(vBlock);
   for (;;) {
     const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(spanRef())}</h1>${endBlock()}<details${all.length < 13 ? ' open' : ''}><summary>${esc(UI.text)}</summary>${all.join('')}</details><div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button>${SC.finale ? `<button data-a="other">${esc(UI.other)}</button>` : ''}<button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
-    if (a === 'bag') await bag(); else if (a === 'other') { AUTO = false; hud(); await fade(true); if (SC.finale.undo) await ST.play(SC.finale.undo); fade(false); await finale(SC.finale); } else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
+    if (a === 'bag') await bag(); else if (a === 'other') { AUTO = false; hud(); await fade(true); if (SC.finale.undo) await ST.play(SC.finale.undo); fade(false); await finale(SC.finale, true); } else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
   }
 }
 // a deer is nibbling the young plant: how it is led off makes a difference
@@ -691,7 +700,7 @@ const FLOW = {
     if (b.pre) await ST.play(b.pre);
     if (b.look) await turnTo(b.look[0], b.look[1], 1300);
     if (b.light) { if (!b.pre) { pillar.position.set(P.x - Math.sin(P.yaw) * 7, 0, P.z - Math.cos(P.yaw) * 7); pillar.visible = true; } ding([392, 523, 659], .06); }
-    for (const n of b.v) { await verses([n], 60000); await Promise.all([wait(clamp(1800 + (VERSES[n] || '').length * (zh ? 80 : 38), 4000, 11000) * (AUTO ? .45 : 1)), ST.play(b.acts && b.acts[n])]); }
+    for (const n of b.v) { await verses([n], 60000); await Promise.all([wait(clamp(1800 + (VERSES[n] || '').length * (zh ? 80 : 38), 4000, 11000) * (AUTO ? .45 : 1)), ST.play(b.acts && b.acts[n])]); if (b.moments && b.moments[n]) await moment(b.moments[n], n); }
     if (b.item && !S.items[b.item.k]) { S.items[b.item.k] = 1; gain(10, UI.got(L(b.item)), [784, 988, 1319]); }
     if (!b.keep) { await ST.release(); pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y); } P.free = true;
   },

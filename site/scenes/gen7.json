@@ -438,6 +438,21 @@
    "z": 6,
    "color": "0xf6f3ec",
    "s": 1.7
+  },
+  {
+   "k": "dove2",
+   "kind": "bird",
+   "x": 6,
+   "z": 6,
+   "color": "0xe9e2d6",
+   "s": 1.6
+  },
+  {
+   "k": "oliv",
+   "kind": "bush",
+   "x": 7.4,
+   "z": 6,
+   "h": 4.6
   }
  ],
  "flow": [
@@ -1274,6 +1289,78 @@
       }
      }
     ]
+   },
+   "moments": {
+    "10": {
+     "ask": {
+      "zh": "七天過去了，天還是晴的。",
+      "en": "Seven days have gone by, and the sky is still clear."
+     },
+     "opts": [
+      {
+       "zh": "走到外面看天",
+       "en": "Go out and look at the sky",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           2,
+           1.6,
+           14
+          ],
+          "at": [
+           -10,
+           22,
+           -20
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "西邊有一點雲，很薄。你看了很久，它沒有散開。",
+          "en": "In the west there is a wisp of cloud. You watch it for a long time; it does not disperse."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "留在門裏等",
+       "en": "Wait inside the door",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           -14,
+           3.4,
+           9
+          ],
+          "at": [
+           -24,
+           5,
+           6
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "活物都安靜下來，像是聽見了甚麼。",
+          "en": "The animals have grown quiet, as though they heard something."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1386,6 +1473,84 @@
       "pillar": 0
      }
     ]
+   },
+   "moments": {
+    "16": {
+     "ask": {
+      "zh": "門關上了。外面有聲音。",
+      "en": "The door is shut. There are sounds outside."
+     },
+     "opts": [
+      {
+       "zh": "把手放在門上",
+       "en": "Lay your hand on the door",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           -19,
+           4.6,
+           8
+          ],
+          "at": [
+           -24.6,
+           5.2,
+           6
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "snd": "thud",
+         "v": 0.5
+        },
+        {
+         "w": 1400
+        },
+        {
+         "cap": {
+          "zh": "門很厚。你推了一下，它不動。關門的不是你。",
+          "en": "The door is thick. You push, and it does not move. It was not you who shut it."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "door"
+      },
+      {
+       "zh": "走到裏面去",
+       "en": "Go farther in",
+       "play": [
+        {
+         "snd": "rumble",
+         "v": 0.5
+        },
+        {
+         "cam": {
+          "to": [
+           -8,
+           5,
+           16
+          ],
+          "at": [
+           -30,
+           8,
+           6
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "cap": {
+          "zh": "你往裏面走，聲音漸漸小了。",
+          "en": "You go farther in, and the sounds grow faint."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1924,6 +2089,157 @@
       "nb": 1
      }
     ]
+   },
+   "moments": {
+    "20": {
+     "ask": {
+      "zh": "山都看不見了。",
+      "en": "The mountains can no longer be seen."
+     },
+     "opts": [
+      {
+       "zh": "往下看",
+       "en": "Look down",
+       "play": [
+        {
+         "cam": {
+          "abs": 1,
+          "to": [
+           -6,
+           34,
+           22
+          ],
+          "at": [
+           -22,
+           27,
+           12
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "水是黑的。你起初認得的地方，都在下面。",
+          "en": "The water is black. All the places you knew are beneath it."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "往遠處看",
+       "en": "Look into the distance",
+       "play": [
+        {
+         "cam": {
+          "abs": 1,
+          "to": [
+           0,
+           33,
+           40
+          ],
+          "at": [
+           60,
+           32,
+           -200
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "水和天連在一起，分不出哪裏是邊。",
+          "en": "Water and sky run together, with no telling where one ends."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    },
+    "24": {
+     "ask": {
+      "zh": "又過了一天，四圍還是水。",
+      "en": "Another day has gone by, and still there is water all round."
+     },
+     "opts": [
+      {
+       "zh": "在木板上刻一道",
+       "en": "Cut a notch in a plank",
+       "play": [
+        {
+         "cam": {
+          "abs": 1,
+          "to": [
+           -6,
+           29,
+           24
+          ],
+          "at": [
+           -24.6,
+           27,
+           9
+          ],
+          "s": 2.6
+         }
+        },
+        {
+         "snd": "thud",
+         "v": 0.35
+        },
+        {
+         "w": 700
+        },
+        {
+         "snd": "thud",
+         "v": 0.35
+        },
+        {
+         "cap": {
+          "zh": "一道挨着一道，這塊板已經快刻滿了。",
+          "en": "Notch beside notch: this plank is almost full."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "問妻子今天是第幾天",
+       "en": "Ask your wife what day it is",
+       "play": [
+        {
+         "cam": {
+          "abs": 1,
+          "to": [
+           30,
+           33,
+           60
+          ],
+          "at": [
+           -34,
+           25,
+           6
+          ],
+          "s": 3
+         }
+        },
+        {
+         "cap": {
+          "zh": "她說了一個數，你記的是另一個。",
+          "en": "She tells you a number. You had counted another."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2107,6 +2423,55 @@
       }
      }
     ]
+   },
+   "moments": {
+    "8:4": {
+     "ask": {
+      "zh": "方舟碰到了甚麼，停住了。",
+      "en": "The ark touches something, and stops."
+     },
+     "opts": [
+      {
+       "zh": "叫醒全家",
+       "en": "Wake your household",
+       "play": [
+        {
+         "snd": "thud"
+        },
+        {
+         "w": 600
+        },
+        {
+         "cap": {
+          "zh": "大家都起來了，站着不敢動，怕它又漂走。",
+          "en": "They all get up, and stand quite still, for fear it should drift again."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "先自己聽一聽",
+       "en": "Listen by yourself first",
+       "play": [
+        {
+         "quiet": 1
+        },
+        {
+         "w": 2200
+        },
+        {
+         "cap": {
+          "zh": "沒有水拍打的聲音了。你聽見角落裏有一隻羊在打鼾。",
+          "en": "The slap of the water has stopped. In a corner you can hear a sheep snoring."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "listen"
+      }
+     ]
+    }
    }
   },
   {
@@ -2928,6 +3293,66 @@
       }
      }
     ]
+   },
+   "moments": {
+    "8:12": {
+     "ask": {
+      "zh": "鴿子沒有再回來。",
+      "en": "The dove does not come back."
+     },
+     "opts": [
+      {
+       "zh": "一直望着窗外",
+       "en": "Keep looking out of the window",
+       "play": [
+        {
+         "cam": {
+          "abs": 1,
+          "to": [
+           -18,
+           12.2,
+           -4
+          ],
+          "at": [
+           20,
+           14,
+           -60
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 1600
+        },
+        {
+         "cap": {
+          "zh": "天黑了，窗戶還開着。",
+          "en": "It grows dark, and the window is still open."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "window"
+      },
+      {
+       "zh": "放心的把窗戶關上",
+       "en": "Close the window, content",
+       "play": [
+        {
+         "snd": "thud",
+         "v": 0.4
+        },
+        {
+         "cap": {
+          "zh": "牠找到落腳的地方了。",
+          "en": "She has found a place to rest her feet."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2995,7 +3420,75 @@
       "s": 2
      }
     }
-   ]
+   ],
+   "moments": {
+    "8:17": {
+     "ask": {
+      "zh": "可以出去了。全家都看着你。",
+      "en": "You may go out. All your household look at you."
+     },
+     "opts": [
+      {
+       "zh": "自己先踏出一步",
+       "en": "Take the first step yourself",
+       "play": [
+        {
+         "go": "adam",
+         "to": [
+          -20,
+          6
+         ]
+        },
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2.6,
+           0.4,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "cap": {
+          "zh": "你的腳踏在木板上，試了一試，沒有晃。",
+          "en": "You set your foot on the plank and try it. It does not sway."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "先往裏面喊一聲",
+       "en": "Call back inside first",
+       "play": [
+        {
+         "turn": "adam",
+         "at": [
+          -34,
+          6
+         ]
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "snd": "breath"
+        },
+        {
+         "cap": {
+          "zh": "裏面的活物全都動了起來。",
+          "en": "Inside, every creature begins to stir."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
   },
   {
    "t": "read",
@@ -3585,7 +4078,284 @@
      }
     }
    }
+  ],
+  "hidden": [
+   {
+    "zh": "兩隻鴿子",
+    "en": "Two doves",
+    "title": {
+     "zh": "兩隻鴿子",
+     "en": "Two doves"
+    },
+    "riddle": {
+     "zh": "窗戶一直沒有關",
+     "en": "The window was never closed"
+    },
+    "say": {
+     "zh": "你走下方舟，在樹上看見牠。不是一隻，是兩隻。",
+     "en": "You come down from the ark and see her in a tree. There is not one dove there, but two."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "world": {
+       "deep": -9,
+       "hills": 1,
+       "trees": 1,
+       "grass": 1
+      },
+      "now": 1
+     },
+     {
+      "prop": "ark",
+      "float": 0,
+      "y": "base"
+     },
+     {
+      "prop": "ark",
+      "roof": 0,
+      "ramp": 1,
+      "door": 1,
+      "s": 0.1
+     },
+     {
+      "show": [
+       "dove",
+       "dove2",
+       "oliv"
+      ]
+     },
+     {
+      "prop": "dove",
+      "put": [
+       -6,
+       8,
+       2
+      ]
+     },
+     {
+      "prop": "dove2",
+      "put": [
+       6.3,
+       2.75,
+       6.6
+      ]
+     },
+     {
+      "prop": "dove2",
+      "rest": 1
+     },
+     {
+      "put": {
+       "adam": [
+        2.4,
+        9.4,
+        2.2
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        1,
+        1.7,
+        11.4
+       ],
+       "to": [
+        2,
+        1.8,
+        10.6
+       ],
+       "at": [
+        6,
+        2.6,
+        6.4
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "prop": "dove",
+      "fly": [
+       [
+        0,
+        6,
+        4
+       ],
+       [
+        4,
+        4,
+        5.4
+       ],
+       [
+        5.7,
+        2.85,
+        6.7
+       ]
+      ],
+      "s": 3.6,
+      "land": 1
+     },
+     {
+      "cam": {
+       "to": [
+        2.6,
+        2,
+        10.2
+       ],
+       "at": [
+        6,
+        2.7,
+        6.6
+       ],
+       "s": 4
+      }
+     },
+     {
+      "w": 2600
+     }
+    ],
+    "need": [
+     "window"
+    ]
+   },
+   {
+    "zh": "還在打鼾的那一隻",
+    "en": "The one still snoring",
+    "title": {
+     "zh": "還在打鼾的那一隻",
+     "en": "The one still snoring"
+    },
+    "riddle": {
+     "zh": "停下來以後，你先聽了一聽",
+     "en": "When all had stopped, you listened first"
+    },
+    "say": {
+     "zh": "都出來了。你數了一遍，少一隻。那隻打鼾的羊，還睡在裏頭。",
+     "en": "They are all out. You count them, and one is missing. The sheep that snored is still asleep inside."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "world": {
+       "deep": -9,
+       "hills": 1,
+       "trees": 1,
+       "grass": 1
+      },
+      "now": 1
+     },
+     {
+      "prop": "ark",
+      "float": 0,
+      "y": "base"
+     },
+     {
+      "prop": "ark",
+      "roof": 0,
+      "ramp": 1,
+      "door": 1,
+      "s": 0.1
+     },
+     {
+      "bhide": 1
+     },
+     {
+      "put": {
+       "adam": [
+        -7,
+        7.6,
+        -1.6
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -1,
+        2.4,
+        12
+       ],
+       "to": [
+        -3.4,
+        2.4,
+        11
+       ],
+       "at": [
+        -14,
+        2.6,
+        6
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "do": "adam",
+      "a": "Interact"
+     },
+     {
+      "w": 1400
+     },
+     {
+      "bput": {
+       "woolly-sheep0": [
+        -26,
+        6
+       ]
+      }
+     },
+     {
+      "bto": "woolly-sheep0",
+      "to": [
+       -9.6,
+       6.6
+      ],
+      "face": [
+       -7,
+       7.6
+      ]
+     },
+     {
+      "turn": "adam",
+      "at": "f:woolly-sheep0"
+     },
+     {
+      "w": 1500
+     }
+    ],
+    "need": [
+     "listen"
+    ]
+   }
   ]
  },
- "roads": 10
+ "roads": 31
 }

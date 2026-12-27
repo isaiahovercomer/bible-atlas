@@ -398,6 +398,12 @@
    "kind": "fire",
    "x": 3,
    "z": 15
+  },
+  {
+   "k": "loaf",
+   "kind": "basket",
+   "x": 2,
+   "z": 12.2
   }
  ],
  "flow": [
@@ -549,6 +555,124 @@
       "r": 6
      }
     ]
+   },
+   "moments": {
+    "7": {
+     "ask": {
+      "zh": "風裏有人笑，也有人哭。",
+      "en": "On the wind there is laughter, and there is weeping."
+     },
+     "opts": [
+      {
+       "zh": "往哭聲那邊看",
+       "en": "Look toward the weeping",
+       "play": [
+        {
+         "show": "p2"
+        },
+        {
+         "put": {
+          "p2": [
+           10,
+           6,
+           0.6
+          ]
+         }
+        },
+        {
+         "do": "p2",
+         "a": "Crouch_Idle",
+         "loop": 1
+        },
+        {
+         "cam": {
+          "from": [
+           5,
+           2,
+           9
+          ],
+          "to": [
+           7.8,
+           1.5,
+           8.2
+          ],
+          "at": [
+           10,
+           0.8,
+           6
+          ],
+          "s": 3
+         }
+        },
+        {
+         "cap": {
+          "zh": "有一個人坐在地上。走過的人都沒有停。",
+          "en": "Someone is sitting on the ground. No one who passes stops."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "cry"
+      },
+      {
+       "zh": "往笑聲那邊看",
+       "en": "Look toward the laughter",
+       "play": [
+        {
+         "show": [
+          "p1",
+          "p3"
+         ]
+        },
+        {
+         "put": {
+          "p1": [
+           10,
+           4,
+           1.2
+          ],
+          "p3": [
+           11.4,
+           4.4,
+           -2
+          ]
+         }
+        },
+        {
+         "cam": {
+          "from": [
+           5,
+           2,
+           9
+          ],
+          "to": [
+           7.4,
+           1.8,
+           7.4
+          ],
+          "at": [
+           10.8,
+           1.2,
+           4.2
+          ],
+          "s": 3
+         }
+        },
+        {
+         "do": "p1",
+         "a": "Hit_Chest"
+        },
+        {
+         "cap": {
+          "zh": "笑的人手裏拿的，是別人的東西。",
+          "en": "What the one who laughs is holding belongs to someone else."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -717,6 +841,115 @@
       ]
      }
     ]
+   },
+   "moments": {
+    "10": {
+     "ask": {
+      "zh": "三個兒子走過來，看你手裏拿的是甚麼。",
+      "en": "Your three sons come over to see what is in your hand."
+     },
+     "opts": [
+      {
+       "zh": "把斧子遞給他們",
+       "en": "Hand them the axe",
+       "play": [
+        {
+         "hold": "adam",
+         "it": "axe"
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "hold": "adam",
+         "it": null
+        },
+        {
+         "hold": "shem",
+         "it": "axe"
+        },
+        {
+         "cap": {
+          "zh": "大的接過去，在手裏掂了一掂。",
+          "en": "The first takes it and weighs it in his hand."
+         },
+         "ms": 3000
+        },
+        {
+         "hold": "shem",
+         "it": null
+        }
+       ]
+      },
+      {
+       "zh": "先坐下，和他們說話",
+       "en": "Sit down first and talk with them",
+       "play": [
+        {
+         "do": "adam",
+         "a": "Sitting_Idle",
+         "loop": 1
+        },
+        {
+         "par": [
+          [
+           {
+            "do": "shem",
+            "a": "Sitting_Idle",
+            "loop": 1
+           }
+          ],
+          [
+           {
+            "do": "ham",
+            "a": "Sitting_Idle",
+            "loop": 1
+           }
+          ],
+          [
+           {
+            "do": "japh",
+            "a": "Sitting_Idle",
+            "loop": 1
+           }
+          ]
+         ]
+        },
+        {
+         "w": 1200
+        },
+        {
+         "cap": {
+          "zh": "你說的他們還不懂，卻都沒有走開。",
+          "en": "They do not yet understand what you say, but none of them goes away."
+         },
+         "ms": 3000
+        },
+        {
+         "do": "adam",
+         "a": "Idle",
+         "loop": 1
+        },
+        {
+         "do": "shem",
+         "a": "Idle",
+         "loop": 1
+        },
+        {
+         "do": "ham",
+         "a": "Idle",
+         "loop": 1
+        },
+        {
+         "do": "japh",
+         "a": "Idle",
+         "loop": 1
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2704,6 +2937,91 @@
       ]
      }
     ]
+   },
+   "moments": {
+    "21": {
+     "ask": {
+      "zh": "食物都搬進去了，你手裏還有一籃。",
+      "en": "The food has been carried in, and one basket is still in your hands."
+     },
+     "opts": [
+      {
+       "zh": "也搬進方舟",
+       "en": "Carry it into the ark too",
+       "play": [
+        {
+         "hold": "adam",
+         "it": "basket"
+        },
+        {
+         "go": "adam",
+         "to": [
+          -4,
+          7
+         ]
+        },
+        {
+         "hold": "adam",
+         "it": null
+        },
+        {
+         "cap": {
+          "zh": "一籃也不少。",
+          "en": "Not a basket is missing."
+         },
+         "ms": 2200
+        }
+       ]
+      },
+      {
+       "zh": "放在門外的路邊",
+       "en": "Set it down by the path outside",
+       "play": [
+        {
+         "hold": "adam",
+         "it": "basket"
+        },
+        {
+         "go": "adam",
+         "to": [
+          1.4,
+          11.6
+         ]
+        },
+        {
+         "do": "adam",
+         "a": "PickUp_Table"
+        },
+        {
+         "hold": "adam",
+         "it": null
+        },
+        {
+         "show": "loaf"
+        },
+        {
+         "cam": {
+          "near": [
+           "loaf",
+           2.6,
+           0.5,
+           1.2
+          ],
+          "s": 2
+         }
+        },
+        {
+         "cap": {
+          "zh": "你把籃子放在路邊，沒有叫誰。",
+          "en": "You set the basket by the path, and call no one."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "left"
+      }
+     ]
+    }
    }
   },
   {
@@ -2737,6 +3055,23 @@
    ],
    "acts": {
     "22": [
+     {
+      "if": "told",
+      "then": [
+       {
+        "show": "p3"
+       },
+       {
+        "put": {
+         "p3": [
+          8,
+          26,
+          -2.4
+         ]
+        }
+       }
+      ]
+     },
      {
       "cam": {
        "from": [
@@ -3137,7 +3472,290 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "門外的籃子",
+    "en": "The basket by the path",
+    "title": {
+     "zh": "門外的籃子",
+     "en": "The basket by the path"
+    },
+    "riddle": {
+     "zh": "有一籃沒有搬進去",
+     "en": "One basket was never carried in"
+    },
+    "say": {
+     "zh": "夜裏有人來過。籃子空了，擺得好好的，旁邊的腳印往城那邊去，沒有往方舟來。",
+     "en": "Someone came in the night. The basket is empty and neatly set down. The footprints lead toward the town, not toward the ark."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "prop": "ark",
+      "frame": 1,
+      "plank": 1,
+      "pitch": 1,
+      "s": 0.1
+     },
+     {
+      "prop": "ark",
+      "roof": 1,
+      "ramp": 1
+     },
+     {
+      "world": {
+       "lum": 0.3,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.4
+      }
+     },
+     {
+      "hide": [
+       "shem",
+       "ham",
+       "japh",
+       "wife",
+       "w1",
+       "w2",
+       "w3"
+      ]
+     },
+     {
+      "show": [
+       "p3",
+       "loaf"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        -20,
+        6,
+        1.57
+       ],
+       "p3": [
+        6,
+        16,
+        -2.6
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -2.4,
+        1.6,
+        9.4
+       ],
+       "to": [
+        -1.4,
+        1.4,
+        9.6
+       ],
+       "at": [
+        2.4,
+        0.7,
+        12.2
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "p3",
+      "to": [
+       2.4,
+       12.8
+      ],
+      "sp": 1.5
+     },
+     {
+      "do": "p3",
+      "a": "Crouch_Idle",
+      "s": 2.4
+     },
+     {
+      "prop": "loaf",
+      "full": 0
+     },
+     {
+      "turn": "p3",
+      "at": [
+       -20,
+       6
+      ]
+     },
+     {
+      "w": 1300
+     },
+     {
+      "go": "p3",
+      "to": [
+       9,
+       19
+      ],
+      "sp": 1.7
+     },
+     {
+      "hide": "p3"
+     },
+     {
+      "world": {
+       "lum": 0.75,
+       "sun": 0.6,
+       "moon": 0,
+       "stars": 0
+      }
+     },
+     {
+      "w": 1500
+     }
+    ],
+    "need": [
+     "left"
+    ]
+   },
+   {
+    "zh": "丟在地上的那一塊",
+    "en": "The plank that was thrown down",
+    "title": {
+     "zh": "丟在地上的那一塊",
+     "en": "The plank that was thrown down"
+    },
+    "riddle": {
+     "zh": "請人幫過忙",
+     "en": "You asked for help"
+    },
+    "say": {
+     "zh": "那個人搬了一塊就丟下走了。你把它撿起來，釘在門邊。方舟上有一塊木板，是他搬來的。",
+     "en": "The man carried one plank, threw it down and left. You pick it up and nail it beside the door. There is one plank in the ark that he carried."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "prop": "ark",
+      "frame": 1,
+      "plank": 1,
+      "pitch": 1,
+      "s": 0.1
+     },
+     {
+      "prop": "ark",
+      "roof": 1,
+      "ramp": 1
+     },
+     {
+      "hide": [
+       "p1",
+       "p2",
+       "p3"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        -3,
+        10,
+        -2.4
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        1,
+        1.9,
+        13
+       ],
+       "to": [
+        -2,
+        2,
+        13
+       ],
+       "at": "adam",
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "do": "adam",
+      "a": "PickUp_Table"
+     },
+     {
+      "hold": "adam",
+      "it": "plank"
+     },
+     {
+      "go": "adam",
+      "to": [
+       -21.6,
+       11
+      ]
+     },
+     {
+      "turn": "adam",
+      "at": [
+       -30,
+       11
+      ]
+     },
+     {
+      "cam": {
+       "near": [
+        "adam",
+        3,
+        2.4,
+        1.9
+       ],
+       "s": 2
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Interact"
+     },
+     {
+      "snd": "thud"
+     },
+     {
+      "w": 500
+     },
+     {
+      "snd": "thud"
+     },
+     {
+      "hold": "adam",
+      "it": null
+     },
+     {
+      "w": 900
+     }
+    ],
+    "need": [
+     "asked"
+    ]
+   }
   ]
  },
- "roads": 14
+ "roads": 23
 }

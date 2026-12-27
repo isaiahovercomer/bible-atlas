@@ -1039,6 +1039,82 @@
       ]
      }
     ]
+   },
+   "moments": {
+    "5": {
+     "ask": {
+      "zh": "走了一天，羅得問：還有多遠？",
+      "en": "After a day’s journey Lot asks how much farther it is."
+     },
+     "opts": [
+      {
+       "zh": "說：我不知道",
+       "en": "Say that you do not know",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "lot",
+           2.2,
+           0.5,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "lot",
+         "a": "Idle_Talking",
+         "s": 1.6
+        },
+        {
+         "turn": "lot",
+         "at": "adam"
+        },
+        {
+         "cap": {
+          "zh": "他等你說下去。你沒有再說甚麼。",
+          "en": "He waits for you to go on. You say nothing more."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "dontknow"
+      },
+      {
+       "zh": "指着前面的山",
+       "en": "Point to the hills ahead",
+       "play": [
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "cam": {
+          "to": [
+           3,
+           2.6,
+           6
+          ],
+          "at": [
+           -10,
+           7,
+           -50
+          ],
+          "s": 2.6
+         }
+        },
+        {
+         "cap": {
+          "zh": "過了那座山，前面又是一座山。",
+          "en": "Beyond that hill there is another hill."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1123,6 +1199,98 @@
       }
      }
     ]
+   },
+   "moments": {
+    "7": {
+     "ask": {
+      "zh": "有個本地人遠遠站着，看你們。",
+      "en": "One of the people of the land stands far off, watching you."
+     },
+     "opts": [
+      {
+       "zh": "向他招手",
+       "en": "Wave to him",
+       "play": [
+        {
+         "show": "k1"
+        },
+        {
+         "put": {
+          "k1": [
+           -2,
+           -14,
+           -0.6
+          ]
+         }
+        },
+        {
+         "cam": {
+          "to": [
+           -5.4,
+           1.8,
+           -7
+          ],
+          "at": "k1",
+          "s": 2.4
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "w": 700
+        },
+        {
+         "go": "k1",
+         "to": [
+          1,
+          -18
+         ]
+        },
+        {
+         "cap": {
+          "zh": "他沒有招手，轉身走了。走了幾步，又回頭看一次。",
+          "en": "He does not wave back, but turns to go. A few steps on he looks round once more."
+         },
+         "ms": 3000
+        },
+        {
+         "hide": "k1"
+        }
+       ],
+       "flag": "greet"
+      },
+      {
+       "zh": "不理會，去找石頭",
+       "en": "Pay no heed, and look for stones",
+       "play": [
+        {
+         "turn": "adam",
+         "at": "s1"
+        },
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2.2,
+           0.6,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "cap": {
+          "zh": "要築壇，得先有石頭。",
+          "en": "To build an altar there must first be stones."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1658,6 +1826,71 @@
       ]
      }
     ]
+   },
+   "moments": {
+    "9": {
+     "ask": {
+      "zh": "帳棚又拆了，要往前行。",
+      "en": "The tent is down again, and you are to go on."
+     },
+     "opts": [
+      {
+       "zh": "回頭看一眼那座壇",
+       "en": "Look back at the altar",
+       "play": [
+        {
+         "turn": "adam",
+         "at": "alt2"
+        },
+        {
+         "cam": {
+          "to": [
+           16,
+           2,
+           -3
+          ],
+          "at": [
+           9,
+           1,
+           -14
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "w": 700
+        },
+        {
+         "cap": {
+          "zh": "煙很細，還沒有斷。",
+          "en": "The smoke is thin, and has not yet ceased."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "帶頭往前走",
+       "en": "Lead the way on",
+       "play": [
+        {
+         "go": "adam",
+         "to": [
+          20,
+          0
+         ]
+        },
+        {
+         "cap": {
+          "zh": "牲畜跟上來了。沒有人問要走到哪一天。",
+          "en": "The herds follow. No one asks how many days it will be."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1967,7 +2200,225 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "坐到火旁的人",
+    "en": "The one who sat down by the fire",
+    "title": {
+     "zh": "坐到火旁的人",
+     "en": "The one who sat down by the fire"
+    },
+    "riddle": {
+     "zh": "有人回頭看了一次",
+     "en": "Someone looked back once"
+    },
+    "say": {
+     "zh": "夜裏，那個本地人自己來了，在火旁坐下。他指着壇，又指着你。你們說到很晚。",
+     "en": "In the night that man of the land comes of himself and sits down by the fire. He points to the altar, and to you. You talk until late."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.3,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.4
+      }
+     },
+     {
+      "show": [
+       "tent3",
+       "fire",
+       "k1"
+      ]
+     },
+     {
+      "prop": "alt2",
+      "course": 9,
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "put": {
+       "adam": [
+        11.8,
+        -15.2,
+        -2
+       ],
+       "k1": [
+        18,
+        -23,
+        -0.8
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "cam": {
+       "from": [
+        6.4,
+        2.2,
+        -20.6
+       ],
+       "to": [
+        7,
+        1.7,
+        -19.6
+       ],
+       "at": [
+        11,
+        0.9,
+        -16
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "k1",
+      "to": [
+       12.6,
+       -17.8
+      ],
+      "sp": 2
+     },
+     {
+      "do": "k1",
+      "a": "Interact"
+     },
+     {
+      "turn": "k1",
+      "at": "adam"
+     },
+     {
+      "do": "k1",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "w": 2000
+     }
+    ],
+    "need": [
+     "greet"
+    ]
+   },
+   {
+    "zh": "不再問了",
+    "en": "He no longer asks",
+    "title": {
+     "zh": "不再問了",
+     "en": "He no longer asks"
+    },
+    "riddle": {
+     "zh": "你老實說過「不知道」",
+     "en": "You owned that you did not know"
+    },
+    "say": {
+     "zh": "羅得不再問還有多遠。每天傍晚，他自己就去找支搭帳棚的地方。",
+     "en": "Lot no longer asks how much farther it is. Every evening he goes off by himself to look for a place to pitch the tent."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.6,
+       "sun": 0.6
+      }
+     },
+     {
+      "hide": "tent3"
+     },
+     {
+      "show": "lot"
+     },
+     {
+      "put": {
+       "adam": [
+        8,
+        -10,
+        0.4
+       ],
+       "lot": [
+        10,
+        -10,
+        0.3
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        5,
+        2,
+        -5
+       ],
+       "to": [
+        7,
+        2,
+        -6
+       ],
+       "at": "lot",
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "lot",
+      "to": [
+       14,
+       -12
+      ],
+      "sp": 1.8
+     },
+     {
+      "do": "lot",
+      "a": "Interact"
+     },
+     {
+      "show": "tent3"
+     },
+     {
+      "fx": "dust",
+      "at": [
+       14.5,
+       0.2,
+       -15
+      ],
+      "n": 30,
+      "r": 2
+     },
+     {
+      "turn": "lot",
+      "at": "adam"
+     },
+     {
+      "w": 1800
+     }
+    ],
+    "need": [
+     "dontknow"
+    ]
+   }
   ]
  },
- "roads": 8
+ "roads": 17
 }

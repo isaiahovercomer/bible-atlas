@@ -5,7 +5,8 @@ IDS = [q['id'] for q in json.load(open(os.path.join(ROOT, 'site/scenes/index.jso
 ALL = """async () => { document.querySelector('#card').style.display='none'; const S=SCENE.ST, d=await fetch('scenes/ID.json').then(r=>r.json()), bad=[]; let n=0;
   const go = async (w,c) => { try { await S.play(c||[]); n++; } catch(e) { bad.push(w+': '+e.message); } };
   for (const [i,b] of (d.flow||[]).entries()) if (b.opts) { await go(i+'.pre',b.pre); for (const [j,o] of b.opts.entries()) { await go(i+'.'+j,o.play); await go(i+'.'+j+'.undo',o.undo||b.undo); } await go(i+'.post',b.post); }
-  for (const [j,o] of d.finale.opts.entries()) { await go('end.'+j,o.play); await go('end.undo',d.finale.undo); } return [n,bad]; }"""
+  for (const b of [...(d.flow||[]), ((d.beats||{}).say)||{}]) for (const [v,m] of Object.entries(b.moments||{})) { for (const [j,o] of m.opts.entries()) await go('m'+v+'.'+j,o.play); if (m.idle) await go('m'+v+'.x',m.idle.play); }
+  for (const [j,o] of [...d.finale.opts,...d.finale.hidden].entries()) { await go('end.'+j,o.play); await go('end.undo',d.finale.undo); } return [n,bad]; }"""
 
 
 class Plays(Scene):
@@ -18,7 +19,7 @@ class Plays(Scene):
 def story(i):
     def f(self):
         g = self.start(f's={i}&spd=6&auto=1'); g.wait_for_selector('#card h1'); g.wait_for_timeout(450); g.click('#card [data-a=go]')
-        g.wait_for_selector('#card .fin', timeout=400000); t = g.inner_text('#card'); self.assertIn('這一趟的結局', t); self.assertIn('看別的結局', t)
+        g.wait_for_selector('#card .fin', timeout=400000); t = g.inner_text('#card'); self.assertRegex(t, '這一趟的結局|隱藏的結局'); self.assertIn('看別的結局', t); self.assertEqual(g.locator('#card .fin li').count(), 5); self.assertIn('看別的結局', t)
         s = json.loads(g.evaluate("localStorage.getItem('ba.scene.v1')")); self.assertIn(i, s['done']); self.assertEqual(sum(k.startswith(f'{i}.end.') for k in s['seen']), 1)
         g.wait_for_timeout(450); g.click('#card [data-a=other]'); g.wait_for_selector('#card .tools.col button', timeout=90000); g.wait_for_timeout(450); g.locator('#card .tools.col button').nth(1).click()      # 看別的結局
         g.wait_for_selector('#card .fin', timeout=120000); self.assertEqual(g.locator('#card .fin li.on').count(), 2); self.assertEqual(self.con, []); self.assertEqual(self.er, [])

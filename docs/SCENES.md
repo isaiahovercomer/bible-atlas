@@ -195,3 +195,9 @@
 **測試**：`python3 -m unittest tests.test_scene_plays` 把每一關走到結局、看第二個結局，並把所有選項和結局的演出演一遍。
 
 **v0.11 補充**：`touch` 的 `what:'look'`（轉身看四方，n:4）和 `what:'sky'`（點星空，越點越多）；`slide:{物件, to, s}` 讓物件平移；物件 `city`、`rows`。
+
+## 十八、這一刻與隱藏的結局（v0.12）
+設計原則：**docs/LEVEL-DESIGN.md**（作新的一關先讀）。內容寫在 `scripts/scene_moments.py`，由 `save()` 加進每一關。
+- `read`／`hear` 的 `moments:{節:{ask, opts:[{zh, en, play, flag}], idle:{play}, ms}}`；gen2 放在 `beats.say.moments`。記在 `S.seen['關.r.m節.選項']`，不選記 `x`。
+- `finale.hidden:[{title, riddle, say, play, need:[旗標]}]`：需要的旗標都有、又還沒看過，經文讀完就自己演，不先出卡片。引擎另外給 `still`（這一刻全沒有選）和 `erred`（答錯三次以上）。
+- 鏡頭 `cam:{near:[誰, 距離, 角度, 高], cut:1}` 跟着人物的方向取景。物件 `hollow`（地上人形的凹處）、`basket` 的 `full`。

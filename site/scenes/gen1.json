@@ -302,7 +302,85 @@
      }
     ]
    },
-   "keep": 1
+   "keep": 1,
+   "moments": {
+    "5": {
+     "ask": {
+      "zh": "光和暗分開了。你往哪一邊看？",
+      "en": "Light and darkness are divided. Which way do you look?"
+     },
+     "opts": [
+      {
+       "zh": "看亮的一邊",
+       "en": "Toward the light",
+       "play": [
+        {
+         "cam": {
+          "from": [
+           0,
+           4,
+           14
+          ],
+          "to": [
+           6,
+           4,
+           12
+          ],
+          "at": [
+           40,
+           8,
+           -30
+          ],
+          "s": 4
+         }
+        },
+        {
+         "cap": {
+          "zh": "亮的一邊，甚麼都看得清楚，只是還沒有甚麼可看。",
+          "en": "On the light side all is clear, though as yet there is nothing to see."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "bright"
+      },
+      {
+       "zh": "看暗的一邊",
+       "en": "Toward the darkness",
+       "play": [
+        {
+         "cam": {
+          "from": [
+           0,
+           4,
+           14
+          ],
+          "to": [
+           -6,
+           4,
+           12
+          ],
+          "at": [
+           -40,
+           10,
+           30
+          ],
+          "s": 4
+         }
+        },
+        {
+         "cap": {
+          "zh": "暗的一邊甚麼也沒有。你還是多看了一會。",
+          "en": "On the dark side there is nothing at all. Still you look a little longer."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "dark"
+      }
+     ]
+    }
+   }
   },
   {
    "t": "read",
@@ -850,7 +928,97 @@
      }
     ]
    },
-   "keep": 1
+   "keep": 1,
+   "moments": {
+    "16": {
+     "ask": {
+      "zh": "大光要落下去了。",
+      "en": "The greater light is going down."
+     },
+     "opts": [
+      {
+       "zh": "一直看着它落下",
+       "en": "Watch it all the way down",
+       "play": [
+        {
+         "world": {
+          "lum": 0.5,
+          "sun": 0.4
+         }
+        },
+        {
+         "cam": {
+          "from": [
+           0,
+           5,
+           14
+          ],
+          "to": [
+           4,
+           5,
+           13
+          ],
+          "at": [
+           60,
+           6,
+           -40
+          ],
+          "s": 4
+         }
+        },
+        {
+         "cap": {
+          "zh": "光一點一點收起來，最後只剩一條線。",
+          "en": "The light is drawn in little by little, until only a line is left."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "轉過身，等月亮",
+       "en": "Turn round and wait for the moon",
+       "play": [
+        {
+         "world": {
+          "lum": 0.3,
+          "sun": 0,
+          "moon": 1,
+          "stars": 1
+         }
+        },
+        {
+         "cam": {
+          "from": [
+           0,
+           5,
+           14
+          ],
+          "to": [
+           -2,
+           5,
+           14
+          ],
+          "at": [
+           -30,
+           34,
+           -40
+          ],
+          "s": 4
+         }
+        },
+        {
+         "cap": {
+          "zh": "先出來的是一顆很小的星。",
+          "en": "The first to come out is one very small star."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
   },
   {
    "t": "read",
@@ -1152,6 +1320,116 @@
       }
      }
     ]
+   },
+   "moments": {
+    "25": {
+     "ask": {
+      "zh": "一隻羊走到你跟前，停住了。",
+      "en": "A sheep comes up to you and stops."
+     },
+     "opts": [
+      {
+       "zh": "蹲下來，和牠一樣高",
+       "en": "Crouch down to its height",
+       "play": [
+        {
+         "bto": "woolly-sheep",
+         "to": [
+          1,
+          7
+         ]
+        },
+        {
+         "cam": {
+          "from": [
+           3,
+           1.7,
+           11
+          ],
+          "to": [
+           2.2,
+           0.6,
+           9
+          ],
+          "at": [
+           0.8,
+           0.55,
+           6.8
+          ],
+          "s": 3
+         }
+        },
+        {
+         "cap": {
+          "zh": "草比你想的高。從這裏看，天很遠。",
+          "en": "The grass is taller than you thought. From here the sky is far away."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "low"
+      },
+      {
+       "zh": "站着看牠",
+       "en": "Stand and look at it",
+       "play": [
+        {
+         "bto": "woolly-sheep",
+         "to": [
+          1,
+          7
+         ]
+        },
+        {
+         "cam": {
+          "from": [
+           3,
+           1.8,
+           11
+          ],
+          "to": [
+           2.4,
+           1.9,
+           9.6
+          ],
+          "at": [
+           0.8,
+           0.5,
+           6.8
+          ],
+          "s": 3
+         }
+        },
+        {
+         "cap": {
+          "zh": "牠看了你一眼，低下頭去喫草。",
+          "en": "It glances at you, and lowers its head to graze."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ],
+     "idle": {
+      "play": [
+       {
+        "bto": "woolly-sheep",
+        "to": [
+         6,
+         0
+        ],
+        "nb": 1
+       },
+       {
+        "cap": {
+         "zh": "你沒有動，牠就走開了。",
+         "en": "You do not move, and it wanders off."
+        },
+        "ms": 2200
+       }
+      ]
+     }
+    }
    }
   },
   {
@@ -1557,7 +1835,92 @@
      ]
     }
    ],
-   "keep": 1
+   "keep": 1,
+   "moments": {
+    "28": {
+     "ask": {
+      "zh": "那二人往四面看。你跟着看哪裏？",
+      "en": "The two look about them. Where do you look with them?"
+     },
+     "opts": [
+      {
+       "zh": "看樹上的果子",
+       "en": "At the fruit on the trees",
+       "play": [
+        {
+         "cam": {
+          "from": [
+           4,
+           2,
+           10
+          ],
+          "to": [
+           7,
+           2.4,
+           4
+          ],
+          "at": [
+           14,
+           4,
+           -8
+          ],
+          "s": 3
+         }
+        },
+        {
+         "cap": {
+          "zh": "樹枝垂下來，誰都摘得到。",
+          "en": "The branches hang low, within anyone’s reach."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "看天上的飛鳥",
+       "en": "At the birds in the sky",
+       "play": [
+        {
+         "birds": "circle",
+         "at": [
+          0,
+          0
+         ],
+         "h": 8,
+         "r": 8
+        },
+        {
+         "cam": {
+          "from": [
+           4,
+           2,
+           10
+          ],
+          "to": [
+           2,
+           1.4,
+           9
+          ],
+          "at": [
+           0,
+           10,
+           -4
+          ],
+          "s": 3
+         }
+        },
+        {
+         "cap": {
+          "zh": "一羣鳥從頭上繞過去，影子落在他們腳邊。",
+          "en": "A flock wheels overhead; their shadows pass across the ground at your feet."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
   },
   {
    "t": "choose",
@@ -1949,7 +2312,184 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "羊眼中的第六日",
+    "en": "The sixth day, as a sheep saw it",
+    "title": {
+     "zh": "羊眼中的第六日",
+     "en": "The sixth day, as a sheep saw it"
+    },
+    "riddle": {
+     "zh": "在草裏蹲下來過的人，才看得見",
+     "en": "Seen only by one who has crouched in the grass"
+    },
+    "say": {
+     "zh": "從草裏往上看，那人很高，手是空的。他也蹲了下來。",
+     "en": "Seen from the grass the man is very tall, and his hands are empty. Then he crouches down too."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "show": [
+       "man",
+       "woman"
+      ]
+     },
+     {
+      "put": {
+       "man": [
+        0,
+        4,
+        0.3
+       ]
+      }
+     },
+     {
+      "bto": "woolly-sheep",
+      "to": [
+       1.4,
+       5.6
+      ]
+     },
+     {
+      "cam": {
+       "from": [
+        1,
+        0.45,
+        8.6
+       ],
+       "to": [
+        0.8,
+        0.5,
+        7.2
+       ],
+       "at": [
+        0,
+        1.5,
+        4
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 2200
+     },
+     {
+      "do": "man",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "cam": {
+       "to": [
+        0.8,
+        0.5,
+        7
+       ],
+       "at": [
+        0,
+        0.8,
+        4
+       ],
+       "s": 3
+      }
+     },
+     {
+      "w": 1500
+     }
+    ],
+    "need": [
+     "low"
+    ]
+   },
+   {
+    "zh": "暗處的星",
+    "en": "Stars in the dark",
+    "title": {
+     "zh": "暗處的星",
+     "en": "Stars in the dark"
+    },
+    "riddle": {
+     "zh": "先看暗的那一邊",
+     "en": "Look first toward the dark side"
+    },
+    "say": {
+     "zh": "第一日你看過的那片暗，甚麼也沒有。現在那裏滿了星。",
+     "en": "On the first day you looked into that darkness and there was nothing. Now it is full of stars."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.16,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.1
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -2,
+        2,
+        12
+       ],
+       "to": [
+        -3,
+        2,
+        11
+       ],
+       "at": [
+        -40,
+        26,
+        20
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "fx": "light",
+      "at": [
+       -14,
+       6,
+       14
+      ],
+      "n": 30,
+      "r": 8,
+      "rep": 4,
+      "ev": 1100
+     },
+     {
+      "w": 5500
+     }
+    ],
+    "need": [
+     "dark"
+    ]
+   }
   ]
  },
- "roads": 7
+ "roads": 19
 }

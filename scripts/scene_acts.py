@@ -5,14 +5,16 @@ BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_base/')  
 load = lambda i: json.load(open(BASE + i + '.json', encoding='utf8'))
 ENDS = {}
 def save(i, d):
-    f = d.get('flow', []); r = sum(len(b.get('opts', [])) for b in f if b['t'] == 'choose') + sum(len(b.get('guardOpts', [])) for b in f)
+    enrich(i, d)      # 經文進行中的「這一刻」和隱藏的結局：scripts/scene_moments.py
+    f = d.get('flow', []); r = sum(len(b.get('opts', [])) for b in f if b['t'] == 'choose') + sum(len(b.get('guardOpts', [])) for b in f); mm = sum(len(m['opts']) + 1 for b in f + [d.get('beats', {}).get('say', {})] for m in b.get('moments', {}).values())
     if 'beats' in d: r = len(d['animals']) + sum(not p.get('ok') for p in d['beats']['pick']['parts'])
-    d['roads'] = r; ENDS[i] = {'ends': len(d['finale']['opts']) if 'finale' in d else 0, 'roads': r}
+    r += mm; d['roads'] = r; ENDS[i] = {'ends': len(d['finale']['opts']) + len(d['finale'].get('hidden', [])) if 'finale' in d else 0, 'roads': r}
     open(R + i + '.json', 'w', encoding='utf8').write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
 T = lambda z, e: {'zh': z, 'en': e}
 def end(z, e, title, say, play, **k): return {**T(z, e), 'title': T(*title), 'say': T(*say), 'play': play, **k}
 cam = lambda **k: {'cam': k}
 g2 = load('gen2'); AN = {a['f']: {k: v for k, v in a.items() if k not in ('at',)} for a in g2['animals']}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_moments.py'), encoding='utf8').read())
 def live(f, x, z): return {**AN[f], 'at': [x, z]}
 
 # ---------------------------------------------------------------- gen1
@@ -72,7 +74,7 @@ if f[2].get('t') == 'goto' and f[3]['t'] != 'touch':
     f.insert(3, {'t': 'touch', 'what': 'water', 'n': 2, 'ask': T('點一點河水', 'Tap the water of the river'), 'post': [{'bto': 'Deer', 'to': [25.5, -3], 'run': 1, 'nb': 1}, cam(**{'to': [23, 1.7, 1.5], 'at': [27.5, .5, -3.5], 's': 2.5}), {'w': 2000}, {'bto': 'Deer', 'to': [27.6, -4], 'face': [32, -4], 'idle': 'Eating'}, {'cap': T('一隻鹿也來喝水。', 'A deer comes to drink too.'), 'ms': 2400}]})
 c = f[4]; c['pre'] = [cam(**{'to': [22, 74, 14], 'at': [27, 0, -56], 's': 3})]; c['keep'] = 0
 N = [T('比遜', 'Pishon'), T('基訓', 'Gihon'), T('希底結', 'Hiddekel'), T('伯拉', 'Euphrates')]
-for q, n in zip(c['opts'], (2, 3, 4, 7)): q['play'] = [{'streams': n, 'ok': 1, 'names': N}, {'w': 1200}] if q.get('ok') else [{'streams': n}, {'w': 500}]; q['undo'] = [{'streams': 0}]
+for q, n in zip(c['opts'], (2, 3, 4, 7)): q['play'] = [{'streams': n, 'ok': 1, 'names': N}, {'w': 1200}] if q.get('ok') else [{'streams': n}, {'w': 1500}, {'cap': {2: T('中間一大片地沒有水，草黃了。', 'A wide stretch in the middle has no water, and the grass turns yellow.'), 3: T('有一邊的地一直等着水，水沒有來。', 'On one side the land goes on waiting for water that does not come.'), 7: T('水分得太細，還沒有流到遠處就沒有了。', 'Divided so thin, the water is gone before it gets far.')}[n], 'ms': 2600}]; q['undo'] = [{'streams': 0}]
 c['post'] = [{'streams': 0}]
 t = f[6]; t['guard'] = 2; t['guardAsk'] = T('一隻鹿正在啃園裏的幼苗。你怎麼作？', 'A deer is nibbling a young plant in the garden. What do you do?')
 t['guardOpts'] = [{**T('走過去，輕輕領開牠', 'Go over and gently lead it away'), 'end': T('鹿跟着你走開，過一會又回來，安靜的站在旁邊。', 'The deer goes with you; after a while it comes back and stands quietly by.')}, {**T('跑過去，大聲趕牠', 'Run at it and chase it off'), 'end': T('鹿跳開了。羊、馬和飛鳥也都嚇跑了，四圍一下子空了。', 'The deer bounds away. The sheep, the horse and the birds take fright too, and all around is empty.')}]

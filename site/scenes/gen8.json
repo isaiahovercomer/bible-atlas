@@ -1150,6 +1150,80 @@
       }
      }
     ]
+   },
+   "moments": {
+    "8:22": {
+     "ask": {
+      "zh": "田裏的青苗才剛冒出來。",
+      "en": "The first green blades are only just showing in the field."
+     },
+     "opts": [
+      {
+       "zh": "蹲下來等它長",
+       "en": "Crouch and wait for it to grow",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           10.6,
+           0.9,
+           -4
+          ],
+          "at": [
+           14,
+           0.2,
+           -8
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "prop": "field",
+         "grow": 0.55,
+         "s": 3
+        },
+        {
+         "cap": {
+          "zh": "你等着等着，忘了自己在等。",
+          "en": "You wait and wait, until you forget that you are waiting."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "去看遠處的方舟",
+       "en": "Look over at the ark",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           8,
+           3,
+           12
+          ],
+          "at": [
+           -30,
+           6,
+           2
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "w": 700
+        },
+        {
+         "cap": {
+          "zh": "已經有鳥在屋頂上作窩了。",
+          "en": "Birds are already nesting on its roof."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1425,6 +1499,178 @@
       "beasts": "back"
      }
     ]
+   },
+   "moments": {
+    "2": {
+     "ask": {
+      "zh": "活物忽然都躲着你。",
+      "en": "All at once the animals shy away from you."
+     },
+     "opts": [
+      {
+       "zh": "伸出手，站着不動",
+       "en": "Hold out your hand and keep still",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2.6,
+           0.7,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "沒有一隻過來。你的手舉到酸了。",
+          "en": "Not one of them comes. Your arm begins to ache."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "hand"
+      },
+      {
+       "zh": "往前追幾步",
+       "en": "Go a few steps after them",
+       "play": [
+        {
+         "go": "adam",
+         "to": [
+          4,
+          2.6
+         ]
+        },
+        {
+         "beasts": "flee",
+         "at": [
+          4,
+          2
+         ]
+        },
+        {
+         "cap": {
+          "zh": "你越走近，牠們退得越遠。",
+          "en": "The nearer you go, the farther they draw off."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    },
+    "7": {
+     "ask": {
+      "zh": "三個兒子望着遠處的空地。",
+      "en": "Your three sons gaze at the empty land far off."
+     },
+     "opts": [
+      {
+       "zh": "指給他們看",
+       "en": "Point it out to them",
+       "play": [
+        {
+         "turn": "adam",
+         "at": [
+          20,
+          -30
+         ]
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "cam": {
+          "to": [
+           -1,
+           3,
+           11
+          ],
+          "at": [
+           14,
+           3,
+           -40
+          ],
+          "s": 2.6
+         }
+        },
+        {
+         "cap": {
+          "zh": "那麼大的地，現在只有你們幾個人。",
+          "en": "So wide a land, and for now only the few of you."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "叫他們再坐一會",
+       "en": "Ask them to sit a little longer",
+       "play": [
+        {
+         "par": [
+          [
+           {
+            "do": "adam",
+            "a": "Sitting_Idle",
+            "s": 2.6
+           }
+          ],
+          [
+           {
+            "do": "shem",
+            "a": "Sitting_Idle",
+            "s": 2.6
+           }
+          ],
+          [
+           {
+            "do": "ham",
+            "a": "Sitting_Idle",
+            "s": 2.6
+           }
+          ],
+          [
+           {
+            "do": "japh",
+            "a": "Sitting_Idle",
+            "s": 2.6
+           }
+          ]
+         ]
+        },
+        {
+         "cam": {
+          "near": [
+           "shem",
+           3,
+           0.5,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "cap": {
+          "zh": "他們坐下來了，眼睛還是看着遠處。",
+          "en": "They sit, but their eyes are still on the distance."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1552,6 +1798,83 @@
       }
      }
     ]
+   },
+   "moments": {
+    "11": {
+     "ask": {
+      "zh": "天邊又起了一片雲。",
+      "en": "A cloud rises again at the edge of the sky."
+     },
+     "opts": [
+      {
+       "zh": "往方舟那裏退",
+       "en": "Draw back toward the ark",
+       "play": [
+        {
+         "world": {
+          "lum": 0.7
+         }
+        },
+        {
+         "go": "adam",
+         "to": [
+          -4,
+          7
+         ]
+        },
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2.6,
+           2.4,
+           1.9
+          ],
+          "s": 2
+         }
+        },
+        {
+         "cap": {
+          "zh": "你自己也沒有想到，腳就往那裏走了。",
+          "en": "Before you know it, that is the way your feet are going."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "back"
+      },
+      {
+       "zh": "站在原地",
+       "en": "Stand where you are",
+       "play": [
+        {
+         "world": {
+          "lum": 0.7
+         }
+        },
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.8,
+           0.4,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "cap": {
+          "zh": "你把手放在壇的石頭上。石頭還是溫的。",
+          "en": "You lay a hand on the stones of the altar. They are still warm."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "stay"
+      }
+     ]
+    }
    }
   },
   {
@@ -2128,6 +2451,75 @@
       }
      }
     ]
+   },
+   "moments": {
+    "14": {
+     "ask": {
+      "zh": "雨點落在你手背上。",
+      "en": "A drop of rain falls on the back of your hand."
+     },
+     "opts": [
+      {
+       "zh": "仰起臉來",
+       "en": "Lift up your face",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.4,
+           0.4,
+           1.3
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1500
+        },
+        {
+         "cap": {
+          "zh": "雨很小。這是第一次，下雨的時候你沒有數日子。",
+          "en": "It is a light rain. For the first time you do not count the days while it falls."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "叫大家都來看",
+       "en": "Call everyone to look",
+       "play": [
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "cam": {
+          "to": [
+           -6,
+           3,
+           14
+          ],
+          "at": [
+           4,
+           3,
+           -6
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "cap": {
+          "zh": "他們跑過來，笑着，衣服都濕了。",
+          "en": "They come running and laughing, their clothes all wet."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2462,7 +2854,259 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "沒有進去的門",
+    "en": "The door you did not enter",
+    "title": {
+     "zh": "沒有進去的門",
+     "en": "The door you did not enter"
+    },
+    "riddle": {
+     "zh": "雲起來的時候，腳自己動了",
+     "en": "When the cloud rose, your feet moved by themselves"
+    },
+    "say": {
+     "zh": "又下雨了。你站在方舟門口，一隻腳在裏面。你看着雨小下來，停了。你走了出來。",
+     "en": "It rains again. You stand at the door of the ark with one foot inside. You watch the rain slacken, and stop. And you walk out."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.45,
+       "sun": 0.1
+      }
+     },
+     {
+      "prop": "bow",
+      "on": 0,
+      "s": 0.1
+     },
+     {
+      "prop": "rain",
+      "on": 1,
+      "s": 0.3
+     },
+     {
+      "put": {
+       "adam": [
+        -24.8,
+        6,
+        1.57
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -13,
+        5,
+        11
+       ],
+       "to": [
+        -15,
+        5.2,
+        9.6
+       ],
+       "at": [
+        -25,
+        5.4,
+        6
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "rumble",
+      "v": 0.5
+     },
+     {
+      "w": 2200
+     },
+     {
+      "prop": "rain",
+      "on": 0,
+      "s": 3
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "par": [
+       [
+        {
+         "prop": "bow",
+         "on": 1,
+         "s": 5
+        }
+       ],
+       [
+        {
+         "go": "adam",
+         "to": [
+          -9,
+          6
+         ],
+         "sp": 1.8
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           -4.6,
+           2.4,
+           11.4
+          ],
+          "at": "adam",
+          "s": 5
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "to": [
+        -11.6,
+        1.8,
+        11
+       ],
+       "at": [
+        4,
+        7,
+        -40
+       ],
+       "s": 3.4
+      }
+     },
+     {
+      "w": 3000
+     }
+    ],
+    "need": [
+     "back"
+    ]
+   },
+   {
+    "zh": "走近的那一隻",
+    "en": "The one that came",
+    "title": {
+     "zh": "走近的那一隻",
+     "en": "The one that came"
+    },
+    "riddle": {
+     "zh": "手舉到酸了",
+     "en": "Your arm grew tired"
+    },
+    "say": {
+     "zh": "你早就忘了那隻手還伸着。有一隻羊走過來，把鼻子放在你手心裏。",
+     "en": "You had long forgotten that your hand was still held out. A sheep comes up and lays its nose in your palm."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "prop": "rain",
+      "on": 0,
+      "s": 0.1
+     },
+     {
+      "prop": "bow",
+      "on": 1,
+      "s": 0.3
+     },
+     {
+      "put": {
+       "adam": [
+        6,
+        6,
+        0.6
+       ]
+      }
+     },
+     {
+      "bput": {
+       "woolly-sheep0": [
+        13,
+        13
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        3,
+        1.5,
+        9.6
+       ],
+       "to": [
+        3.6,
+        1.2,
+        8.8
+       ],
+       "at": [
+        6.6,
+        0.9,
+        6.8
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 1000
+     },
+     {
+      "bto": "woolly-sheep0",
+      "to": [
+       6.7,
+       7
+      ],
+      "face": [
+       6,
+       6
+      ]
+     },
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "w": 2200
+     }
+    ],
+    "need": [
+     "hand"
+    ]
+   }
   ]
  },
- "roads": 6
+ "roads": 21
 }

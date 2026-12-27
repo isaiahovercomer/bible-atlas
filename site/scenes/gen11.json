@@ -1517,6 +1517,69 @@
       ]
      }
     ]
+   },
+   "moments": {
+    "4": {
+     "ask": {
+      "zh": "有人遞給你一塊還沒有燒的磚，叫你刻上名字。",
+      "en": "Someone hands you a brick not yet burned, and tells you to scratch your name on it."
+     },
+     "opts": [
+      {
+       "zh": "刻上自己的名字",
+       "en": "Scratch your name on it",
+       "play": [
+        {
+         "show": "adam"
+        },
+        {
+         "hold": "m4",
+         "it": "brick"
+        },
+        {
+         "do": "m4",
+         "a": "Interact"
+        },
+        {
+         "fx": "dust",
+         "at": "m4",
+         "h": 1,
+         "n": 8,
+         "r": 0.2
+        },
+        {
+         "cap": {
+          "zh": "你刻得很深。他把它和別的磚一起放進窰裏。",
+          "en": "You scratch it deep. He puts it in the kiln with the rest."
+         },
+         "ms": 3000
+        },
+        {
+         "hold": "m4",
+         "it": null
+        }
+       ],
+       "flag": "name"
+      },
+      {
+       "zh": "還給他，甚麼也不刻",
+       "en": "Give it back with nothing on it",
+       "play": [
+        {
+         "do": "m4",
+         "a": "Hit_Chest"
+        },
+        {
+         "cap": {
+          "zh": "他看了你一眼，把自己的名字刻上去了。",
+          "en": "He looks at you, and scratches his own name there."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2303,8 +2366,143 @@
      },
      {
       "snd": "gust"
+     },
+     {
+      "if": "name",
+      "then": [
+       {
+        "show": "b1"
+       },
+       {
+        "cam": {
+         "to": [
+          9.6,
+          1.4,
+          8
+         ],
+         "at": [
+          8,
+          0.4,
+          5.6
+         ],
+         "s": 2
+        }
+       },
+       {
+        "w": 900
+       }
+      ]
      }
     ]
+   },
+   "moments": {
+    "8": {
+     "ask": {
+      "zh": "一羣一羣的人走過你身邊。",
+      "en": "One company after another goes past you."
+     },
+     "opts": [
+      {
+       "zh": "把水囊遞給一個不認識的人",
+       "en": "Offer your water to a stranger",
+       "play": [
+        {
+         "show": "m6"
+        },
+        {
+         "put": {
+          "m6": [
+           1,
+           7,
+           0
+          ],
+          "adam": [
+           1,
+           9,
+           3.14
+          ]
+         }
+        },
+        {
+         "show": "adam"
+        },
+        {
+         "cam": {
+          "to": [
+           4.4,
+           1.8,
+           9.6
+          ],
+          "at": [
+           1,
+           1.2,
+           8
+          ],
+          "s": 1.6
+         }
+        },
+        {
+         "hold": "adam",
+         "it": "pot"
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "hold": "adam",
+         "it": null
+        },
+        {
+         "hold": "m6",
+         "it": "pot"
+        },
+        {
+         "cap": {
+          "zh": "他接過去，喝了一口，又遞還給你。",
+          "en": "He takes it, drinks a mouthful, and hands it back to you."
+         },
+         "ms": 3000
+        },
+        {
+         "hide": "m6"
+        }
+       ],
+       "flag": "share"
+      },
+      {
+       "zh": "看塔頂上還有沒有人",
+       "en": "Look whether anyone is still on the tower",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           10,
+           2,
+           8
+          ],
+          "at": [
+           0,
+           26,
+           -34
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "架子上掛着一件衣服，被風吹着。",
+          "en": "A garment hangs on the scaffold, blowing in the wind."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2784,7 +2982,232 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "刻了名字的磚",
+    "en": "The brick with a name on it",
+    "title": {
+     "zh": "刻了名字的磚",
+     "en": "The brick with a name on it"
+    },
+    "riddle": {
+     "zh": "你的名字刻得很深",
+     "en": "You scratched your name deep"
+    },
+    "say": {
+     "zh": "不知過了多少年，風把沙吹開，露出一塊磚。上面刻着字，沒有人會念。",
+     "en": "Who knows how many years later the wind uncovers a brick in the sand. There is something scratched on it. No one can read it."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "hide": [
+       "m1",
+       "m2",
+       "m3",
+       "m4",
+       "m5",
+       "m6",
+       "m7",
+       "m8"
+      ]
+     },
+     {
+      "hide": [
+       "tower",
+       "kiln",
+       "b1",
+       "b2",
+       "tentA",
+       "tentB",
+       "adam"
+      ]
+     },
+     {
+      "show": "b3"
+     },
+     {
+      "prop": "b3",
+      "n": 1
+     },
+     {
+      "world": {
+       "lum": 0.85,
+       "sun": 1,
+       "grass": 0,
+       "trees": 0
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        8,
+        2.4,
+        14
+       ],
+       "to": [
+        5.6,
+        0.7,
+        11
+       ],
+       "at": [
+        4.4,
+        0.1,
+        9.8
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "fx": "dust",
+      "at": [
+       4.4,
+       0.1,
+       9.8
+      ],
+      "n": 40,
+      "r": 1.2,
+      "rep": 4,
+      "ev": 800
+     },
+     {
+      "w": 3400
+     }
+    ],
+    "need": [
+     "name"
+    ]
+   },
+   {
+    "zh": "一口水",
+    "en": "A mouthful of water",
+    "title": {
+     "zh": "一口水",
+     "en": "A mouthful of water"
+    },
+    "riddle": {
+     "zh": "給過一個不認識的人",
+     "en": "You gave to a stranger"
+    },
+    "say": {
+     "zh": "許多天以後，你在路上走不動了。有人把水遞到你面前。你們說的話不一樣，你卻認得他。",
+     "en": "Many days later you can walk no farther. Someone holds out water to you. Your words are not the same, but you know him."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.7,
+       "sun": 0.8
+      }
+     },
+     {
+      "hide": [
+       "m1",
+       "m2",
+       "m3",
+       "m4",
+       "m5",
+       "m6",
+       "m7",
+       "m8"
+      ]
+     },
+     {
+      "show": [
+       "adam",
+       "m6"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        24,
+        24,
+        -1
+       ],
+       "m6": [
+        31,
+        27,
+        -2
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "adam"
+     },
+     {
+      "hold": "m6",
+      "it": "pot"
+     },
+     {
+      "cam": {
+       "from": [
+        21.4,
+        1.6,
+        28
+       ],
+       "to": [
+        22,
+        1.4,
+        27
+       ],
+       "at": [
+        24.6,
+        1,
+        24.4
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "m6",
+      "to": [
+       25.3,
+       24.6
+      ],
+      "sp": 1.6
+     },
+     {
+      "turn": "m6",
+      "at": "adam"
+     },
+     {
+      "do": "m6",
+      "a": "Interact"
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "w": 1500
+     }
+    ],
+    "need": [
+     "share"
+    ]
+   }
   ]
  },
- "roads": 6
+ "roads": 12
 }

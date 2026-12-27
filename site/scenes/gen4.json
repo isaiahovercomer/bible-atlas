@@ -421,6 +421,84 @@
       "s": 4
      }
     ]
+   },
+   "moments": {
+    "2": {
+     "ask": {
+      "zh": "兩個孩子長大了，各作各的事。",
+      "en": "The two boys have grown, each to his own work."
+     },
+     "opts": [
+      {
+       "zh": "聽田裏的聲音",
+       "en": "Listen to the field",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "cain",
+           2.4,
+           0.6,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "snd": "rustle"
+        },
+        {
+         "do": "cain",
+         "a": "Fixing_Kneeling",
+         "s": 2
+        },
+        {
+         "cap": {
+          "zh": "鋤頭一下一下，很有力。",
+          "en": "The hoe falls again and again, with strength."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "聽羊群的聲音",
+       "en": "Listen to the flock",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "abel",
+           2.4,
+           0.6,
+           1.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "bto": "s5",
+         "to": [
+          -6.4,
+          3.6
+         ],
+         "nb": 1
+        },
+        {
+         "do": "abel",
+         "a": "Interact"
+        },
+        {
+         "cap": {
+          "zh": "他叫一聲，羊就抬起頭來。",
+          "en": "He calls once, and the sheep raise their heads."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -907,6 +985,83 @@
       "w": 1500
      }
     ]
+   },
+   "moments": {
+    "5": {
+     "ask": {
+      "zh": "該隱的臉垂下來了。你離他只有幾步。",
+      "en": "Cain’s countenance has fallen. You are only a few steps from him."
+     },
+     "opts": [
+      {
+       "zh": "走近他",
+       "en": "Go nearer to him",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "cain",
+           1.3,
+           0.4,
+           1.4
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1200
+        },
+        {
+         "turn": "cain",
+         "at": [
+          9,
+          -3
+         ]
+        },
+        {
+         "cap": {
+          "zh": "他知道你來了，卻把臉轉過去。",
+          "en": "He knows that you have come, and turns his face away."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "near"
+      },
+      {
+       "zh": "看他壇上的籃子",
+       "en": "Look at the basket on his altar",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           5.2,
+           1.9,
+           -8.2
+          ],
+          "at": [
+           3.8,
+           1.3,
+           -10
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 800
+        },
+        {
+         "cap": {
+          "zh": "果子還是好好的，擺得整整齊齊。",
+          "en": "The fruit is sound and set out in good order."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "basket"
+      }
+     ]
+    }
    }
   },
   {
@@ -2188,6 +2343,84 @@
       "w": 1200
      }
     ]
+   },
+   "moments": {
+    "12": {
+     "ask": {
+      "zh": "田都枯了，只有一穗還是黃的。",
+      "en": "The whole field is withered; one ear alone is still golden."
+     },
+     "opts": [
+      {
+       "zh": "把它撿起來",
+       "en": "Pick it up",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           8.6,
+           1.3,
+           5.4
+          ],
+          "at": [
+           10,
+           0.5,
+           3.4
+          ],
+          "s": 2
+         }
+        },
+        {
+         "fx": "light",
+         "at": [
+          10,
+          0.5,
+          3.4
+         ],
+         "n": 12,
+         "r": 0.2
+        },
+        {
+         "snd": "rustle"
+        },
+        {
+         "cap": {
+          "zh": "你把那一穗握在手裏，沒有讓人看見。",
+          "en": "You close your hand over the ear, and let no one see."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "grain"
+      },
+      {
+       "zh": "留在那裏",
+       "en": "Leave it there",
+       "play": [
+        {
+         "snd": "gust"
+        },
+        {
+         "fx": "dust",
+         "at": [
+          10,
+          0.4,
+          3.4
+         ],
+         "n": 20,
+         "r": 0.6
+        },
+        {
+         "cap": {
+          "zh": "一陣風過去，就找不到它了。",
+          "en": "A wind goes by, and it can no longer be found."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2328,6 +2561,78 @@
       "w": 2000
      }
     ]
+   },
+   "moments": {
+    "15": {
+     "ask": {
+      "zh": "該隱抬起頭來。",
+      "en": "Cain raises his head."
+     },
+     "opts": [
+      {
+       "zh": "看他的臉",
+       "en": "Look at his face",
+       "play": [
+        {
+         "bow": "cain",
+         "k": 0
+        },
+        {
+         "cam": {
+          "near": [
+           "cain",
+           1.1,
+           0.3,
+           1.5
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1500
+        },
+        {
+         "cap": {
+          "zh": "他還是該隱。只是現在，他身上有了記號。",
+          "en": "He is still Cain. But now there is a mark upon him."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "把眼睛移開",
+       "en": "Turn your eyes away",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           9,
+           1.8,
+           8
+          ],
+          "at": [
+           12.2,
+           0.1,
+           6.9
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "你看見的是地上那根杖。",
+          "en": "What you see is the staff on the ground."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -2405,6 +2710,32 @@
          "pillar": 0
         }
        ]
+      ]
+     },
+     {
+      "if": "near",
+      "then": [
+       {
+        "bow": "cain",
+        "k": 0
+       },
+       {
+        "turn": "cain",
+        "at": [
+         8,
+         11
+        ]
+       },
+       {
+        "w": 1200
+       },
+       {
+        "turn": "cain",
+        "at": [
+         36,
+         11
+        ]
+       }
       ]
      }
     ]
@@ -2664,7 +2995,207 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "握在手裏的一穗",
+    "en": "The ear of grain in your hand",
+    "title": {
+     "zh": "握在手裏的一穗",
+     "en": "The ear of grain in your hand"
+    },
+    "riddle": {
+     "zh": "枯了的田裏，還有甚麼是黃的",
+     "en": "What was still golden in the withered field"
+    },
+    "say": {
+     "zh": "你把那一穗撒在別處，自己也忘了。有一天走過，地上站着一片麥子。",
+     "en": "You scattered that ear in another place, and forgot. One day you pass by, and a patch of wheat is standing there."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "hide": [
+       "cain",
+       "abel",
+       "staff",
+       "fire"
+      ]
+     },
+     {
+      "prop": "field",
+      "dry": 0,
+      "grow": 0.02,
+      "s": 0.1
+     },
+     {
+      "cam": {
+       "from": [
+        5,
+        2.4,
+        9
+       ],
+       "to": [
+        7.4,
+        1.4,
+        7
+       ],
+       "at": [
+        12,
+        0.4,
+        1
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 900
+     },
+     {
+      "prop": "field",
+      "grow": 1,
+      "s": 6
+     },
+     {
+      "birds": "cross",
+      "at": [
+       2,
+       4
+      ],
+      "h": 4,
+      "dir": [
+       1,
+       0.05,
+       -0.3
+      ]
+     },
+     {
+      "w": 1000
+     }
+    ],
+    "need": [
+     "grain"
+    ]
+   },
+   {
+    "zh": "他回過頭來",
+    "en": "He looks back",
+    "title": {
+     "zh": "他回過頭來",
+     "en": "He looks back"
+    },
+    "riddle": {
+     "zh": "從田裏就跟着他，後來又走近他",
+     "en": "You went with him from the field, and later drew near"
+    },
+    "say": {
+     "zh": "他走了很遠，忽然停下來，回頭看了一次。一路上只有你跟過他。",
+     "en": "He has gone a long way when suddenly he stops and looks back. You are the only one who ever went with him."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.6,
+       "sun": 0.5
+      }
+     },
+     {
+      "show": "cain"
+     },
+     {
+      "hide": "fire"
+     },
+     {
+      "put": {
+       "cain": [
+        16,
+        10,
+        1.4
+       ]
+      }
+     },
+     {
+      "bow": "cain"
+     },
+     {
+      "cam": {
+       "from": [
+        12,
+        1.8,
+        11
+       ],
+       "to": [
+        13,
+        1.7,
+        11
+       ],
+       "at": "cain",
+       "s": 8
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "cain",
+      "to": [
+       24,
+       11
+      ],
+      "sp": 1.5
+     },
+     {
+      "w": 900
+     },
+     {
+      "bow": "cain",
+      "k": 0
+     },
+     {
+      "turn": "cain",
+      "at": [
+       13,
+       11
+      ]
+     },
+     {
+      "cam": {
+       "to": [
+        20,
+        1.6,
+        11
+       ],
+       "at": "cain",
+       "s": 3
+      }
+     },
+     {
+      "w": 2200
+     }
+    ],
+    "need": [
+     "withCain",
+     "near"
+    ]
+   }
   ]
  },
- "roads": 11
+ "roads": 23
 }

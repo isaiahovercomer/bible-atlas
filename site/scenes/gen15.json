@@ -298,6 +298,85 @@
       }
      }
     ]
+   },
+   "moments": {
+    "3": {
+     "ask": {
+      "zh": "帳棚門口的燈快要滅了。",
+      "en": "The lamp at the tent door is almost out."
+     },
+     "opts": [
+      {
+       "zh": "添一點油",
+       "en": "Add a little oil",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           0.4,
+           1.5,
+           15.4
+          ],
+          "at": [
+           -2.4,
+           0.8,
+           13.4
+          ],
+          "s": 2
+         }
+        },
+        {
+         "snd": "flame"
+        },
+        {
+         "glow": [
+          -2.4,
+          0.9,
+          13.4
+         ],
+         "size": 5,
+         "s": 4
+        },
+        {
+         "w": 800
+        },
+        {
+         "cap": {
+          "zh": "火又亮起來，照着空的那半邊帳棚。",
+          "en": "It burns up again, and lights the empty half of the tent."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "oil"
+      },
+      {
+       "zh": "由它滅",
+       "en": "Let it go out",
+       "play": [
+        {
+         "hide": "fire"
+        },
+        {
+         "world": {
+          "lum": 0.18
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "暗了以後，外面反而看得更清楚。",
+          "en": "Once it is dark, you can see more clearly outside."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "unlit"
+      }
+     ]
+    }
    }
   },
   {
@@ -970,7 +1049,87 @@
       "s": 2
      }
     }
-   ]
+   ],
+   "moments": {
+    "11": {
+     "ask": {
+      "zh": "鳥還在遠處打轉。",
+      "en": "The birds still wheel in the distance."
+     },
+     "opts": [
+      {
+       "zh": "站着守住",
+       "en": "Stay on your feet and keep watch",
+       "play": [
+        {
+         "turn": "adam",
+         "at": [
+          0,
+          -20
+         ]
+        },
+        {
+         "world": {
+          "lum": 0.6,
+          "sun": 0.4
+         }
+        },
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2.6,
+           2.6,
+           1.9
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "日頭一點一點往下落。你沒有坐下。",
+          "en": "Little by little the sun goes down. You do not sit."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "guard"
+      },
+      {
+       "zh": "坐下來歇一歇",
+       "en": "Sit down and rest a while",
+       "play": [
+        {
+         "do": "adam",
+         "a": "Sitting_Idle",
+         "s": 2.4
+        },
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2,
+           0.6,
+           1.1
+          ],
+          "s": 2
+         }
+        },
+        {
+         "cap": {
+          "zh": "你一坐下，就覺得累了。",
+          "en": "As soon as you sit, you feel how tired you are."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
   },
   {
    "t": "hear",
@@ -1087,6 +1246,60 @@
       "r": 1.4
      }
     ]
+   },
+   "moments": {
+    "16": {
+     "ask": {
+      "zh": "四圍全是黑的。",
+      "en": "It is utterly dark on every side."
+     },
+     "opts": [
+      {
+       "zh": "聽",
+       "en": "Listen",
+       "play": [
+        {
+         "quiet": 1
+        },
+        {
+         "w": 2200
+        },
+        {
+         "cap": {
+          "zh": "連蟲子都不出聲。",
+          "en": "Not even an insect makes a sound."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "等",
+       "en": "Wait",
+       "play": [
+        {
+         "w": 2600
+        },
+        {
+         "glow": [
+          0,
+          0.6,
+          -9
+         ],
+         "size": 3,
+         "s": 4
+        },
+        {
+         "cap": {
+          "zh": "遠處有一點火光，慢慢近了。",
+          "en": "Far off there is a spark of fire, slowly coming nearer."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1292,6 +1505,78 @@
       }
      }
     ]
+   },
+   "moments": {
+    "18": {
+     "ask": {
+      "zh": "地從這一頭鋪到那一頭。",
+      "en": "The land spreads from one end to the other."
+     },
+     "opts": [
+      {
+       "zh": "往南看",
+       "en": "Look to the south",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           4,
+           8,
+           -4
+          ],
+          "at": [
+           6,
+           2,
+           60
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 600
+        },
+        {
+         "cap": {
+          "zh": "那邊是埃及的河。你去過，又回來了。",
+          "en": "That way lies the river of Egypt. You have been there, and come back."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "往北看",
+       "en": "Look to the north",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           -4,
+           8,
+           16
+          ],
+          "at": [
+           -6,
+           3,
+           -60
+          ],
+          "s": 3
+         }
+        },
+        {
+         "w": 600
+        },
+        {
+         "cap": {
+          "zh": "那邊是大河。你是從河的那一邊來的。",
+          "en": "That way lies the great River. You came from the other side of it."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -1313,6 +1598,10 @@
      "stars": 1,
      "clouds": 0.25
     }
+   },
+   {
+    "lie": "adam",
+    "off": 1
    }
   ],
   "opts": [
@@ -1595,7 +1884,200 @@
      }
     ]
    }
+  ],
+  "hidden": [
+   {
+    "zh": "落在地上的一顆星",
+    "en": "A star upon the ground",
+    "title": {
+     "zh": "落在地上的一顆星",
+     "en": "A star upon the ground"
+    },
+    "riddle": {
+     "zh": "添過油",
+     "en": "You added oil"
+    },
+    "say": {
+     "zh": "從很高的地方看下來，地上只有一點光，就是你添過油的那盞燈。",
+     "en": "Seen from very high up there is one point of light on the earth: the lamp to which you added oil."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.14,
+       "sun": 0,
+       "moon": 0,
+       "stars": 1,
+       "clouds": 0
+      }
+     },
+     {
+      "hide": [
+       "rows",
+       "torch",
+       "oven"
+      ]
+     },
+     {
+      "show": "fire"
+     },
+     {
+      "put": {
+       "adam": [
+        -3.4,
+        12.6,
+        1
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "glow": [
+       -2.4,
+       0.9,
+       13.4
+      ],
+      "size": 7,
+      "s": 14,
+      "op": 0.8
+     },
+     {
+      "cam": {
+       "from": [
+        1,
+        2,
+        17
+       ],
+       "to": [
+        6,
+        58,
+        44
+       ],
+       "at": [
+        -2.4,
+        0.6,
+        13.4
+       ],
+       "s": 11
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 9500
+     }
+    ],
+    "need": [
+     "oil"
+    ]
+   },
+   {
+    "zh": "守望的人睡着了",
+    "en": "The watchman asleep",
+    "title": {
+     "zh": "守望的人睡着了",
+     "en": "The watchman asleep"
+    },
+    "riddle": {
+     "zh": "鳥還在，你沒有坐下",
+     "en": "The birds were still there, and you did not sit"
+    },
+    "say": {
+     "zh": "你守了一天，到底還是睡着了。後來從中間走過去的，不是你。",
+     "en": "All day you had kept watch, and at last you slept. It was not you who then passed between."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.12,
+       "sun": 0,
+       "moon": 0,
+       "stars": 1
+      }
+     },
+     {
+      "show": [
+       "rows",
+       "torch"
+      ]
+     },
+     {
+      "hide": "oven"
+     },
+     {
+      "put": {
+       "adam": [
+        3,
+        3.4,
+        -1.2
+       ]
+      }
+     },
+     {
+      "lie": "adam"
+     },
+     {
+      "slide": "torch",
+      "to": [
+       0,
+       -6
+      ],
+      "s": 0.1
+     },
+     {
+      "cam": {
+       "from": [
+        6,
+        2.6,
+        7
+       ],
+       "to": [
+        5,
+        1.8,
+        6.4
+       ],
+       "at": [
+        0.6,
+        0.4,
+        0
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "slide": "torch",
+      "to": [
+       0,
+       3.6
+      ],
+      "s": 8
+     },
+     {
+      "w": 900
+     }
+    ],
+    "need": [
+     "guard"
+    ]
+   }
   ]
  },
- "roads": 3
+ "roads": 15
 }
