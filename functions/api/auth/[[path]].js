@@ -1,4 +1,4 @@
-// Bible Timemap (聖經史地時間軸) — OAuth (Google & LINE), Session, and Bidirectional Account Linking API
+// Bible Timemap (聖經之旅) — OAuth (Google & LINE), Session, and Bidirectional Account Linking API
 import {
   SESSION_COOKIE,
   STATE_COOKIE,

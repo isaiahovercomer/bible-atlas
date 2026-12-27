@@ -11,7 +11,7 @@ import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.19.0 試作';
+const VERSION = '0.20.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -29,7 +29,7 @@ const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', st
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
 const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@c1af9d0bec/scene-assets/';   // models are served from the open repository
-$('#load').textContent = UI.loading;
+const BT = window.BOOT; if (BT) { BT.plan([['s', '這一關的劇本', 'the story of this scene', 1], ['m', '人物和動物的模型', 'the people and creatures', 3], ['w', '山和天空', 'the hills and sky', 1]]); BT.tick('app'); }
 $('#ver').textContent = 'v' + VERSION;
 
 // ---------- quality ----------
@@ -39,6 +39,7 @@ const Q = { low: { pr: 1, grass: 2500, trees: 40, shadow: 0, aa: false }, mid: {
 
 // ---------- script, scripture, saved progress ----------
 const SC = await fetch(`scenes/${(qs.get('s') || 'gen2').replace(/\W/g, '')}.json`).then(r => r.json());
+if (BT) BT.tick('s');
 const VERSES = {};
 // each chapter is asked for from the CDN, then from the original site; one that fails does not spoil the others
 const chapter = async (c, own) => { for (const base of [RCV, IL + 'data/', RCV]) { try { const r = await fetch(`${base}rcv-${lang}/${SC.book}/${c}.json`); if (!r.ok) continue; for (const v of (await r.json()).verses) { if (own) VERSES[v.n] = v.text; VERSES[`${c}:${v.n}`] = v.text; } return; } catch (e) {} } };
@@ -126,7 +127,7 @@ const ART = makeArt({ tier, scene, renderer, sunDir, ground, riverX, home: HOME 
 let grass = null;
 
 // ---------- models ----------
-const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const T_ = (a, b) => zh ? a : b; const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 // a model stands on the ground and is `h` metres tall; skinned models are measured in their pose
 const fit = (o, h) => {
   o.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(o, true);
@@ -138,9 +139,10 @@ const load = (f, h) => loader.loadAsync(`${ASSET}${f}.glb`).then(g => {
   const w = fit(g.scene, h); w.userData.clips = g.animations; return w;
 });
 let ANIMALS, MAN; const NEO = isNew(SC.id), FOLKS = {}, PPL = [...new Set(NEO ? ['hero', ...(SC.actors || []).filter(a => a.kind === 'person').map(a => a.k)].map(k => castOf(SC.id, k)) : [])];
+{ const n = SC.animals.length + 1 + PPL.length, add = loader.loadAsync.bind(loader); let k = 0; loader.loadAsync = u => add(u).then(g => { if (BT) { k++; BT.tick('m', 3 / n); BT.say(k < n ? T_(`正在載入人物和動物的模型（${k}／${n}）`, `Loading the people and creatures (${k}/${n})`) : T_('正在鋪設山和天空', 'Laying out the hills and sky')); } return g; }); }
 try {
   [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(NEO ? 'people/scene.glb' : `${ASSET}People.glb`), ...PPL.map(id => loader.loadAsync(`people/${id}.glb`).then(g => { g.scene.traverse(m => { if (m.isMesh && /skin/i.test(m.material.name) && !m.material.userData.lit) { m.material.userData.lit = 1; m.material.color.multiplyScalar(1.28); } }); FOLKS[id] = g; }))]);
-} catch (e) { $('#load').textContent = UI.fail; throw e; }
+} catch (e) { if (BT) BT.fail(UI.fail); throw e; }
 const treeOf = {};
 {
   let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, wood = [];
@@ -766,7 +768,7 @@ async function run(from = 0) {
 }
 ART.bakeSky();
 renderer.setAnimationLoop(frame);
-$('#load').remove();
+$('#load').remove(); if (BT) { BT.tick('w'); BT.say(T_('正在載入經文', 'Loading the verses')); await Promise.race([Promise.all([verseReady, cfgReady]), new Promise(f => setTimeout(f, 9000))]); BT.done(); }
 window.SCENE = { ST, ACT, P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 if (SC.birds) ST.flock.set('circle', SC.birds);
 run(+qs.get('b') || 0).catch(e => { console.error(e); });

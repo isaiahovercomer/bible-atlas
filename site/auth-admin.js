@@ -1,4 +1,4 @@
-// Bible Timemap (聖經史地時間軸) — Account, Google/LINE Bidirectional Linking, Usage Tracking & Admin Console
+// Bible Timemap (聖經之旅) — Account, Google/LINE Bidirectional Linking, Usage Tracking & Admin Console
 (function () {
   'use strict';
 
@@ -33,7 +33,7 @@
       errorConflict: '此帳號已被其他使用者綁定，無法重複綁定。',
       errorCancelled: '已取消登入授權。',
       loginCount: '登入次數',
-      adminTitle: '聖經史地時間軸｜管理後台',
+      adminTitle: '聖經之旅｜管理後台',
       adminNeedLogin: '請先登入網站擁有者帳號，即可管理使用者與檢視使用紀錄。',
       adminForbidden: '此帳號沒有管理後台權限。',
       totalUsers: '總使用者',
@@ -1313,6 +1313,7 @@
     }
 
     state.loaded = true;
+    if (authDone) authDone({ user: state.user, providers: state.providers, url: p => buildAuthUrl(p) });
     renderHeaderButton();
     if (state.accountDialog?.open) renderAccountDialog();
     if (state.user) installUsageTracking();
@@ -1324,6 +1325,8 @@
       }
     }
   }
+
+  let authDone; if (typeof window !== 'undefined') window.BA_AUTH = new Promise(f => { authDone = f; });
 
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {

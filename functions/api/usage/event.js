@@ -1,4 +1,4 @@
-// Bible Timemap (聖經史地時間軸) — Usage Event Tracking Endpoint
+// Bible Timemap (聖經之旅) — Usage Event Tracking Endpoint
 import {
   ALLOWED_EVENT_TYPES,
   SESSION_COOKIE,

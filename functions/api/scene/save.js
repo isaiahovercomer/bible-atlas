@@ -1,4 +1,4 @@
-// Bible Timemap (聖經史地時間軸) — 「走進現場」的遊戲記錄：讀取與合併儲存（需登入）
+// Bible Timemap (聖經之旅) — 「走進現場」的遊戲記錄：讀取與合併儲存（需登入）
 // GET  /api/scene/save            → { save }
 // PUT  /api/scene/save { save }   → { save }（與帳號上原有的記錄合併，只增不減）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, mergeSceneSave, resolveActiveUser } from '../_lib/auth.js';

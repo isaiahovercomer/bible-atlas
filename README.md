@@ -1,4 +1,6 @@
-# 聖經史地時間軸 Bible History & Geography Timeline
+# 聖經之旅 The Bible Journey
+
+恢復本聖經實境探索（原名「聖經史地時間軸」）
 
 拖動時間軸，看聖經所記載的歷史在地圖上展開：列國疆域、十二支派、地名、事件與人物行程路線。使徒時代以後接上「召會歷史」與「主今日的恢復」：啟示錄二、三章七個召會所豫表的七個時期，以及主恢復的進展，每則事件附職事書報出處。
 An interactive timeline atlas of the lands and history of the Bible (Chinese / English).

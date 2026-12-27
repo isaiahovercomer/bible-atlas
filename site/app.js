@@ -1,7 +1,7 @@
-/* 聖經史地時間軸 Bible History & Geography Timeline */
+/* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -17,7 +17,10 @@ async function load(name) {
   const r = await fetch(`data/${name}.json`, { credentials: 'same-origin' });
   return r.json();
 }
-const [core, PLACES, pol, base] = await Promise.all([load('core'), load('places'), load('polities'), load('base')]);
+const BT = window.BOOT; if (BT) { BT.plan([['data', '地圖和歷史資料', 'the map and its history', 4], ['map', '地圖', 'the map', 1]]); BT.tick('app'); }
+const got = p => p.then(d => { if (BT) BT.tick('data'); return d; });
+let first4; try { first4 = await Promise.all([got(load('core')), got(load('places')), got(load('polities')), got(load('base'))]); } catch (e) { if (BT) BT.fail(); throw e; }
+const [core, PLACES, pol, base] = first4;
 const { eras: ERAS, books: BOOKS, events: EVENTS, routes: ROUTES, people: PEOPLE } = core;
 const PL = new Map(PLACES.map(p => [p.id, p]));
 const PE = new Map(PEOPLE.map(p => [p.id, p]));
@@ -30,7 +33,7 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 
 // ---------- i18n ----------
 const T = {
-  zh: { title: '聖經史地時間軸', title_s: '聖經史地時間軸', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
+  zh: { title: '聖經之旅', title_s: '聖經之旅', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
     all: '全部', l_pin: '走進現場的圖釘', pin_h: '走進現場', pin_q: '經文沒有說明確切的地點，這裏約略標示。', pin_all: '看全部場景與導覽 ›', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', fab_d: '走進現場・導覽・遊戲', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', nhist: '名稱沿革', nh_b: '聖經裏的別名', nh_h: '歷代名稱', nh_m: '今名或今地', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
@@ -39,7 +42,7 @@ const T = {
     tree: '系譜圖', tree_all: '聖經系譜（從亞當起）', kin: '配偶', husb: '馬利亞的丈夫', treehint: '點 ▸ 展開下一代；點人名看他的生平；點上面先祖的名字，從那一位看起。', family: '家族', father: '父', mother: '母', spouse: '配偶', children: '子女', src: '出處', period: '召會的七個時期（啟示錄二至三章）',
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
-  en: { title: 'Bible History & Geography Timeline', title_s: 'Bible Timeline Atlas', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
+  en: { title: 'The Bible Journey', title_s: 'The Bible Journey', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
     all: 'All', l_pin: 'Pins of the 3D scenes', pin_h: 'Walk into the scene', pin_q: 'The Scripture does not give the exact place; it is marked here only roughly.', pin_all: 'All scenes and tours ›', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', fab_d: 'Scenes, tours and games', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', nhist: 'Names through the ages', nh_b: 'Other names in the Bible', nh_h: 'Names in later sources', nh_m: 'Today', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
@@ -706,6 +709,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.5.0</b>　${zh ? '網站改名「聖經之旅」，副標題「恢復本聖經實境探索」；網址不變。打開網站先看到主畫面，寫明正在載入甚麼、到了幾成，並可以在這裏登入。走進現場和擂台也一樣有進度。' : 'The site is now called The Bible Journey; the address is unchanged. An opening screen shows what is loading and how far it has come, and you can sign in there. The scenes and the arena show their progress too.'}</p>
   <p><b>v2.4.0</b>　${zh ? '「人物與擂台」全面擴充：認識的人從亞當到保羅共一百二十七位，各有自己的招式、屬性和專屬裝備，招式都附經節，一點就看恢復本。新的「歷代之路」一站一位，先讀經文猜是誰。你自己有六種職業和技能可以培養；家人、同工組在一起有羈絆；裝備增到八個部位、七階；另有十二寶石、差遣、每星期的上行的路、簽到和成就，隊伍最多四對四。「探索」裏多了「離線包」：存好以後，沒有網路也能玩、能過關，連上網再同步。' : 'People and Arena has grown: one hundred and twenty-seven people from Adam to Paul, each with his own skills, attributes and gear, every skill with a verse you can tap to read. On the new Road you read a verse at each stop and tell who it is. You can follow one of six callings and train its skills; families and fellow workers form bonds; gear now has eight places and seven tiers; and there are the twelve stones, errands, a weekly climb, daily sign-in and achievements, with up to four on a side. Explore now offers an offline pack: once saved, everything can be played without a connection and synced later.'}</p>
   <p><b>v2.3.0</b>　${zh ? '第十九關「所多瑪」：傍晚接待兩位客人，天明以前逃往瑣珥，路上不可回頭。從該隱與亞伯起，場景裏的人物全換成細緻的新模型，各有各的長相和衣服。圖鑑裏每個人都有了自己的故事，跟他熟了就能聽；登入後，隊伍和穿戴也跟着帳號。' : 'Scene 19, Sodom: receive two visitors at evening and flee to Zoar before the day is up, without looking back. From Cain and Abel on, the people in the scenes have new, finer figures with their own faces and clothes. Everyone in People now has stories to tell once you know him, and your team and gear follow your account.'}</p>
   <p><b>v2.2.0</b>　${zh ? '新的「人物與擂台」：走過場景就點亮裏面的人物，可以拍肩、擁抱、安慰、送禮、說話，也可以跟他較量；好感夠了，請他作隊友，一同上 3D 擂台，最多三對三。有主動、大招、被動，有四種稀有度的裝備，抽裝備只用遊戲裏的銀子，機率寫明。場景裏走動的時候，點一個人也能和他相處。' : 'New: “People and Arena”. Finishing a scene lights up the people in it. Pat, embrace, comfort, give, talk, or try your strength against them; win someone’s regard and he will join you in a 3D arena, up to three on a side. There are skills, passives and gear of four rarities; draws use only silver earned in the game, with the chances shown. In the scenes, tap a person while walking about.'}</p>
@@ -773,7 +777,7 @@ $('#about').addEventListener('click', e => { if (e.target.classList.contains('cl
 // ---------- language ----------
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
-  document.title = t('title');
+  document.title = lang === 'zh' ? '聖經之旅｜恢復本聖經實境探索' : 'The Bible Journey';
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   if (innerWidth < 761) $('#title').textContent = t('title_s');
   $('#q').placeholder = t('search');
@@ -826,6 +830,7 @@ const API = window.BA = {
   get lang() { return lang; }, get cam() { return cam; }, get globe() { return globe; }, get pols() { return activePol; }, get regs() { return activeReg; }, get routes() { return activeRoutes; }
 };
 showRelief();
+if (BT) { BT.tick('map'); BT.home(window.BA_AUTH || null); }
 // a shared link opens at the same event, place, person, route, passage, tour step or view
 (async () => {
   const g = k => qs.get(k), by = (m, k) => m.get(g(k));

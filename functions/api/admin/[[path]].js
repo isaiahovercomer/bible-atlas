@@ -1,4 +1,4 @@
-// Bible Timemap (聖經史地時間軸) — Admin Console API
+// Bible Timemap (聖經之旅) — Admin Console API
 import {
   formatIdentity,
   formatUser,

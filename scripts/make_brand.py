@@ -36,34 +36,6 @@ ART = '''
 ICON = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2e3031"/><rect width="512" height="512" rx="112" fill="url(#bg)"/>{ART}</svg>'
 MASK = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#2e3031"/><rect width="512" height="512" fill="url(#bg)"/><g transform="translate(56 56) scale(.78)">{ART}</g></svg>'
 
-OG = '''<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}html,body{margin:0}
-body{width:1200px;height:630px;overflow:hidden;background:linear-gradient(135deg,#f7fafb 0%,#d5dee3 100%);font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#2e3031;position:relative}
-.serif{font-family:"Noto Serif CJK TC","Noto Serif TC","Songti TC",serif}
-.left{position:absolute;left:64px;top:58px;width:500px}
-.kicker{font-size:20px;letter-spacing:.32em;color:#61717b;font-weight:700}
-h1{font-size:92px;line-height:1.12;margin:18px 0 0;font-weight:900;letter-spacing:.04em}
-.sub{font-size:29px;line-height:1.5;margin-top:22px;color:#3a3d3f}
-.tags{font-size:21px;color:#575c5f;margin-top:14px;letter-spacing:.06em}
-.en{font-size:21px;color:#73797d;margin-top:14px;font-family:Georgia,serif;font-style:italic}
-.brand{position:absolute;left:64px;bottom:58px;display:flex;align-items:center;gap:16px;font-size:21px;color:#575c5f}
-.brand svg{width:60px;height:60px;border-radius:14px}
-.map{position:absolute;right:56px;top:52px;width:540px;height:490px;border-radius:22px;overflow:hidden;box-shadow:0 18px 44px rgba(46,48,49,.32);border:5px solid #ffffff;background:#d3e2e8}
-.map img{width:100%;height:100%;object-fit:cover;display:block}
-.badge{position:absolute;left:16px;top:16px;background:rgba(46,48,49,.92);color:#e7ecef;border-radius:12px;padding:8px 16px;font-size:22px;font-weight:700}
-.badge small{font-weight:400;font-size:17px;opacity:.85;margin-left:8px}
-.bar{position:absolute;left:0;right:0;bottom:0;height:22px;display:flex}.bar i{display:block;height:100%}
-</style></head><body>
-<div class="left"><div class="kicker">互動歷史地圖</div><h1 class="serif">聖經史地<br>時間軸</h1>
-<div class="sub">拖動時間軸，<br>看聖經的歷史在地圖上展開</div>
-<div class="tags">走進現場 · 導覽故事 · 小遊戲 · 列國疆域</div>
-<div class="en">Bible History &amp; Geography Timeline</div></div>
-<div class="brand">__ICON__<span>bible-timemap.pages.dev</span></div>
-<div class="map"><img src="__MAP__"><div class="badge">主前 1921 年<small>列祖時代</small></div></div>
-<div class="bar"><i style="flex:4;background:#8a7f6a"></i><i style="flex:4;background:#7d8a6a"></i><i style="flex:9;background:#a07a3c"></i><i style="flex:4;background:#b08d57"></i><i style="flex:8;background:#b5651d"></i><i style="flex:6;background:#8f6b2e"></i><i style="flex:8;background:#6b7f3a"></i><i style="flex:9;background:#7b3f8c"></i><i style="flex:12;background:#3f5f8c"></i><i style="flex:5;background:#5a5a5a"></i><i style="flex:7;background:#2e7d6b"></i><i style="flex:5;background:#8c6f3f"></i><i style="flex:10;background:#b03a2e"></i><i style="flex:10;background:#c0622d"></i><i style="flex:4;background:#4a6d7c"></i></div>
-</body></html>'''
-
-
 async def main():
     open(os.path.join(ICONS, 'favicon.svg'), 'w', encoding='utf-8').write(ICON)
     async with async_playwright() as p:
@@ -73,19 +45,13 @@ async def main():
             await pg.set_content(f'<html><body style="margin:0;background:transparent">{svg.replace("<svg ", f"<svg width={n} height={n} ")}</body></html>')
             await pg.screenshot(path=os.path.join(ICONS, name), omit_background=True)
             await pg.close()
-        pg = await b.new_page(locale='zh-TW', viewport={'width': 1080, 'height': 980}, device_scale_factor=1)
-        await pg.goto(BASE + '/?y=-1921')
-        await pg.wait_for_function('window.BA && document.querySelector("#year").textContent.length>1', timeout=25000)
-        await pg.add_style_tag(content='#top,#tl,#panel,#card,#btn-play,#btn-3d,.leaflet-control-container{display:none!important}main{position:fixed;inset:0}*{animation:none!important}.pin{scale:1.75;transform-origin:50% 95%}.lb.pl{font-size:19px!important}.lb.pl.big{font-size:22px!important}.lb.tribe{font-size:25px!important}.lb.region{font-size:20px!important}.lb.realm{font-size:26px!important}')
-        await pg.evaluate('void (document.querySelector("#panel").hidden = true, BA.map.invalidateSize(), BA.map.setView([32.3, 35.9], 7.5))')
-        await pg.wait_for_timeout(6000)
-        shot = await pg.screenshot(type='jpeg', quality=88)
-        await pg.close()
-        html = OG.replace('__MAP__', 'data:image/jpeg;base64,' + base64.b64encode(shot).decode()).replace('__ICON__', ICON)
-        pg = await b.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=1)
-        await pg.set_content(html)
-        await pg.wait_for_timeout(500)
-        await pg.screenshot(path=os.path.join(ICONS, 'og-image.png'))
+        # 連結預覽縮圖：和進場的主畫面同一張圖（site/boot.js）
+        pg = await b.new_page(locale='zh-TW', viewport={'width': 1200, 'height': 630}, device_scale_factor=1)
+        await pg.route('**/data/*.json', lambda r: None)
+        await pg.goto(BASE + '/', wait_until='commit'); await pg.wait_for_selector('#boot h1')
+        await pg.add_style_tag(content='#boot .at,#boot::after{display:none!important}#boot *{animation:none!important}#boot>svg{height:100%!important}#boot .in{width:1100px!important;margin-top:64px!important}#boot h1{font-size:150px!important;font-weight:700!important}#boot h2{font-size:42px!important;font-weight:700!important;color:#40362c!important}')
+        await pg.evaluate('document.querySelector("#boot svg").setAttribute("preserveAspectRatio","xMidYMid slice");document.querySelector("#boot svg").setAttribute("viewBox","2 108 396 208");document.fonts.ready.then(()=>1)')
+        await pg.wait_for_timeout(1500); await pg.screenshot(path=os.path.join(ICONS, 'og-image.png'))
         await b.close()
     for f in sorted(os.listdir(ICONS)):
         print(f, os.path.getsize(os.path.join(ICONS, f)) // 1024, 'KB')

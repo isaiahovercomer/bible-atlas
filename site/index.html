@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>聖經史地時間軸</title>
-<meta name="claude:search" content="聖經史地時間軸是一張可以拖動時間軸的互動歷史地圖，涵蓋聖經所記載的歷史與地理，從創世記到使徒時代。拖動下方的時間軸或逐一播放事件，地圖就顯示那個年代的列國疆域、十二支派、地名與人物行程路線，例如出埃及的路線和保羅的行程。灰藍與赭色的立體地形地圖，霧面白卡片浮在上面，右側有事件、路線、書卷列表，可切換中文與英文。Bible history and geography timeline atlas, interactive historical map.">
-<meta name="description" content="拖動時間軸，看聖經所記載的歷史在平面地圖或 3D 地球上展開：列國疆域、地名、事件與人物行程，另有導覽故事與小遊戲。年代依聖經恢復本各卷介言。">
+<title>聖經之旅｜恢復本聖經實境探索</title>
+<meta name="claude:search" content="聖經之旅是一張可以拖動時間軸的互動歷史地圖，涵蓋聖經所記載的歷史與地理，從創世記到使徒時代。拖動下方的時間軸或逐一播放事件，地圖就顯示那個年代的列國疆域、十二支派、地名與人物行程路線，例如出埃及的路線和保羅的行程。灰藍與赭色的立體地形地圖，霧面白卡片浮在上面，右側有事件、路線、書卷列表，可切換中文與英文。Bible history and geography timeline atlas, interactive historical map.">
+<meta name="description" content="恢復本聖經實境探索：拖動時間軸，看聖經的歷史在地圖上展開；走進創世記的 3D 現場，認識從亞當到保羅的人物。年代依聖經恢復本各卷介言。">
 <meta name="theme-color" content="#dfe6ea">
-<meta property="og:title" content="聖經史地時間軸">
-<meta property="og:description" content="拖動時間軸，看聖經的歷史在地圖上展開：列國疆域、地名、事件與人物行程。">
+<meta property="og:title" content="聖經之旅｜恢復本聖經實境探索">
+<meta property="og:description" content="恢復本聖經實境探索：拖動時間軸，看聖經的歷史在地圖上展開；走進創世記的 3D 現場，認識從亞當到保羅的人物。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bible-timemap.pages.dev/">
-<meta property="og:image" content="https://bible-timemap.pages.dev/icons/og-image.png">
+<meta property="og:image" content="https://bible-timemap.pages.dev/icons/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="https://bible-timemap.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://bible-timemap.pages.dev/icons/og-image.png">
-<meta property="og:site_name" content="聖經史地時間軸">
+<meta name="twitter:image" content="https://bible-timemap.pages.dev/icons/og-image.png?v=2">
+<meta property="og:site_name" content="聖經之旅">
 <meta property="og:locale" content="zh_TW">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/scene-ming.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,6 +28,7 @@
 <!--INLINE:auth-admin.css--><link rel="stylesheet" href="auth-admin.css"><!--/INLINE-->
 </head>
 <body>
+<script data-page="home" src="boot.js"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <radialGradient id="pin-h" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#ffc9a6"/><stop offset=".28" stop-color="#df8a5e"/><stop offset=".68" stop-color="#b2522e"/><stop offset="1" stop-color="#6d2c14"/></radialGradient>
   <linearGradient id="pin-n" x1="0" x2="1"><stop offset="0" stop-color="#f7fafb"/><stop offset=".45" stop-color="#b9c6cd"/><stop offset="1" stop-color="#66757e"/></linearGradient>
@@ -35,7 +36,7 @@
   <symbol id="pin-g" viewBox="0 0 44 58"><ellipse cx="27" cy="54" rx="15" ry="4" fill="url(#pin-s)"/><path d="M20.6 32h2.8l-1 22.6h-.8z" fill="url(#pin-n)"/><circle class="hd" cx="22" cy="19" r="17.5" fill="url(#pin-h)"/><ellipse cx="16" cy="9.6" rx="6.4" ry="3.6" transform="rotate(-28 16 9.6)" fill="#fff" opacity=".62"/><path d="M8.5 27a16 16 0 0 0 27 .6" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/></symbol>
 </defs></svg>
 <header id="top">
-  <h1 id="title" data-t="title">聖經史地時間軸</h1>
+  <h1 id="title" data-t="title">聖經之旅</h1>
   <div id="searchbox"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" data-ph="search" placeholder="搜尋地名、人物、事件"><div id="results" hidden></div></div>
   <nav>
     <button id="btn-list" class="tb" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="list">列表</span></button>
@@ -77,7 +78,7 @@
   </div>
   <div id="chips"></div>
   <div id="bar"><div id="segs"></div><canvas id="ticks"></canvas><div id="cursor"></div></div>
-  <div id="ver"><span id="range"></span><span>v2.4.0</span></div>
+  <div id="ver"><span id="range"></span><span>v2.5.0</span></div>
 </footer>
 <dialog id="about"></dialog>
 <dialog id="tree"></dialog>

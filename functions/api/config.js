@@ -1,4 +1,4 @@
-// Bible Timemap (聖經史地時間軸) — Public Safe Config Endpoint (booleans only, no secrets)
+// Bible Timemap (聖經之旅) — Public Safe Config Endpoint (booleans only, no secrets)
 import { jsonResponse } from './_lib/auth.js';
 
 export async function onRequestGet(context) {

@@ -1,4 +1,4 @@
-// Bible Timemap (聖經史地時間軸) — Authentication, Multi-Provider Identity Linking & Usage Tracking Library
+// Bible Timemap (聖經之旅) — Authentication, Multi-Provider Identity Linking & Usage Tracking Library
 // Cloudflare Pages Functions + D1 + Web Crypto HMAC-SHA256
 
 export const SESSION_COOKIE = 'btm_session';
