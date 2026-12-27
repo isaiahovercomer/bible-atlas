@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -706,6 +706,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.1.0</b>　${zh ? '「走進現場」加上「試煉」：從該隱與亞伯那一關起，走動的時候會有黑影、毒蛇、惡狼跑出來攔阻。你有血量和體力，起先赤手空拳，後來在路上撿到杖、火把、投石索和短劍；每擊退一個都有經驗。不想打可以繞過去，也可以整個關掉。' : '“Walk into the scene” now has trials: from the scene of Cain and Abel on, shades, vipers and wolves come out to bar your way as you walk about. You have health and stamina, begin with bare hands, and find a staff, a torch, a sling and a short sword along the road; each one driven off gives experience. You can go round them, or turn trials off.'}</p>
   <p><b>v2.0.0</b>　${zh ? '全新的版面：地圖鋪滿整頁，標題、搜尋和時間軸浮在上面；地形依高低上色，山地和平原一眼就分得出來。「探索」成了畫面下方的大按鈕，每個場景都有自己的圖，地圖上也有立體圖釘，一按就能走進去。走完一關，可以直接接着走下一關。' : 'A new look: the map fills the page, with the title, search and timeline floating over it, and the land is coloured by its height. Explore is now the large button at the foot of the map, and every scene has its own picture and a pin on the map to enter it by. At the end of a scene you can go straight on to the next.'}</p>
   <p><b>v1.6.2</b>　${zh ? '「走進現場」有十八個場景，從起初、伊甸園、造方舟、洪水、巴別，到亞伯蘭蒙召、下埃及、救回羅得、數星、夏甲、幔利橡樹下。經文進行中隨時會有「這一刻」讓你選，選不同的路就演出不同的結果；每個場景有三種結局，另有兩個隱藏的，要靠途中的小動作引出來。' : '“Walk into the scene” has eighteen scenes, from the beginning, Eden, the ark, the flood and Babel to the call of Abram, Egypt, the rescue of Lot, the stars, Hagar and the oaks of Mamre. Moments to choose come up while the verses go on, and different roads are acted out differently; each scene has three endings and two hidden ones, brought about by small things done on the way.'}</p>
   <p><b>v1.5.0</b>　${zh ? '新的「走進現場」：用第一人稱或頭頂視角走進聖經的場景。第一關是創世記二章，以亞當的眼光給活物起名、尋找配偶；走對了，恢復本經文就浮現在旁邊。有立體箭頭指路、背包、拼圖和經驗，登入後記錄會跟着帳號。從「探索」或「神造亞當和夏娃」這則事件進入。' : 'New: “Walk into the scene”. Enter a Bible scene in first person or from above. The first is Genesis 2: as Adam, name the creatures and look for a counterpart, and the Recovery Version verses appear as you go. A 3D arrow shows the way; there is a bag, a puzzle and experience, and your record follows your account when you sign in. Open it from Explore or from the event “Creation of Adam and Eve”.'}</p>

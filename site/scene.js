@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { makeArt } from './scene-art.js';
 import { makeStage } from './scene-act.js';
 import { makeProps, makeThing } from './scene-props.js';
+import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.15.0 試作';
+const VERSION = '0.16.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -18,9 +19,9 @@ const SPD = clamp0(+qs.get('spd') || 1);          // tests run the scenes faster
 function clamp0(v) { return Math.max(.5, Math.min(12, v)); }
 const wait = ms => new Promise(r => setTimeout(r, ms / SPD));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回首頁', nextL: '下一關', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
+const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', trial: '試煉', on: '開', off: '關', trial_d: '走動的時候，會有黑影和野獸來攔阻（想像）。點一下可以開或關。', tr_h: '有甚麼來攔阻你', tr_p: '從這一關起，走動的時候會有黑影和野獸跑出來。右下的大按鈕是出手，旁邊是閃開；紅圈亮滿以前走開，就打不到你。出手和閃開都會用體力，停一下就回來。', tr_v: '對手不是人。「我們並不是與血肉之人摔跤」（弗6:12）「抵擋魔鬼，魔鬼就必離開你們逃跑了」（雅4:7）', tr_s: '這些是想像，經文沒有這樣記載。不想打，隨時可以按「繞過去」。', tr_go: '好，站住', tr_ask: '站住，抵擋牠們', tomap: '回首頁', nextL: '下一關', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
   bag: '背包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進背包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡', ending: '這一趟的結局', endings: '結局', other: '看別的結局', unseen: '還沒有走到', roads: '走過的路', newEnd: n => `新的結局：${n}`, went: '這一趟', now: '這一刻', unasked: '故事還沒有停在這裏……', hidden: '隱藏的結局', text: '這一段經文' }
-  : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Home', nextL: 'Next scene', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
+  : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', trial: 'Trials', on: 'on', off: 'off', trial_d: 'Shades and wild beasts bar the way while you walk about (imagined). Tap to turn this on or off.', tr_h: 'Something bars your way', tr_p: 'From this scene on, shades and wild beasts come out while you walk about. The large button strikes; the one beside it dodges. Step away before the red ring fills and the blow will miss. Striking and dodging use stamina, which returns when you pause.', tr_v: 'They are not people. “our wrestling is not against blood and flesh” (Eph. 6:12) “withstand the devil, and he will flee from you” (James 4:7)', tr_s: 'This is imagined; the Bible does not record it. If you would rather not fight, tap “Go round” at any time.', tr_go: 'Stand firm', tr_ask: 'Stand, and withstand them', tomap: 'Home', nextL: 'Next scene', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
     bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', levels: 'Scenes', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed', ending: 'How this walk ended', endings: 'Endings', other: 'See another ending', unseen: 'Not reached yet', roads: 'Roads walked', newEnd: n => `A new ending: ${n}`, went: 'On this walk', now: 'At this moment', unasked: 'The story does not stop here …', hidden: 'A hidden ending', text: 'The passage' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
@@ -278,9 +279,9 @@ addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT') keys.add(e.
 let tapHandler = null;
 {
   const cv = $('#gl'); let d = null;
-  cv.addEventListener('pointerdown', e => { d = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  cv.addEventListener('pointerdown', e => { P.drag = 1; d = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
   cv.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; if (P.free) { P.yaw -= (e.clientX - d.x) * .0046; if (P.mode === 'fp') P.pitch = clamp(P.pitch - (e.clientY - d.y) * .0036, -1.1, 1.0); } d.x = e.clientX; d.y = e.clientY; });
-  const up = e => { if (!d || e.pointerId !== d.id) return; const moved = Math.hypot(e.clientX - d.sx, e.clientY - d.sy), dt = performance.now() - d.t; d = null; if (moved < 9 && dt < 600) (tapHandler || tapItems)(e.clientX, e.clientY); };
+  const up = e => { P.drag = 0; if (!d || e.pointerId !== d.id) return; const moved = Math.hypot(e.clientX - d.sx, e.clientY - d.sy), dt = performance.now() - d.t; d = null; if (moved < 9 && dt < 600) (tapHandler || tapItems)(e.clientX, e.clientY); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { d = null; });
 }
 const ray = new THREE.Raycaster(), v3 = new THREE.Vector3();
@@ -330,7 +331,7 @@ let AUTO = qs.get('auto') === '1';
 function hud() {
   $('#hud').innerHTML = `<a href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.map)}</a><button data-h="view">${esc(P.mode === 'fp' ? UI.top : UI.fp)}</button><button data-h="auto" aria-pressed="${AUTO}">${esc(UI.story)}</button><button data-h="bag">${esc(UI.bag)}</button><button data-h="snd" aria-pressed="${!muted}">${esc(UI.sound)}</button>`;
 }
-$('#hud').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const h = b.dataset.h; if (h === 'view') { if (P.lock) return; P.mode = P.mode === 'fp' ? 'top' : 'fp'; } else if (h === 'auto') AUTO = !AUTO; else if (h === 'snd') { muted = !muted; if (!muted) ding(); } else if (h === 'bag') { if (!cardOpen) bag(); return; } hud(); });
+$('#hud').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const h = b.dataset.h; if (h === 'view') { if (P.lock || FIGHT.F.on) return; P.mode = P.mode === 'fp' ? 'top' : 'fp'; } else if (h === 'auto') { AUTO = !AUTO; if (AUTO) FIGHT.F.skip = 1; } else if (h === 'snd') { muted = !muted; if (!muted) ding(); } else if (h === 'bag') { if (!cardOpen) bag(); return; } hud(); });
 
 // ---------- bag, puzzle, experience ----------
 function puzzle() {
@@ -354,7 +355,7 @@ function bagCard() {
   const its = SC.items.map(i => S.items[i.k] ? `<li><i style="background:${esc(i.c)}"></i>${esc(L(i))}<small>${esc(refOf(i.v))}</small></li>` : `<li class="no"><i></i>？<small>${esc(UI.where)}</small></li>`).join('');
   const seen = SC.spots.map(s => S.seen[`${SC.id}.${s.k}`] ? `<li>${esc(L(s))}<small>${esc(refOf(s.v[0]))}</small></li>` : `<li class="no">？</li>`).join('');
   return card(`<div class="bag"><h2>${esc(UI.bag)}</h2><div class="meta">${esc(UI.level)} ${lv}　${esc(UI.xp)} ${S.xp} / ${b}</div><div class="xp"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
-  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul>${LEVELS.length ? `<h3>${esc(UI.levels)}</h3><div class="lv">${LEVELS.map(o => `<a href="scene.html?s=${esc(o.id)}${zh ? '' : '&l=en'}" class="${S.done[o.id] ? 'on' : ''}"><b>${esc(zh ? o.zh : o.en)}</b><small>${esc(zh ? o.rz : o.re)}</small>${o.ends ? `<small class="st">${esc(UI.endings)} ${countSeen(o.id, 'end')}/${o.ends}${zh ? '・路 ' : ' · Roads '}${countSeen(o.id, 'r')}/${o.roads}</small>` : ''}</a>`).join('')}</div>` : ''}<h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}${acctRow() || `<small>${esc(UI.local)}</small>`}
+  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul>${FIGHT.bagHtml(esc)}<h3>${esc(UI.seen)}</h3><ul>${seen}</ul>${LEVELS.length ? `<h3>${esc(UI.levels)}</h3><div class="lv">${LEVELS.map(o => `<a href="scene.html?s=${esc(o.id)}${zh ? '' : '&l=en'}" class="${S.done[o.id] ? 'on' : ''}"><b>${esc(zh ? o.zh : o.en)}</b><small>${esc(zh ? o.rz : o.re)}</small>${o.ends ? `<small class="st">${esc(UI.endings)} ${countSeen(o.id, 'end')}/${o.ends}${zh ? '・路 ' : ' · Roads '}${countSeen(o.id, 'r')}/${o.roads}</small>` : ''}</a>`).join('')}</div>` : ''}<h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}${acctRow() || `<small>${esc(UI.local)}</small>`}
   <div class="tools"><button class="go" data-a="x">${esc(UI.close)}</button></div></div>`);
 }
 
@@ -447,24 +448,25 @@ function frame() {
     if (keys.has('ArrowLeft')) P.yaw += 1.8 * dt; if (keys.has('ArrowRight')) P.yaw -= 1.8 * dt;
     const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; } moving = m > .12;
     const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw), dx = -sin * f + cos * s, dz = -cos * f - sin * s, nx = P.x + dx * 4.4 * dt, nz = P.z + dz * 4.4 * dt;
-    if (moving) P.face = Math.atan2(dx, dz);
+    if (moving) P.face = Math.atan2(dx, dz); P.moving2 = moving;
     if (Math.hypot(nx - HOME.x, nz - HOME.y) < 70 && (Math.abs(nx - riverX(nz)) > 6.5 || W.deep > -3 || SC.dry) && !(SC.walls || []).some(q => nx > q[0] && nx < q[1] && nz > q[2] && nz < q[3])) { P.x = nx; P.z = nz; }
     if (T > exT) { exT = T + .25; explore(); }
   }
   for (const f of tick.slice()) f(dt, T);
-  stepBeasts(dt, T); stepGuide(T); stepWorld(dt, T);
+  stepBeasts(dt, T); stepGuide(T); stepWorld(dt, T); FIGHT.step(dt, T);
   ART.clear(P.lock ? P.lock.pos : camera.position, P.lock && P.lock.at);
   const gy = ground(P.x, P.z), walking = moving || P.moving;
   if (P.lock) { camera.position.copy(P.lock.pos); camera.lookAt(P.lock.at); }
   else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + W.lift + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
+  else if (P.mode === 'chase') { const s = Math.sin(P.yaw), k = Math.cos(P.yaw), cx = P.x + s * 5 + k * .5, cz = P.z + k * 5 - s * .5; v3.set(cx, Math.max(gy + 2.7, ground(cx, cz) + 1.2), cz); camera.position.lerp(v3, P.snap ? 1 : Math.min(1, dt * 9)); P.snap = 0; camera.lookAt(P.x - s * 2.6, gy + .9, P.z - k * 2.6); }
   else { camera.position.set(P.x + Math.sin(P.yaw) * 6.5, gy + 7.2, P.z + Math.cos(P.yaw) * 6.5); camera.lookAt(P.x, gy + 1.1, P.z); }
-  adam.visible = (!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker; if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }
-  if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, moving && P.face != null ? P.face : P.yaw + Math.PI, 10 * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
+  adam.visible = P.mode === 'chase' || ((!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker); if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }
+  if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, P.aim != null ? P.aim : moving && P.face != null ? P.face : P.yaw + Math.PI, (P.aim != null ? 26 : 10) * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
   if (!adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' && !P.cine ? 1.6 : 1));
   for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; if (o.step) o.step(dt, T); }
   for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
-  ST.step(dt, T); renderer.render(scene, camera); drawLabels();
+  ST.step(dt, T); FIGHT.pose(); renderer.render(scene, camera); drawLabels();
   // step the quality down when the phone cannot keep up: first sharpness and shadows, then the grass
   frames++; const now = performance.now();
   if (now - since > 3000) {
@@ -481,6 +483,17 @@ const walkTo = (x, z, stop = 0) => new Promise(res => { P.moving = true; const f
 const until = fn => new Promise(res => { const f = () => { if (fn()) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
 const turnTo = (x, z, ms = 900) => new Promise(res => { const t1 = T + ms / 1000, f = dt => { P.yaw = lerpAng(P.yaw, Math.atan2(-(x - P.x), -(z - P.z)), 4 * dt); P.pitch += (-.05 - P.pitch) * 3 * dt; if (T > t1) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
 
+// ---------- trials: shades and beasts that bar the way, only while one walks about, never while the verses go on ----------
+let TRIAL = (() => { try { return localStorage.getItem('ba.scene.trial') !== '0'; } catch (e) { return true; } })();
+const setTrial = v => { TRIAL = v; try { localStorage.setItem('ba.scene.trial', v ? '1' : '0'); } catch (e) {} return true; };
+const FIGHT = makeFight({ scene, camera, P, ACT, ST, ground, glow, label, unlabel, W, zh, S, save, gain, load, animated, fade, cap, until, prompt, thing: makeThing, tick: () => tick, lv: () => levelOf(S.xp), n: SC.piece.i + 1, low: tier === 'low', hero: !SC.onlooker, again: () => !!S.done[SC.id], busy: () => !!cardOpen, drag: () => !!P.drag, test: window.FIGHT_TEST });
+async function trial(i) {
+  const pl = PLAN[SC.id] || [], j = pl.indexOf(i); if (j < 0 || !TRIAL || AUTO) return;
+  await ST.release(); vp.hidden = true; GOAL = null; const th = tapHandler; let first = false; try { first = !localStorage.getItem('ba.scene.trial.told'); } catch (e) {}
+  if (first) { await card(`<span class="tag warn">${esc(UI.trial)}</span><h2>${esc(UI.tr_h)}</h2><p>${esc(UI.tr_p)}</p><p class="v">${esc(UI.tr_v)}</p><small>${esc(UI.tr_s)}</small><div class="tools"><button class="go" data-a="x">${esc(UI.tr_go)}</button></div>`); try { localStorage.setItem('ba.scene.trial.told', '1'); } catch (e) {} }
+  tapHandler = () => {}; prompt(UI.tr_ask); setTimeout(() => { if (FIGHT.F.on) prompt(''); }, 3500); const g = GIFT[SC.id]; P.snap = 1; await FIGHT.run(j, g && g[1] === 'drop' && j === 0 ? g[0] : null); tapHandler = th; prompt('');
+}
+
 // ---------- the beats ----------
 const B = SC.beats;
 async function intro() {
@@ -488,7 +501,7 @@ async function intro() {
   await cfgReady;
   if (ACCT) jf('api/scene/save').then(d => { adopt(d.save); sync(0); }).catch(() => {});
   if (/[?&]auth_error=/.test(location.search)) toast(UI.loginFail);
-  let a; do a = await card(`<div class="meta">${esc(spanRef())}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small>${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a));
+  let a; do a = await card(`<div class="meta">${esc(spanRef())}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small>${PLAN[SC.id] ? `<button class="trial" data-a="trial" aria-pressed="${TRIAL}"><b>${esc(UI.trial)}　${esc(TRIAL ? UI.on : UI.off)}</b><small>${esc(UI.trial_d)}</small></button>` : ''}${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a) || (a === 'trial' && setTrial(!TRIAL)));
   AUTO = AUTO || a === 'auto'; hud(); ding([523, 659, 784]);
 }
 async function beatGo() {
@@ -610,6 +623,7 @@ async function beatSay(vs = B.say.v) {
   S.done[SC.id] = { n: (old ? old.n : 0) + 1, wrong: Math.min(RUN.wrong, old ? old.wrong : 99), hints: Math.min(RUN.hints, old ? old.hints : 99), t: Date.now(), b: SC.book, i: SC.piece.i };
   const ps = piecesOf(SC.book), newPiece = !old;
   S.xp += xp; RUN.xp += xp; save(); ding([523, 659, 784, 1047, 1319], .08);
+  const gf = GIFT[SC.id]; if (gf && gf[1] === 'end' && !FIGHT.has(gf[0]) && !FIGHT.own(gf[0])) { FIGHT.give(gf[0]); lines.push(L(GEAR[gf[0]])); }
   const all = allVerses().map(vBlock), here = LEVELS.findIndex(o => o.id === SC.id), nextUp = LEVELS[here + 1] || LEVELS.find(o => !S.done[o.id]) || null;      // straight on to the next scene, or home
   for (;;) {
     const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(spanRef())}</h1>${endBlock()}<details${all.length < 13 ? ' open' : ''}><summary>${esc(UI.text)}</summary>${all.join('')}</details><div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools end">${nextUp ? `<a class="go" href="scene.html?s=${nextUp.id}${zh ? '' : '&l=en'}"><small>${esc(UI.nextL)}</small>${esc(L(nextUp))} ›</a>` : ''}<a class="home" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button>${SC.finale ? `<button data-a="other">${esc(UI.other)}</button>` : ''}<button data-a="again">${esc(UI.again)}</button></div>`);
@@ -720,7 +734,7 @@ function stage(b) {
 
 async function run(from = 0) {
   hud(); P.free = true;
-  if (SC.flow) { setWorld(SC.world, true); for (const b of SC.flow.slice(0, from)) stage(b); if (from > 0) Object.assign(W, W.to); if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (const b of SC.flow.slice(from)) { stage(b); await FLOW[b.t](b); } return; }
+  if (SC.flow) { setWorld(SC.world, true); for (const b of SC.flow.slice(0, from)) stage(b); if (from > 0) Object.assign(W, W.to); if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (let i = from; i < SC.flow.length; i++) { const b = SC.flow[i]; await trial(i); stage(b); await FLOW[b.t](b); } return; }
   if (from <= 0) await intro();
   if (from <= 1) await beatGo();
   if (from <= 2) await beatName(); else { pillar.visible = false; for (const b of beasts) { b.g.visible = true; b.g.position.set(b.home.x, 0, b.home.y); b.face = new THREE.Vector2(HOME.x, STAND); b.name = L(b.a); b.lab = label(b.g, b.g.userData.h + .35, esc(b.name)); } P.x = HOME.x; P.z = STAND; }
