@@ -1,11 +1,13 @@
 ## BTM-1228-05 部署預覽分支 scene（走進現場 v0.15.0，主站 v2.0.0）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-27T18:46:47Z
-- 結束時間：進行中
-- 部署的提交：97794cc
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
+- 結束時間：2026-12-27T18:47:52Z
+- 部署的提交：97794cc（部署時 main 為 630d665，只多了本任務的開始紀錄；site/ 與 functions/ 與 97794cc 相同）
+- 部署環境與編號：Preview 分支 scene，66872cbc-c19b-4547-a657-d6c04d980cbe，https://66872cbc.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 967c7d4f-fbdc-4e09-a381-39db02d51703
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.15.0：通過（實際看到 `const VERSION = '0.15.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://66872cbc.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.15.0 試作'`）
+  - (2) https://scene.bible-timemap.pages.dev/app.js 內含 2.0.0：通過（實際看到 `const VERSION = '2.0.0'`，內容與 repo 的 site/app.js 一致；部署網址 https://66872cbc.bible-timemap.pages.dev/app.js 同樣是 `const VERSION = '2.0.0'`）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 9c64fb7b-3a2d-42f8-834c-1da7f3ab4fc3，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.13.0 試作'`，https://bible-timemap.pages.dev/app.js 仍是 `const VERSION = '1.6.1'`。以 git archive 取出 630d665 完整樹，site/ 共 97 個檔案，含 index.html，未用 rsync；functions/ 在部署目錄根旁，從該目錄根執行 wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。npx wrangler 因 /node_modules/.cache/wrangler 權限錯誤失敗，改用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler。
 - 需要站長處理的事：無
 
 ## BTM-1228-04 部署預覽分支 scene（走進現場 v0.14.0）
