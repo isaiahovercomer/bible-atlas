@@ -16,8 +16,8 @@ class Arena(Base):
     def clean(self): self.assertEqual(self.con, []); self.assertEqual(self.er, [])
 
     def test_new_player(self):
-        g = self.go('arena.html?q=low'); g.wait_for_selector('.fo'); self.assertEqual(g.locator('.fo:not(.no)').count(), 0); g.click('[data-tab=who]'); self.assertIn('點亮 0／20', g.inner_text('#page')); g.click('.pc'); g.wait_for_selector('#modal h2'); g.click('[data-m=x]')
-        g.click('[data-tab=draw]'); self.assertIn('2%', g.inner_text('#page')); g.click('[data-draw="10"]'); g.wait_for_selector('.dr div'); self.assertEqual(g.locator('.dr div').count(), 10); g.click('[data-m=wear]'); g.click('[data-tab=team]'); self.assertGreater(g.locator('.slots .ge:has-text("+")').count(), 1); self.clean()
+        g = self.go('arena.html?q=low'); g.wait_for_selector('.fo'); self.assertEqual(g.locator('.fo:not(.no)').count(), 0); g.click('[data-tab=who]'); self.assertIn('點亮 0／127', g.inner_text('#page')); g.click('.pc'); g.wait_for_selector('#modal h2'); g.click('[data-m=x]')
+        g.click('[data-tab=gear]'); g.click('[data-go=draw]'); self.assertIn('4.5%', g.inner_text('#page')); g.click('[data-draw="10"]'); g.wait_for_selector('.dr div'); self.assertEqual(g.locator('.dr div').count(), 10); g.click('[data-m=wear]'); g.click('[data-tab=team]'); self.assertGreater(g.locator('.sl:not(:has-text("空着"))').count(), 2); self.clean()
 
     def test_beat_cain_and_befriend_abel(self):
         g = self.go('arena.html?q=low&who=cain', self.full()); g.wait_for_function('ARENA.me', timeout=60000); hp = g.evaluate('ARENA.me.hp'); g.click('[data-do=hit]'); g.click('[data-do=kick]'); self.assertLess(g.evaluate('ARENA.me.hp'), hp); self.assertGreaterEqual(hp, 50)      # 很耐打
@@ -31,6 +31,24 @@ class Arena(Base):
     def test_battle_by_hand(self):
         g = self.go('arena.html?q=low&spd=3&l=en', self.full(), w=800, h=380, loc='en-US'); g.wait_for_selector('.fo'); g.evaluate("void ARENA.battle('adam',1)"); g.wait_for_function('ARENA.F&&ARENA.F.sel', timeout=90000); self.assertNotRegex(g.inner_text('body'), '[\u4e00-\u9fff]'); hp = g.evaluate('ARENA.F.B.them[0].hp+ARENA.F.B.them[0].sh'); g.wait_for_timeout(600)
         x, y = g.evaluate("(()=>{const r=document.querySelector('.aim i').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); g.mouse.click(x, y); g.wait_for_function(f'ARENA.F.B.them[0].hp+ARENA.F.B.them[0].sh<{hp}', timeout=30000); g.click('[data-b=quit]'); g.click('#modal [data-m=go]'); g.wait_for_selector('.fo', timeout=60000); self.clean()
+
+    def test_hero(self):
+        g = self.go('arena.html?q=low&tab=team', self.full()); g.click('[data-go=hero]'); g.click('[data-cls=wa]'); self.assertEqual(g.evaluate('ARENA.kit.hero.cls'), 'wa'); a = g.evaluate("ARENA.fighter('you').atk"); g.click('[data-hero=reset]'); self.assertEqual(g.evaluate('ARENA.H.spentAt(ARENA.kit)'), 0); g.click('[data-at="0:1"]'); g.click('[data-learn="1"]'); self.assertGreater(a, 60); self.assertEqual(g.evaluate("[ARENA.kit.hero.at[0],ARENA.H.skLv(ARENA.kit,1)]"), [1, 1])
+        for b in g.locator('#page button:visible').all()[:30]: self.assertGreaterEqual(b.bounding_box()['height'], 43.5)
+        self.assertFalse(g.evaluate('document.documentElement.scrollWidth>innerWidth')); self.clean()
+
+    def test_road(self):
+        g = self.go('arena.html?q=low&tab=road', self.full()); g.click('[data-step=enoch]'); g.wait_for_selector('.vs'); self.assertIn('＿＿', g.inner_text('.vs')); g.click('#modal .row.col button:not([data-m=enoch])'); self.assertEqual(g.locator('#modal [disabled]').count(), 1); g.click('#modal [data-m=enoch]'); g.wait_for_selector('.mt'); self.assertIn('以諾', g.inner_text('.vs')); g.click('#modal [data-m=see]'); g.wait_for_function("ARENA.me&&ARENA.me.k==='enoch'", timeout=60000)
+        self.assertEqual(g.locator('[data-do=hit]').count(), 0); g.click('[data-do=info]'); g.click('#modal .vv'); g.wait_for_selector('#modal .vs'); g.click('#modal [data-m=x]'); g.wait_for_selector('#modal .five'); g.click('#modal [data-m=x]'); self.clean()
+
+    def test_daily_and_gear(self):
+        sv = self.full(); sv['items'].update({'e_a7': 2, 'e_b1': 9, 'e_b2': 2, 'm_stone': 9, 'm_wood': 9, 'm_flour': 9, 'm_pitch': 9, 'm_water': 9}); g = self.go('arena.html?q=low&tab=day', sv); g.click('[data-sign]'); g.click('#modal [data-m=x]'); self.assertTrue(g.locator('[data-sign]').is_disabled())
+        g.click('[data-send]'); g.wait_for_selector('#modal'); g.click('#modal [data-m="0"]') if g.locator('#modal [data-m="0"]').count() else g.click('#modal [data-m=x]')
+        if g.locator('#modal [data-m=noah]').count(): g.click('#modal [data-m=noah]'); g.click('#modal [data-m="!"]'); self.assertEqual(g.evaluate('ARENA.kit.go.length'), 1)
+        g.click('[data-tab=gear]'); g.click('[data-gear=a7]'); g.click('#modal [data-m=up]'); g.wait_for_function("ARENA.S.items.gl_a7===2"); g.click('#modal [data-m=re]'); g.wait_for_function('ARENA.kit.af.a7.length===2'); g.click('#modal [data-m=x]'); g.click('[data-fuse="0"]'); g.wait_for_selector('#modal .need'); g.click('#modal [data-m=x]'); self.assertEqual(g.evaluate('ARENA.S.items.eu_b1+(ARENA.S.items.eu_b2||0)'), 4); self.clean()
+
+    def test_climb_four(self):
+        sv = self.full(); sv['xp'] = 12000; sv['items'].update({'j_abel': 1, 'j_eve': 1, 'ax_abel': 9000, 'ax_eve': 9000}); g = self.go('arena.html?q=low&spd=6&auto=1', sv, kit={'team': ['noah', 'abel', 'eve'], 'wear': {}, 'auto': 1, 'mute': 1}); g.click('[data-climb]'); g.wait_for_function('ARENA.F'); self.assertEqual(g.evaluate('ARENA.F.B.us.length'), 4); g.wait_for_selector('#modal h2', timeout=200000); self.assertIn('得勝', g.inner_text('#modal')); self.assertEqual(g.evaluate('ARENA.H.climbOf(ARENA.S,Date.now())'), 1); self.clean()
 
     def test_in_the_scene(self):
         g = self.go('scene.html?s=gen4&q=low&b=1', self.full()); g.wait_for_function('window.SCENE&&SCENE.P.free', timeout=90000); g.wait_for_timeout(1500)

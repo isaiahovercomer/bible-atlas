@@ -213,16 +213,33 @@ function asObj(v) {
   return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 }
 
+const SLOTS = ['arm', 'off', 'head', 'neck', 'body', 'hand', 'waist', 'foot'];
+const num = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(+v) ? +v : lo));
+
+// 隊伍、穿戴、主角的加點、詞條、差遣：只留認得的形狀
 function cleanKit(k) {
   const q = asObj(k);
   if (!Number.isFinite(q.t)) return null;
-  const id = v => typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v);
+  const id = v => typeof v === 'string' && /^[a-z0-9_]{1,16}$/.test(v) && v !== '__proto__';
   const wear = {};
-  for (const u of Object.keys(asObj(q.wear)).filter(id).slice(0, 40)) {
+  for (const u of Object.keys(asObj(q.wear)).filter(id).slice(0, 140)) {
     wear[u] = {};
-    for (const s of ['arm', 'head', 'body', 'foot']) if (id(asObj(q.wear[u])[s])) wear[u][s] = q.wear[u][s];
+    for (const s of SLOTS) if (id(asObj(q.wear[u])[s])) wear[u][s] = q.wear[u][s];
   }
-  return { t: q.t, team: (Array.isArray(q.team) ? q.team : []).filter(id).slice(0, 2), wear };
+  const out = { t: q.t, team: (Array.isArray(q.team) ? q.team : []).filter(id).slice(0, 3), wear };
+  if (q.hero) {
+    const h = asObj(q.hero);
+    out.hero = { cls: id(h.cls) ? h.cls : 'sh', at: Array.from({ length: 5 }, (_, i) => Math.floor(num(asObj({ a: h.at }).a?.[i], 0, 40))), sk: {}, eq: {} };
+    if (h.t) out.hero.t = 1;
+    for (const s of Object.keys(asObj(h.sk)).filter(id).slice(0, 60)) out.hero.sk[s] = Math.floor(num(h.sk[s], 0, 5));
+    for (const s of Object.keys(asObj(h.eq)).filter(id).slice(0, 8)) if (Array.isArray(h.eq[s])) out.hero.eq[s] = h.eq[s].slice(0, 3).map(v => Math.floor(num(v, -1, 8)));
+  }
+  if (q.af) {
+    out.af = {};
+    for (const g of Object.keys(asObj(q.af)).filter(id).slice(0, 220)) if (Array.isArray(q.af[g])) out.af[g] = q.af[g].filter(x => Array.isArray(x) && id(x[0])).slice(0, 2).map(x => [x[0], num(x[1], 0, .1)]);
+  }
+  if (Array.isArray(q.go)) out.go = q.go.filter(g => g && Array.isArray(g.who)).slice(0, 3).map(g => ({ i: Math.floor(num(g.i, 0, 20)), who: g.who.filter(id).slice(0, 2), t0: num(g.t0, 0, 1e14) }));
+  return out;
 }
 
 export function mergeSceneSave(a, b) {

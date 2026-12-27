@@ -11,7 +11,7 @@ import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.18.0 試作';
+const VERSION = '0.19.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -87,6 +87,7 @@ function adopt(d) {
 }
 let syncT = 0;
 function sync(ms = 1500) { if (!ACCT) return; clearTimeout(syncT); syncT = setTimeout(() => jf('api/scene/save', 'PUT', { save: S }).then(d => adopt(d.save)).catch(() => {}), ms); }
+addEventListener('online', () => cfgReady.then(() => { if (ACCT) return jf('api/scene/save').then(d => { adopt(d.save); sync(0); }); return jf('api/auth/me').then(d => { if (d.authenticated && d.user) { ACCT = { name: d.user.displayName || '', pic: d.user.avatarUrl || '' }; return jf('api/scene/save').then(q => { adopt(q.save); sync(0); }); } }); }).catch(() => {}));                         // 離線時的進度，連上網就和帳號比對，留比較高的
 const acctRow = () => {
   if (!CFG) return ''; const next = encodeURIComponent(location.pathname + location.search);
   return ACCT ? `<div class="acct">${ACCT.pic ? `<img src="${esc(ACCT.pic)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(UI.signed(ACCT.name))}</span><button data-a="logout">${esc(UI.logout)}</button></div>`

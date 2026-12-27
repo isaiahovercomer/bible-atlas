@@ -1,31 +1,866 @@
 {
-"you":{"p":{"age":0.38,"height":0.55,"skin":"young_caucasian_male","skinTint":"#dcb692","hair":"short02","hairTint":"#3a2618","facialHair":"none"},"l":{"robe":"#7f8f86","trim":"#d9cba6","sash":"#5b3a26"}},
-"adam":{"p":{"age":0.5,"muscle":0.7,"height":0.6,"skin":"middleage_caucasian_male","skinTint":"#c99a70","hair":"culturalibre_hair_01","hairTint":"#3b2413","facialHair":"short_beard","beardColor":"#3b2413"},"l":{"robe":"#8a6540","trim":"#5d4128","sash":"#3f2a1a","wide":0.55,"sleeve":0.3,"long":0.72}},
-"eve":{"p":{"gender":0,"age":0.45,"height":0.5,"skin":"middleage_caucasian_female","skinTint":"#cfa37c","hair":"long01","hairTint":"#3d2415","facialHair":"none"},"l":{"robe":"#9a7450","trim":"#6b4a30","sash":"#4a3020","wide":0.6,"sleeve":0.45,"long":0.86}},
-"cain":{"p":{"age":0.46,"muscle":0.85,"weight":0.58,"height":0.66,"skin":"middleage_caucasian_male","skinTint":"#b98458","hair":"short03","hairTint":"#1a100a","facialHair":"full_beard","beardColor":"#1a100a","expression":"angry"},"l":{"robe":"#6a3b28","trim":"#33201a","sash":"#211512","wide":0.75,"sleeve":0.45}},
-"abel":{"p":{"age":0.36,"muscle":0.45,"height":0.5,"skin":"young_caucasian_male2","skinTint":"#d9b08a","hair":"culturalibre_hair_05","hairTint":"#5a3a20","facialHair":"stubble","beardColor":"#5a3a20"},"l":{"robe":"#e0d6bd","trim":"#a98a5a","sash":"#7a5a38"}},
-"noah":{"p":{"age":0.88,"muscle":0.6,"height":0.58,"skin":"old_caucasian_male","skinTint":"#c99c75","hair":"culturalibre_hair_05","hairTint":"#d8d4cb","facialHair":"full_beard","beardColor":"#dcd8cf"},"l":{"robe":"#8f7d5e","trim":"#5d4a30","sash":"#4a3826","stripe":"#7b6a4c"}},
-"shem":{"p":{"age":0.52,"height":0.58,"skin":"middleage_caucasian_male","skinTint":"#cda27b","hair":"short01","hairTint":"#2c1c12","facialHair":"short_beard","beardColor":"#2c1c12"},"l":{"robe":"#61758a","trim":"#c9b98e","sash":"#33404c"}},
-"ham":{"p":{"age":0.48,"african":0.75,"caucasian":0.25,"muscle":0.65,"skin":"middleage_african_male","skinTint":"#e0c0a0","hair":"afro01","hairTint":"#15100c","facialHair":"goatee","beardColor":"#15100c"},"l":{"robe":"#a4552f","trim":"#e0b45c","sash":"#3a2016"}},
-"japheth":{"p":{"age":0.46,"height":0.62,"skin":"young_caucasian_male","skinTint":"#e0bb98","hair":"culturalibre_hair_01","hairTint":"#6b4424","facialHair":"stubble","beardColor":"#6b4424"},"l":{"robe":"#6d8052","trim":"#d8cfa8","sash":"#3f4a2c"}},
-"builder":{"p":{"age":0.5,"muscle":0.95,"weight":0.62,"skin":"middleage_caucasian_male","skinTint":"#b07c52","hair":"buzz","hairColor":"#1c120c","facialHair":"mustache_stubble","beardColor":"#1c120c"},"l":{"robe":"#a9743c","trim":"#6b3f1e","sash":"#4c2a18","wide":0.5,"sleeve":0.32,"long":0.66}},
-"abram":{"p":{"age":0.8,"height":0.62,"muscle":0.58,"skin":"old_caucasian_male","skinTint":"#c4966c","hair":"short01","hairTint":"#a59c90","facialHair":"full_beard","beardColor":"#aaa196"},"l":{"robe":"#e2d8c2","trim":"#6e4b8a","sash":"#6e4b8a","stripe":"#8a6a4c","head":"cloth","hc":"#efe6d2","hc2":"#d9ccb0","band":"#5b3b2a"}},
-"sarai":{"p":{"gender":0,"age":0.6,"height":0.52,"skin":"middleage_caucasian_female","skinTint":"#d6ad88","hair":"long01","hairTint":"#4a3428","facialHair":"none"},"l":{"robe":"#a8587a","trim":"#e8cf96","sash":"#e8cf96","head":"cloth","hc":"#efdcc8","hc2":"#e2c4b0","band":"#a8587a"}},
-"lot":{"p":{"age":0.5,"weight":0.6,"skin":"middleage_caucasian_male","skinTint":"#cfa47c","hair":"short04","hairTint":"#2a1b12","facialHair":"goatee","beardColor":"#2a1b12"},"l":{"robe":"#3f7d70","trim":"#e0c46e","sash":"#b08a3a","stripe":"#2f6358"}},
-"pharaoh":{"p":{"age":0.48,"muscle":0.62,"skin":"middleage_african_male","skinTint":"#ffe2c0","african":0.45,"caucasian":0.55,"hair":"none","facialHair":"none"},"l":{"robe":"#f0ead9","trim":"#c89a2c","sash":"#1f5a86","wide":0.6,"sleeve":0.4,"head":"nemes","hc":"#d5a52f","hc2":"#1f4f7c","band":"#d8a93a"}},
-"chedor":{"p":{"age":0.56,"muscle":0.92,"weight":0.62,"height":0.74,"skin":"middleage_caucasian_male","skinTint":"#a97a52","hair":"culturalibre_hair_02","hairTint":"#120c09","facialHair":"full_beard","beardColor":"#120c09","expression":"determined"},"l":{"robe":"#6e1f1f","trim":"#c99b3a","sash":"#1c1716","stripe":"#4c1414","head":"crown","hc":"#d2a13c"}},
-"mamre":{"p":{"age":0.6,"muscle":0.75,"weight":0.66,"skin":"middleage_caucasian_male","skinTint":"#b98a60","hair":"short03","hairTint":"#5a4a3c","facialHair":"full_beard","beardColor":"#5a4a3c"},"l":{"robe":"#4f6a3a","trim":"#c8a45a","sash":"#5a3820","head":"cloth","hc":"#c8b48a","hc2":"#8a7448","band":"#2e3a20"}},
-"eliezer":{"p":{"age":0.66,"skin":"old_caucasian_male","skinTint":"#c79d76","hair":"short04","hairTint":"#6e655a","facialHair":"short_beard","beardColor":"#7a7066"},"l":{"robe":"#75664c","trim":"#2f5a6a","sash":"#2f5a6a","head":"cloth","hc":"#d8d0bc","hc2":"#2f5a6a","band":"#2a2018"}},
-"hagar":{"p":{"gender":0,"age":0.4,"african":0.55,"caucasian":0.45,"skin":"young_african_female","skinTint":"#ffe6cc","hair":"braid01","hairTint":"#1c120c","facialHair":"none"},"l":{"robe":"#c08a4e","trim":"#5a3424","sash":"#7a2f24","head":"cloth","hc":"#e6c79a","hc2":"#cfa46c","band":"#7a2f24"}},
-"soldier":{"p":{"age":0.42,"muscle":0.75,"skin":"young_caucasian_male","skinTint":"#c08e64","hair":"short02","hairTint":"#22160e","facialHair":"stubble","beardColor":"#22160e"},"l":{"robe":"#7a6a50","trim":"#4a3524","sash":"#3a2618","wide":0.5,"sleeve":0.32,"long":0.7}},
-"melchi":{"p":{"age":0.82,"height":0.62,"skin":"old_caucasian_male","skinTint":"#cfa680","hair":"short01","hairTint":"#e8e4dc","facialHair":"full_beard","beardColor":"#eeeae2"},"l":{"robe":"#f6f1e4","trim":"#d4ab4a","sash":"#d4ab4a","head":"cloth","hc":"#fbf7ec","hc2":"#eee4cc","band":"#d4ab4a"}},
-"wifen":{"p":{"gender":0,"age":0.78,"height":0.5,"skin":"old_caucasian_female","skinTint":"#cba27d","hair":"rehmanpolanski_hair_bun_brown","hairTint":"#b9b2a8","facialHair":"none"},"l":{"robe":"#a58f8a","trim":"#6d5a55","sash":"#5a4640","head":"cloth","hc":"#d8cbbd","hc2":"#c6b7a6","band":"#8a7468"}},
-"wifes":{"p":{"gender":0,"age":0.42,"height":0.54,"skin":"young_caucasian_female","skinTint":"#d3a982","hair":"braid01","hairTint":"#3a2417","facialHair":"none"},"l":{"robe":"#b0824e","trim":"#e4cf9c","sash":"#6a4630"}},
-"servant":{"p":{"age":0.4,"height":0.55,"skin":"young_caucasian_male2","skinTint":"#c69a70","hair":"short02","hairTint":"#2a1a10","facialHair":"none"},"l":{"robe":"#8a7a5e","trim":"#5f5038","sash":"#42331f","wide":0.75,"sleeve":0.5,"long":0.9}},
-"herder":{"p":{"age":0.56,"height":0.56,"muscle":0.62,"skin":"middleage_caucasian_male","skinTint":"#b98a62","hair":"culturalibre_hair_05","hairTint":"#3a291c","facialHair":"short_beard","beardColor":"#3a291c"},"l":{"robe":"#5f7a6a","trim":"#c4b48a","sash":"#4a3826","wide":0.8,"sleeve":0.5,"long":0.88,"head":"cloth","hc":"#c9bda0","hc2":"#b2a484","band":"#4a3826"}},
-"boy":{"p":{"age":0.27,"height":0.5,"muscle":0.45,"weight":0.45,"african":0.45,"caucasian":0.55,"skin":"young_caucasian_male","skinTint":"#c89a70","hair":"short04","hairTint":"#1e130c","facialHair":"none"},"l":{"robe":"#9a8a62","trim":"#6a5638","sash":"#7a2f24","wide":0.7,"sleeve":0.5,"long":0.85}},
-"lotwife":{"p":{"gender":0,"age":0.56,"height":0.52,"skin":"middleage_caucasian_female","skinTint":"#d2a883","hair":"bob01","hairTint":"#3c281c","facialHair":"none"},"l":{"robe":"#7a6a9a","trim":"#dcc27a","sash":"#c9a646","head":"cloth","hc":"#cfc4dc","hc2":"#b8aacb","band":"#c9a646"}},
-"daughter":{"p":{"gender":0,"age":0.42,"height":0.5,"skin":"young_caucasian_female2","skinTint":"#dab38d","hair":"long01","hairTint":"#4a2f1e","facialHair":"none"},"l":{"robe":"#6f9a94","trim":"#efe3c0","sash":"#3c5f5a"}},
-"sodom":{"p":{"age":0.47,"height":0.6,"muscle":0.7,"skin":"middleage_caucasian_male","skinTint":"#b58058","hair":"short03","hairTint":"#170f0a","facialHair":"goatee","beardColor":"#170f0a","expression":"angry"},"l":{"robe":"#5a3a4a","trim":"#b8862c","sash":"#2a1a20","wide":0.8,"sleeve":0.5}},
-"egypt":{"p":{"age":0.45,"african":0.45,"caucasian":0.55,"height":0.57,"skin":"young_african_male","skinTint":"#ffe0c0","hair":"buzz","hairColor":"#0f0b08","facialHair":"none"},"l":{"robe":"#ece4d0","trim":"#2a6a8a","sash":"#2a6a8a","wide":0.5,"sleeve":0.32,"long":0.8}}
+ "you": {
+  "p": {
+   "age": 0.38,
+   "height": 0.55,
+   "skin": "young_caucasian_male",
+   "skinTint": "#dcb692",
+   "hair": "short02",
+   "hairTint": "#3a2618",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#7f8f86",
+   "trim": "#d9cba6",
+   "sash": "#5b3a26"
+  }
+ },
+ "adam": {
+  "p": {
+   "age": 0.5,
+   "muscle": 0.7,
+   "height": 0.6,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#c99a70",
+   "hair": "culturalibre_hair_01",
+   "hairTint": "#3b2413",
+   "facialHair": "short_beard",
+   "beardColor": "#3b2413"
+  },
+  "l": {
+   "robe": "#8a6540",
+   "trim": "#5d4128",
+   "sash": "#3f2a1a",
+   "wide": 0.55,
+   "sleeve": 0.3,
+   "long": 0.72
+  }
+ },
+ "eve": {
+  "p": {
+   "gender": 0,
+   "age": 0.45,
+   "height": 0.5,
+   "skin": "middleage_caucasian_female",
+   "skinTint": "#cfa37c",
+   "hair": "long01",
+   "hairTint": "#3d2415",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#9a7450",
+   "trim": "#6b4a30",
+   "sash": "#4a3020",
+   "wide": 0.6,
+   "sleeve": 0.45,
+   "long": 0.86
+  }
+ },
+ "cain": {
+  "p": {
+   "age": 0.46,
+   "muscle": 0.85,
+   "weight": 0.58,
+   "height": 0.66,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#b98458",
+   "hair": "short03",
+   "hairTint": "#1a100a",
+   "facialHair": "full_beard",
+   "beardColor": "#1a100a",
+   "expression": "angry"
+  },
+  "l": {
+   "robe": "#6a3b28",
+   "trim": "#33201a",
+   "sash": "#211512",
+   "wide": 0.75,
+   "sleeve": 0.45
+  }
+ },
+ "abel": {
+  "p": {
+   "age": 0.36,
+   "muscle": 0.45,
+   "height": 0.5,
+   "skin": "young_caucasian_male2",
+   "skinTint": "#d9b08a",
+   "hair": "culturalibre_hair_05",
+   "hairTint": "#5a3a20",
+   "facialHair": "stubble",
+   "beardColor": "#5a3a20"
+  },
+  "l": {
+   "robe": "#e0d6bd",
+   "trim": "#a98a5a",
+   "sash": "#7a5a38"
+  }
+ },
+ "noah": {
+  "p": {
+   "age": 0.88,
+   "muscle": 0.6,
+   "height": 0.58,
+   "skin": "old_caucasian_male",
+   "skinTint": "#c99c75",
+   "hair": "culturalibre_hair_05",
+   "hairTint": "#d8d4cb",
+   "facialHair": "full_beard",
+   "beardColor": "#dcd8cf"
+  },
+  "l": {
+   "robe": "#8f7d5e",
+   "trim": "#5d4a30",
+   "sash": "#4a3826",
+   "stripe": "#7b6a4c"
+  }
+ },
+ "shem": {
+  "p": {
+   "age": 0.52,
+   "height": 0.58,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#cda27b",
+   "hair": "short01",
+   "hairTint": "#2c1c12",
+   "facialHair": "short_beard",
+   "beardColor": "#2c1c12"
+  },
+  "l": {
+   "robe": "#61758a",
+   "trim": "#c9b98e",
+   "sash": "#33404c"
+  }
+ },
+ "ham": {
+  "p": {
+   "age": 0.48,
+   "african": 0.75,
+   "caucasian": 0.25,
+   "muscle": 0.65,
+   "skin": "middleage_african_male",
+   "skinTint": "#e0c0a0",
+   "hair": "afro01",
+   "hairTint": "#15100c",
+   "facialHair": "goatee",
+   "beardColor": "#15100c"
+  },
+  "l": {
+   "robe": "#a4552f",
+   "trim": "#e0b45c",
+   "sash": "#3a2016"
+  }
+ },
+ "japheth": {
+  "p": {
+   "age": 0.46,
+   "height": 0.62,
+   "skin": "young_caucasian_male",
+   "skinTint": "#e0bb98",
+   "hair": "culturalibre_hair_01",
+   "hairTint": "#6b4424",
+   "facialHair": "stubble",
+   "beardColor": "#6b4424"
+  },
+  "l": {
+   "robe": "#6d8052",
+   "trim": "#d8cfa8",
+   "sash": "#3f4a2c"
+  }
+ },
+ "builder": {
+  "p": {
+   "age": 0.5,
+   "muscle": 0.95,
+   "weight": 0.62,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#b07c52",
+   "hair": "buzz",
+   "hairColor": "#1c120c",
+   "facialHair": "mustache_stubble",
+   "beardColor": "#1c120c"
+  },
+  "l": {
+   "robe": "#a9743c",
+   "trim": "#6b3f1e",
+   "sash": "#4c2a18",
+   "wide": 0.5,
+   "sleeve": 0.32,
+   "long": 0.66
+  }
+ },
+ "abram": {
+  "p": {
+   "age": 0.8,
+   "height": 0.62,
+   "muscle": 0.58,
+   "skin": "old_caucasian_male",
+   "skinTint": "#c4966c",
+   "hair": "short01",
+   "hairTint": "#a59c90",
+   "facialHair": "full_beard",
+   "beardColor": "#aaa196"
+  },
+  "l": {
+   "robe": "#e2d8c2",
+   "trim": "#6e4b8a",
+   "sash": "#6e4b8a",
+   "stripe": "#8a6a4c",
+   "head": "cloth",
+   "hc": "#efe6d2",
+   "hc2": "#d9ccb0",
+   "band": "#5b3b2a"
+  }
+ },
+ "sarai": {
+  "p": {
+   "gender": 0,
+   "age": 0.6,
+   "height": 0.52,
+   "skin": "middleage_caucasian_female",
+   "skinTint": "#d6ad88",
+   "hair": "long01",
+   "hairTint": "#4a3428",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#a8587a",
+   "trim": "#e8cf96",
+   "sash": "#e8cf96",
+   "head": "cloth",
+   "hc": "#efdcc8",
+   "hc2": "#e2c4b0",
+   "band": "#a8587a"
+  }
+ },
+ "lot": {
+  "p": {
+   "age": 0.5,
+   "weight": 0.6,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#cfa47c",
+   "hair": "short04",
+   "hairTint": "#2a1b12",
+   "facialHair": "goatee",
+   "beardColor": "#2a1b12"
+  },
+  "l": {
+   "robe": "#3f7d70",
+   "trim": "#e0c46e",
+   "sash": "#b08a3a",
+   "stripe": "#2f6358"
+  }
+ },
+ "pharaoh": {
+  "p": {
+   "age": 0.48,
+   "muscle": 0.62,
+   "skin": "middleage_african_male",
+   "skinTint": "#ffe2c0",
+   "african": 0.45,
+   "caucasian": 0.55,
+   "hair": "none",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#f0ead9",
+   "trim": "#c89a2c",
+   "sash": "#1f5a86",
+   "wide": 0.6,
+   "sleeve": 0.4,
+   "head": "nemes",
+   "hc": "#d5a52f",
+   "hc2": "#1f4f7c",
+   "band": "#d8a93a"
+  }
+ },
+ "chedor": {
+  "p": {
+   "age": 0.56,
+   "muscle": 0.92,
+   "weight": 0.62,
+   "height": 0.74,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#a97a52",
+   "hair": "culturalibre_hair_02",
+   "hairTint": "#120c09",
+   "facialHair": "full_beard",
+   "beardColor": "#120c09",
+   "expression": "determined"
+  },
+  "l": {
+   "robe": "#6e1f1f",
+   "trim": "#c99b3a",
+   "sash": "#1c1716",
+   "stripe": "#4c1414",
+   "head": "crown",
+   "hc": "#d2a13c"
+  }
+ },
+ "mamre": {
+  "p": {
+   "age": 0.6,
+   "muscle": 0.75,
+   "weight": 0.66,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#b98a60",
+   "hair": "short03",
+   "hairTint": "#5a4a3c",
+   "facialHair": "full_beard",
+   "beardColor": "#5a4a3c"
+  },
+  "l": {
+   "robe": "#4f6a3a",
+   "trim": "#c8a45a",
+   "sash": "#5a3820",
+   "head": "cloth",
+   "hc": "#c8b48a",
+   "hc2": "#8a7448",
+   "band": "#2e3a20"
+  }
+ },
+ "eliezer": {
+  "p": {
+   "age": 0.66,
+   "skin": "old_caucasian_male",
+   "skinTint": "#c79d76",
+   "hair": "short04",
+   "hairTint": "#6e655a",
+   "facialHair": "short_beard",
+   "beardColor": "#7a7066"
+  },
+  "l": {
+   "robe": "#75664c",
+   "trim": "#2f5a6a",
+   "sash": "#2f5a6a",
+   "head": "cloth",
+   "hc": "#d8d0bc",
+   "hc2": "#2f5a6a",
+   "band": "#2a2018"
+  }
+ },
+ "hagar": {
+  "p": {
+   "gender": 0,
+   "age": 0.4,
+   "african": 0.55,
+   "caucasian": 0.45,
+   "skin": "young_african_female",
+   "skinTint": "#ffe6cc",
+   "hair": "braid01",
+   "hairTint": "#1c120c",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#c08a4e",
+   "trim": "#5a3424",
+   "sash": "#7a2f24",
+   "head": "cloth",
+   "hc": "#e6c79a",
+   "hc2": "#cfa46c",
+   "band": "#7a2f24"
+  }
+ },
+ "soldier": {
+  "p": {
+   "age": 0.42,
+   "muscle": 0.75,
+   "skin": "young_caucasian_male",
+   "skinTint": "#c08e64",
+   "hair": "short02",
+   "hairTint": "#22160e",
+   "facialHair": "stubble",
+   "beardColor": "#22160e"
+  },
+  "l": {
+   "robe": "#7a6a50",
+   "trim": "#4a3524",
+   "sash": "#3a2618",
+   "wide": 0.5,
+   "sleeve": 0.32,
+   "long": 0.7
+  }
+ },
+ "melchi": {
+  "p": {
+   "age": 0.82,
+   "height": 0.62,
+   "skin": "old_caucasian_male",
+   "skinTint": "#cfa680",
+   "hair": "short01",
+   "hairTint": "#e8e4dc",
+   "facialHair": "full_beard",
+   "beardColor": "#eeeae2"
+  },
+  "l": {
+   "robe": "#f6f1e4",
+   "trim": "#d4ab4a",
+   "sash": "#d4ab4a",
+   "head": "cloth",
+   "hc": "#fbf7ec",
+   "hc2": "#eee4cc",
+   "band": "#d4ab4a"
+  }
+ },
+ "wifen": {
+  "p": {
+   "gender": 0,
+   "age": 0.78,
+   "height": 0.5,
+   "skin": "old_caucasian_female",
+   "skinTint": "#cba27d",
+   "hair": "rehmanpolanski_hair_bun_brown",
+   "hairTint": "#b9b2a8",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#a58f8a",
+   "trim": "#6d5a55",
+   "sash": "#5a4640",
+   "head": "cloth",
+   "hc": "#d8cbbd",
+   "hc2": "#c6b7a6",
+   "band": "#8a7468"
+  }
+ },
+ "wifes": {
+  "p": {
+   "gender": 0,
+   "age": 0.42,
+   "height": 0.54,
+   "skin": "young_caucasian_female",
+   "skinTint": "#d3a982",
+   "hair": "braid01",
+   "hairTint": "#3a2417",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#b0824e",
+   "trim": "#e4cf9c",
+   "sash": "#6a4630"
+  }
+ },
+ "servant": {
+  "p": {
+   "age": 0.4,
+   "height": 0.55,
+   "skin": "young_caucasian_male2",
+   "skinTint": "#c69a70",
+   "hair": "short02",
+   "hairTint": "#2a1a10",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#8a7a5e",
+   "trim": "#5f5038",
+   "sash": "#42331f",
+   "wide": 0.75,
+   "sleeve": 0.5,
+   "long": 0.9
+  }
+ },
+ "herder": {
+  "p": {
+   "age": 0.56,
+   "height": 0.56,
+   "muscle": 0.62,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#b98a62",
+   "hair": "culturalibre_hair_05",
+   "hairTint": "#3a291c",
+   "facialHair": "short_beard",
+   "beardColor": "#3a291c"
+  },
+  "l": {
+   "robe": "#5f7a6a",
+   "trim": "#c4b48a",
+   "sash": "#4a3826",
+   "wide": 0.8,
+   "sleeve": 0.5,
+   "long": 0.88,
+   "head": "cloth",
+   "hc": "#c9bda0",
+   "hc2": "#b2a484",
+   "band": "#4a3826"
+  }
+ },
+ "boy": {
+  "p": {
+   "age": 0.27,
+   "height": 0.5,
+   "muscle": 0.45,
+   "weight": 0.45,
+   "african": 0.45,
+   "caucasian": 0.55,
+   "skin": "young_caucasian_male",
+   "skinTint": "#c89a70",
+   "hair": "short04",
+   "hairTint": "#1e130c",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#9a8a62",
+   "trim": "#6a5638",
+   "sash": "#7a2f24",
+   "wide": 0.7,
+   "sleeve": 0.5,
+   "long": 0.85
+  }
+ },
+ "lotwife": {
+  "p": {
+   "gender": 0,
+   "age": 0.56,
+   "height": 0.52,
+   "skin": "middleage_caucasian_female",
+   "skinTint": "#d2a883",
+   "hair": "bob01",
+   "hairTint": "#3c281c",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#7a6a9a",
+   "trim": "#dcc27a",
+   "sash": "#c9a646",
+   "head": "cloth",
+   "hc": "#cfc4dc",
+   "hc2": "#b8aacb",
+   "band": "#c9a646"
+  }
+ },
+ "daughter": {
+  "p": {
+   "gender": 0,
+   "age": 0.42,
+   "height": 0.5,
+   "skin": "young_caucasian_female2",
+   "skinTint": "#dab38d",
+   "hair": "long01",
+   "hairTint": "#4a2f1e",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#6f9a94",
+   "trim": "#efe3c0",
+   "sash": "#3c5f5a"
+  }
+ },
+ "sodom": {
+  "p": {
+   "age": 0.47,
+   "height": 0.6,
+   "muscle": 0.7,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#b58058",
+   "hair": "short03",
+   "hairTint": "#170f0a",
+   "facialHair": "goatee",
+   "beardColor": "#170f0a",
+   "expression": "angry"
+  },
+  "l": {
+   "robe": "#5a3a4a",
+   "trim": "#b8862c",
+   "sash": "#2a1a20",
+   "wide": 0.8,
+   "sleeve": 0.5
+  }
+ },
+ "egypt": {
+  "p": {
+   "age": 0.45,
+   "african": 0.45,
+   "caucasian": 0.55,
+   "height": 0.57,
+   "skin": "young_african_male",
+   "skinTint": "#ffe0c0",
+   "hair": "buzz",
+   "hairColor": "#0f0b08",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#ece4d0",
+   "trim": "#2a6a8a",
+   "sash": "#2a6a8a",
+   "wide": 0.5,
+   "sleeve": 0.32,
+   "long": 0.8
+  }
+ },
+ "moses": {
+  "p": {
+   "age": 0.9,
+   "height": 0.62,
+   "muscle": 0.55,
+   "skin": "old_caucasian_male",
+   "skinTint": "#c4966c",
+   "hair": "culturalibre_hair_05",
+   "hairTint": "#e6e2d8",
+   "facialHair": "full_beard",
+   "beardColor": "#ece8de"
+  },
+  "l": {
+   "robe": "#a8431f",
+   "trim": "#e6d3a4",
+   "sash": "#3a2a1c",
+   "stripe": "#7d2f16",
+   "head": "cloth",
+   "hc": "#ddd0b2",
+   "hc2": "#c7b48e",
+   "band": "#7d2f16"
+  }
+ },
+ "seer": {
+  "p": {
+   "age": 0.74,
+   "height": 0.62,
+   "muscle": 0.55,
+   "weight": 0.42,
+   "skin": "old_caucasian_male",
+   "skinTint": "#b9885e",
+   "hair": "culturalibre_hair_02",
+   "hairTint": "#6f665b",
+   "facialHair": "full_beard",
+   "beardColor": "#7a7166",
+   "expression": "determined"
+  },
+  "l": {
+   "robe": "#6b5843",
+   "trim": "#3a2a1c",
+   "sash": "#2a1c12",
+   "wide": 0.8
+  }
+ },
+ "priest": {
+  "p": {
+   "age": 0.84,
+   "height": 0.58,
+   "skin": "old_caucasian_male",
+   "skinTint": "#cda27a",
+   "hair": "short01",
+   "hairTint": "#dcd8ce",
+   "facialHair": "full_beard",
+   "beardColor": "#e2ded4"
+  },
+  "l": {
+   "robe": "#2f5a94",
+   "trim": "#d4a93c",
+   "sash": "#b0392e",
+   "head": "cloth",
+   "hc": "#f6f1e4",
+   "hc2": "#ece3cc",
+   "band": "#d4a93c"
+  }
+ },
+ "king": {
+  "p": {
+   "age": 0.52,
+   "height": 0.6,
+   "muscle": 0.62,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#cb9c72",
+   "hair": "culturalibre_hair_01",
+   "hairTint": "#2a1a10",
+   "facialHair": "full_beard",
+   "beardColor": "#2f1e13"
+  },
+  "l": {
+   "robe": "#5a2f78",
+   "trim": "#d9b24a",
+   "sash": "#d9b24a",
+   "stripe": "#472360",
+   "head": "crown",
+   "hc": "#d9ae48"
+  }
+ },
+ "queen": {
+  "p": {
+   "gender": 0,
+   "age": 0.42,
+   "height": 0.54,
+   "skin": "young_caucasian_female",
+   "skinTint": "#dcb48e",
+   "hair": "long01",
+   "hairTint": "#20130c",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#7a2f6a",
+   "trim": "#e4c268",
+   "sash": "#e4c268",
+   "head": "crown",
+   "hc": "#e0bb58"
+  }
+ },
+ "youth": {
+  "p": {
+   "age": 0.34,
+   "height": 0.54,
+   "muscle": 0.6,
+   "skin": "young_caucasian_male",
+   "skinTint": "#dba981",
+   "hair": "short04",
+   "hairTint": "#7a3f1c",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#b98a4e",
+   "trim": "#5a3a22",
+   "sash": "#6a2a20",
+   "wide": 0.6,
+   "sleeve": 0.4,
+   "long": 0.8
+  }
+ },
+ "giant": {
+  "p": {
+   "age": 0.5,
+   "height": 0.98,
+   "muscle": 1,
+   "weight": 0.74,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#a87850",
+   "hair": "short03",
+   "hairTint": "#17100b",
+   "facialHair": "full_beard",
+   "beardColor": "#17100b",
+   "expression": "angry"
+  },
+  "l": {
+   "robe": "#8f6a2e",
+   "trim": "#c79a45",
+   "sash": "#3a2415",
+   "stripe": "#a9803a",
+   "wide": 0.45,
+   "sleeve": 0.3,
+   "long": 0.66
+  }
+ },
+ "tyrant": {
+  "p": {
+   "age": 0.58,
+   "height": 0.7,
+   "muscle": 0.72,
+   "weight": 0.6,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#b58258",
+   "hair": "culturalibre_hair_05",
+   "hairTint": "#0f0a08",
+   "facialHair": "full_beard",
+   "beardColor": "#0f0a08",
+   "expression": "angry"
+  },
+  "l": {
+   "robe": "#24406e",
+   "trim": "#cfa544",
+   "sash": "#7a1f22",
+   "stripe": "#1a2f54",
+   "head": "crown",
+   "hc": "#cf9f3c"
+  }
+ },
+ "crone": {
+  "p": {
+   "gender": 0,
+   "age": 0.86,
+   "height": 0.46,
+   "skin": "old_caucasian_female",
+   "skinTint": "#d2a884",
+   "hair": "short01",
+   "hairTint": "#cfcac0",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#5b5f6a",
+   "trim": "#cfc6b2",
+   "sash": "#3a3f48",
+   "head": "cloth",
+   "hc": "#d9d2c4",
+   "hc2": "#c6bdab",
+   "band": "#5b5f6a"
+  }
+ },
+ "maiden": {
+  "p": {
+   "gender": 0,
+   "age": 0.38,
+   "height": 0.52,
+   "skin": "young_caucasian_female",
+   "skinTint": "#dcb28c",
+   "hair": "long01",
+   "hairTint": "#33201a",
+   "facialHair": "none"
+  },
+  "l": {
+   "robe": "#4f7fae",
+   "trim": "#e9e2cf",
+   "sash": "#e9e2cf",
+   "head": "cloth",
+   "hc": "#f3efe4",
+   "hc2": "#e4dcc9",
+   "band": "#4f7fae"
+  }
+ },
+ "fisher": {
+  "p": {
+   "age": 0.5,
+   "height": 0.64,
+   "muscle": 0.78,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#bd8c62",
+   "hair": "short02",
+   "hairTint": "#4a3322",
+   "facialHair": "full_beard",
+   "beardColor": "#54402c"
+  },
+  "l": {
+   "robe": "#4f7a86",
+   "trim": "#d8cfb6",
+   "sash": "#6a4a2c",
+   "wide": 0.7,
+   "sleeve": 0.5,
+   "long": 0.88
+  }
+ },
+ "elder": {
+  "p": {
+   "age": 0.64,
+   "height": 0.52,
+   "weight": 0.46,
+   "skin": "middleage_caucasian_male",
+   "skinTint": "#cc9e76",
+   "hair": "short01",
+   "hairTint": "#5a4a3c",
+   "facialHair": "full_beard",
+   "beardColor": "#6a594a"
+  },
+  "l": {
+   "robe": "#d9cfb8",
+   "trim": "#7a4a2c",
+   "sash": "#7a4a2c",
+   "stripe": "#c0ab84"
+  }
+ },
+ "locks": {
+  "p": {
+   "age": 0.42,
+   "height": 0.8,
+   "muscle": 1,
+   "weight": 0.56,
+   "skin": "young_caucasian_male2",
+   "skinTint": "#c69368",
+   "hair": "long01",
+   "hairTint": "#2a190f",
+   "facialHair": "short_beard",
+   "beardColor": "#2a190f"
+  },
+  "l": {
+   "robe": "#8a4a24",
+   "trim": "#3d2413",
+   "sash": "#2a180e",
+   "wide": 0.5,
+   "sleeve": 0.28,
+   "long": 0.72
+  }
+ }
 }

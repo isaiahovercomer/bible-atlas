@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '2.3.0';
+const VERSION = '2.4.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -706,6 +706,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.4.0</b>　${zh ? '「人物與擂台」全面擴充：認識的人從亞當到保羅共一百二十七位，各有自己的招式、屬性和專屬裝備，招式都附經節，一點就看恢復本。新的「歷代之路」一站一位，先讀經文猜是誰。你自己有六種職業和技能可以培養；家人、同工組在一起有羈絆；裝備增到八個部位、七階；另有十二寶石、差遣、每星期的上行的路、簽到和成就，隊伍最多四對四。「探索」裏多了「離線包」：存好以後，沒有網路也能玩、能過關，連上網再同步。' : 'People and Arena has grown: one hundred and twenty-seven people from Adam to Paul, each with his own skills, attributes and gear, every skill with a verse you can tap to read. On the new Road you read a verse at each stop and tell who it is. You can follow one of six callings and train its skills; families and fellow workers form bonds; gear now has eight places and seven tiers; and there are the twelve stones, errands, a weekly climb, daily sign-in and achievements, with up to four on a side. Explore now offers an offline pack: once saved, everything can be played without a connection and synced later.'}</p>
   <p><b>v2.3.0</b>　${zh ? '第十九關「所多瑪」：傍晚接待兩位客人，天明以前逃往瑣珥，路上不可回頭。從該隱與亞伯起，場景裏的人物全換成細緻的新模型，各有各的長相和衣服。圖鑑裏每個人都有了自己的故事，跟他熟了就能聽；登入後，隊伍和穿戴也跟着帳號。' : 'Scene 19, Sodom: receive two visitors at evening and flee to Zoar before the day is up, without looking back. From Cain and Abel on, the people in the scenes have new, finer figures with their own faces and clothes. Everyone in People now has stories to tell once you know him, and your team and gear follow your account.'}</p>
   <p><b>v2.2.0</b>　${zh ? '新的「人物與擂台」：走過場景就點亮裏面的人物，可以拍肩、擁抱、安慰、送禮、說話，也可以跟他較量；好感夠了，請他作隊友，一同上 3D 擂台，最多三對三。有主動、大招、被動，有四種稀有度的裝備，抽裝備只用遊戲裏的銀子，機率寫明。場景裏走動的時候，點一個人也能和他相處。' : 'New: “People and Arena”. Finishing a scene lights up the people in it. Pat, embrace, comfort, give, talk, or try your strength against them; win someone’s regard and he will join you in a 3D arena, up to three on a side. There are skills, passives and gear of four rarities; draws use only silver earned in the game, with the chances shown. In the scenes, tap a person while walking about.'}</p>
   <p><b>v2.1.0</b>　${zh ? '「走進現場」加上「試煉」：從該隱與亞伯那一關起，走動的時候會有黑影、毒蛇、惡狼跑出來攔阻。你有血量和體力，起先赤手空拳，後來在路上撿到杖、火把、投石索和短劍；每擊退一個都有經驗。不想打可以繞過去，也可以整個關掉。' : '“Walk into the scene” now has trials: from the scene of Cain and Abel on, shades, vipers and wolves come out to bar your way as you walk about. You have health and stamina, begin with bare hands, and find a staff, a torch, a sling and a short sword along the road; each one driven off gives experience. You can go round them, or turn trials off.'}</p>

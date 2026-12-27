@@ -35,11 +35,12 @@ window.BAPlay = async function (A) {
     open(`${x()}<h2>${esc(t('explore'))}</h2>
       ${nx ? `<button class="hero" data-scene="${esc(nx.id)}"><img src="${pic(nx)}" alt="" width="640" height="400"><span><small>${esc(t('scenes').replace(/\s*[（(].*/, ''))}　${n}/${SCENES.length}</small><b>${esc(nm(nx))}</b><em>${esc(zh() ? nx.dz : nx.de)}</em><i>${esc(t(n ? 's_go' : 's_start'))}</i></span></button>` : ''}
       <a class="arena" href="arena.html${zh() ? '' : '?l=en'}"><span class="fs">${['abram', 'cain', 'noah'].map(k => `<img src="people/${k}.webp" alt="">`).join('')}</span><span class="tx"><b>${esc(t('arena'))}</b><small>${esc(t('arena_d'))}</small></span></a>
+      <div class="offl" id="offl"></div>
       <nav class="jump">${[['scenes', 'scenes'], ['tours', 'tours'], ['games', 'games'], ['passage', 'passage']].filter(q => q[0] !== 'scenes' || SCENES.length).map(q => `<button data-jump="${q[0]}">${esc(t(q[1]).replace(/\s*[（(].*/, ''))}</button>`).join('')}</nav>
       ${SCENES.length ? `<h3 id="x-scenes">${esc(t('scenes'))}</h3><div class="cards pics">${SCENES.map(o => `<button data-scene="${esc(o.id)}"${sd[o.id] ? ' class="done"' : ''}><img src="${pic(o)}" alt="" loading="lazy" width="320" height="200"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(zh() ? o.rz : o.re)}　${esc(sd[o.id] ? t('sdone') : t('snew'))}</i></button>`).join('')}</div>` : ''}
       <h3 id="x-tours">${esc(t('tours'))}</h3><div class="cards">${TOURS.map(o => `<button data-tour="${o.id}"><b>${esc(nm(o))}</b><span>${esc(zh() ? o.dz : o.de)}</span><i>${esc(t('stops')(o.s.length))}</i></button>`).join('')}</div>
       <h3 id="x-games">${esc(t('games'))}</h3><div class="cards"><button data-game="daily" class="gold"><b>${esc(t('daily'))}</b><span>${esc(t('daily_d'))}</span><i>${done ? stars(d.s) : ''}</i></button>${GAMES.map(g => `<button data-game="${g}"><b>${esc(t('g' + g))}</b><span>${esc(t(`g${g}_d`))}</span><i>${mem.get('best.' + g) != null ? esc(t('best')(mem.get('best.' + g) + '/5')) : ''}</i></button>`).join('')}</div>
-      <h3 id="x-passage">${esc(t('passage'))}</h3><div class="cards"><button data-a="books"><b>${esc(t('passage'))}</b><span>${esc(t('passage_d'))}</span></button></div>`);
+      <h3 id="x-passage">${esc(t('passage'))}</h3><div class="cards"><button data-a="books"><b>${esc(t('passage'))}</b><span>${esc(t('passage_d'))}</span></button></div>`); if (window.OFFLINE) OFFLINE.mount(dlg.querySelector('#offl'), zh());
   }
   dlg.addEventListener('click', e => {
     const sc = e.target.closest('[data-scene]'); if (sc) { location.href = `scene.html?s=${sc.dataset.scene}${zh() ? '' : '&l=en'}`; return; }
