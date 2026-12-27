@@ -1,5 +1,6 @@
 /* 走進現場．試煉：黑影和野獸來攔阻（全是想像）。設計與數值見 docs/BATTLE.md。
    對手只有影子和野獸，不是人；不見血，散成塵土。只在自由走動的空檔出現，經文進行時不出現。 */
+import { DROP, earn, gather } from './heroes.js';
 import * as THREE from 'three';
 // 武器：傷害、每下耗的體力、間隔、夠得到多遠；加成 vs＝對哪一種特別有效
 export const WEAPON = {
@@ -58,7 +59,7 @@ export function makeFight(c) {
   }
   const num = (o, t, cl = '') => { const h = new THREE.Object3D(); h.position.copy(o.m ? o.m.g.position : V(P.x, ground(P.x, P.z), P.z)); scene.add(h); const l = label(h, o.m ? o.m.h + .5 : 2.1, `<b class="hit ${cl}">${t}</b>`); let k = 0; const f = dt => { k += dt; h.position.y += dt * 1.1; if (k > .75) { tick().splice(tick().indexOf(f), 1); unlabel(l); h.removeFromParent(); } }; tick().push(f); };
   function drop(o) { o.dead = 1; F.foes.splice(F.foes.indexOf(o), 1); o.ring.removeFromParent(); unlabel(o.lab); const p = o.m.g.position.clone(); ST.FX.dust(p, 46, .7); if (o.k === 'shade' || o.k === 'great') ST.FX.light(p, 24, .5); ST.snd('gust', .7); let k = 0; const f = dt => { k += dt * 2.6; o.m.g.scale.multiplyScalar(Math.max(.01, 1 - dt * 5)); if (k > 1) { tick().splice(tick().indexOf(f), 1); o.m.g.removeFromParent(); } }; tick().push(f);
-    F.kills++; S.items['k_' + o.k] = (S.items['k_' + o.k] || 0) + 1; const xp = Math.round(o.T.xp * (1 + .06 * (c.n - 5)) * (c.again() ? .5 : 1)); F.xp += xp; num(o, `+${xp}`, 'xp');
+    F.kills++; S.items['k_' + o.k] = (S.items['k_' + o.k] || 0) + 1; const xp = Math.round(o.T.xp * (1 + .06 * (c.n - 5)) * (c.again() ? .5 : 1)); F.xp += xp; earn(S, o.k === 'great' ? 30 : 8); if (o.k === 'great' || Math.random() < .5) gather(S, DROP[o.k]); num(o, `+${xp}`, 'xp');
     if (Math.random() < .3) { F.hp = Math.min(F.max, F.hp + 12); } hud(); }
   function strike(o, w) { let d = w.dmg * (1 + .03 * (c.lv() - 1)) * (F.w === 'fist' ? 1 + .07 * (c.n - 5) : 1) * (.88 + Math.random() * .24); const good = w.vs === o.k || (w.vs === 'shade' && o.k === 'great'), crit = Math.random() < .1; if (good) d *= 1.45; if (crit) d *= 1.6; const sure = F.sure; if (sure) { d *= TUNE.sure; F.sure = 0; } d = Math.round(d); o.hp -= d; o.stun = o.k === 'great' ? .06 : TUNE.stun; if (o.k !== 'great' && Math.random() < TUNE.breakup) { o.st = 'chase'; o.t = 0; } const a = Math.atan2(o.x - P.x, o.z - P.z), kb = o.k === 'great' ? .1 : TUNE.push; o.x += Math.sin(a) * kb; o.z += Math.cos(a) * kb; num(o, d, crit || good || sure ? 'big' : ''); ST.snd('thud', .5); ST.FX.dust(o.m.g.position.clone().add(V(0, o.m.h * .5, 0)), 9, .25); o.lab.el.querySelector('u').style.width = Math.max(0, o.hp / o.max * 100) + '%'; if (navigator.vibrate) navigator.vibrate(12); if (o.hp <= 0) drop(o); }
   const near = r => { let b = null; for (const o of F.foes) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < r && (!b || d < b.d)) b = { o, d }; } return b; };

@@ -1,7 +1,7 @@
 /* 試煉的平衡：照 site/scene-fight.js 的數值，讓三種程度的人各打許多場。  node scripts/fight_sim.mjs
    目標：平常人第一次就贏的有八到九成，贏了剩四到七成血；生手贏五成以上（倒下會再容易一點）；一場十五到四十五秒。 */
 import fs from 'node:fs';
-const src = fs.readFileSync(new URL('../site/scene-fight.js', import.meta.url), 'utf8').replace(/^import .*$/m, '').replace(/export function makeFight[\s\S]*$/, '').replace(/export const/g, 'const').replace(/^const (FOE|TUNE|HARD|even)/gm, 'var $1');
+const src = fs.readFileSync(new URL('../site/scene-fight.js', import.meta.url), 'utf8').replace(/^import .*$/gm, '').replace(/export function makeFight[\s\S]*$/, '').replace(/export const/g, 'const').replace(/^const (FOE|TUNE|HARD|even)/gm, 'var $1');
 const { WEAPON, FOE, TUNE, PLAN, HARD, even, maxHp } = new Function(src + ';return {WEAPON,FOE,TUNE,PLAN,HARD,even,maxHp}')();
 const R = Math.random, LV = { gen4: 5, gen6: 6, gen7: 7, gen8: 8, gen11: 9, gen12: 10, gen12b: 11, gen13: 12, gen14: 13, gen16: 15, gen18: 17 };
 const best = (n, j) => { n += j ? .5 : 0; return n > 13 ? 'sword' : n > 10 ? 'sling' : n > 7 ? 'torch' : n > 5 ? 'staff' : 'fist'; }, guard = n => (n > 6 ? .85 : 1) * (n > 14 ? .75 : 1), lvOf = n => Math.min(12, 3 + Math.round((n - 4) * .55));

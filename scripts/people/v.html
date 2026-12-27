@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search),ids=q.get('i').split(','),cl=(q.get('c')||'idle').split(','),tm=+(q.get('t')||.5);const N=Math.max(ids.length,cl.length),row=+(q.get('r')||N),R=Math.ceil(N/row),W=1600,H=+(q.get('h')||640)*R;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.append(r.domElement);r.autoClear=false;r.setScissorTest(true);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const mv=await L.loadAsync('./out/moves.glb');window.clips=mv.animations.map(a=>[a.name,+a.duration.toFixed(2),a.tracks.length,a.tracks.filter(t=>/position/.test(t.name)).map(t=>t.name).join()]);
+for(let i=0;i<N;i++){const s=new THREE.Scene();s.background=new THREE.Color(0xb4c0c6);s.add(new THREE.HemisphereLight(0xe8f0f6,0x9a8a70,1.7));const l=new THREE.DirectionalLight(0xfff0dc,2.8);l.position.set(2,4,4);l.castShadow=true;s.add(l);const g=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshStandardMaterial({color:0xb09c78}));g.rotation.x=-1.57;g.receiveShadow=true;s.add(g);
+const m=await L.loadAsync('./out/'+ids[i%ids.length]+'.glb');m.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});s.add(m.scene);const x=new THREE.AnimationMixer(m.scene),c=mv.animations.find(a=>a.name===cl[i%cl.length]||a.name.replace(/\W/g,'_').toLowerCase()===cl[i%cl.length]);if(c){x.clipAction(c).play();x.update(tm*c.duration)}
+const w=W/row,h=H/R,cx=i%row,cy=i/row|0,cam=new THREE.PerspectiveCamera(q.get('f')?16:30,w/h,.1,50);if(q.get('f')){cam.position.set(.5,1.72,2.6);cam.lookAt(0,1.6,0)}else{cam.position.set(1.1,1.35,4.1);cam.lookAt(0,.95,0)}r.setViewport(cx*w,H-(cy+1)*h,w,h);r.setScissor(cx*w,H-(cy+1)*h,w,h);r.render(s,cam)}
+window.ok=1;
+</script>

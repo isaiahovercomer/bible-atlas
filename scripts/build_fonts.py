@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 text = ''.join(chr(c) for c in range(32, 127)) + '，。、；：？！「」『』（）—…·．・～‹›–‧　➤▴▾“”‘’é０１２３４５６７８９'
 for b in BOOKS:
     for f in glob.glob(f'{IL}/data/rcv-zh/{b}/*.json'): text += open(f, encoding='utf8').read()
-for f in glob.glob(ROOT + '/site/scenes/*.json') + [ROOT + '/site/scene.js', ROOT + '/site/scene-act.js', ROOT + '/docs/GENESIS-LEVELS.md', ROOT + '/docs/SCENES.md', ROOT + '/docs/STORYBOARD.md']: text += open(f, encoding='utf8').read()
+for f in glob.glob(ROOT + '/site/scenes/*.json') + [ROOT + '/site/scene.js', ROOT + '/site/scene-act.js', ROOT + '/site/scene-fight.js', ROOT + '/site/scene-people.js', ROOT + '/site/heroes.js', ROOT + '/site/arena.js', ROOT + '/docs/GENESIS-LEVELS.md', ROOT + '/docs/SCENES.md', ROOT + '/docs/STORYBOARD.md']: text += open(f, encoding='utf8').read()
 chars = {ord(c) for c in text if c >= ' '}; os.makedirs(ROOT + '/site/fonts', exist_ok=True)
 for src, out, w in (('iansui.ttf', 'scene-kai.woff2', None), ('notoseriftc_NotoSerifTC.ttf', 'scene-ming.woff2', 500)):
     f = TTFont(f'{SRC}/{src}')

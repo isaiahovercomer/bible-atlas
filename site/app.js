@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -615,7 +615,7 @@ if (window.ResizeObserver) { const ro = new ResizeObserver(fitBars); ro.observe(
 $('#btn-3d').onclick = () => setView(!(globe && globe.on));
 let playP = null;
 function withPlay(fn) { (playP || (playP = script('play.js').then(() => window.BAPlay(API)))).then(fn).catch(e => { playP = null; console.error(e); toast(t('g_fail')); }); }
-$('#btn-play').onclick = () => withPlay(x => x.menu());
+$('#btn-play').onclick = () => withPlay(x => x.menu()); if (qs.get('play') === '1') setTimeout(() => $('#btn-play').click(), 900);
 function endTour() { S.tour = null; $('#tour').hidden = true; withPlay(x => x.tourEnded()); }
 
 // ---------- layers ----------
@@ -706,6 +706,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.2.0</b>　${zh ? '新的「人物與擂台」：走過場景就點亮裏面的人物，可以拍肩、擁抱、安慰、送禮、說話，也可以跟他較量；好感夠了，請他作隊友，一同上 3D 擂台，最多三對三。有主動、大招、被動，有四種稀有度的裝備，抽裝備只用遊戲裏的銀子，機率寫明。場景裏走動的時候，點一個人也能和他相處。' : 'New: “People and Arena”. Finishing a scene lights up the people in it. Pat, embrace, comfort, give, talk, or try your strength against them; win someone’s regard and he will join you in a 3D arena, up to three on a side. There are skills, passives and gear of four rarities; draws use only silver earned in the game, with the chances shown. In the scenes, tap a person while walking about.'}</p>
   <p><b>v2.1.0</b>　${zh ? '「走進現場」加上「試煉」：從該隱與亞伯那一關起，走動的時候會有黑影、毒蛇、惡狼跑出來攔阻。你有血量和體力，起先赤手空拳，後來在路上撿到杖、火把、投石索和短劍；每擊退一個都有經驗。不想打可以繞過去，也可以整個關掉。' : '“Walk into the scene” now has trials: from the scene of Cain and Abel on, shades, vipers and wolves come out to bar your way as you walk about. You have health and stamina, begin with bare hands, and find a staff, a torch, a sling and a short sword along the road; each one driven off gives experience. You can go round them, or turn trials off.'}</p>
   <p><b>v2.0.0</b>　${zh ? '全新的版面：地圖鋪滿整頁，標題、搜尋和時間軸浮在上面；地形依高低上色，山地和平原一眼就分得出來。「探索」成了畫面下方的大按鈕，每個場景都有自己的圖，地圖上也有立體圖釘，一按就能走進去。走完一關，可以直接接着走下一關。' : 'A new look: the map fills the page, with the title, search and timeline floating over it, and the land is coloured by its height. Explore is now the large button at the foot of the map, and every scene has its own picture and a pin on the map to enter it by. At the end of a scene you can go straight on to the next.'}</p>
   <p><b>v1.6.2</b>　${zh ? '「走進現場」有十八個場景，從起初、伊甸園、造方舟、洪水、巴別，到亞伯蘭蒙召、下埃及、救回羅得、數星、夏甲、幔利橡樹下。經文進行中隨時會有「這一刻」讓你選，選不同的路就演出不同的結果；每個場景有三種結局，另有兩個隱藏的，要靠途中的小動作引出來。' : '“Walk into the scene” has eighteen scenes, from the beginning, Eden, the ark, the flood and Babel to the call of Abram, Egypt, the rescue of Lot, the stars, Hagar and the oaks of Mamre. Moments to choose come up while the verses go on, and different roads are acted out differently; each scene has three endings and two hidden ones, brought about by small things done on the way.'}</p>
