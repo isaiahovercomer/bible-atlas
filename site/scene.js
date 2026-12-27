@@ -7,7 +7,7 @@ import { makeProps, makeThing } from './scene-props.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.12.0 試作';
+const VERSION = '0.13.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -128,7 +128,7 @@ const fit = (o, h) => {
   o.position.y -= b.min.y; const w = new THREE.Group(); w.add(o); w.userData.h = b.max.y - b.min.y; return w;
 };
 const load = (f, h) => loader.loadAsync(`${ASSET}${f}.glb`).then(g => {
-  g.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false; for (const k of [].concat(m.material)) { k.metalness = 0; k.roughness = .88; } } });
+  g.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false; for (const k of [].concat(m.material)) { k.metalness = 0; k.roughness = .88; if (h && f !== 'Man' && !k.userData.grain) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; k.userData.grain = 1; if (f === 'Donkey') k.color.multiply(new THREE.Color(1.12, .96, .78)); ART.grain(k, 'fur', null, Math.max(.01, b.max.y - b.min.y, b.max.z - b.min.z)); } } } });
   const w = fit(g.scene, h); w.userData.clips = g.animations; return w;
 });
 let ANIMALS, MAN;
@@ -241,7 +241,7 @@ const womanA = person(skin(0xcfa283)), woman = womanA.root; woman.scale.setScala
 adam.add(ART.contact(1.1, 1.1));
 
 // ---------- other figures and things a scene's script can place (`actors`), shown and moved by its beats ----------
-const PROPS = makeProps({ ART, ground, glow, W, LOW: tier === 'low', camera, thing: makeThing, over: (...a) => ST.over(...a), FX: () => ST.FX });
+const PROPS = makeProps({ ART, ground, glow, W, LOW: tier === 'low', camera, scene, renderer, thing: makeThing, over: (...a) => ST.over(...a), FX: () => ST.FX });
 const DECK = { f: null };          // a raised way (the ramp and door of the ark): height above the ground at x, z
 const ACT = { adam: { k: 'adam', a: SC.hero || {}, g: adam, an: adamA }, bride: { k: 'bride', a: {}, g: woman, an: womanA } };
 for (const a of SC.actors || []) {

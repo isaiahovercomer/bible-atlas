@@ -358,6 +358,10 @@
          "hide": "fire"
         },
         {
+         "prop": "tent",
+         "lamp": 0
+        },
+        {
          "world": {
           "lum": 0.18
          }

@@ -15,7 +15,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
   THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vAir;\n#endif';
   THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vAir = mvPosition.xyz * mat3(viewMatrix);\n#endif';
   THREE.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying vec3 vAir;\n#ifdef FOG_EXP2\n uniform float fogDensity;\n#else\n uniform float fogNear; uniform float fogFar;\n#endif\n' + HAZE + '#endif';
-  THREE.ShaderChunk.fog_fragment = '#ifdef USE_FOG\n float airD = length(vAir);\n#ifdef FOG_EXP2\n float airK = 1. - exp(-pow(fogDensity * airD, 1.6));\n#else\n float airK = smoothstep(fogNear, fogFar, airD);\n#endif\n gl_FragColor.rgb = mix(gl_FragColor.rgb, airTint(fogColor, vAir / max(airD, .001)), airK);\n#endif';
+  THREE.ShaderChunk.fog_fragment = '#ifdef USE_FOG\n float airD = length(vAir);\n#ifdef FOG_EXP2\n float airK = 1. - exp(-pow(fogDensity * airD, 1.6));\n#else\n float airK = smoothstep(fogNear, fogFar, airD);\n#endif\n float airY = exp(-max(vAir.y + cameraPosition.y + .4, 0.) * .5), airL = dot(fogColor, vec3(.33)); airK = max(airK, airY * (1. - exp(-airD * .028)) * mix(.5, .16, smoothstep(.12, .7, airL)));\n gl_FragColor.rgb = mix(gl_FragColor.rgb, airTint(fogColor, vAir / max(airD, .001)), airK);\n#endif';
 
   // ---------- textures made of tiling noise ----------
   const N = 256;
@@ -26,6 +26,35 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
   const soil = fbm([8, 17, 37, 90], 11), soft = fbm([4, 9, 21, 47], 71), barkH = (() => { const a = fbm([13, 29, 61], 5), o = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = a[(y >> 2) * N + x] * .7 + a[y * N + x] * .3; o[y * N + x] = Math.pow(1 - Math.abs(k * 2 - 1), 2.2); } return o; })();
   const soilMap = tex(i => { const k = .42 + soil[i] * 1.05; return [k, k, k * .94]; }, true, 130, 130), soilN = normalOf(soil, 7, 130, 130), barkMap = tex(i => { const k = 1.02 - barkH[i] * .62; return [k, k * .95, k * .9]; }, true), barkN = normalOf(barkH, 4);
   const cloudT = tex(i => [soft[i], soil[i], 0], false);
+
+  // ---------- the surface of things: fbm in the object's own space gives colour, bump and roughness; the foot of a thing is darker (occlusion) and its upward faces gather dust ----------
+  // one program for all; a kind only sets the numbers: size of the grain, colour, bump, roughness; stretch along x, y, z; dust; folds
+  const GRAIN = { stone: [.62, .62, .05, .3, 1, 1, 1, .34, 0], mud: [.5, .42, .035, .15, 1, 1.5, 1, .3, 0], wood: [.7, .55, .022, .25, .35, .35, 1.6, .12, 0], cloth: [1.6, .3, .008, .1, 1, 1, 1, .1, 0], robe: [1.9, .26, .006, .1, 1, .5, 1, 0, 1], fur: [2.2, .34, .012, .1, 1, 1, 1, 0, 0], clay: [1.1, .3, .012, .3, 1, 1, 1, .08, 0] };
+  const DUST = { value: new THREE.Color(0xb59a6c) };
+  function grain(m, kind = 'stone', base = null, size = 1) {
+    const k = GRAIN[kind] || GRAIN.stone, was = m.onBeforeCompile, ua = { value: new THREE.Vector4(k[0] / size, k[1], k[2] * size, k[3]) }, ub = { value: new THREE.Vector3(k[4], k[5], k[6]) }, uc = { value: new THREE.Vector3(base ? k[7] : 0, k[8], base ? 1 : 0) }, y0 = base || { value: 0 };
+    m.onBeforeCompile = (sh, r) => {
+      if (was) was.call(m, sh, r); Object.assign(sh.uniforms, { gA: ua, gB: ub, gC: uc, gY: y0, gT: { value: cloudT }, gD: DUST });
+      sh.vertexShader = 'varying vec3 vGP, vGN, vGU; varying float vGY; uniform vec3 gB;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vGP = position; vGN = normal; { vec4 gw = vec4(position, 1.); vec3 gn = normal;
+        #ifdef USE_INSTANCING
+        gw = instanceMatrix * gw; gn = mat3(instanceMatrix) * gn; vGP += vec3(float(gl_InstanceID) * .37, float(gl_InstanceID) * .61, 0.);
+        #endif
+        gw = modelMatrix * gw; vGY = gw.y; vGU = mat3(modelMatrix) * gn; }`);
+      sh.fragmentShader = `varying vec3 vGP, vGN, vGU; varying float vGY; uniform vec4 gA; uniform vec3 gB, gC, gD; uniform float gY; uniform sampler2D gT;
+        float gAng(){ return atan(vGP.x, vGP.z); }
+        float gH(){ vec3 p = vGP * gB * gA.x; vec3 w = abs(vGN);
+        ${LOW ? 'vec2 t = w.x > w.y && w.x > w.z ? texture2D(gT, p.zy).rg : w.y > w.z ? texture2D(gT, p.xz).rg : texture2D(gT, p.xy).rg;' : 'w = pow(w, vec3(4.)); w /= w.x + w.y + w.z + 1e-4; vec2 t = texture2D(gT, p.zy).rg * w.x + texture2D(gT, p.xz).rg * w.y + texture2D(gT, p.xy).rg * w.z;'}
+        float h = t.x * .45 + t.y * .55; if (gC.y > .5) h = h * .45 + .55 * (.5 + .5 * sin(gAng() * 13. + sin(vGP.y * 7.) * 1.1 + h * 3.)) * smoothstep(.35, -.3, vGP.y); return h; }\n` + sh.fragmentShader
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        float gh = gH(); diffuseColor.rgb *= 1. + (gh - .5) * 2. * gA.y;
+        if (gC.z > .5) { float gu = smoothstep(.45, .95, normalize(vGU).y) * smoothstep(.36, .62, gh + .12); diffuseColor.rgb = mix(diffuseColor.rgb, gD, gu * gC.x); diffuseColor.rgb *= mix(.5, 1., smoothstep(-.06, .55, vGY - gY + (gh - .5) * .3)); }`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + (.5 - gh) * gA.w, .08, 1.);')
+        .replace('#include <normal_fragment_maps>', LOW ? '#include <normal_fragment_maps>' : '#include <normal_fragment_maps>\n { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1), hf = gA.z * (gC.y > .5 ? 2.4 : 1.); vec3 gr = sign(dt) * (dFdx(gh) * r1 + dFdy(gh) * r2) * hf; normal = normalize(abs(dt) * normal - gr); }');
+    }; m.needsUpdate = true; return m;
+  }
+  // a gentle grade over everything: cool in the shadows, warm in the lights, a little more contrast
+  THREE.ShaderChunk.tonemapping_fragment = THREE.ShaderChunk.tonemapping_fragment.replace('#endif', ' { vec3 g = gl_FragColor.rgb; float l = dot(g, vec3(.3, .59, .11)); g = mix(vec3(l), g, 1.08); g *= mix(vec3(.93, .98, 1.1), vec3(1.05, 1.01, .94), smoothstep(.02, .5, l)); gl_FragColor.rgb = clamp(mix(g, g * g * (3. - 2. * g), .16), 0., 1.); }\n#endif');
 
   // ---------- sky ----------
   const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: { ...{ uT: U.t, uSun: U.sun, uLum: U.lum, uCloud: U.cloud, uHaze: U.haze }, uN: { value: cloudT }, uLin: { value: 0 } },
@@ -194,7 +223,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
   const contact = (w, l) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = .05; return m; };
 
   const day = new THREE.Color(0xd9dcd8), warm = new THREE.Color(0xe9d8bd), white = new THREE.Color(0xf4f6ff), gold = new THREE.Color(0xffdca6);
-  return { clear, U, uGrow, dome, buildGround, buildHills, tree, forest, meadow, water, shafts, air, flame, contact, bakeSky,
+  return { grain, clear, U, uGrow, dome, buildGround, buildHills, tree, forest, meadow, water, shafts, air, flame, contact, bakeSky,
     // called every frame with the state of the world: { lum, sun, clouds, green }
     step(dt, t, W, fog, sun, hemi, px, pz) {
       U.t.value = t; U.lum.value = W.lum; U.sun.value = W.sun; U.cloud.value = W.clouds; U.green.value = W.green; uGrow.value = Math.max(.001, W.grow); U.foot.value.set(px, pz); uThru.value = .62 * W.lum * W.sun; dome.position.set(px, 0, pz);

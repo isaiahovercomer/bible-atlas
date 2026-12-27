@@ -143,7 +143,7 @@ MOMENTS = {
  'gen15': {
   3: M(('帳棚門口的燈快要滅了。', 'The lamp at the tent door is almost out.'), [
       (('添一點油', 'Add a little oil'), [{'cam': {'to': [.4, 1.5, 15.4], 'at': [-2.4, .8, 13.4], 's': 2}}, {'snd': 'flame'}, {'glow': [-2.4, .9, 13.4], 'size': 5, 's': 4}, {'w': 800}, S('火又亮起來，照着空的那半邊帳棚。', 'It burns up again, and lights the empty half of the tent.')], 'oil'),
-      (('由它滅', 'Let it go out'), [{'hide': 'fire'}, {'world': {'lum': .18}}, {'w': 900}, S('暗了以後，外面反而看得更清楚。', 'Once it is dark, you can see more clearly outside.')], 'unlit')]),
+      (('由它滅', 'Let it go out'), [{'hide': 'fire'}, {'prop': 'tent', 'lamp': 0}, {'world': {'lum': .18}}, {'w': 900}, S('暗了以後，外面反而看得更清楚。', 'Once it is dark, you can see more clearly outside.')], 'unlit')]),
   11: M(('鳥還在遠處打轉。', 'The birds still wheel in the distance.'), [
       (('站着守住', 'Stay on your feet and keep watch'), [{'turn': 'adam', 'at': [0, -20]}, {'world': {'lum': .6, 'sun': .4}}, near('adam', 2.6, 2.6, 1.9), {'w': 900}, S('日頭一點一點往下落。你沒有坐下。', 'Little by little the sun goes down. You do not sit.')], 'guard'),
       (('坐下來歇一歇', 'Sit down and rest a while'), [{'do': 'adam', 'a': 'Sitting_Idle', 's': 2.4}, near('adam', 2, .6, 1.1), S('你一坐下，就覺得累了。', 'As soon as you sit, you feel how tired you are.')])]),
@@ -153,6 +153,51 @@ MOMENTS = {
   18: M(('地從這一頭鋪到那一頭。', 'The land spreads from one end to the other.'), [
       (('往南看', 'Look to the south'), [{'cam': {'to': [4, 8, -4], 'at': [6, 2, 60], 's': 3}}, {'w': 600}, S('那邊是埃及的河。你去過，又回來了。', 'That way lies the river of Egypt. You have been there, and come back.')]),
       (('往北看', 'Look to the north'), [{'cam': {'to': [-4, 8, 16], 'at': [-6, 3, -60], 's': 3}}, {'w': 600}, S('那邊是大河。你是從河的那一邊來的。', 'That way lies the great River. You came from the other side of it.')])])},
+ 'gen12b': {
+  10: M(('井底只剩一點水。', 'There is only a little water at the bottom of the well.'), [
+      (('讓最小的羊先喝', 'Let the smallest sheep drink first'), [{'bto': 'woolly-sheep1', 'to': [-8.2, 7]}, {'cam': {'to': [-10.6, 1.2, 9.8], 'at': [-8.6, .4, 6.8], 's': 2}}, {'snd': 'water'}, {'w': 900}, S('牠喝得很快，喝完還舔了舔石頭。', 'It drinks fast, and when it has done it licks the stone.')], 'lambdrink'),
+      (('裝進皮袋，路上用', 'Fill a skin for the road'), [{'hold': 'sarai', 'it': 'bag'}, {'turn': 'sarai', 'at': [-9, 6]}, near('sarai', 2, .5), {'do': 'sarai', 'a': 'Interact'}, S('皮袋只裝了一半。撒萊把口紮得很緊。', 'The skin is only half full. Sarai ties the neck very tight.'), {'hold': 'sarai', 'it': None}])]),
+  13: M(('撒萊聽完了。經文沒有記她回答甚麼。', 'Sarai has heard. Her answer is not recorded.'), [
+      (('看她的臉', 'Look at her face'), [near('sarai', 1.5, .5, 1.5), {'w': 1100}, S('她看着他，沒有說話。', 'She looks at him, and does not speak.')]),
+      (('看前面的河', 'Look at the river ahead'), [{'cam': {'to': [8, 2.6, 2], 'at': [34, 0, -14], 's': 3}}, {'w': 800}, S('河邊一片綠。他們很久沒有看見這樣的顏色了。', 'All is green along the river. It is long since they saw such a colour.')])]),
+  15: M(('宮門關上了。', 'The gate of the palace has closed.'), [
+      (('留在門口', 'Stay by the gate'), [{'cam': {'to': [12.4, 1.8, -13], 'at': [15, 2, -21.6], 's': 2.4}}, {'w': 1200}, S('門很厚，裏面的聲音一點也聽不見。', 'The door is thick. Nothing can be heard from within.')], 'gate'),
+      (('看亞伯蘭', 'Look at Abram'), [near('abram', 2, .5), {'turn': 'abram', 'at': [15, -20]}, {'bow': 'abram'}, {'w': 900}, S('他站在那裏，手裏甚麼也沒有拿。', 'He stands there with nothing in his hands.'), {'bow': 'abram', 'k': 0}])]),
+  17: M(('宮裏的燈忽明忽暗，人跑來跑去。', 'The palace lamps flicker; people run to and fro.'), [
+      (('跟着跑過去的人', 'Follow the one who runs past'), [{'cam': {'near': ['eg2', 2.8, .6, 1.7], 's': 1.6}}, {'go': 'eg2', 'to': [13, -9], 'run': 1}, {'turn': 'eg2', 'at': [15, -20]}, {'w': 500}, S('他跑到院子當中停下來，不知道要去叫誰。', 'He runs to the middle of the court and stops, not knowing whom to call.')]),
+      (('看院子裏的駱駝', 'Look at the camels in the court'), [{'cam': {'to': [17, 2, -2.6], 'at': [20, 1.4, -6.4], 's': 2}}, {'prop': 'c1', 'kneel': 1}, S('駱駝不管這些，跪下來睡了。', 'The camel takes no notice; it kneels down and goes to sleep.'), {'prop': 'c1', 'kneel': 0, 'nb': 1}])]),
+  20: M(('一隻駱駝跪在地上，不肯走。', 'One camel is on its knees and will not move.'), [
+      (('推一推牠', 'Give it a push'), [{'cam': {'to': [13.4, 1.8, -1], 'at': [17.6, 1, -5], 's': 1.6}}, {'prop': 'c2', 'kneel': 1, 's': .6}, {'fx': 'dust', 'at': 'c2', 'n': 20, 'r': .8}, {'snd': 'breath'}, S('牠哼了一聲，連頭也沒有轉。', 'It grunts, and does not so much as turn its head.')]),
+      (('坐下來等牠', 'Sit down and wait for it'), [{'cam': {'to': [13.4, 1.2, -1.4], 'at': [17.6, 1, -5], 's': 1.6}}, {'prop': 'c2', 'kneel': 1, 's': .6}, {'w': 1600}, S('牠嚼着草，看看你，又看看前面走遠的人。', 'It chews, looks at you, and looks at the others going off ahead.')], 'waitcamel')])},
+ 'gen14': {
+  3: M(('谷裏有許多黑色的坑。', 'The valley is full of black pits.'), [
+      (('走近一個看看', 'Go up to one and look'), [{'cam': {'to': [16.4, 1.5, 5.6], 'at': [14, .1, 2], 's': 2}}, {'w': 1300}, S('黑得照得出天空。它慢慢冒了一個泡。', 'It is so black that the sky shows in it. Slowly it gives up one bubble.')]),
+      (('丟一塊石頭進去', 'Throw a stone in'), [{'cam': {'to': [16.8, 1.8, 6], 'at': [14, .1, 2], 's': 1.6}}, {'snd': 'thud'}, {'fx': 'dust', 'at': [14, .2, 2], 'n': 6, 'r': .2}, {'w': 1500}, S('石頭沒有濺起水來。它停了一下，才慢慢沉下去。', 'The stone makes no splash. It rests a moment, and then slowly goes under.')])]),
+  13: M(('他跑得喘不過氣來。', 'He has run until he has no breath.'), [
+      (('先遞水給他', 'First give him water'), [{'hold': 'adam', 'it': 'bag'}, {'go': 'adam', 'to': [-7.6, 8.6]}, {'do': 'adam', 'a': 'Interact'}, {'hold': 'adam', 'it': None}, {'hold': 'k9', 'it': 'bag'}, near('k9', 1.9, .6), S('他一口氣喝完，才說得出羅得的名字。', 'He drinks it down at once; only then can he say the name of Lot.'), {'hold': 'k9', 'it': None}], 'water'),
+      (('蹲下來聽他說', 'Crouch down and listen'), [{'do': 'adam', 'a': 'Crouch_Idle', 's': 2}, near('k9', 2, .6, 1.2), S('他說得斷斷續續。你聽見一個名字：羅得。', 'He speaks in snatches. You catch one name: Lot.')])]),
+  14: M(('人都到齊了。', 'All have come.'), [
+      (('從頭數一次', 'Count them from the first'), [{'cam': {'to': [-2, 1.8, 2.6], 'at': [-12, 1.2, -4], 's': 2}}, {'turn': 'adam', 'at': [-9, -4]}, {'do': 'adam', 'a': 'Interact'}, {'w': 900}, S('三百一十六、三百一十七、三百一十八。一個不少。', 'Three hundred sixteen, seventeen, eighteen. Not one is missing.')], 'counted'),
+      (('看看他們腳上的鞋', 'Look at the sandals on their feet'), [{'cam': {'to': [-6.6, .7, 5.4], 'at': [-8.4, .2, 3], 's': 2}}, {'w': 1000}, S('鞋帶都繫緊了。這條路很長。', 'Every thong is tied tight. It is a long road.')])]),
+  18: M(('餅和酒擺在你面前。', 'Bread and wine are set before you.'), [
+      (('先拿餅給最累的人', 'First give bread to the most tired'), [{'go': 'adam', 'to': [.4, 3.2]}, {'turn': 'adam', 'at': 'w1'}, {'do': 'adam', 'a': 'Interact'}, {'hold': 'adam', 'it': None}, {'hold': 'w1', 'it': 'loaf'}, near('w1', 2.2, .6), S('他追了一夜，手還在抖。餅掰開，是熱的。', 'He has pursued all night and his hands still shake. The bread is warm when it is broken.'), {'hold': 'w1', 'it': None}], 'share'),
+      (('雙手接過來', 'Take it with both hands'), [near('adam', 1.8, .5, 1.4), {'bow': 'adam'}, {'w': 900}, {'bow': 'adam', 'k': 0}, S('你這才想起，從但回來，你還沒有坐下過。', 'Only now do you recall that since Dan you have not once sat down.')])]),
+  23: M(('你袖子上黏着一根線，不是你的。', 'A thread is clinging to your sleeve. It is not yours.'), [
+      (('拿下來，放回去', 'Take it off and put it back'), [{'go': 'adam', 'to': [2.4, 6.4]}, {'hold': 'adam', 'it': 'thread'}, {'show': 'yarn'}, near('adam', 1.6, .5, 1.3), {'do': 'adam', 'a': 'Interact'}, {'hold': 'adam', 'it': None}, {'put': {'yarn': [3, 7.4]}}, S('你把線放回那一堆上面。所多瑪王看着你，沒有說話。', 'You lay the thread back upon the heap. The king of Sodom watches, and says nothing.')], 'thread'),
+      (('拍一拍袖子', 'Brush your sleeve'), [near('adam', 1.6, .5, 1.3), {'do': 'adam', 'a': 'Hit_Chest'}, {'fx': 'dust', 'at': 'adam', 'h': 1, 'n': 10, 'r': .2}, S('線飄下去，落在他的財物上。', 'It floats down and settles upon his goods.')])])},
+ 'gen16': {
+  1: M(('夏甲提着水罐走過，灑出一點水。', 'Hagar goes by with a jar, and spills a little water.'), [
+      (('看灑在地上的水', 'Look at the water on the ground'), [{'cam': {'to': [-1.4, .9, 10.8], 'at': [-3, .05, 8.8], 's': 1.8}}, {'fx': 'splash', 'at': [-3, .1, 8.8], 'n': 10, 'r': .2}, {'w': 1000}, S('幾點水落在乾土上，一會就不見了。', 'A few drops fall on the dry ground, and in a moment they are gone.')], 'drops'),
+      (('看她的手', 'Look at her hands'), [near('hagar', 1.5, .6, 1.2), {'w': 900}, S('手指磨得很粗。水罐每天都是她提的。', 'Her fingers are rough. It is she who carries the jar every day.')])]),
+  6: M(('她走遠了。水罐還在井邊。', 'She is already far off. Her jar is still by the well.'), [
+      (('把水罐扶正', 'Set the jar upright'), [{'show': 'jar'}, {'cam': {'to': [-.2, 1, 9.4], 'at': [1.3, .2, 7.6], 's': 2}}, {'w': 1000}, S('罐子裏還有半罐水，映着天。', 'It is still half full, and the sky is in it.')]),
+      (('看她往哪裏走', 'See which way she goes'), [{'cam': {'to': [5, 3, 4], 'at': [14, .6, -20], 's': 2.4}}, {'w': 900}, S('是往南的路。她沒有帶水。', 'It is the road to the south. She has taken no water.')])]),
+  10: M(('水面上有數不清的光點。', 'There are lights beyond number on the water.'), [
+      (('試着數數看', 'Try to count them'), [{'cam': {'to': [13.6, 1.3, -13.4], 'at': [12, .1, -16], 's': 2}}, {'fx': 'light', 'at': [12, .2, -16], 'n': 60, 'r': 1.5, 'rep': 3, 'ev': 600}, {'w': 1200}, S('才數到七，水一動，全都換了位置。', 'You have only come to seven when the water stirs, and all have changed places.')]),
+      (('看她的臉', 'Look at her face'), [near('hagar', 1.5, .5, 1.4), {'w': 1200}, S('她嘴唇動了動，像是也在數。', 'Her lips move, as though she too were counting.')])]),
+  12: M(('遠處有一匹野驢跑過。', 'Far off a wild ass goes running.'), [
+      (('看牠一直跑遠', 'Watch it run out of sight'), [{'cam': {'to': [8, 2, -13], 'at': 'f:Donkey2', 's': 1.6}}, {'bto': 'Donkey2', 'to': [-22, -34], 'run': 1, 'nb': 1}, {'w': 1700}, S('沒有繩子，也沒有人趕牠。', 'There is no rope on it, and no one drives it.')], 'ass'),
+      (('看地上的蹄印', 'Look at its hoof-prints'), [{'cam': {'to': [11, 1, -23], 'at': [9, 0, -26], 's': 2}}, {'fx': 'dust', 'at': [9, .1, -26], 'n': 12, 'r': .6}, {'w': 900}, S('蹄印很深，一步比一步遠。', 'The prints are deep, each farther apart than the last.')])])},
 }
 
 HIDDEN = {
@@ -216,15 +261,37 @@ HIDDEN = {
     [{'world': {'lum': .14, 'sun': 0, 'moon': 0, 'stars': 1, 'clouds': 0}}, {'hide': ['rows', 'torch', 'oven']}, {'show': 'fire'}, {'put': {'adam': [-3.4, 12.6, 1]}}, {'do': 'adam', 'a': 'Sitting_Idle', 'loop': 1}, {'glow': [-2.4, .9, 13.4], 'size': 7, 's': 14, 'op': .8}, shot([1, 2, 17], [6, 58, 44], [-2.4, .6, 13.4], 11), IN, {'w': 9500}], ['oil']),
   H(('守望的人睡着了', 'The watchman asleep'), ('鳥還在，你沒有坐下', 'The birds were still there, and you did not sit'), ('你守了一天，到底還是睡着了。後來從中間走過去的，不是你。', 'All day you had kept watch, and at last you slept. It was not you who then passed between.'),
     [{'world': {'lum': .12, 'sun': 0, 'moon': 0, 'stars': 1}}, {'show': ['rows', 'torch']}, {'hide': 'oven'}, {'put': {'adam': [3, 3.4, -1.2]}}, {'lie': 'adam'}, {'slide': 'torch', 'to': [0, -6], 's': .1}, shot([6, 2.6, 7], [5, 1.8, 6.4], [.6, .4, 0], 10), IN, {'snd': 'flame'}, {'slide': 'torch', 'to': [0, 3.6], 's': 8}, {'w': 900}], ['guard'])],
+ 'gen12b': [
+  H(('先找到井的羊', 'The sheep that found the well'), ('有一隻先喝了水', 'One was given water first'), ('那隻先喝到水的小羊長大了。牠走在最前面，先找到了這口井。井裏滿了水。', 'The little sheep that drank first has grown. It walks ahead of all, and is the first to find the well. The well is full.'),
+    [{'world': {'grass': 1, 'lum': 1, 'sun': 1, 'moon': 0, 'stars': 0}}, {'hide': ['well', 'sarai', 'c1', 'c2', 'sil', 'ph', 'eg1', 'eg2']}, {'show': ['sp', 'abram', 'lot']}, {'bow': 'abram', 'k': 0}, {'put': {'abram': [3, 9, -1.6], 'lot': [4.4, 10.4, -1.6]}}, {'bput': {'woolly-sheep1': [-2.6, 8], 'woolly-sheep0': [2, 7], 'woolly-sheep2': [2.6, 11], 'Donkey4': [6, 9]}}, shot([-5.4, 1.5, 11.4], [-6.4, 1.2, 10.6], [-7.8, .3, 6.4], 10), IN, {'par': [[{'bto': 'woolly-sheep1', 'to': [-7.4, 6.6], 'face': [-9, 6]}, {'fx': 'splash', 'at': [-8.6, .3, 6.2], 'n': 10, 'r': .2}, {'snd': 'water'}], [{'w': 1500}, {'bto': 'woolly-sheep0', 'to': [-6, 7.4]}], [{'w': 900}, {'go': 'abram', 'to': [-4.4, 7], 'sp': 1.6}]]}, {'w': 1200}], ['lambdrink']),
+  H(('最後到的駱駝', 'The last of the camels'), ('你等過一個不肯走的', 'You waited for one that would not go'), ('帳棚都支搭好了，那隻駱駝到天黑才走到。牠看看大家，跪下來就睡了。', 'The tents are all pitched, and that camel only comes in after dark. It looks round at everyone, kneels down, and is asleep.'),
+    [DARK, {'show': ['tent', 'abram', 'lot', 'c2']}, {'hide': ['sarai', 'c1', 'sil', 'ph', 'eg1', 'eg2', 'sv']}, {'bow': 'abram', 'k': 0}, {'prop': 'c2', 'kneel': 0, 's': .1}, {'put': {'abram': [-15.6, -5.4, 1.2], 'lot': [-16.8, -4.2, 1.2], 'c2': [-3, -1, -1.9]}}, shot([-10.6, 1.8, .6], [-11.4, 1.6, -.4], [-13.6, 1.1, -5], 11), IN, {'slide': 'c2', 'to': [-13, -4], 's': 6}, {'turn': 'abram', 'at': 'c2'}, {'prop': 'c2', 'kneel': 1, 's': 1.4}, {'snd': 'breath'}, {'fx': 'dust', 'at': 'c2', 'n': 20, 'r': .9}, {'w': 900}], ['waitcamel'])],
+ 'gen14': [
+  H(('多了一個', 'One too many'), ('出發以前，你數過', 'Before you set out, you counted'), ('回來再數一次，多了一個。最後面跟着一個孩子，正學着別人的步子走。', 'Back again, you count once more, and there is one too many. At the very end comes a child, copying the way the others march.'),
+    [FULL, {'hide': ['k5', 'k6', 'k8', 'mel', 'pile', 'yarn', 'lot', 'men'] + [f'b{i}' for i in range(10)]}, {'show': ['w1', 'w2', 'w3', 'kid']}, {'hold': 'adam', 'it': None}, {'bow': 'adam', 'k': 0}, {'put': {'adam': [-5, 5, 1.6], 'w1': [4, 7, -1.6], 'w2': [6, 7, -1.6], 'w3': [8, 7, -1.6], 'kid': [10, 7, -1.6]}}, shot([1.4, 1.6, 11.4], [1, 1.2, 10.4], [3.4, .8, 7], 10), IN, {'par': [[{'go': 'w1', 'to': [-3, 7], 'sp': 1.3}], [{'go': 'w2', 'to': [-1, 7], 'sp': 1.3}], [{'go': 'w3', 'to': [1, 7], 'sp': 1.3}], [{'go': 'kid', 'to': [3, 7], 'sp': 1.3}]]}, {'turn': 'adam', 'at': 'kid'}, {'turn': 'w3', 'at': 'kid'}, {'do': 'kid', 'a': 'Interact'}, {'w': 900}], ['counted']),
+  H(('那一根線', 'That one thread'), ('你袖子上黏過甚麼？', 'What was it that clung to your sleeve?'), ('所多瑪王回去打開財物，最上面放着一根線，摺得整整齊齊。', 'The king of Sodom goes home and opens his goods. On the very top lies one thread, neatly folded.'),
+    [{'world': {'lum': .45, 'sun': .2, 'moon': 1, 'stars': 1}}, {'hide': ['w1', 'w2', 'w3', 'mel', 'lot', 'kid', 'k6', 'k8']}, {'show': ['k5', 'pile', 'yarn']}, {'put': {'adam': [-40, 30], 'k5': [15, 9.2, -.7], 'pile': [14, 10.4], 'yarn': [14, 10.4]}}, {'bow': 'k5'}, shot([12, 1.7, 13.4], [13.1, .75, 11.6], [14, .2, 10.4], 8), IN, {'glow': [14, .5, 10.5], 'size': 1.6, 's': 8, 'op': .4}, {'w': 3600}, {'do': 'k5', 'a': 'Crouch_Idle', 'loop': 1}, {'cam': {'to': [11.4, 1.9, 15.4], 'at': [14.6, .8, 11.2], 's': 2.6}}, {'w': 1600}], ['thread'])],
+ 'gen16': [
+  H(('灑出來的水', 'The water that was spilled'), ('水罐裏少了一點', 'There was a little less in the jar'), ('春天，從井到帳棚，一路開着小花。那是她每天提水走過、灑過水的地方。', 'In spring small flowers bloom all the way from the well to the tent, wherever she goes by each day and the jar spills over.'),
+    [FULL, {'world': {'grass': 1}}, {'pillar': 0}, {'show': ['hagar', 'jar'] + [f'fl{i}' for i in range(8)]}, {'hide': ['abram', 'sarai', 'boy', 'jar']}, {'hold': 'hagar', 'it': 'pot'}, {'put': {'hagar': [2.8, 7.6, -1.4]}}, {'bput': {'woolly-sheep0': [8, 16], 'woolly-sheep1': [10, 15]}}, shot([1.4, 1.5, 12], [-.8, 1.1, 11.8], [-2.4, .4, 8], 10), IN, {'go': 'hagar', 'to': [-6, 9.8], 'sp': 1.2}, {'fx': 'petals', 'at': [-3, .3, 8.2], 'n': 20, 'r': 2}, {'w': 900}], ['drops']),
+  H(('誰也不讓誰', 'Neither gives way'), ('你看着牠跑遠', 'You watched it run out of sight'), ('過了幾年，一個孩子趴在水邊喝水，對面一匹野驢也在喝。兩個同時抬起頭來，誰也不讓誰。', 'Some years on, a child bends to drink at the spring; across from him drinks a wild ass. Both raise their heads at once, and neither gives way.'),
+    [FULL, {'world': {'grass': .3}}, {'pillar': 0}, {'hide': ['abram', 'sarai', 'hagar']}, {'show': 'boy'}, {'put': {'boy': [9.8, -15.4, 1.8]}}, {'bput': {'Donkey2': [15, -16.6]}}, {'bto': 'Donkey2', 'to': [14.8, -16.6], 'face': [9.8, -15.4], 'idle': 'Eating', 'nb': 1}, {'do': 'boy', 'a': 'Fixing_Kneeling', 'loop': 1}, {'bow': 'boy'}, shot([11.6, 2, -4.4], [11.9, 1.5, -6], [12, .6, -16], 10), IN, {'snd': 'water'}, {'w': 3600}, {'bow': 'boy', 'k': 0}, {'do': 'boy', 'a': 'Idle', 'loop': 1}, {'bto': 'Donkey2', 'to': [14.6, -16.6], 'face': [9.8, -15.4], 'idle': 'Idle_2', 'nb': 1}, {'w': 2600}], ['ass'])],
 }
 
 EXTRA = {
+ 'gen16': [{'k': 'jar', 'kind': 'item', 'it': 'pot', 'x': 1.3, 'z': 7.6, 's': 1.3}],
  'gen2a': [{'k': 'hollow', 'kind': 'hollow', 'x': 0, 'z': 6}],   # 隱藏的結局要用到的東西
  'gen6': [{'k': 'loaf', 'kind': 'basket', 'x': 2, 'z': 12.2}],
  'gen7': [{'k': 'dove2', 'kind': 'bird', 'x': 6, 'z': 6, 'color': '0xe9e2d6', 's': 1.6}, {'k': 'oliv', 'kind': 'bush', 'x': 7.4, 'z': 6, 'h': 4.6}],
 }
 # 前面作過的事，在中途就有回應（不必等到結局）
 def payback(i, f):
+    at = lambda v: next(b for b in f if b['t'] in ('read', 'hear') and v in (b.get('v') or []))['acts'].setdefault(str(v), [])
+    if i == 'gen12b': at('13:1').append({'if': 'lambdrink', 'then': [{'bto': 'woolly-sheep1', 'to': [-9, 11], 'nb': 1}, {'cam': {'near': ['f:woolly-sheep1', 3, .6, 1], 's': 2}}, {'w': 900}]})
+    if i == 'gen14':
+        at(14).append({'if': 'water', 'then': [{'show': 'k9'}, {'put': {'k9': [-6, 1, 2.8]}}, {'cam': {'near': ['k9', 2.6, .6, 1.6], 's': 2}}, {'do': 'k9', 'a': 'Interact'}, {'w': 500}]})
+        at(24).append({'if': 'share', 'then': [{'cam': {'near': ['w1', 2, .5, 1.5], 's': 1.6}}, {'hold': 'w1', 'it': 'loaf'}, {'do': 'w1', 'a': 'Interact'}, {'w': 500}, {'hold': 'w1', 'it': None}]})
+    if i == 'gen16': at(16).append({'if': 'drops', 'then': [{'show': 'fl0'}, {'show': 'fl1'}, {'cam': {'to': [3.4, 1, 9], 'at': [1.6, .2, 6.8], 's': 2}}, {'w': 1200}]})
     if i == 'gen4': f[13]['acts']['16'].append({'if': 'near', 'then': [{'bow': 'cain', 'k': 0}, {'turn': 'cain', 'at': [8, 11]}, {'w': 1200}, {'turn': 'cain', 'at': [36, 11]}]})
     if i == 'gen6': f[10]['acts']['22'].insert(0, {'if': 'told', 'then': [{'show': 'p3'}, {'put': {'p3': [8, 26, -2.4]}}]})
     if i == 'gen13': f[6]['acts']['17'].append({'if': 'water', 'then': [{'bto': 'woolly-sheep0', 'to': [-3, 4.4]}, {'bto': 'woolly-sheep1', 'to': [-5, 4.6], 'nb': 1}]})

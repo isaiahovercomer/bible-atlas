@@ -201,3 +201,19 @@
 - `read`／`hear` 的 `moments:{節:{ask, opts:[{zh, en, play, flag}], idle:{play}, ms}}`；gen2 放在 `beats.say.moments`。記在 `S.seen['關.r.m節.選項']`，不選記 `x`。
 - `finale.hidden:[{title, riddle, say, play, need:[旗標]}]`：需要的旗標都有、又還沒看過，經文讀完就自己演，不先出卡片。引擎另外給 `still`（這一刻全沒有選）和 `erred`（答錯三次以上）。
 - 鏡頭 `cam:{near:[誰, 距離, 角度, 高], cut:1}` 跟着人物的方向取景。物件 `hollow`（地上人形的凹處）、`basket` 的 `full`。
+
+## 十九、畫面：說出技術的名字，一次加一樣（v0.13）
+四支 Three.js 教學短片（2026-12-23～26）說的是同一件事：「更真實」沒有用，要指名技術，而且一次開一樣、看過再加下一樣。對照本專案：
+
+| 技術 | 本專案 | 在哪裏 |
+|---|---|---|
+| 雜訊地形、侵蝕、實例化、葉子透光、柔和陰影、環境光（天空烘成）、林間光束、粒子 | v0.8 起就有 | `scene-art.js` |
+| 程式紋理（fbm 顏色）、法線起伏、粗糙度 | v0.13 新增 `ART.grain(材質, 種類, 地面高, 大小)`：石、土、木、布、袍、毛、陶 | `scene-art.js` |
+| 遮蔽（腳下和貼地處較暗）、朝上的面積塵土（坡度遮罩） | v0.13，同在 `grain` | `scene-art.js` |
+| 低處的霧、調色（暗部偏冷、亮部偏暖） | v0.13 | `scene-art.js` 的 fog、tonemapping 片段 |
+| 平面倒影 | v0.13，只有水泉，而且走近才算；低階手機不開 | `K.spring` |
+| 磨圓的石頭（十一個平面切球再磨邊）、帳棚夜裏透燈光 | v0.13 | `rockGeo`、`K.tent` |
+| 體積煙霧（raymarching）、全畫面光暈、動態模糊 | 不用：手機太重 | — |
+
+新的東西用 `mat(顏色)` 就自動有質地；種類寫在 `makeProps` 的 `MADE`。驗收用同一鏡頭拍前後對照，不要只看新的。
+新東西：`palace`（`open`、`flick`）、`palm`、`pyramid`、`camel`（`kneel`，用 `slide` 就會走）、`pits`、`spring`、`crowd`（遠看的隊伍）、`item`（`it`＝手上的小東西）。
