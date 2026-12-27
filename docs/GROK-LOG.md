@@ -1,12 +1,17 @@
 ## BTM-1228-10 部署預覽站（不要動正式站）
-- 狀態：開始
+- 狀態：部分完成
 - 開始時間：2026-12-27T22:34:40Z
-- 結束時間：進行中
-- 部署的提交：fa5b6e2
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：尚未執行
-- 需要站長處理的事：無
+- 結束時間：2026-12-27T22:35:13Z
+- 部署的提交：fa5b6e2（部署時 main 為 a5fb907，只多了本任務的開始紀錄；site/ 與 functions/ 與 fa5b6e2 相同）
+- 部署環境與編號：Preview 分支 scene，0aa111e8-088c-4557-9c04-dc61547bd7c5，https://0aa111e8.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 0dd76f0d-ecc9-4db6-a6cc-d9a424c2de4e
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.19.0：通過（實際看到 `const VERSION = '0.19.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://0aa111e8.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.19.0 試作'`）
+  - (2) https://scene.bible-timemap.pages.dev/app.js 內含 2.4.0：通過（實際看到 `const VERSION = '2.4.0'`，內容與 repo 的 site/app.js 一致；部署網址 https://0aa111e8.bible-timemap.pages.dev/app.js 同樣是 `const VERSION = '2.4.0'`）
+  - (3) https://scene.bible-timemap.pages.dev/arena.html 回 200：不通過＋實際看到 HTTP 308，Location: /arena。跟隨轉址後 https://scene.bible-timemap.pages.dev/arena 回 HTTP 200，1040 bytes，內容與 repo 的 site/arena.html 一致，標題為「擂台與人物｜聖經史地時間軸」。部署網址 https://0aa111e8.bible-timemap.pages.dev/arena.html 同樣是 308 轉到 /arena
+  - (4) https://scene.bible-timemap.pages.dev/people/scene.glb 回 200：通過（HTTP 200，content-type model/gltf-binary，240064 bytes，內容與 repo 的 site/people/scene.glb 一致）
+  - (5) https://scene.bible-timemap.pages.dev/scenes/gen19.json 回 200：通過（HTTP 200，71399 bytes，內容與 repo 的 site/scenes/gen19.json 一致）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 6a5489a3-811e-4d16-b37d-5c5f88c7e5b0，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.16.0 試作'`，app.js 仍是 `const VERSION = '2.1.0'`。以 git archive 取出 a5fb907 完整樹到 /tmp，site/ 共 300 個檔案，含 index.html，functions/ 在部署目錄根旁，未用 rsync；從該目錄根執行 npx wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。
+- 需要站長處理的事：預覽站 /arena.html 本身回 308 轉到 /arena，不是直接 200；轉址後的 /arena 是 200 且內容正確。若要 /arena.html 直接回 200，需要站長決定是否調整。
 
 ## BTM-1228-09 部署預覽站（不要動正式站）
 - 狀態：部分完成
