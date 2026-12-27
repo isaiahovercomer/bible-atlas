@@ -2,25 +2,28 @@
    原則見 docs/SCENES.md。網址：scene.html?s=gen2&l=zh|en&q=low|mid|high&auto=1&b=<從第幾幕開始> */
 import * as THREE from 'three';
 import { makeArt } from './scene-art.js';
+import { makeStage } from './scene-act.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.8.0 試作';
+const VERSION = '0.9.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const L = o => o ? o[lang] : '';
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const SPD = clamp0(+qs.get('spd') || 1);          // tests run the scenes faster
+function clamp0(v) { return Math.max(.5, Math.min(12, v)); }
+const wait = ms => new Promise(r => setTimeout(r, ms / SPD));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
-  bag: '揹包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進揹包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
+  bag: '背包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進背包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
   : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
     bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', levels: 'Scenes', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
-const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@63b6e69157/scene-assets/';   // models are served from the open repository
+const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@c1af9d0bec/scene-assets/';   // models are served from the open repository
 $('#load').textContent = UI.loading;
 $('#ver').textContent = 'v' + VERSION;
 
@@ -124,7 +127,7 @@ const load = (f, h) => loader.loadAsync(`${ASSET}${f}.glb`).then(g => {
 });
 let ANIMALS, MAN;
 try {
-  [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(`${ASSET}Man.glb`)]);
+  [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(`${ASSET}People.glb`)]);
 } catch (e) { $('#load').textContent = UI.fail; throw e; }
 const treeOf = {};
 {
@@ -147,13 +150,15 @@ const treeOf = {};
   ART.shafts([[-15, -14, 1.5], [-6, -30, 2.2], [3, -20, 1.1], [15, -32, 2.4], [22, -10, 1.3], [-20, 2, 1.2], [12, -8, .9], [-3, -44, 3], [24, 16, 1.4]]); ART.air();
 }
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(.35, 'rgba(255,240,190,.55)'); r.addColorStop(1, 'rgba(255,235,170,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-const glow = (s, op = 1) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op, fog: false })); sp.scale.setScalar(s); return sp; };
+const glowCut = {}; const glowAt = r => { const k = Math.round(r * 20); return glowCut[k] = glowCut[k] || (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.drawImage(glowTex.image, 0, 0); g.globalCompositeOperation = 'destination-in'; const y = 64 + Math.max(.04, k / 20) * 128, l = g.createLinearGradient(0, Math.min(64, y - 40), 0, y); l.addColorStop(0, '#000'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })(); };
+const glow = (s, op = 1, h = 0) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: h && h / s < .5 ? glowAt(h / s) : glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op, fog: false })); sp.scale.setScalar(s); return sp; };
 // the light that stands for God's speaking (God is given no form)
 const pillar = new THREE.Group();
 {
   const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'), r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, 'rgba(255,246,214,0)'); r.addColorStop(.75, 'rgba(255,246,214,.32)'); r.addColorStop(1, 'rgba(255,246,214,.0)'); g.fillStyle = r; g.fillRect(0, 0, 4, 128);
   const m = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.6, 60, 24, 1, true), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }));
-  m.position.y = 30; const s = glow(7, .45); s.position.y = 2.6; pillar.add(m, s);
+  m.material.onBeforeCompile = q => { q.vertexShader = 'varying float vEdge;\n' + q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec3 en = normalize(normalMatrix*normal), ev = normalize(mvPosition.xyz); vEdge = abs(dot(normalize(en.xz+1e-5), normalize(ev.xz+1e-5)));'); q.fragmentShader = 'varying float vEdge;\n' + q.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a *= smoothstep(.05,1.,vEdge);\n#include <opaque_fragment>'); };
+  m.position.y = 30; const s = glow(7, .45, 2.6); s.position.y = 2.6; pillar.add(m, s);
 }
 pillar.position.set(HOME.x, 0, HOME.y); pillar.visible = false; scene.add(pillar);
 
@@ -205,7 +210,8 @@ function setWorld(w, now) {
 }
 function stepWorld(dt, t) {
   const k = Math.min(1, dt * .9); W.lum += (W.to.lum - W.lum) * k; W.fog += (W.to.fog - W.fog) * k; W.deep += (W.to.deep - W.deep) * Math.min(1, dt * .5); W.lift += (W.to.lift - W.lift) * Math.min(1, dt * .5);
-  for (const q of ['sun', 'clouds', 'green', 'grow', 'hills']) W[q] += (W.to[q] - W[q]) * Math.min(1, dt * .8);
+  for (const q of ['sun', 'clouds', 'hills']) W[q] += (W.to[q] - W[q]) * Math.min(1, dt * .8);
+  for (const q of ['green', 'grow']) W[q] += clamp(W.to[q] - W[q], -dt * .5, dt * .13);
   for (const o of LAYER.hills) { o.visible = W.hills > .02; o.scale.y = Math.max(.01, W.hills); }
   ART.step(dt, t, W, scene.fog, sun, hemi, P.x, P.z);
   for (const o of LAYER.deep) o.position.y = W.deep + Math.sin(t * .7) * .04;
@@ -223,21 +229,21 @@ function person(mat) {
   const o = skinClone(MAN.scene); o.traverse(m => { if (m.isMesh) { m.material = mat; m.castShadow = true; m.frustumCulled = false; } });
   const w = fit(o, 1.74), a = animated(o, MAN.animations); a.root = w; a.bone = re => { let f = null; o.traverse(n => { if (!f && n.isBone && re.test(n.name)) f = n; }); return f; }; a.play('Idle'); return a;
 }
-const adamA = person(new THREE.MeshStandardMaterial({ color: 0xc89f7c, roughness: .85 })), adam = adamA.root; adam.visible = false; scene.add(adam);
-const womanA = person(new THREE.MeshBasicMaterial({ color: 0xfff4d2, fog: false })), woman = womanA.root; woman.scale.setScalar(.94);
-{ const s = glow(6.5, 1); s.position.y = 1.1; woman.add(s); const k = glow(3, 1); k.position.y = 1.2; woman.add(k); } woman.visible = false; scene.add(woman);
+const skin = c => new THREE.MeshStandardMaterial({ color: c, roughness: .62, envMapIntensity: .9 });
+const adamA = person(skin(0xb98a64)), adam = adamA.root; adam.visible = false; scene.add(adam);
+const womanA = person(skin(0xcfa283)), woman = womanA.root; woman.scale.setScalar(.94); const halo = glow(4.6, .8, 1.1), halo2 = glow(2.4, .55, 1.2); halo.position.y = 1.1; halo2.position.y = 1.2; woman.add(halo, halo2, ART.contact(1.1, 1.1)); woman.visible = false; scene.add(woman);
+adam.add(ART.contact(1.1, 1.1));
 
 // ---------- other figures and things a scene's script can place (`actors`), shown and moved by its beats ----------
-const ACT = {};
+const ACT = { adam: { k: 'adam', a: {}, g: adam, an: adamA }, bride: { k: 'bride', a: {}, g: woman, an: womanA } };
 for (const a of SC.actors || []) {
   let g, an = null, spin = null;
-  if (a.kind === 'person') { an = person(new THREE.MeshStandardMaterial({ color: a.color ? +a.color : 0xd9b596, roughness: .85 })); g = an.root; g.add(ART.contact(1.1, 1.1)); if (a.s) g.scale.setScalar(a.s); }
+  if (a.kind === 'person') { an = person(skin(a.color ? +a.color : 0xb98a64)); g = an.root; g.add(ART.contact(1.1, 1.1)); if (a.s) g.scale.setScalar(a.s); }
   else if (a.kind === 'serpent') {
     // coiled about a trunk: a tube wound upward, with a head
-    const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, ang = t * Math.PI * 5; pts.push(new THREE.Vector3(Math.cos(ang) * (1.15 - t * .25), .15 + t * 3.1, Math.sin(ang) * (1.15 - t * .25))); }
-    const m = new THREE.MeshStandardMaterial({ color: 0x3d5a2a, emissive: 0x1a2a10, emissiveIntensity: .5, roughness: .45 }), end = pts[pts.length - 1];
-    g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .1, 8), m));
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 10), m); head.scale.set(1, .7, 1.5); head.position.copy(end); g.add(head); g.userData.h = 3.4;
+    const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60, ang = -t * Math.PI * 6 + 3.6; pts.push(new THREE.Vector3(Math.cos(ang) * (.95 - t * .28), .1 + t * 2.3, Math.sin(ang) * (.95 - t * .28))); }
+    const m = new THREE.MeshStandardMaterial({ color: 0x4a6430, roughness: .4 }); g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 130, .1, 8), m)); g.userData.h = 3.4; g.userData.neck = pts[60];
+  } else if (a.kind === 'bush') { g = ART.tree('olive', a.h || 2.3, 900); g.userData.h = 2;
   } else if (a.kind === 'sword') {
     // the cherubim are given no form: two tall lights; between them the flaming sword turning every way
     g = new THREE.Group(); spin = new THREE.Group();
@@ -245,7 +251,7 @@ for (const a of SC.actors || []) {
     const f1 = glow(3.4, .5), f2 = glow(1.6, .8); f2.position.y = .9; spin.add(blade, f1, f2, ART.flame()); spin.position.y = 2.1; spin.rotation.z = .5; g.add(spin);
     for (const dx of [-3.2, 3.2]) { const c1 = glow(4.6, .5), c2 = glow(2.2, .8); c1.scale.y = 8; c2.scale.y = 5; c1.position.set(dx, 2.6, 0); c2.position.set(dx, 3.4, 0); g.add(c1, c2); }
   } else continue;
-  g.position.set(a.x, ground(a.x, a.z), a.z); g.rotation.y = a.ry || 0; g.visible = false; scene.add(g); ACT[a.k] = { a, g, an, spin };
+  g.position.set(a.x, ground(a.x, a.z), a.z); g.rotation.y = a.ry || 0; g.visible = false; if (a.kind === 'bush') g.visible = true; scene.add(g); ACT[a.k] = { k: a.k, a, g, an, spin };
 }
 
 // ---------- player and camera ----------
@@ -282,10 +288,14 @@ const labels = [];
 function label(obj, y, html, btn) { const el = document.createElement(btn ? 'button' : 'span'); el.innerHTML = html; $('#labels').append(el); const l = { obj, y, el }; labels.push(l); return l; }
 function unlabel(l) { l.el.remove(); const i = labels.indexOf(l); if (i >= 0) labels.splice(i, 1); }
 function drawLabels() {
+  const put = [];
   for (const l of labels) {
     l.obj.getWorldPosition(v3); v3.y += l.y; const dist = v3.distanceTo(camera.position); v3.project(camera);
-    const on = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && dist < (l.far || 60);
-    l.el.style.display = on ? '' : 'none'; if (on) l.el.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v3.y) / 2 * innerHeight).toFixed(1)}px)`;
+    const on = (!P.cine || l.cine) && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && dist < (l.far || 60);
+    l.el.style.display = on ? '' : 'none'; if (!on) continue; let X = (v3.x + 1) / 2 * innerWidth, Y = (1 - v3.y) / 2 * innerHeight;
+    if (l.el.tagName === 'BUTTON') { const w = (l.w = l.w || l.el.offsetWidth) + 6, h = 50; for (let i = 0; i < 4; i++) { const o = put.find(p => Math.abs(p[0] - X) < (p[2] + w) / 2 && Math.abs(p[1] - Y) < h); if (!o) break; X = o[0] + (X >= o[0] ? 1 : -1) * ((o[2] + w) / 2 + 1); } X = clamp(X, w / 2 + 4, innerWidth - w / 2 - 4); put.push([X, Y, w]); }
+    else { const w = (l.w = l.w || l.el.offsetWidth) - 14; for (let i = 0; i < 6; i++) { const o = put.find(p => Math.abs(p[0] - X) < (p[2] + w) / 2 && Math.abs(p[1] - Y) < 27); if (!o) break; Y = o[1] - 28; } put.push([X, Y, w]); }
+    l.el.style.transform = `translate(-50%,-100%) translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
   }
 }
 // the Scripture panel shows for a few seconds, then folds up into a small pill; tap it to open it again
@@ -339,35 +349,41 @@ function bagCard() {
   <div class="tools"><button class="go" data-a="x">${esc(UI.close)}</button></div></div>`);
 }
 
+let tick, started = false, cineOn = false; addEventListener('pointerdown', () => { started = true; }, { capture: true });
 // ---------- creatures ----------
 const beasts = SC.animals.map((a, i) => {
   const g = ANIMALS[i]; scene.add(g);
   const ang = THREE.MathUtils.degToRad(-25 + i * 7.1), R = i % 2 ? 9.6 : 6.6;      // narrow enough to be seen at once on an upright phone
   const b = { a, g, i, name: null, home: new THREE.Vector2(HOME.x + R * Math.sin(ang), HOME.y - R * Math.cos(ang)), to: null, run: false, lab: null, face: null, ph: i * 1.7, mood: 0, idle: 'Idle', an: a.static ? null : animated(g.children[0], g.userData.clips) };
   if (!a.fly) g.add(ART.contact(a.h * 1.1, a.h * 1.7));
-  g.position.set(HOME.x + 30 * Math.sin(ang * 1.3), 0, HOME.y - 30 * Math.cos(ang * 1.3)); g.visible = false; if (b.an) b.an.play('Idle'); return b;
+  g.position.set(HOME.x + 30 * Math.sin(ang * 1.3), 0, HOME.y - 30 * Math.cos(ang * 1.3)); g.visible = false; if (b.an) b.an.play('Idle'); if (a.at) { b.home.set(a.at[0], a.at[1]); g.position.set(a.at[0], 0, a.at[1]); g.rotation.y = i * 2; b.roam = 1; b.next = 2 + i * 2; g.visible = !SC.world || SC.world.animals !== 0; } return b;
 });
 const lerpAng = (a, b, k) => { let d = (b - a + Math.PI) % (2 * Math.PI) - Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * Math.min(1, k); };
 function stepBeasts(dt, t) {
   for (const b of beasts) {
     if (!b.g.visible) continue; const p = b.g.position; let moving = false, fast = false;
+    if (b.roam && !b.to && t > b.next) { b.next = t + 6 + Math.random() * 9; const q = Math.random() * 6.283, r = 1.5 + Math.random() * 4; b.to = new THREE.Vector2(b.home.x + Math.sin(q) * r, b.home.y + Math.cos(q) * r); }
     if (b.to) {
-      const dx = b.to.x - p.x, dz = b.to.y - p.z, d = Math.hypot(dx, dz); fast = b.run || d > 7;
+      const dx = b.to.x - p.x, dz = b.to.y - p.z, d = Math.hypot(dx, dz); fast = b.run || (d > 7 && !b.roam);
       if (d < .15) { b.to = null; b.run = false; } else { const s = Math.min(d, (fast ? 5.2 : 1.5) * dt); p.x += dx / d * s; p.z += dz / d * s; b.g.rotation.y = lerpAng(b.g.rotation.y, Math.atan2(dx, dz), 6 * dt); moving = true; }
     } else if (b.face) b.g.rotation.y = lerpAng(b.g.rotation.y, Math.atan2(b.face.x - p.x, b.face.y - p.z), 3 * dt);
-    const fly = b.a.fly || 0;
+    b.fy = (b.fy ?? (b.a.fly || 0)) + ((b.low ? 1.15 : b.a.fly || 0) - (b.fy ?? (b.a.fly || 0))) * Math.min(1, dt * 2.2); const fly = b.a.fly ? b.fy : 0;
     if (b.an) {
       // a standing creature changes what it does every few seconds: looks about, or lowers its head to eat
       if (!moving && t > b.mood) { b.idle = ['Idle', 'Idle_2', 'Eating', 'Idle'][Math.floor(Math.random() * 4)]; b.mood = t + 3 + Math.random() * 5; }
       b.an.play(moving ? (fast ? 'Gallop' : 'Walk') : b.idle); b.an.mixer.update(dt);
       p.y = ground(p.x, p.z);
     } else {
-      p.y = ground(p.x, p.z) + fly + (moving ? Math.abs(Math.sin(t * 9 + b.ph)) * .09 : Math.max(0, Math.sin(t * 1.1 + b.ph) - .93) * .9) + (fly ? Math.sin(t * 2.2 + b.ph) * .16 : 0);
+      p.y = ground(p.x, p.z) + fly + (moving ? Math.abs(Math.sin(t * 9 + b.ph)) * .09 : b.hop ? Math.abs(Math.sin(t * 7)) * .22 : Math.max(0, Math.sin(t * 1.1 + b.ph) - .93) * .9) + (fly ? Math.sin(t * 2.2 + b.ph) * .16 : 0);
       b.g.children[0].rotation.x = moving ? Math.sin(t * 9 + b.ph) * .06 : Math.sin(t * 1.3 + b.ph) * .02;
     }
   }
 }
 const allHome = () => beasts.every(b => !b.to);
+
+const ST = makeStage({ scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick: (() => { tick = []; return tick; })(), wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, SPD, LOW: tier === 'low', onlooker: !!SC.onlooker, isMuted: () => muted, started: () => started, px: () => renderer.getPixelRatio() * innerHeight / 760, audio: () => { if (!started) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } } });
+for (const k in ACT) if (ACT[k].an) { ACT[k].an.mixer.update(.01); ACT[k].g.updateMatrixWorld(true); ST.hair(ACT[k], k === 'woman' || k === 'bride' || ACT[k].a.sex === 'f'); ST.wear(ACT[k], ACT[k].a.wear || 'veil'); }
+if (ACT.serpent) ST.serpent(ACT.serpent);
 
 // ---------- things to find while walking about ----------
 const items = SC.items.map(it => {
@@ -414,9 +430,8 @@ async function explore() {
 
 // ---------- frame loop ----------
 const clock = new THREE.Clock(); let T = 0, frames = 0, since = performance.now(), step = 0, exT = 0;
-const tick = [];
 function frame() {
-  const dt = Math.min(clock.getDelta(), .05); T += dt; let moving = false;
+  const dt = Math.min(clock.getDelta(), .06) * SPD; T += dt; let moving = false;
   if (P.free && !P.lock && !cardOpen) {
     let f = -joy[1], s = joy[0];
     if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1; if (keys.has('KeyD')) s += 1; if (keys.has('KeyA')) s -= 1;
@@ -427,20 +442,20 @@ function frame() {
     if (Math.hypot(nx - HOME.x, nz - HOME.y) < 70 && Math.abs(nx - riverX(nz)) > 6.5) { P.x = nx; P.z = nz; }
     if (T > exT) { exT = T + .25; explore(); }
   }
-  for (const f of tick) f(dt, T);
+  for (const f of tick.slice()) f(dt, T);
   stepBeasts(dt, T); stepGuide(T); stepWorld(dt, T);
+  ART.clear(P.lock ? P.lock.pos : camera.position, P.lock && P.lock.at);
   const gy = ground(P.x, P.z), walking = moving || P.moving;
   if (P.lock) { camera.position.copy(P.lock.pos); camera.lookAt(P.lock.at); }
   else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + W.lift + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
   else { camera.position.set(P.x + Math.sin(P.yaw) * 6.5, gy + 7.2, P.z + Math.cos(P.yaw) * 6.5); camera.lookAt(P.x, gy + 1.1, P.z); }
-  adam.visible = !!P.lock || P.mode === 'top';
+  adam.visible = (!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker; if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }
   if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, moving && P.face != null ? P.face : P.yaw + Math.PI, 10 * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
-  if (adam.visible && !adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' ? 1.6 : 1));
-  if (woman.visible) womanA.mixer.update(dt);
+  if (!adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' && !P.cine ? 1.6 : 1));
   for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; }
   for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
-  renderer.render(scene, camera); drawLabels();
+  ST.step(dt, T); renderer.render(scene, camera); drawLabels();
   // step the quality down when the phone cannot keep up: first sharpness and shadows, then the grass
   frames++; const now = performance.now();
   if (now - since > 3000) {
@@ -477,7 +492,7 @@ async function beatName() {
   for (const b of beasts) { b.g.visible = true; b.to = b.home.clone(); b.face = new THREE.Vector2(HOME.x, STAND); await wait(450); }
   await until(allHome); pillar.visible = false;
   const count = () => beasts.filter(b => b.name).length;
-  const give = (b, n) => { b.name = n; if (b.lab) unlabel(b.lab); b.lab = label(b.g, b.g.userData.h + .35, esc(n)); ding([880], .05); prompt(count() < beasts.length ? `${L(B.name.ask)}　${UI.named(count() + '/' + beasts.length)}` : ''); };
+  const give = (b, n) => { b.name = n; if (b.lab) unlabel(b.lab); b.lab = label(b.g, b.g.userData.h + .35, esc(n)); ding([880], .05); if (!AUTO) ST.answer(b); prompt(count() < beasts.length ? `${L(B.name.ask)}　${UI.named(count() + '/' + beasts.length)}` : ''); };
   prompt(L(B.name.ask));
   let busy = false, nextAuto = 0;
   tapHandler = async (x, y) => {
@@ -499,13 +514,13 @@ async function beatSeek() {
   ask(); exploring = true;
   const tryOne = async b => {
     busy = true; exploring = false; P.free = false; prompt(''); hint(''); vpFold(true); RUN.wrong++;
-    const px = P.x, pz = P.z, d0 = Math.hypot(b.g.position.x - px, b.g.position.z - pz), k = Math.min(1, 2.8 / d0);
-    b.face = new THREE.Vector2(px, pz); b.to = new THREE.Vector2(px + (b.g.position.x - px) * k, pz + (b.g.position.z - pz) * k);   // it comes up close
-    await turnTo(b.g.position.x, b.g.position.z); await until(() => !b.to); b.idle = 'Idle_2'; b.mood = T + 20;
-    if (!AUTO) await cap(TX('talk').replace('{n}', b.name), 2600);
-    if (b.a.f === 'Cow') { b.idle = 'Eating'; await wait(1400); }
-    dusk(true); const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y) + (b.i % 2 ? .5 : -.5); b.face = null; b.run = b.a.f !== 'Cow' && b.a.f !== 'Donkey'; b.to = new THREE.Vector2(b.home.x + Math.sin(ang) * 17, b.home.y + Math.cos(ang) * 17);
-    if (!AUTO) { await cap(L(b.a.end), 2800); await cap(TX('alone'), 2600); await imagined(L(B.seek.no).replace('{n}', b.name), L(B.seek.hint), B.seek.src); } else await wait(1500);
+    const px = P.x, pz = P.z, g = b.g.position, d0 = Math.hypot(g.x - px, g.z - pz), k = Math.min(1, 2.3 / d0), at = new THREE.Vector2(px + (g.x - px) * k, pz + (g.z - pz) * k), side = b.i < 4 ? 1 : -1, far = innerWidth < innerHeight ? 6.4 : 4.4, mx = (px + at.x) / 2, mz = (pz + at.y) / 2, dx = (at.x - px) / 2.3, dz = (at.y - pz) / 2.3;
+    b.hop = b.low = 0; b.face = new THREE.Vector2(px, pz); b.to = at; ST.cam({ to: [mx - dz * side * far - dx * 2.2, 1.9, mz + dx * side * far - dz * 2.2], at: [mx, .95, mz], s: 2 }); await ST.face(ACT.adam, at.x, at.y);      // it comes up close; we look on from the side
+    await ST.until(() => !b.to); b.idle = 'Idle_2'; b.mood = T + 20; ST.doClip(ACT.adam, 'Interact', {}); await wait(700);
+    if (!AUTO) await cap(TX('talk').replace('{n}', b.name), 2000);
+    const show = ST.SHOW[b.a.f] ? ST.SHOW[b.a.f](b, { x: px, z: pz }) : wait(800); if (!AUTO) await Promise.all([show, cap(L(b.a.end), 3000)]); else await wait(1200);
+    dusk(true); const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y) + (b.i % 2 ? .5 : -.5); b.low = b.hop = 0; b.face = null; b.run = b.a.f !== 'Cow' && b.a.f !== 'Donkey'; b.to = new THREE.Vector2(b.home.x + Math.sin(ang) * 17, b.home.y + Math.cos(ang) * 17);
+    if (!AUTO) { ST.cam({ to: [px + 1.5, 6.2, pz + 7.5], at: 'adam', s: 4 }); await cap(TX('alone'), 3000); await imagined(L(B.seek.no).replace('{n}', b.name), L(B.seek.hint), B.seek.src); } await ST.release();
     dusk(false); b.mood = 0; b.lab.el.classList.add('dim'); b.tried = true; tried++; busy = false; P.free = true; exploring = true; ask();
   };
   tapHandler = (x, y) => { if (busy) return; const b = hit(x, y, beasts.filter(q => !q.tried)); if (b) tryOne(b); else tapItems(x, y); };
@@ -517,20 +532,19 @@ async function beatPick() {
   P.free = false; exploring = false; GOAL = null; hint(''); await fade(true);
   for (const b of beasts) { if (b.lab) b.lab.el.style.visibility = 'hidden'; const ang = Math.atan2(b.home.x - HOME.x, b.home.y - HOME.y); b.to = new THREE.Vector2(HOME.x + Math.sin(ang) * 22, HOME.y + Math.cos(ang) * 22); b.face = null; }
   const ax = HOME.x, az = STAND, gy = ground(ax, az);
-  const lie = () => { adamA.hold = true; adam.position.set(ax, gy + .17, az - .85); adam.rotation.set(-Math.PI / 2, 0, 0); P.lock = { pos: new THREE.Vector3(ax, gy + 3.1, az - .2), at: new THREE.Vector3(ax, gy + .2, az - 1.75) }; P.x = ax; P.z = az; P.yaw = 0; P.pitch = -.1; hud(); };
-  adamA.play('Idle', 0); adamA.mixer.update(.6); lie(); const g2 = glow(6, .22); g2.position.set(ax, gy + .6, az - 1.2); scene.add(g2);
-  vp.hidden = true; await fade(false);
+  const lie = () => { adamA.hold = true; adam.position.set(ax, gy + .17, az - .85); adam.rotation.set(-Math.PI / 2, 0, 0); P.lock = { pos: new THREE.Vector3(ax, gy + 3.15, az - .25), at: new THREE.Vector3(ax, gy + .2, az - 1.75) }; P.x = ax; P.z = az; P.yaw = 0; P.pitch = -.1; hud(); };
+  adamA.play('Idle', 0); adamA.mixer.update(.6); lie(); const g2 = glow(6, .22, .6); g2.position.set(ax, gy + .6, az - 1.2); scene.add(g2);
+  vp.hidden = true; ST.FX.light(new THREE.Vector3(ax, gy + .3, az - 1.4), 30, 1); await fade(false);
   const bone = { head: adamA.bone(/head$/i), rib: adamA.bone(/spine.?002$/i), hand: adamA.bone(/hand.?L$/i), foot: adamA.bone(/foot.?L$/i) };
   let ok = false, busy = false; const ls = [];
   const wrong = async pt => {
     busy = true; RUN.wrong++; prompt(''); ls.forEach(l => { l.el.style.visibility = 'hidden'; });
     const g = glow(1.8, 1); bone[pt.k].add(g); ding([392, 330], .06);
     await cap(TX('light').replace('{n}', zh ? L(pt) : L(pt).toLowerCase()), 2400); await fade(true); g.removeFromParent();
-    // imagined: he wakes, and no one is there
-    adamA.hold = false; P.lock = null; P.mode = 'fp'; P.yaw = 0; P.pitch = 0; g2.visible = false; dusk(true); hud(); await fade(false);
-    await turnTo(P.x - 6, P.z - 4, 1500); await turnTo(P.x + 6, P.z - 4, 1700); await cap(TX('wake'), 2800);
+    // imagined: he wakes, and no one is there; what he does then differs with the part that was chosen
+    adamA.hold = false; P.lock = null; g2.visible = false; dusk(true); hud(); adam.rotation.x = 0; for (const b of beasts) b.g.visible = false; await ST.play([{ cam: { from: [ax + 3.4, 1.7, az + 2.6], at: 'adam', s: .1 } }, ...(pt.play || [])]).catch(e => console.error(e)); for (const b of beasts) b.g.visible = true;
     await imagined(L(B.pick.no).replace('{n}', zh ? L(pt) : L(pt).toLowerCase()), L(B.pick.hint));
-    await fade(true); dusk(false); adamA.play('Idle', 0); adamA.mixer.update(.6); lie(); g2.visible = true; await fade(false);
+    await fade(true); ST.hold(ACT.adam, null); P.cine = false; ST.cam(0); dusk(false); adamA.play('Idle', 0); adamA.mixer.update(.6); lie(); g2.visible = true; await fade(false);
     ls.forEach(l => { l.el.style.visibility = ''; }); prompt(L(B.pick.ask)); busy = false;
   };
   prompt(L(B.pick.ask));
@@ -541,7 +555,7 @@ async function beatPick() {
   if (AUTO) { await wait(2600); ok = true; }
   await until(() => { if (AUTO && !busy) ok = true; return ok && !busy; });
   ls.forEach(unlabel); prompt('');
-  const g3 = glow(2.2, 1); bone.rib.add(g3); ding([523, 659, 784, 1047]); await verses(B.pick.v, 7000);
+  const g3 = glow(1.5, .45); g3.material.depthTest = false; bone.rib.add(g3); ding([523, 659, 784, 1047]); const ribAt = new THREE.Vector3(); bone.rib.getWorldPosition(ribAt); ST.FX.light(ribAt, 46, .22); const lift = glow(1, .7); lift.material.depthTest = false; lift.position.copy(ribAt); scene.add(lift); ST.over(5, k => { lift.position.y = ribAt.y + k * 1.5; lift.scale.setScalar(1.1 + k); }).then(() => ST.over(3, k => { lift.position.z = ribAt.z - k * 6; lift.position.y = ribAt.y + 1.5; lift.material.opacity = 1 - k; })).then(() => lift.removeFromParent()); await verses(B.pick.v, 7000);
   await wait(1200);
   if (!AUTO) await card(`<span class="tag ok">${esc(UI.typ)}</span>${vBlock(21)}<p>${esc(L(B.pick.yes))}</p>${srcLine(B.pick.src)}<div class="tools"><button class="go" data-a="next">${esc(UI.next)}</button></div>`); else await wait(4200);
   g3.removeFromParent(); return g2;
@@ -551,14 +565,16 @@ async function beatBuilt(g2) {
   const ax = HOME.x, az = STAND, wz = az - 15;
   const rise = dt => { g2.position.z += (wz - g2.position.z) * .9 * dt; g2.scale.setScalar(Math.max(3, g2.scale.x - 1.2 * dt)); }; tick.push(rise);
   await verses(B.built.v, 7000); await wait(2600); tick.splice(tick.indexOf(rise), 1);
-  await fade(true); g2.removeFromParent(); adamA.hold = false; P.lock = null; P.mode = 'fp'; P.x = ax; P.z = az; P.yaw = 0; P.pitch = 0; hud();
-  woman.position.set(ax, ground(ax, wz), wz); woman.rotation.y = 0; woman.visible = true; womanA.play('Walk', 0);
-  await fade(false); prompt(L(B.built.ask));
-  await new Promise(res => { const f = dt => { woman.position.z += 1.15 * dt; woman.position.y = ground(woman.position.x, woman.position.z); if (woman.position.z >= az - 5.5) { tick.splice(tick.indexOf(f), 1); res(); } }; tick.push(f); });
-  womanA.play('Idle', .5); prompt('');
+  await fade(true); g2.removeFromParent(); adamA.hold = false; P.lock = null; P.mode = 'fp'; P.x = ax; P.z = az; P.yaw = 0; P.pitch = 0; hud(); vp.hidden = true; for (const b of beasts) { b.home0 = null; b.g.visible = true; }
+  const wo = ACT.bride; woman.position.set(ax, ground(ax, wz), wz); woman.rotation.y = Math.PI; halo.material.opacity = halo2.material.opacity = 0;
+  adam.rotation.set(0, Math.PI, 0); ST.cam({ from: [ax + 3.6, 1.5, wz + 5], to: [ax + 1.2, 1.5, wz + 4.2], at: [ax, 1.1, wz], s: 6 }); await fade(false);
+  for (let i = 0; i < 4; i++) { ST.FX.gather(new THREE.Vector3(ax, ground(ax, wz) + .5, wz), 60, 2.4, [1, .86, .5], 2.4); await wait(650); }
+  woman.visible = true; woman.scale.setScalar(.02); await ST.over(1.8, k => { woman.scale.setScalar(.94 * Math.max(.05, k)); halo.material.opacity = halo2.material.opacity = Math.sin(k * Math.PI * .5); }); ST.over(4, k => { halo.material.opacity = halo2.material.opacity = 1 - k; }); ding([523, 659, 784, 1047]);
+  prompt(L(B.built.ask)); await ST.play([{ turn: 'bride', at: 'adam' }, { beasts: 'gather', at: [ax, wz + 8], r: 7 }, { birds: 'circle', at: [ax, wz + 6], h: 6, r: 9 }, { cam: { from: [ax - 5.5, 1.8, az - 3], at: [ax, 1.1, az - 7], s: 7 } }, { go: 'bride', to: [ax, az - 6.4], a: 'Walk_Formal', sp: 1.35 }, { par: [[{ go: 'adam', to: [ax, az - 4.75] }], [{ go: 'bride', to: [ax, az - 5.75], a: 'Walk_Formal', sp: .7 }]] }, { cam: { to: [ax - 2.6, 1.55, az - 4.6], at: [ax, 1.2, az - 5.25], s: 3 } }, { par: [[{ do: 'adam', a: 'Interact' }], [{ w: 350 }, { do: 'bride', a: 'Interact' }], [{ fx: 'petals', at: [ax, 1.2, az - 5.25], n: 40, r: 1 }]] }]);
+  prompt(''); ST.cam({ to: [ax + 3.2, 1.7, az - 3.2], at: [ax, 1.15, az - 5.25], s: 14 }); ST.doClip(ACT.adam, 'Idle_Talking', { loop: 1 });
 }
 async function beatSay(vs = B.say.v) {
-  for (const n of vs) { await verses([n], 60000); await wait(n === 23 ? 6500 : 4200); }
+  for (const n of vs) { await verses([n], 60000); if (n === 24) ST.play([{ cam: { to: [1.6, 2.3, 10.5], at: 'bride', s: 7 } }, { par: [[{ go: 'adam', to: [-.45, 1], sp: 1.1 }], [{ go: 'bride', to: [.45, 1], sp: 1.1 }]] }]); await wait(n === 23 ? 6500 : 5200); }
   await wait(1000);
   // what this scene gave: experience, and a piece of the book's picture
   const old = S.done[SC.id], lines = [];
@@ -572,6 +588,16 @@ async function beatSay(vs = B.say.v) {
     if (a === 'bag') await bag(); else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
   }
 }
+// a deer is nibbling the young plant: how it is led off makes a difference
+async function guard(o, b) {
+  const d = ST.beast('Deer'); if (!d) return; const a = Math.atan2(o.x - P.x, o.z - P.z), dx = Math.sin(a), dz = Math.cos(a);
+  P.x = o.x - dx * 2.6; P.z = o.z - dz * 2.6; P.yaw = a + Math.PI; d.roam = 0; d.g.position.set(o.x + dx * 1.1, 0, o.z + dz * 1.1); d.to = null; d.face = new THREE.Vector2(o.x, o.z); d.idle = 'Eating'; d.mood = 1e9;
+  await ST.play([{ cam: { to: [o.x + dz * 4.4 - dx, 1.7, o.z - dx * 4.4 - dz], at: [o.x, .7, o.z], s: 1.6 } }]);
+  const k = AUTO ? '0' : await card(`<h2>${esc(L(b.guardAsk))}</h2><div class="tools col">${b.guardOpts.map((q, i) => `<button data-a="${i}">${esc(L(q))}</button>`).join('')}</div>`);
+  if (k === '0') { await ST.play([{ go: 'adam', to: [o.x + dz * 1.0, o.z - dx * 1.0], sp: 1.1 }, { turn: 'adam', at: 'f:Deer' }, { do: 'adam', a: 'Interact' }]); d.face = null; d.to = new THREE.Vector2(o.x + dx * 5, o.z + dz * 5); await cap(L(b.guardOpts[0].end), 2600); d.to = new THREE.Vector2(o.x - dz * 2.2 + dx, o.z + dx * 2.2 + dz); d.face = new THREE.Vector2(o.x, o.z); await ST.until(() => !d.to); d.idle = 'Idle'; }
+  else { await ST.play([{ go: 'adam', to: [o.x - dx * .8, o.z - dz * .8], run: 1 }, { do: 'adam', a: 'Hit_Chest' }, { snd: 'thud', v: .5 }, { beasts: 'flee', at: [o.x, o.z] }, { birds: 'flee', at: [o.x, o.z], h: 4, dir: [.6, .5, -.6] }, { fx: 'dust', at: [o.x + dx, 0, o.z + dz], n: 24 }]); await cap(L(b.guardOpts[1].end), 3000); setTimeout(() => ST.play([{ beasts: 'back' }]), 14000 / SPD); }
+}
+
 // ---------- beats any scene can use (a scene's script lists them in `flow`) ----------
 const FLOW = {
   // the scene opens in the dark; the verse is read, then the eyes open
@@ -587,39 +613,56 @@ const FLOW = {
   },
   // a question the passage itself answers; a wrong answer is shown as not what the Scripture records, then asked again
   async choose(b) {
-    await verseReady;
+    await verseReady; P.free = false; if (b.pre) await ST.play(b.pre);
     for (;;) {
-      const a = AUTO ? b.opts.findIndex(o => o.ok) : +await card(`<h2>${esc(L(b.ask))}</h2><div class="tools col">${b.opts.map((o, i) => `<button data-a="${i}">${esc(L(o))}</button>`).join('')}</div>`), o = b.opts[a];
-      if (o.ok) { if (o.item && !S.items[o.item.k]) { S.items[o.item.k] = 1; gain(10, UI.got(L(o.item)), [784, 988, 1319]); } break; }
+      const a = AUTO ? b.opts.findIndex(o => o.ok || b.any) : +await card(`<h2>${esc(L(b.ask))}</h2><div class="tools col">${b.opts.map((o, i) => `<button data-a="${i}">${esc(L(o))}</button>`).join('')}</div>`), o = b.opts[a];
+      vpFold(true); if (o.play) await ST.play(o.play);
+      if (o.ok || b.any) { if (o.item && !S.items[o.item.k]) { S.items[o.item.k] = 1; gain(10, UI.got(L(o.item)), [784, 988, 1319]); } break; }
       RUN.wrong++;
-      if (o.warn) { await fade(true); ding([220, 196, 165], .09); await card(`<span class="tag warn">${esc(UI.warning)}</span>${vBlock(o.warn)}<p>${esc(TX('fruitEnd'))}</p><div class="tools"><button class="go" data-a="back">${esc(UI.retry)}</button></div>`); await fade(false); }
+      if (o.warn) { if (!o.play) await fade(true); ding([220, 196, 165], .09); await card(`<span class="tag warn">${esc(UI.warning)}</span>${vBlock(o.warn)}<p>${esc(TX('fruitEnd'))}</p><div class="tools"><button class="go" data-a="back">${esc(UI.retry)}</button></div>`); if (!o.play) await fade(false); }
       else await imagined(L(o.no || b.no), L(b.hint));
+      if (o.undo || b.undo) await ST.play(o.undo || b.undo);
     }
     if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 3500 : 1800); }
+    if (b.post) await ST.play(b.post); if (!b.keep) { await ST.release(); pillar.visible = false; } P.free = true;
   },
+  // something to do with a tap: call up a leap from the water, or see what a creature does
+  async touch(b) {
+    if (b.pre) await ST.play(b.pre); let n = 0, busy = 0, done = false; const show = () => { const q = prompt(`${L(b.ask)}　${Math.min(n, b.n)}/${b.n}`, UI.next); if (q) q.onclick = () => { done = true; }; }; show(); const pf = P.free; P.free = !P.cine;
+    const act = async (x, y) => {
+      if (b.what === 'water') { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)), camera); const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.05), new THREE.Vector3()); if (!p || p.distanceTo(camera.position) > 60) return; p.x = clamp(p.x, riverX(p.z) - 3.4, riverX(p.z) + 3.4); n++; show(); ST.leap(p, [.7, 1.1, 2.6][n % 3], Math.random() < .5 ? 1 : -1, [0x9fc4d6, 0xe0a060, 0x6f8894][n % 3]); }
+      else { const q = hit(x, y, beasts.filter(q => q.g.visible)); if (!q || busy) return; busy = 1; n++; show(); toast(L(q.a)); await ST.answer(q); busy = 0; }
+    };
+    tapHandler = act; let nx = 0; await until(() => { if (AUTO && T > nx && n < b.n) { nx = T + 1.4; if (b.what === 'water') act(innerWidth * (.35 + n * .15), innerHeight * .55); else n++; } return done || n >= b.n; });
+    tapHandler = null; prompt(''); await wait(b.what === 'water' ? 2600 : 1500); if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = pf; P.free = true;
+  },
+  async play(b) { P.free = false; await ST.play(b.do); if (!b.keep) await ST.release(); P.free = true; },
   // work to do with the hands: go to each marked place in turn
   async tend(b) {
     if (b.v) { await verses(b.v, 6000); await wait(1200); }
-    const todo = b.at.map(([x, z]) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.ConeGeometry(.16, .5, 6), new THREE.MeshStandardMaterial({ color: 0x6fae4a, roughness: .8 })); m.position.y = .25; g.add(m, glow(1.6, .55)); g.position.set(x, ground(x, z), z); scene.add(g); return { x, z, g, m, done: false }; });
+    let tn = 0; const todo = b.at.map(([x, z]) => { const g = new THREE.Group(), m = new THREE.Group(); m.add(ART.tree('olive', .42, 40 + Math.round(x * 3 + z))); { const q = glow(1.4, .5, .3); q.position.y = .3; g.add(m, q); } g.position.set(x, ground(x, z), z); scene.add(g); return { x, z, g, m, done: false, i: tn++ }; });
     const left = () => todo.filter(o => !o.done), show = () => prompt(`${L(b.ask)}　${todo.length - left().length}/${todo.length}`);
     show();
     while (left().length) {
       const o = left().sort((p, q) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z))[0]; GOAL = { x: o.x, z: o.z, r: 1.7 };
       const near = () => Math.hypot(P.x - o.x, P.z - o.z) < 1.7;
       await until(() => AUTO || near()); if (!near()) { P.free = false; await walkTo(o.x, o.z, 1.2); P.free = true; }
-      o.done = true; o.g.children[1].visible = false; ding([659, 784], .05); show();
-      const t0 = T, grow = () => { const k = Math.min(1, (T - t0) / 1.2); o.m.scale.set(1 + k * 1.6, 1 + k * 2.2, 1 + k * 1.6); o.m.position.y = .25 * (1 + k * 2.2); if (k >= 1) tick.splice(tick.indexOf(grow), 1); }; tick.push(grow);
+      P.free = false; GOAL = null; prompt(''); if (o.i === b.guard) await guard(o, b); else { const a = Math.atan2(o.x - P.x, o.z - P.z), dx = Math.sin(a), dz = Math.cos(a); P.x = o.x - dx * .75; P.z = o.z - dz * .75; P.yaw = a + Math.PI; await ST.play([{ cam: { to: [o.x + dz * 2.6 - dx * .4, 1.15, o.z - dx * 2.6 - dz * .4], at: [o.x - dx * .3, .55, o.z - dz * .3], s: 1.4 } }, { snd: 'rustle' }, { par: [[{ do: 'adam', a: 'Fixing_Kneeling', s: 4.2 }], [{ w: 700 }, { fx: 'dust', at: [o.x, .05, o.z], n: 12, r: .25, rep: 4, ev: 750 }]] }]); }
+      o.done = true; o.g.children[1].visible = false; ding([659, 784], .05); ST.FX.petals(new THREE.Vector3(o.x, ground(o.x, o.z) + .5, o.z), 24, .4); if (o.i !== b.guard) { const fl = new THREE.Group(), pm = new THREE.MeshStandardMaterial({ color: [0xf3ead8, 0xf0b040, 0xb07ad0][o.i % 3], roughness: .7, side: THREE.DoubleSide }); for (let q = 0; q < 7; q++) { const h = new THREE.Group(); for (let e = 0; e < 5; e++) { const m = new THREE.Mesh(new THREE.CircleGeometry(.045, 6), pm); m.position.set(Math.cos(e * 1.257) * .045, 0, Math.sin(e * 1.257) * .045); m.rotation.x = -Math.PI / 2 + .3; h.add(m); } h.position.set(Math.sin(q * 2.4) * .2, .45 + (q % 3) * .16, Math.cos(q * 2.4) * .2); fl.add(h); } o.g.add(fl); fl.scale.setScalar(.01); ST.over(2.2, k => fl.scale.setScalar(Math.max(.01, k))); }
+      const t0 = T, grow = () => { const k = Math.min(1, (T - t0) / 1.2); o.m.scale.set(1 + k * 1.6, 1 + k * 2.2, 1 + k * 1.6); if (k >= 1) tick.splice(tick.indexOf(grow), 1); }; tick.push(grow);
+      await wait(1500); await ST.release(); P.free = true; show();
     }
     GOAL = null; prompt(''); if (b.xp) gain(b.xp, L(b.done), [659, 880, 1047]); await wait(1400);
   },
   // the passage is read verse by verse while the scene is watched; with `light`, God speaks (the light stands before the man; God is given no form)
   async read(b) {
     await verseReady; P.free = false;
+    if (b.pre) await ST.play(b.pre);
     if (b.look) await turnTo(b.look[0], b.look[1], 1300);
-    if (b.light) { pillar.position.set(P.x - Math.sin(P.yaw) * 7, 0, P.z - Math.cos(P.yaw) * 7); pillar.visible = true; ding([392, 523, 659], .06); }
-    for (const n of b.v) { await verses([n], 60000); await wait(clamp(1800 + (VERSES[n] || '').length * (zh ? 80 : 38), 4000, 11000) * (AUTO ? .45 : 1)); }
+    if (b.light) { if (!b.pre) { pillar.position.set(P.x - Math.sin(P.yaw) * 7, 0, P.z - Math.cos(P.yaw) * 7); pillar.visible = true; } ding([392, 523, 659], .06); }
+    for (const n of b.v) { await verses([n], 60000); await Promise.all([wait(clamp(1800 + (VERSES[n] || '').length * (zh ? 80 : 38), 4000, 11000) * (AUTO ? .45 : 1)), ST.play(b.acts && b.acts[n])]); }
     if (b.item && !S.items[b.item.k]) { S.items[b.item.k] = 1; gain(10, UI.got(L(b.item)), [784, 988, 1319]); }
-    pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y); P.free = true;
+    if (!b.keep) { await ST.release(); pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y); } P.free = true;
   },
   hear(b) { return FLOW.read({ ...b, light: 1 }); },
   async end(b) { exploring = false; GOAL = null; hint(''); await beatSay(b.v || []); },
@@ -648,5 +691,6 @@ async function run(from = 0) {
 ART.bakeSky();
 renderer.setAnimationLoop(frame);
 $('#load').remove();
-window.SCENE = { P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+window.SCENE = { ST, ACT, P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+if (SC.birds) ST.flock.set('circle', SC.birds);
 run(+qs.get('b') || 0).catch(e => { console.error(e); });

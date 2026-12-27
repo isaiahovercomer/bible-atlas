@@ -282,7 +282,54 @@
     {
      "k": "head",
      "zh": "頭",
-     "en": "Head"
+     "en": "Head",
+     "play": [
+      {
+       "go": "adam",
+       "to": [
+        26.6,
+        6
+       ],
+       "run": 1,
+       "sp": 9
+      },
+      {
+       "cam": {
+        "to": [
+         24,
+         2,
+         9
+        ],
+        "at": [
+         28.5,
+         0.4,
+         5
+        ],
+        "s": 2.4
+       }
+      },
+      {
+       "do": "adam",
+       "a": "Crouch_Idle",
+       "loop": 1
+      },
+      {
+       "cap": {
+        "zh": "你醒來，走到河邊。水裏映出來的，只有你自己。",
+        "en": "You wake and go to the river. The only one the water shows is yourself."
+       },
+       "ms": 3400
+      },
+      {
+       "put": {
+        "adam": [
+         0,
+         11.5,
+         3.1416
+        ]
+       }
+      }
+     ]
     },
     {
      "k": "rib",
@@ -293,12 +340,120 @@
     {
      "k": "hand",
      "zh": "手",
-     "en": "Hand"
+     "en": "Hand",
+     "play": [
+      {
+       "turn": "adam",
+       "at": [
+        3,
+        12
+       ]
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "turn": "adam",
+       "at": [
+        -3,
+        12
+       ]
+      },
+      {
+       "par": [
+        [
+         {
+          "do": "adam",
+          "a": "Interact"
+         }
+        ],
+        [
+         {
+          "cam": {
+           "to": [
+            -1.6,
+            1.4,
+            13.6
+           ],
+           "at": [
+            -0.5,
+            1.2,
+            11.5
+           ],
+           "s": 2
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "cap": {
+        "zh": "你醒來，伸出手，沒有人握住。",
+        "en": "You wake and reach out your hand. No one takes it."
+       },
+       "ms": 3200
+      }
+     ]
     },
     {
      "k": "foot",
      "zh": "腳",
-     "en": "Foot"
+     "en": "Foot",
+     "play": [
+      {
+       "cam": {
+        "to": [
+         2,
+         7,
+         17
+        ],
+        "at": "adam",
+        "s": 3
+       }
+      },
+      {
+       "par": [
+        [
+         {
+          "go": "adam",
+          "to": [
+           -3,
+           -6
+          ],
+          "sp": 2.4
+         }
+        ],
+        [
+         {
+          "fx": "dust",
+          "at": "adam",
+          "h": 0.05,
+          "n": 6,
+          "r": 0.2,
+          "rep": 9,
+          "ev": 700
+         }
+        ]
+       ]
+      },
+      {
+       "cap": {
+        "zh": "你醒來，走了很遠。地上只有一個人的腳印。",
+        "en": "You wake and walk a long way. On the ground there are the footprints of one man."
+       },
+       "ms": 3400
+      },
+      {
+       "put": {
+        "adam": [
+         0,
+         11.5,
+         3.1416
+        ]
+       }
+      }
+     ]
     }
    ],
    "no": {
@@ -350,5 +505,13 @@
  "credits": {
   "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。場景是想像還原，聖經沒有記載園子的樣子。",
   "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). The scenery is imagined; the Bible does not describe how the garden looked."
+ },
+ "birds": {
+  "at": [
+   0,
+   -14
+  ],
+  "h": 12,
+  "r": 18
  }
 }

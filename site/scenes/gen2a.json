@@ -24,9 +24,69 @@
  },
  "start": [
   0,
-  34
+  31
  ],
- "animals": [],
+ "animals": [
+  {
+   "f": "Deer",
+   "zh": "鹿",
+   "en": "deer",
+   "h": 1.35,
+   "end": {
+    "zh": "牠受了驚，幾步就跳進了樹林。",
+    "en": "Startled, it bounds away into the trees."
+   },
+   "at": [
+    12,
+    2
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "at": [
+    -7,
+    16
+   ]
+  },
+  {
+   "f": "Horse_White",
+   "zh": "馬",
+   "en": "horse",
+   "h": 1.85,
+   "end": {
+    "zh": "牠打了個響鼻，轉身奔向草場。",
+    "en": "It snorts, turns, and runs off to the meadow."
+   },
+   "at": [
+    -14,
+    -4
+   ]
+  },
+  {
+   "f": "purple-bird",
+   "zh": "鳥",
+   "en": "bird",
+   "h": 0.3,
+   "static": 1,
+   "fly": 1.1,
+   "end": {
+    "zh": "牠拍拍翅膀，飛上了枝頭。",
+    "en": "It beats its wings and flies up to a branch."
+   },
+   "at": [
+    5,
+    9
+   ]
+  }
+ ],
  "items": [],
  "spots": [
   {
@@ -108,13 +168,141 @@
  },
  "flow": [
   {
-   "t": "wake",
+   "t": "read",
    "v": [
     7
    ],
-   "cap": {
-    "zh": "你睜開了眼睛。",
-    "en": "You open your eyes."
+   "pre": [
+    {
+     "hide": "adam"
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       31,
+       3.1416
+      ]
+     }
+    },
+    {
+     "cam": {
+      "from": [
+       2.2,
+       2.6,
+       33.2
+      ],
+      "to": [
+       0.9,
+       1.5,
+       32
+      ],
+      "at": [
+       0,
+       0.2,
+       30
+      ],
+      "s": 13
+     }
+    }
+   ],
+   "acts": {
+    "7": [
+     {
+      "fx": "gather",
+      "at": [
+       0,
+       0.05,
+       30.1
+      ],
+      "n": 170,
+      "r": 2.8
+     },
+     {
+      "snd": "rustle"
+     },
+     {
+      "fx": "dust",
+      "at": [
+       0,
+       0,
+       30.1
+      ],
+      "n": 20,
+      "r": 0.8,
+      "rep": 4,
+      "ev": 700
+     },
+     {
+      "w": 3000
+     },
+     {
+      "lie": "adam"
+     },
+     {
+      "show": "adam"
+     },
+     {
+      "fx": "dust",
+      "at": [
+       0,
+       0.1,
+       30.1
+      ],
+      "n": 30,
+      "r": 0.7
+     },
+     {
+      "w": 1500
+     },
+     {
+      "snd": "breath"
+     },
+     {
+      "fx": "light",
+      "at": [
+       0,
+       0.25,
+       29.5
+      ],
+      "n": 46,
+      "r": 0.3,
+      "rep": 2,
+      "ev": 700
+     },
+     {
+      "glow": [
+       0,
+       0.3,
+       29.6
+      ],
+      "size": 2.2,
+      "s": 3
+     },
+     {
+      "w": 2400
+     },
+     {
+      "fade": 1
+     },
+     {
+      "lie": "adam",
+      "off": 1
+     },
+     {
+      "cam": 0
+     },
+     {
+      "fade": 0
+     },
+     {
+      "cap": {
+       "zh": "你睜開了眼睛。",
+       "en": "You open your eyes."
+      },
+      "ms": 2200
+     }
+    ]
    }
   },
   {
@@ -144,6 +332,63 @@
    }
   },
   {
+   "t": "touch",
+   "what": "water",
+   "n": 2,
+   "ask": {
+    "zh": "點一點河水",
+    "en": "Tap the water of the river"
+   },
+   "post": [
+    {
+     "bto": "Deer",
+     "to": [
+      25.5,
+      -3
+     ],
+     "run": 1,
+     "nb": 1
+    },
+    {
+     "cam": {
+      "to": [
+       23,
+       1.7,
+       1.5
+      ],
+      "at": [
+       27.5,
+       0.5,
+       -3.5
+      ],
+      "s": 2.5
+     }
+    },
+    {
+     "w": 2000
+    },
+    {
+     "bto": "Deer",
+     "to": [
+      27.6,
+      -4
+     ],
+     "face": [
+      32,
+      -4
+     ],
+     "idle": "Eating"
+    },
+    {
+     "cap": {
+      "zh": "一隻鹿也來喝水。",
+      "en": "A deer comes to drink too."
+     },
+     "ms": 2400
+    }
+   ]
+  },
+  {
    "t": "choose",
    "v": [
     11,
@@ -166,20 +411,114 @@
    "opts": [
     {
      "zh": "兩道",
-     "en": "Two"
+     "en": "Two",
+     "play": [
+      {
+       "streams": 2
+      },
+      {
+       "w": 500
+      }
+     ],
+     "undo": [
+      {
+       "streams": 0
+      }
+     ]
     },
     {
      "zh": "三道",
-     "en": "Three"
+     "en": "Three",
+     "play": [
+      {
+       "streams": 3
+      },
+      {
+       "w": 500
+      }
+     ],
+     "undo": [
+      {
+       "streams": 0
+      }
+     ]
     },
     {
      "zh": "四道",
      "en": "Four",
-     "ok": 1
+     "ok": 1,
+     "play": [
+      {
+       "streams": 4,
+       "ok": 1,
+       "names": [
+        {
+         "zh": "比遜",
+         "en": "Pishon"
+        },
+        {
+         "zh": "基訓",
+         "en": "Gihon"
+        },
+        {
+         "zh": "希底結",
+         "en": "Hiddekel"
+        },
+        {
+         "zh": "伯拉",
+         "en": "Euphrates"
+        }
+       ]
+      },
+      {
+       "w": 1200
+      }
+     ],
+     "undo": [
+      {
+       "streams": 0
+      }
+     ]
     },
     {
      "zh": "七道",
-     "en": "Seven"
+     "en": "Seven",
+     "play": [
+      {
+       "streams": 7
+      },
+      {
+       "w": 500
+      }
+     ],
+     "undo": [
+      {
+       "streams": 0
+      }
+     ]
+    }
+   ],
+   "pre": [
+    {
+     "cam": {
+      "to": [
+       22,
+       74,
+       14
+      ],
+      "at": [
+       27,
+       0,
+       -56
+      ],
+      "s": 3
+     }
+    }
+   ],
+   "keep": 0,
+   "post": [
+    {
+     "streams": 0
     }
    ]
   },
@@ -221,14 +560,145 @@
    "done": {
     "zh": "耕種看守園子",
     "en": "Worked and kept the garden"
-   }
+   },
+   "guard": 2,
+   "guardAsk": {
+    "zh": "一隻鹿正在啃園裏的幼苗。你怎麼作？",
+    "en": "A deer is nibbling a young plant in the garden. What do you do?"
+   },
+   "guardOpts": [
+    {
+     "zh": "走過去，輕輕領開牠",
+     "en": "Go over and gently lead it away",
+     "end": {
+      "zh": "鹿跟着你走開，過一會又回來，安靜的站在旁邊。",
+      "en": "The deer goes with you; after a while it comes back and stands quietly by."
+     }
+    },
+    {
+     "zh": "跑過去，大聲趕牠",
+     "en": "Run at it and chase it off",
+     "end": {
+      "zh": "鹿跳開了。羊、馬和飛鳥也都嚇跑了，四圍一下子空了。",
+      "en": "The deer bounds away. The sheep, the horse and the birds take fright too, and all around is empty."
+     }
+    }
+   ]
   },
   {
    "t": "hear",
    "v": [
     16,
     17
-   ]
+   ],
+   "pre": [
+    {
+     "put": {
+      "adam": [
+       0,
+       13,
+       3.1416
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       2.4,
+       1.9,
+       17.5
+      ],
+      "at": [
+       0,
+       1.5,
+       9
+      ],
+      "s": 2.5
+     }
+    },
+    {
+     "pillar": [
+      0,
+      6
+     ]
+    }
+   ],
+   "keep": 0,
+   "acts": {
+    "16": [
+     {
+      "quiet": 1
+     },
+     {
+      "beasts": "gather",
+      "at": [
+       0,
+       11
+      ],
+      "r": 7
+     },
+     {
+      "w": 2600
+     },
+     {
+      "cam": {
+       "to": [
+        -3,
+        2.6,
+        12
+       ],
+       "at": [
+        7,
+        4,
+        11.8
+       ],
+       "s": 5
+      }
+     },
+     {
+      "glow": [
+       7,
+       4.5,
+       12
+      ],
+      "size": 9,
+      "s": 4,
+      "op": 0.6
+     }
+    ],
+    "17": [
+     {
+      "cam": {
+       "to": [
+        1,
+        3,
+        -4
+       ],
+       "at": "tree:know",
+       "s": 5
+      }
+     },
+     {
+      "glow": [
+       9,
+       5,
+       -24
+      ],
+      "size": 12,
+      "s": 5,
+      "op": 0.5
+     },
+     {
+      "w": 3500
+     },
+     {
+      "quiet": 0
+     },
+     {
+      "beasts": "back"
+     }
+    ]
+   }
   },
   {
    "t": "goto",
@@ -261,7 +731,138 @@
       "k": "fruit",
       "zh": "園中樹上的果子",
       "en": "Fruit of a tree of the garden"
-     }
+     },
+     "play": [
+      {
+       "go": "adam",
+       "to": [
+        6.6,
+        13.1
+       ]
+      },
+      {
+       "turn": "adam",
+       "at": [
+        7,
+        12
+       ]
+      },
+      {
+       "cam": {
+        "to": [
+         4.1,
+         1.7,
+         14.4
+        ],
+        "at": [
+         6.7,
+         1.5,
+         12.9
+        ],
+        "s": 2
+       }
+      },
+      {
+       "par": [
+        [
+         {
+          "do": "adam",
+          "a": "Interact"
+         }
+        ],
+        [
+         {
+          "w": 800
+         },
+         {
+          "snd": "rustle"
+         },
+         {
+          "fx": "leaves",
+          "at": [
+           6.9,
+           2.4,
+           12.6
+          ],
+          "n": 8,
+          "r": 0.5
+         },
+         {
+          "hold": "adam",
+          "it": "fruit",
+          "c": "0xe8862a"
+         }
+        ]
+       ]
+      },
+      {
+       "turn": "adam",
+       "at": [
+        4,
+        16
+       ]
+      },
+      {
+       "par": [
+        [
+         {
+          "do": "adam",
+          "a": "Interact"
+         }
+        ],
+        [
+         {
+          "w": 900
+         },
+         {
+          "snd": "crunch"
+         },
+         {
+          "w": 450
+         },
+         {
+          "snd": "crunch"
+         }
+        ]
+       ]
+      },
+      {
+       "hold": "adam",
+       "it": null
+      },
+      {
+       "birds": "circle",
+       "at": [
+        6,
+        12
+       ],
+       "h": 6,
+       "r": 7
+      },
+      {
+       "bto": "purple-bird",
+       "to": [
+        5.4,
+        14.6
+       ],
+       "nb": 1
+      },
+      {
+       "bto": "woolly-sheep",
+       "to": [
+        4.4,
+        13.4
+       ],
+       "nb": 1
+      },
+      {
+       "cap": {
+        "zh": "飛鳥和羊也過來，喫落在地上的果子。",
+        "en": "A bird and a sheep come too, for the fruit that has fallen."
+       },
+       "ms": 2800
+      }
+     ]
     },
     {
      "zh": "善惡知識樹上的果子",
@@ -269,7 +870,191 @@
      "q": [
       "2:17"
      ],
-     "warn": 17
+     "warn": 17,
+     "play": [
+      {
+       "fade": 1
+      },
+      {
+       "put": {
+        "adam": [
+         6.5,
+         -18.5,
+         2.7
+        ]
+       }
+      },
+      {
+       "cam": {
+        "from": [
+         2.6,
+         1.9,
+         -16.4
+        ],
+        "to": [
+         3.6,
+         1.7,
+         -18.4
+        ],
+        "at": [
+         7.6,
+         2,
+         -21.5
+        ],
+        "s": 7
+       }
+      },
+      {
+       "fade": 0
+      },
+      {
+       "quiet": 1
+      },
+      {
+       "go": "adam",
+       "to": [
+        7.9,
+        -21.9
+       ],
+       "sp": 1.1
+      },
+      {
+       "turn": "adam",
+       "at": [
+        9,
+        -24
+       ]
+      },
+      {
+       "beasts": "flee",
+       "at": [
+        8,
+        -22
+       ]
+      },
+      {
+       "birds": "flee",
+       "at": [
+        8,
+        -22
+       ],
+       "h": 6,
+       "dir": [
+        -0.7,
+        0.4,
+        0.5
+       ]
+      },
+      {
+       "snd": "gust"
+      },
+      {
+       "do": "adam",
+       "a": "Interact",
+       "s": 1.1,
+       "stay": 1
+      },
+      {
+       "world": {
+        "lum": 0.22,
+        "sun": 0.1
+       }
+      },
+      {
+       "fx": "leaves",
+       "at": [
+        9,
+        5,
+        -23
+       ],
+       "n": 60,
+       "r": 4,
+       "rep": 3,
+       "ev": 700
+      },
+      {
+       "w": 3400
+      }
+     ],
+     "undo": [
+      {
+       "fade": 1
+      },
+      {
+       "world": {
+        "lum": 1,
+        "sun": 1
+       }
+      },
+      {
+       "quiet": 0
+      },
+      {
+       "beasts": "back"
+      },
+      {
+       "birds": "circle",
+       "at": [
+        0,
+        -12
+       ],
+       "h": 11,
+       "r": 17
+      },
+      {
+       "put": {
+        "adam": [
+         5.6,
+         14.6,
+         2.6
+        ]
+       }
+      },
+      {
+       "cam": {
+        "from": [
+         2.6,
+         1.8,
+         17
+        ],
+        "at": [
+         6,
+         1.9,
+         13
+        ],
+        "s": 0.1
+       }
+      },
+      {
+       "fade": 0
+      }
+     ]
+    }
+   ],
+   "pre": [
+    {
+     "put": {
+      "adam": [
+       5.6,
+       14.6,
+       2.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       2.6,
+       1.8,
+       17
+      ],
+      "at": [
+       6,
+       1.9,
+       13
+      ],
+      "s": 2
+     }
     }
    ]
   },
@@ -286,5 +1071,13 @@
  "credits": {
   "zh": "人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。場景是想像還原，聖經沒有記載園子的樣子。",
   "en": "Figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). The scenery is imagined; the Bible does not describe how the garden looked."
+ },
+ "birds": {
+  "at": [
+   0,
+   -12
+  ],
+  "h": 11,
+  "r": 17
  }
 }

@@ -5,7 +5,9 @@ import * as THREE from 'three';
 
 export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home }) {
   const LOW = tier === 'low', HIGH = tier === 'high', v = n => `vec3(${n.x.toFixed(5)},${n.y.toFixed(5)},${n.z.toFixed(5)})`, SUN = v(sunDir);
-  const U = { t: { value: 0 }, sun: { value: 1 }, lum: { value: 1 }, green: { value: 1 }, cloud: { value: 1 }, haze: { value: new THREE.Color() }, eye: { value: new THREE.Vector3() }, foot: { value: new THREE.Vector2() } };
+  const U = { t: { value: 0 }, sun: { value: 1 }, lum: { value: 1 }, green: { value: 1 }, cloud: { value: 1 }, haze: { value: new THREE.Color() }, eye: { value: new THREE.Vector3() }, foot: { value: new THREE.Vector2() }, ca: { value: new THREE.Vector3() }, cb: { value: new THREE.Vector3() }, cr: { value: 0 } };
+  // leaves that hang between the camera and what is being shown are left out of the picture
+  const clear = (a, b) => { U.cr.value = b ? 1 : 0; U.ca.value.copy(a); if (b) U.cb.value.copy(b); };
   const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
 
   // ---------- aerial perspective: haze thickens with distance, warm toward the sun and bluer away from it ----------
@@ -55,7 +57,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: soilMap, normalMap: soilN, normalScale: new THREE.Vector2(.9, .9), roughness: .96, metalness: 0, envMapIntensity: .45 });
-    m.onBeforeCompile = s => { s.uniforms.uGreen = U.green; s.fragmentShader = 'uniform float uGreen;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float l = dot(diffuseColor.rgb, vec3(.3,.6,.1)); diffuseColor.rgb = mix(vec3(1.5,1.12,.74)*l, diffuseColor.rgb, uGreen); }'); };
+    m.onBeforeCompile = s => { s.uniforms.uGreen = U.green; s.vertexShader = 'varying vec2 vXZ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vXZ = position.xz;'); s.fragmentShader = 'uniform float uGreen; varying vec2 vXZ;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float l = dot(diffuseColor.rgb, vec3(.3,.6,.1)); diffuseColor.rgb = mix(vec3(1.5,1.12,.74)*l, diffuseColor.rgb, clamp((uGreen*250. - length(vXZ-vec2(0.,8.)))/22., 0., 1.)); }'); };
     const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; scene.add(mesh); return mesh;
   }
 
@@ -92,11 +94,11 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
   // both sides of a leaf or blade are lit alike
   const FACE = THREE.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.0;');
   const uThru = { value: 1 }, uGrow = { value: 1 }, one = { value: 1 };
-  const leafMat = (map, grow) => { const m = new THREE.MeshLambertMaterial({ map, alphaTest: .3, side: THREE.DoubleSide, vertexColors: true });
-    m.onBeforeCompile = s => { s.uniforms.uT = U.t; s.uniforms.uGrow = grow; s.uniforms.uThru = uThru;
-      s.vertexShader = WIND + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { float ph = position.x*1.3+position.z*1.7;\n#ifdef USE_INSTANCING\n ph += instanceMatrix[3].x*.3+instanceMatrix[3].z*.2;\n#endif\n float w = .5+.5*sin(uT*.6+ph*.12); transformed.x += (sin(uT*1.5+ph*.5)*.05 + sin(uT*4.3+ph*3.)*.018)*position.y*.16*(.5+w); transformed.z += sin(uT*3.7+ph*2.3)*.016*position.y*.16; transformed *= uGrow; }');
-      s.fragmentShader = 'uniform float uThru;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + LIT).replace('#include <normal_fragment_begin>', FACE); }; return m; };
-  const barkMat = grow => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: barkMap, normalMap: barkN, normalScale: new THREE.Vector2(1.3, 1.3), roughness: .95, envMapIntensity: .7 }); m.onBeforeCompile = s => { s.uniforms.uT = U.t; s.uniforms.uGrow = grow; s.vertexShader = WIND + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed *= uGrow;'); }; return m; };
+  const leafMat = (map, grow, cr = U.cr) => { const m = new THREE.MeshLambertMaterial({ map, alphaTest: .3, side: THREE.DoubleSide, vertexColors: true });
+    m.onBeforeCompile = s => { s.uniforms.uT = U.t; s.uniforms.uGrow = grow; s.uniforms.uThru = uThru; s.uniforms.uCA = U.ca; s.uniforms.uCB = U.cb; s.uniforms.uCR = cr;
+      s.vertexShader = 'varying vec3 vWP;\n' + WIND + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n { vec4 wq = vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq = instanceMatrix*wq;\n#endif\n vWP = (modelMatrix*wq).xyz; }').replace('#include <begin_vertex>', '#include <begin_vertex>\n { float ph = position.x*1.3+position.z*1.7;\n#ifdef USE_INSTANCING\n ph += instanceMatrix[3].x*.3+instanceMatrix[3].z*.2;\n#endif\n float w = .5+.5*sin(uT*.6+ph*.12); transformed.x += (sin(uT*1.5+ph*.5)*.05 + sin(uT*4.3+ph*3.)*.018)*position.y*.16*(.5+w); transformed.z += sin(uT*3.7+ph*2.3)*.016*position.y*.16; \n#ifdef USE_INSTANCING\n transformed *= clamp((uGrow*175.-length(instanceMatrix[3].xz))/34.,.001,1.);\n#else\n transformed *= uGrow;\n#endif\n }');
+      s.fragmentShader = 'uniform float uThru,uCR; uniform vec3 uCA,uCB; varying vec3 vWP;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uCR<-.5) {} else if (uCR<.5) { if (distance(vWP,uCA) < 2.4) discard; } else { vec3 d = uCB-uCA; float L = length(d), t = clamp(dot(vWP-uCA,d)/(L*L),0.,1.); float r = distance(vWP,uCA+d*t), lim = 1.5*(1.-smoothstep(.86,1.,t))+(1.-t)*.5; if (r < lim || distance(vWP,uCA) < 3.2) discard; }').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + LIT).replace('#include <normal_fragment_begin>', FACE); }; return m; };
+  const barkMat = grow => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: barkMap, normalMap: barkN, normalScale: new THREE.Vector2(1.3, 1.3), roughness: .95, envMapIntensity: .7 }); m.onBeforeCompile = s => { s.uniforms.uT = U.t; s.uniforms.uGrow = grow; s.vertexShader = WIND + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n transformed *= clamp((uGrow*175.-length(instanceMatrix[3].xz))/34.,.001,1.);\n#else\n transformed *= uGrow;\n#endif'); }; return m; };
   const KIND = {
     broad: { H: 7.5, tr: .3, trunk: .34, limbs: 7, up: .62, len: 2.7, cards: 520, size: 1.55, hue: [.21, .30], sat: .46, li: .25, bark: 0x7a624a, blob: [1.25, .9], leaf: 'oak' },
     olive: { H: 5.6, tr: .34, trunk: .26, limbs: 7, up: .5, len: 2.2, cards: 440, size: 1.35, hue: [.20, .25], sat: .20, li: .32, bark: 0x8a7a66, blob: [1.15, .8], leaf: 'olive' },
@@ -116,7 +118,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
   }
   // one important tree, optionally bearing fruit
   function tree(kind, h, seed, fruit) {
-    const K = KIND[kind], t = treeGeo(kind, seed, LOW ? .7 : 1.25), g = new THREE.Group(), s = h / K.H, a = new THREE.Mesh(t.wood, barkMat(one)), b = new THREE.Mesh(t.leaf, leafMat(LT[K.leaf], one)); a.castShadow = b.castShadow = a.receiveShadow = true; g.add(a, b);
+    const K = KIND[kind], t = treeGeo(kind, seed, LOW ? .7 : 1.25), g = new THREE.Group(), s = h / K.H, a = new THREE.Mesh(t.wood, barkMat(one)), b = new THREE.Mesh(t.leaf, leafMat(LT[K.leaf], one, h < 1 ? { value: -1 } : U.cr)); a.castShadow = b.castShadow = a.receiveShadow = true; g.add(a, b);
     if (fruit) { const m = new THREE.MeshStandardMaterial({ color: fruit, roughness: .38, emissive: fruit, emissiveIntensity: .12 }), f = new THREE.InstancedMesh(new THREE.SphereGeometry(.13, 12, 9), m, 34), M = new THREE.Matrix4(), r = rng(seed + 5); for (let i = 0; i < 34; i++) { const p = t.tips[i % t.tips.length], an = r() * 6.283; M.makeTranslation(p.x + Math.cos(an) * K.blob[0] * .95, p.y - .25 - r() * .7, p.z + Math.sin(an) * K.blob[0] * .95); f.setMatrixAt(i, M); } g.add(f); }
     g.scale.setScalar(s); return g;
   }
@@ -134,7 +136,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
     const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const r = rng(9), a = new Float32Array(count * 4); for (let i = 0; i < count; i++) a.set([r() * 2 * R, r() * 2 * R, r(), r()], i * 4); g.setAttribute('aO', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = count;
     mat.onBeforeCompile = s => { s.uniforms.uT = U.t; s.uniforms.uFoot = U.foot; s.uniforms.uGreen = U.green; s.uniforms.uThru = uThru;
       s.vertexShader = 'uniform float uT,uGreen; uniform vec2 uFoot; attribute vec4 aO; varying vec3 vTone;\n' + HG + s.vertexShader.replace('#include <begin_vertex>', `vec2 gp = uFoot + mod(aO.xy - uFoot, ${(2 * R).toFixed(1)}) - ${R.toFixed(1)}; float gh = gnd(gp), far = length(gp-uFoot);
-        float ca=cos(aO.z*6.283), sa=sin(aO.z*6.283); vec3 q = position; q.xz = mat2(ca,sa,-sa,ca)*q.xz; float sz = (.62+aO.w*.75)*(1.-smoothstep(${(R * .62).toFixed(1)},${R.toFixed(1)},far))*uGreen*step(-.32,gh)*smoothstep(7.4,9.6,abs(gp.x-rvx(gp.y)));
+        float ca=cos(aO.z*6.283), sa=sin(aO.z*6.283); vec3 q = position; q.xz = mat2(ca,sa,-sa,ca)*q.xz; float sz = (.62+aO.w*.75)*(1.-smoothstep(${(R * .62).toFixed(1)},${R.toFixed(1)},far))*clamp((uGreen*250.-length(gp-vec2(0.,8.)))/22.,0.,1.)*step(-.32,gh)*smoothstep(7.4,9.6,abs(gp.x-rvx(gp.y)));
         float gust = sin(uT*1.1+gp.x*.22+gp.y*.17)*.5+.5; float bend = position.y*position.y*(sin(uT*2.3+gp.x*.9+gp.y*.7)*.35+gust*.75)*.55; q *= sz; q.x += bend*sz; q.z += bend*sz*.4; vec3 transformed = vec3(gp.x+q.x, gh-.02+q.y, gp.y+q.z); ${extra}`);
       s.fragmentShader = 'uniform float uThru; varying vec3 vTone;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vTone;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + LIT).replace('#include <normal_fragment_begin>', FACE); };
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = !LOW; scene.add(m); return m;
@@ -192,7 +194,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
   const contact = (w, l) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = .05; return m; };
 
   const day = new THREE.Color(0xd9dcd8), warm = new THREE.Color(0xe9d8bd), white = new THREE.Color(0xf4f6ff), gold = new THREE.Color(0xffdca6);
-  return { U, uGrow, dome, buildGround, buildHills, tree, forest, meadow, water, shafts, air, flame, contact, bakeSky,
+  return { clear, U, uGrow, dome, buildGround, buildHills, tree, forest, meadow, water, shafts, air, flame, contact, bakeSky,
     // called every frame with the state of the world: { lum, sun, clouds, green }
     step(dt, t, W, fog, sun, hemi, px, pz) {
       U.t.value = t; U.lum.value = W.lum; U.sun.value = W.sun; U.cloud.value = W.clouds; U.green.value = W.green; uGrow.value = Math.max(.001, W.grow); U.foot.value.set(px, pz); uThru.value = .62 * W.lum * W.sun; dome.position.set(px, 0, pz);

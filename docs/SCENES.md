@@ -69,7 +69,7 @@
 2. **選錯＝演一小段「想像支線」**：活物走近 → 字幕 → 牠自己的反應（劇本 `animals[].end`）→ 天色暗下來 → 標明「想像支線・聖經不是這樣記載」的卡片 → 「重新選擇」或「看提示」。支線只寫看得見的反應，不替聖經編原因；解釋只引恢復本註解或生命讀經。
 3. **走到不同地方有不同結果**：劇本 `spots` 寫地點、半徑、相應經節；`warn` 的地點（善惡知識樹）走近先提示往回走，再近就出現經文的警告和選擇；走太遠也提示往回走。
 4. **經文框**：出現四秒左右自己收成右上角一顆小膠囊，點一下再打開。
-5. **收集**：劇本 `items` 寫物品、所在經節；撿到就放進揹包。物品只用經文裏有的東西（本關：金子、珍珠、紅瑪瑙，創二 11–12）。
+5. **收集**：劇本 `items` 寫物品、所在經節；撿到就放進背包。物品只用經文裏有的東西（本關：金子、珍珠、紅瑪瑙，創二 11–12）。
 6. **拼圖、經驗、等級**：劇本 `piece {i, of}` 是這一關在該卷書拼圖裏的第幾片。過關、一次選對、沒看提示、撿到物品、發現地點都有經驗；等級＝⌊√(經驗÷50)⌋＋1。
 7. **記錄格式**（現在存在裝置的 `localStorage['ba.scene.v1']`，以後登入同步就傳這一包）：
    `{ xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n, wrong, hints, t}}, pieces:{Gen:[1]} }`
@@ -79,7 +79,7 @@
 
 - 後端是 `site/_worker.js`（Cloudflare Pages 進階模式，單一檔案）：`/api/config`、`/api/login`、`/api/me`、`/api/save`、`/api/logout`、`/api/admin/users`、`/api/admin/claim`。資料在 D1（綁定名稱 `DB`），資料表第一次用到時自己建立。
 - 設定（Pages 專案的變數）：`LINE_LIFF_ID`（LINE 登入用的 LIFF ID，前半段就是頻道 ID）、`GOOGLE_CLIENT_ID`（之後加 Google 登入時設）。沒有設定時，頁面上不會出現登入按鈕，其他功能照常。
-- 登入不強制：進場卡片、揹包、結局卡片上都有登入列。登入後本機記錄和帳號記錄合併（只增不減），之後每次有收穫就同步。
+- 登入不強制：進場卡片、背包、結局卡片上都有登入列。登入後本機記錄和帳號記錄合併（只增不減），之後每次有收穫就同步。
 - 只存登入代號、暱稱、頭像網址和遊戲記錄；`DELETE /api/me` 會刪掉帳號和記錄。
 - 後台 `admin.html`：第一個登入後按「成為管理員」的人是管理員，之後不能再認領。
 - 拼圖片數照 `docs/GENESIS-LEVELS.md` 的關卡總表（草案 40 關）。記錄裏每個過關的關卡帶 `b`（書卷）和 `i`（片號）。
@@ -154,3 +154,23 @@
 - `world` 多了：`sun`（日頭 0–1，會漸變）、`clouds`、`hills`（遠山升起）；`grass`、`trees` 由 0 變 1 時會長出來。`keep: [[x,z]…]` 是不要長樹的地方。
 - 沒有採用：螢幕空間反射、光線步進的雲和水氣（手機太重）、鏡頭光暈（搶經文的焦點）。
 - 人和動物仍是 CC0 模型，這些作法改善不了，要換模型。
+
+## 十五、演出（v0.9）：site/scene-act.js
+
+**流程**：先寫分鏡（docs/STORYBOARD.md）→ 文字、題目、選項改 `scripts/scene_base/*.json` → 動作改 `scripts/scene_acts.py` → 執行 `python3 -I scripts/scene_acts.py` 產生 `site/scenes/*.json`（不要直接改產生的檔）。
+
+**放在哪裏**：`read`／`hear` 的 `pre`（經文之前）、`acts:{節:[…]}`（跟着那一節）；`choose` 的 `pre`、`opts[].play`（那個選項的結果）、`undo`（選錯之後還原）、`post`；`keep:1` 表示下一幕接着演，鏡頭不收回。`any:1` 的選擇沒有對錯。新的幕：`touch`（點河水或活物）、`play`（只演出）。
+
+**動作**：一串依次演，`par` 同時演，`nb` 不等它。
+- 鏡頭 `cam:{from,to,at,s,orbit}`，`cam:0` 收回；`shake`、`fade`、`w`（等）、`cap`（旁白，不加引號）。
+- 人物 `put`、`show`、`hide`、`go`／`run`、`turn`、`do`（動作名）、`lie`、`wear`（veil／apron／coat）、`hold`。
+- 活物 `bto`、`beasts`（flee／back／gather／calm／run／hide）、`birds`、`leap`（魚）、`serpent`。
+- 景物 `world`、`dusk`、`glow`、`fx`（dust／splash／leaves／petals／light／gather／mist）、`streams`、`thorns`、`pillar`、`snd`。
+
+**規則**：神只用光表示；旁白是想像，不可加引號；經文的話一律恢復本原句並註明出處。鏡頭和主角之間的樹葉會自動略去。
+
+**測試**：網址加 `&spd=4` 演得快四倍，`&b=幕` 從某一幕開始，`&auto=1` 只看故事。
+
+## 十六、文字框與字型（v0.9）
+- 樣式都在 `site/scene.html`：`--dark` 深色金邊（畫面上說的話、按鈕、演出時的經文），`--parch` 紙卷（要讀的卡片、經文、背包），角飾是 `--fg`／`--fs` 的 border-image。
+- 字型由 `scripts/build_fonts.py` 產生，只含創世記全卷和劇本用到的字；加新的書卷要改 `BOOKS` 再跑一次。授權 OFL，檔案在 `site/fonts/`。

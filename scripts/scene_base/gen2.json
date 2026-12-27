@@ -1,0 +1,354 @@
+{
+ "id": "gen2",
+ "book": "Gen",
+ "ch": 2,
+ "from": 18,
+ "to": 25,
+ "year": -4004,
+ "piece": {
+  "i": 2,
+  "of": 40,
+  "cols": 8
+ },
+ "title": {
+  "zh": "那人獨居不好",
+  "en": "It Is Not Good for the Man to Be Alone"
+ },
+ "place": {
+  "zh": "伊甸園",
+  "en": "The garden of Eden"
+ },
+ "intro": {
+  "zh": "你是亞當。「耶和華神說，那人獨居不好，我要為他造一個幫助者作他的配偶」（創2:18）。活物要帶到你面前，由你起名；園子裏還有別的可以發現：東邊的河，和園子當中的兩棵樹。",
+  "en": "You are Adam. “And Jehovah God said, It is not good for the man to be alone; I will make him a helper as his counterpart” (Gen. 2:18). The living creatures will be brought to you to be named. There is more to find in the garden: the river to the east, and the two trees in the middle."
+ },
+ "animals": [
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   }
+  },
+  {
+   "f": "Horse_White",
+   "zh": "馬",
+   "en": "horse",
+   "h": 1.85,
+   "end": {
+    "zh": "牠打了個響鼻，轉身奔向草場。",
+    "en": "It snorts, turns, and runs off to the meadow."
+   }
+  },
+  {
+   "f": "Donkey",
+   "zh": "驢",
+   "en": "donkey",
+   "h": 1.4,
+   "end": {
+    "zh": "牠抖抖長耳朵，慢慢走開了。",
+    "en": "It shakes its long ears and wanders away."
+   }
+  },
+  {
+   "f": "Deer",
+   "zh": "鹿",
+   "en": "deer",
+   "h": 1.35,
+   "end": {
+    "zh": "牠受了驚，幾步就跳進了樹林。",
+    "en": "Startled, it bounds away into the trees."
+   }
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   }
+  },
+  {
+   "f": "Wolf",
+   "zh": "狼",
+   "en": "wolf",
+   "h": 0.9,
+   "end": {
+    "zh": "牠望了你一眼，轉身沒入林間。",
+    "en": "It gives you one look and slips away among the trees."
+   }
+  },
+  {
+   "f": "Fox",
+   "zh": "狐狸",
+   "en": "fox",
+   "h": 0.55,
+   "end": {
+    "zh": "牠繞了你一圈，鑽進草叢不見了。",
+    "en": "It circles you once and vanishes into the grass."
+   }
+  },
+  {
+   "f": "purple-bird",
+   "zh": "鳥",
+   "en": "bird",
+   "h": 0.3,
+   "static": 1,
+   "fly": 1.1,
+   "end": {
+    "zh": "牠拍拍翅膀，飛上了枝頭。",
+    "en": "It beats its wings and flies up to a branch."
+   }
+  }
+ ],
+ "items": [
+  {
+   "k": "gold",
+   "zh": "金子",
+   "en": "Gold",
+   "v": 11,
+   "z": 24,
+   "c": "#e8b93a"
+  },
+  {
+   "k": "pearl",
+   "zh": "珍珠",
+   "en": "Pearl",
+   "v": 12,
+   "z": 10,
+   "c": "#f7f2e8"
+  },
+  {
+   "k": "onyx",
+   "zh": "紅瑪瑙",
+   "en": "Onyx stone",
+   "v": 12,
+   "z": -4,
+   "c": "#b0392a"
+  }
+ ],
+ "spots": [
+  {
+   "k": "river",
+   "river": 1,
+   "d": 13,
+   "v": [
+    10
+   ],
+   "zh": "從伊甸流出來的河",
+   "en": "The river going out of Eden"
+  },
+  {
+   "k": "life",
+   "x": -9,
+   "z": -22,
+   "d": 8,
+   "v": [
+    9
+   ],
+   "zh": "生命樹",
+   "en": "The tree of life"
+  },
+  {
+   "k": "know",
+   "x": 9,
+   "z": -24,
+   "d": 8.5,
+   "v": [
+    16,
+    17
+   ],
+   "warn": 1,
+   "zh": "善惡知識樹",
+   "en": "The tree of the knowledge of good and evil"
+  }
+ ],
+ "text": {
+  "far": {
+   "zh": "你走遠了，往回走，回到園子當中",
+   "en": "You have gone far. Turn back to the middle of the garden"
+  },
+  "warn": {
+   "zh": "「只是善惡知識樹上的果子，你不可喫」（創2:17）。往回走罷",
+   "en": "“But of the tree of the knowledge of good and evil, of it you shall not eat” (Gen. 2:17). Turn back"
+  },
+  "fruit": {
+   "zh": "你站在善惡知識樹下。要摘下果子嗎？",
+   "en": "You stand under the tree of the knowledge of good and evil. Take the fruit?"
+  },
+  "fruitNo": {
+   "zh": "不摘，往回走",
+   "en": "No. Turn back"
+  },
+  "fruitYes": {
+   "zh": "摘下果子",
+   "en": "Take the fruit"
+  },
+  "fruitEnd": {
+   "zh": "經上的警告已經說明了結局。這是創世記三章所記的事，不在這一段經文裏。",
+   "en": "The warning in the Scripture has already told the end. That is what Genesis 3 records; it is not part of this passage."
+  },
+  "fruitBack": {
+   "zh": "回到園中",
+   "en": "Back to the garden"
+  },
+  "talk": {
+   "zh": "你向{n}說話，牠卻不能與你對答。",
+   "en": "You speak to the {n}, but it cannot answer you."
+  },
+  "alone": {
+   "zh": "日頭偏西，你仍是獨自一人。",
+   "en": "The sun sinks low, and you are still alone."
+  },
+  "light": {
+   "zh": "光停在他的{n}上。",
+   "en": "The light rests upon his {n}."
+  },
+  "wake": {
+   "zh": "那人醒來，四圍觀看，仍是獨自一人。",
+   "en": "The man wakes and looks around. He is still alone."
+  }
+ },
+ "beats": {
+  "go": {
+   "v": [
+    18
+   ],
+   "ask": {
+    "zh": "往光那裏走",
+    "en": "Walk toward the light"
+   }
+  },
+  "name": {
+   "v": [
+    19
+   ],
+   "ask": {
+    "zh": "「看他叫甚麼」（創2:19）。點一隻活物，給牠起名",
+    "en": "“to see what he would call them” (Gen. 2:19). Tap a creature and give it a name"
+   },
+   "dlg": {
+    "zh": "你叫牠甚麼？",
+    "en": "What will you call it?"
+   },
+   "ok": {
+    "zh": "就叫這個名",
+    "en": "That is its name"
+   }
+  },
+  "seek": {
+   "v": [
+    19,
+    20
+   ],
+   "ask": {
+    "zh": "這些活物當中，有沒有「一個幫助者作他的配偶」（創2:20）？點一隻看看",
+    "en": "Is there among them “a helper as his counterpart” (Gen. 2:20)? Tap one and see"
+   },
+   "no": {
+    "zh": "你選的是{n}。經上說，「亞當沒有找到一個幫助者作他的配偶」（創2:20）。",
+    "en": "You chose the {n}. The Scripture says, “for Adam there was not found a helper as his counterpart” (Gen. 2:20)."
+   },
+   "hint": {
+    "zh": "提示：經上說，「亞當沒有找到」（創2:20）。試過以後，可以按「沒有找到」。",
+    "en": "Hint: the Scripture says “there was not found” (Gen. 2:20). After trying, you may press “Not found”."
+   },
+   "src": {
+    "zh": "參《創世記生命讀經》第六十一篇",
+    "en": "See Life-study of Genesis, msg. 61",
+    "u": "https://www.lsmchinese.org/lifestudy/ot/gen061.html"
+   },
+   "none": {
+    "zh": "沒有找到",
+    "en": "Not found"
+   },
+   "need": 2
+  },
+  "pick": {
+   "v": [
+    21
+   ],
+   "ask": {
+    "zh": "「耶和華神使那人沉睡，他就睡了」（創2:21）。於是取了他的甚麼？點一處",
+    "en": "“And Jehovah God caused a deep sleep to fall upon the man, and he slept” (Gen. 2:21). What did He take? Tap a part"
+   },
+   "parts": [
+    {
+     "k": "head",
+     "zh": "頭",
+     "en": "Head"
+    },
+    {
+     "k": "rib",
+     "zh": "肋骨",
+     "en": "Rib",
+     "ok": 1
+    },
+    {
+     "k": "hand",
+     "zh": "手",
+     "en": "Hand"
+    },
+    {
+     "k": "foot",
+     "zh": "腳",
+     "en": "Foot"
+    }
+   ],
+   "no": {
+    "zh": "經文沒有說神取了他的{n}。經上記的是甚麼？",
+    "en": "The Scripture does not say that God took from his {n}. What does it record?"
+   },
+   "hint": {
+    "zh": "提示：讀創世記二章二十一節。",
+    "en": "Hint: read Genesis 2:21."
+   },
+   "yes": {
+    "zh": "亞當的沉睡，豫表基督在十字架上的死；從他肋旁取出的肋骨，豫表從基督肋旁流出的生命，為著產生召會（約十九34）。",
+    "en": "Adam’s sleep typifies the death of Christ on the cross; the rib taken from his side typifies the life that flowed from Christ’s side to produce the church (John 19:34)."
+   },
+   "src": {
+    "zh": "參《創世記生命讀經》第十七篇",
+    "en": "See Life-study of Genesis, msg. 17",
+    "u": "https://www.lsmchinese.org/lifestudy/ot/gen017.html"
+   }
+  },
+  "built": {
+   "v": [
+    22
+   ],
+   "ask": {
+    "zh": "「領她到那人跟前」（創2:22）",
+    "en": "“and brought her to the man” (Gen. 2:22)"
+   }
+  },
+  "say": {
+   "v": [
+    23,
+    24,
+    25
+   ]
+  }
+ },
+ "end": {
+  "zh": "這一段經文到此結束",
+  "en": "The passage ends here",
+  "links": [
+   {
+    "zh": "《創世記生命讀經》第十七篇",
+    "en": "Life-study of Genesis, msg. 17",
+    "u": "https://www.lsmchinese.org/lifestudy/ot/gen017.html"
+   }
+  ]
+ },
+ "credits": {
+  "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。場景是想像還原，聖經沒有記載園子的樣子。",
+  "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). The scenery is imagined; the Bible does not describe how the garden looked."
+ }
+}

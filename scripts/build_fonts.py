@@ -1,0 +1,20 @@
+"""走進現場的字型：只留用得到的字，自己放在 site/fonts/，手機沒有明體、楷體也看得到。
+來源（SIL Open Font License 1.1）：芫荽 Iansui（字形照台灣標準；標題、按鈕、旁白）、思源宋體 TC（經文）。
+用法：python3 -I scripts/build_fonts.py <放原始 ttf 的資料夾> <interlinear-bible 的資料夾>
+字的範圍＝創世記全卷＋劇本＋介面。以後加了新的書卷，改 BOOKS 再跑一次就好。"""
+import glob, json, os, sys
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SRC, IL = sys.argv[1:3]; BOOKS = ['Gen']
+text = ''.join(chr(c) for c in range(32, 127)) + '，。、；：？！「」『』（）—…·．・～‹›–‧　➤▴▾“”‘’é０１２３４５６７８９'
+for b in BOOKS:
+    for f in glob.glob(f'{IL}/data/rcv-zh/{b}/*.json'): text += open(f, encoding='utf8').read()
+for f in glob.glob(ROOT + '/site/scenes/*.json') + [ROOT + '/site/scene.js', ROOT + '/site/scene-act.js', ROOT + '/docs/GENESIS-LEVELS.md', ROOT + '/docs/SCENES.md', ROOT + '/docs/STORYBOARD.md']: text += open(f, encoding='utf8').read()
+chars = {ord(c) for c in text if c >= ' '}; os.makedirs(ROOT + '/site/fonts', exist_ok=True)
+for src, out, w in (('iansui.ttf', 'scene-kai.woff2', None), ('notoseriftc_NotoSerifTC.ttf', 'scene-ming.woff2', 500)):
+    f = TTFont(f'{SRC}/{src}')
+    if w: f = instancer.instantiateVariableFont(f, {'wght': w})
+    o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['kern', 'liga', 'palt', 'halt']; o.hinting = False; o.name_IDs = ['*']
+    s = subset.Subsetter(o); s.populate(unicodes=chars); s.subset(f); subset.save_font(f, f'{ROOT}/site/fonts/{out}', o)
+    have = set(f.getBestCmap()); print(out, len(have), os.path.getsize(f'{ROOT}/site/fonts/{out}') // 1024, 'KB', '缺：' + ''.join(sorted(chr(c) for c in chars - have if c > 0x2e80)))
