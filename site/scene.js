@@ -4,12 +4,14 @@ import * as THREE from 'three';
 import { makeArt } from './scene-art.js';
 import { makeStage } from './scene-act.js';
 import { makeProps, makeThing } from './scene-props.js';
+import { MeshoptDecoder } from 'three/addons/meshopt_decoder.module.js';
+import { isNew, castOf, BONE } from './cast.js';
 import { makeSocial } from './scene-people.js';
 import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.17.0 試作';
+const VERSION = '0.18.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -80,6 +82,7 @@ function adopt(d) {
   for (const k in d.items || {}) S.items[k] = Math.max(S.items[k] || 0, d.items[k]);
   for (const k in d.seen || {}) S.seen[k] = 1;
   for (const k in d.done || {}) { const a = S.done[k], b = d.done[k]; S.done[k] = a ? { ...a, ...b, n: Math.max(a.n || 0, b.n || 0), wrong: Math.min(a.wrong ?? 99, b.wrong ?? 99), hints: Math.min(a.hints ?? 99, b.hints ?? 99) } : b; }
+  if (d.kit && d.kit.t > ((S.kit || {}).t || 0)) S.kit = d.kit;
   try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {}
 }
 let syncT = 0;
@@ -122,7 +125,7 @@ const ART = makeArt({ tier, scene, renderer, sunDir, ground, riverX, home: HOME 
 let grass = null;
 
 // ---------- models ----------
-const loader = new GLTFLoader();
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 // a model stands on the ground and is `h` metres tall; skinned models are measured in their pose
 const fit = (o, h) => {
   o.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(o, true);
@@ -133,9 +136,9 @@ const load = (f, h) => loader.loadAsync(`${ASSET}${f}.glb`).then(g => {
   g.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false; for (const k of [].concat(m.material)) { k.metalness = 0; k.roughness = .88; if (h && f !== 'Man' && !k.userData.grain) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; k.userData.grain = 1; if (f === 'Donkey') k.color.multiply(new THREE.Color(1.12, .96, .78)); ART.grain(k, 'fur', null, Math.max(.01, b.max.y - b.min.y, b.max.z - b.min.z)); } } } });
   const w = fit(g.scene, h); w.userData.clips = g.animations; return w;
 });
-let ANIMALS, MAN;
+let ANIMALS, MAN; const NEO = isNew(SC.id), FOLKS = {}, PPL = [...new Set(NEO ? ['hero', ...(SC.actors || []).filter(a => a.kind === 'person').map(a => a.k)].map(k => castOf(SC.id, k)) : [])];
 try {
-  [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(`${ASSET}People.glb`)]);
+  [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(NEO ? 'people/scene.glb' : `${ASSET}People.glb`), ...PPL.map(id => loader.loadAsync(`people/${id}.glb`).then(g => { g.scene.traverse(m => { if (m.isMesh && /skin/i.test(m.material.name) && !m.material.userData.lit) { m.material.userData.lit = 1; m.material.color.multiplyScalar(1.28); } }); FOLKS[id] = g; }))]);
 } catch (e) { $('#load').textContent = UI.fail; throw e; }
 const treeOf = {};
 {
@@ -237,9 +240,15 @@ function person(mat) {
   const o = skinClone(MAN.scene); o.traverse(m => { if (m.isMesh) { m.material = mat; m.castShadow = true; m.frustumCulled = false; } });
   const w = fit(o, 1.74), a = animated(o, MAN.animations); a.root = w; a.bone = re => { let f = null; o.traverse(n => { if (!f && n.isBone && re.test(n.name)) f = n; }); return f; }; a.play('Idle'); return a;
 }
+// the finer people (people/*.glb): their own faces and clothes, moved by the same clips on their own bones
+let hip0 = 0; if (NEO) MAN.scene.traverse(n => { if (n.name === 'Hips') hip0 = n.position.y || 1; });
+function folk(id) {
+  const o = skinClone(FOLKS[id].scene), bones = {}, w = new THREE.Group(); o.traverse(m => { if (m.isMesh) { m.castShadow = !!Q.shadow; m.receiveShadow = false; m.frustumCulled = false; m.material.envMapIntensity = .8; } if (m.isBone) bones[m.name] = m; }); w.add(o); w.userData.h = 1.74;
+  const r = (bones.Hips.position.y || hip0) / hip0, clips = MAN.animations.map(c => { const q = c.clone(); for (const t of q.tracks) if (t.name === 'Hips.position') t.values = t.values.map(v => v * r); return q; }), a = animated(o, clips); a.root = w; a.neo = id; a.bone = re => { for (const k in BONE) if (re.test(k) || re.test(k.replace('.', ''))) return bones[BONE[k]] || null; return null; }; a.play('Idle'); return a;
+}
 const skin = c => new THREE.MeshStandardMaterial({ color: c, roughness: .62, envMapIntensity: .9 });
-const adamA = person(skin(SC.hero && SC.hero.color ? +SC.hero.color : 0xb98a64)), adam = adamA.root; adam.visible = false; scene.add(adam);
-const womanA = person(skin(0xcfa283)), woman = womanA.root; woman.scale.setScalar(.94); const halo = glow(4.6, .8, 1.1), halo2 = glow(2.4, .55, 1.2); halo.position.y = 1.1; halo2.position.y = 1.2; woman.add(halo, halo2, ART.contact(1.1, 1.1)); woman.visible = false; scene.add(woman);
+const adamA = NEO ? folk(castOf(SC.id, 'hero')) : person(skin(SC.hero && SC.hero.color ? +SC.hero.color : 0xb98a64)), adam = adamA.root; adam.visible = false; scene.add(adam);
+const womanA = NEO ? folk(castOf(SC.id, 'hero')) : person(skin(0xcfa283)), woman = womanA.root; woman.scale.setScalar(.94); const halo = glow(4.6, .8, 1.1), halo2 = glow(2.4, .55, 1.2); halo.position.y = 1.1; halo2.position.y = 1.2; woman.add(halo, halo2, ART.contact(1.1, 1.1)); woman.visible = false; scene.add(woman);
 adam.add(ART.contact(1.1, 1.1));
 
 // ---------- other figures and things a scene's script can place (`actors`), shown and moved by its beats ----------
@@ -248,7 +257,7 @@ const DECK = { f: null };          // a raised way (the ramp and door of the ark
 const ACT = { adam: { k: 'adam', a: SC.hero || {}, g: adam, an: adamA }, bride: { k: 'bride', a: {}, g: woman, an: womanA } };
 for (const a of SC.actors || []) {
   let g, an = null, spin = null, pr = null;
-  if (a.kind === 'person') { an = person(skin(a.color ? +a.color : 0xb98a64)); g = an.root; g.add(ART.contact(1.1, 1.1)); if (a.s) g.scale.setScalar(a.s); }
+  if (a.kind === 'person') { an = NEO ? folk(castOf(SC.id, a.k)) : person(skin(a.color ? +a.color : 0xb98a64)); g = an.root; g.add(ART.contact(1.1, 1.1)); if (a.s && (!NEO || a.s < .8)) g.scale.setScalar(a.s); }
   else if (a.kind === 'serpent') {
     // coiled about a trunk: a tube wound upward, with a head
     const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60, ang = -t * Math.PI * 6 + 3.6; pts.push(new THREE.Vector3(Math.cos(ang) * (.95 - t * .28), .1 + t * 2.3, Math.sin(ang) * (.95 - t * .28))); }
@@ -656,6 +665,14 @@ const FLOW = {
     await until(() => AUTO || near()); if (!near()) { P.free = false; await walkTo(x, z, r * .6); P.free = true; }
     GOAL = null; prompt(''); pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y);
     if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 3200 : 1600); }
+  },
+  // running for one's life with the city behind: whoever turns to look back has to begin again (only a way to feel Gen. 19:17)
+  async flee(b) {
+    await verseReady; if (b.pre) { P.free = false; await ST.play(b.pre); await ST.release(); } const [sx, sz] = b.start, back = b.away, ang = Math.atan2(-(back[0] - sx), -(back[1] - sz)); P.free = true; GOAL = { x: b.x, z: b.z, r: b.r || 2.5 }; prompt(L(b.ask)); P.mode = 'fp'; hud(); let bad = 0, n = 0, nx = T + 5, i = 0; const near = () => Math.hypot(P.x - b.x, P.z - b.z) < (b.r || 2.5), salt = $('#salt');
+    if (AUTO) { await walkTo(b.x, b.z, 1.4); } else await until(() => {
+      const now = performance.now(), dt = Math.min(.1, (now - (n || now)) / 1000); n = now; if (!P.free) return AUTO; let d = P.yaw - ang; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); bad = Math.max(0, bad + (d < 1 ? dt * 1.5 : -dt * 1.2)); salt.style.opacity = Math.min(1, bad * 1.1); if (T > nx && b.calls) { const q = b.calls[i++ % b.calls.length]; nx = T + 7; toast(L(q)); ST.snd('rumble', .7); }
+      if (bad > .9) { bad = 0; RUN.flags.looked = (RUN.flags.looked || 0) + 1; P.free = false; cap(L(b.fail), 2600); ST.snd('gust', .9); setTimeout(() => { P.x = sx; P.z = sz; P.yaw = ang + Math.PI; salt.style.opacity = 0; P.free = true; }, 2300 / SPD); } return near() || AUTO; }); if (!near()) await walkTo(b.x, b.z, 1.4);
+    salt.style.opacity = 0; GOAL = null; prompt(''); if (!RUN.flags.looked) RUN.flags.ahead = 1; if (b.done) await cap(L(b.done), 2600);
   },
   // a question the passage itself answers; a wrong answer is shown as not what the Scripture records, then asked again
   async choose(b) {

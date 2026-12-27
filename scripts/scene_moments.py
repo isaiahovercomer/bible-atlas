@@ -230,6 +230,19 @@ MOMENTS = {
   15: M(('四圍一下子安靜下來。', 'All at once it is very quiet.'), [
       (('看撒拉', 'Look at Sarah'), [near('sarah', 1.8, .5, 1.5), {'w': 1100}, S('她低着頭，手裏捏着衣角。', 'Her head is bowed; she is twisting the hem of her robe.')]),
       (('低頭看自己的腳', 'Look down at your own feet'), [{'bow': 'adam'}, near('adam', 1.8, .5, 1.2), {'w': 900}, S('你想起自己也笑過。', 'You remember that you laughed too.'), {'bow': 'adam', 'k': 0}])])},
+ 'gen19': {
+  12: M(('他們問：你這裏還有甚麼人？', 'They ask whom else you have here.'), [
+      (('用手指數一數', 'Count them on your fingers'), [{'cam': {'to': [-5.4, 1.6, -3.4], 'at': [-6.6, 1.35, -5.4], 's': 1.8}}, {'turn': 'adam', 'at': [-5.4, -3.4]}, {'do': 'adam', 'a': 'Interact'}, {'w': 500}, S('妻子、兩個女兒、兩個女婿。你的手指停在那裏，再也數不下去。', 'Wife, two daughters, two sons-in-law. Your finger stops there, and there are no more to count.')], 'count'),
+      (('看看睡着的街道', 'Look out at the sleeping street'), [{'cam': {'to': [-7.8, 1.7, -4.6], 'at': [4, 1.2, 6], 's': 2}}, {'w': 1200}, S('一盞一盞的燈都滅了。你住了這麼多年，叫得出名字的沒有幾家。', 'One by one the lamps are out. After all these years, there are few houses you could name.')])]),
+  16: M(('天快亮了，你還站在門口。', 'It is nearly day, and you are still at the door.'), [
+      (('想想屋裏還有甚麼', 'Think what is still inside'), [{'turn': 'adam', 'at': [-8, -6]}, {'cam': {'to': [-6.4, 1.6, 0], 'at': [-8, 1.2, -6], 's': 1.8}}, {'w': 1100}, S('箱子、毯子、銀子。你一樣一樣地想，天又亮了一些。', 'The chest, the rugs, the silver. You go over them one by one, and it grows a little lighter.')], 'things'),
+      (('看看妻子', 'Look at your wife'), [{'turn': 'adam', 'at': 'lw'}, {'cam': {'near': ['lw', 1.6, .5, 1.45], 's': 1.8}}, {'w': 1200}, S('她也在看這房子。', 'She too is looking at the house.')], 'wife')]),
+  20: M(('那邊有一座小城。', 'There is a little city over there.'), [
+      (('量一量有多遠', 'Judge how far it is'), [{'cam': {'to': [.8, 1.7, 11.4], 'at': [0, 1.4, 48], 's': 2}}, {'w': 1000}, S('跑得快，日出以前到得了。', 'If you run, you can be there by sunrise.')]),
+      (('握住小女兒的手', 'Take your younger girl’s hand'), [{'turn': 'adam', 'at': 'd2'}, {'go': 'd2', 'to': [-.1, 12.2], 'sp': 1.4}, {'cam': {'near': ['d2', 1.7, .6, 1.3], 's': 1.8}}, {'w': 800}, S('她的手是冰的。你把它握緊。', 'Her hand is like ice. You hold it tight.')], 'hand')]),
+  25: M(('地在腳下震動。', 'The ground is shaking under you.'), [
+      (('把女兒拉到身邊', 'Draw your daughters close'), [{'par': [[{'go': 'd1', 'to': [-.1, 43.2], 'sp': 2}], [{'go': 'd2', 'to': [1, 43.2], 'sp': 2}]]}, {'cam': {'near': ['adam', 2.2, .3, 1.4], 's': 1.8}}, {'shake': 1, 'amp': .05}, {'w': 700}, S('三個人擠在一起。你數了一數，只有三個。', 'The three of you press together. You count, and there are only three.')], 'three'),
+      (('低頭看自己的影子', 'Look down at your shadow'), [{'cam': {'near': ['adam', 2, .2, 1.8], 's': 1.8}}, {'bow': 'adam'}, {'w': 1300}, {'bow': 'adam', 'k': 0}, S('影子有兩個：一個是日頭的，一個是火的。', 'There are two shadows: one from the sun, and one from the fire.')])])},
  'gen18b': {
   19: M(('路在這裏往下走，前面看得見平原。', 'Here the road goes down, and the plain is in sight.'), [
       (('找一找羅得從前走的路', 'Look for the road that Lot took'), [{'turn': 'adam', 'at': [6, -84]}, {'cam': {'to': [-1.6, 2.8, 2.6], 'at': [6, 1, -60], 's': 2.4}}, {'w': 900}, S('草已經長滿了。只有你還認得是哪一條。', 'It is all grown over. Only you still know which it was.')]),
@@ -245,6 +258,7 @@ MOMENTS = {
       (('看看天色', 'Look at the sky'), [{'cam': {'to': [-2, 1.2, 3], 'at': [10, 14, -40], 's': 2}}, {'w': 1200}, S('日頭快落了。光還在你面前，沒有走。', 'The sun is almost down. The light is still before you; it has not gone.')])])},
 }
 
+o19H = [{'hide': ['gt', 'hm', 'h1', 'h2', 'h3', 'h4', 'h5', 's1', 's2', 's3', 's4', 's5', 's6', 'lw', 'ab', 'far', 'g2', 'salt', 'mat', 'cakes', 'bas']}, {'show': ['adam', 'z1', 'z2', 'z3', 'd1', 'd2', 'fire']}, {'bow': 'adam', 'k': 0}, {'do': 'adam', 'a': 'Idle', 'loop': 1}, {'do': 'd1', 'a': 'Idle', 'loop': 1}, {'do': 'd2', 'a': 'Idle', 'loop': 1}, {'prop': 'fire', 'rain': 0, 'smoke': 1, 'now': 1}]
 HIDDEN = {
  'gen1': [
   H(('羊眼中的第六日', 'The sixth day, as a sheep saw it'), ('在草裏蹲下來過的人，才看得見', 'Seen only by one who has crouched in the grass'), ('從草裏往上看，那人很高，手是空的。他也蹲了下來。', 'Seen from the grass the man is very tall, and his hands are empty. Then he crouches down too.'),
@@ -331,6 +345,11 @@ HIDDEN = {
     [FULL, {'hide': ['g3', 'sarah', 'dish', 'cakes2']}, {'show': ['mat', 'cakes', 'milk']}, {'bow': 'adam', 'k': 0}, {'do': 'adam', 'a': 'Idle', 'loop': 1}, {'put': {'adam': [6, 1.4, 1.2]}}, {'bput': {'woolly-sheep3': [-2.4, 1.4]}}, shot([-1.6, 1.8, 4], [-.4, 1.2, 2.8], [1.8, .5, -1], 10), IN, {'bto': 'woolly-sheep3', 'to': [.4, -.4], 'face': [1.4, -1]}, {'hide': 'cakes'}, {'snd': 'crunch'}, {'turn': 'adam', 'at': [1.4, -1]}, {'go': 'adam', 'to': [3, -.4]}, {'do': 'adam', 'a': 'Interact'}, {'w': 1200}], ['serve']),
   H(('簾子又動了一下', 'The curtain stirs again'), ('沒有風，有甚麼動了一下', 'There was no wind, yet something stirred'), ('過了一年，簾子又動了一下。撒拉從裏面走出來，懷裏抱着一個孩子。', 'A year goes by, and the curtain stirs again. Sarah comes out from behind it with a child in her arms.'),
     [FULL, {'hide': ['g3', 'mat', 'cakes', 'cakes2', 'milk', 'dish', 'fire', 'bake', 'bas'] + [f'fl{i}' for i in range(10)]}, {'show': 'sarah'}, {'bow': 'sarah', 'k': 0}, {'do': 'sarah', 'a': 'Idle', 'loop': 1}, {'hold': 'sarah', 'it': 'baby'}, {'bow': 'adam', 'k': 0}, {'do': 'adam', 'a': 'Idle', 'loop': 1}, {'put': {'sarah': [-10, 8, 1.6], 'adam': [-4, 9.4, -1.8]}}, shot([-2, 1.8, 5], [-3.4, 1.5, 6], [-8, 1.1, 8], 10), IN, {'snd': 'rustle'}, {'w': 900}, {'go': 'sarah', 'to': [-6.6, 8.2], 'sp': 1.1}, {'go': 'adam', 'to': [-5.6, 8.8], 'sp': 1.2}, {'turn': 'adam', 'at': 'sarah'}, {'bow': 'adam'}, {'w': 1500}, {'bow': 'adam', 'k': 0}, {'hold': 'sarah', 'it': None}], ['curtain'])],
+ 'gen19': [
+  H(('一塊布', 'A scrap of cloth'), ('你拉過一個人的袖子', 'You pulled at someone’s sleeve'), ('你鬆開手，才發現一直握着一塊布，是女婿袖子上的。', 'You open your hand and find that you have been holding a scrap of cloth all along. It is from your son-in-law’s sleeve.'),
+    [{'world': {'lum': .3, 'sun': 0, 'moon': 1, 'stars': 1}}, *o19H, {'hide': ['d1', 'd2']}, {'put': {'adam': [-1, 46, .4]}}, {'do': 'adam', 'a': 'Sitting_Idle', 'loop': 1}, shot([2, 1.7, 49.4], [.6, 1.2, 47.8], [-1, .9, 46], 9), IN, {'w': 1400}, {'do': 'adam', 'a': 'Interact'}, {'bow': 'adam'}, {'w': 2600}], ['sleeve']),
+  H(('門口的一盆水', 'A basin at the door'), ('你給客人端過水', 'You brought water for your guests'), ('瑣珥有一家人開了門，端出一盆水，請你洗洗腳。你站在那裏，哭了。', 'In Zoar a door opens, and someone brings out a basin and bids you wash your feet. You stand there and weep.'),
+    [{'world': {'lum': .34, 'sun': 0, 'moon': 1, 'stars': 1}}, *o19H, {'show': ['s6', 'bas']}, {'put': {'adam': [2.2, 46, .5], 'd1': [1.2, 45, .5], 'd2': [2.9, 44.8, .3], 's6': [3.8, 47.6, -2.4], 'bas': [2.9, 46.9, 0]}}, shot([-1.2, 2, 48.4], [.2, 1.7, 48], [3, .9, 46.6], 10), IN, {'do': 's6', 'a': 'Interact'}, {'snd': 'water'}, {'w': 900}, {'bow': 'adam'}, {'do': 'adam', 'a': 'Crouch_Idle', 'loop': 1}, {'w': 2400}], ['water'])],
  'gen18b': [
   H(('四塊石頭', 'Four pebbles'), ('你伸出過四根手指頭', 'You held up four fingers'), ('夜裏你又回到那裏，從十塊石頭當中撿起四塊，握在手裏，睡着了。', 'In the night you go back, pick four of the ten pebbles, and fall asleep with them in your hand.'),
     [{'world': {'lum': .3, 'sun': 0, 'moon': 1, 'stars': 1}}, {'hide': ['g1', 'g2', 'g3', 'sarah']}, {'show': 'peb'}, {'prop': 'peb', 'n': 10, 's': .1}, {'bow': 'adam', 'k': 0}, {'do': 'adam', 'a': 'Idle', 'loop': 1}, {'put': {'adam': [-4.6, 6, 2.4]}}, shot([1, 1.8, 4.6], [-.4, 1.2, 4], [-2.4, .4, 1.4], 10), IN, {'go': 'adam', 'to': [-2.8, 1.8], 'sp': 1.4}, {'do': 'adam', 'a': 'Fixing_Kneeling', 's': 1.8}, {'prop': 'peb', 'n': 6, 's': 1.2}, {'do': 'adam', 'a': 'Sitting_Idle', 'loop': 1}, {'bow': 'adam'}, {'w': 1800}], ['four']),
@@ -353,6 +372,7 @@ def payback(i, f):
         at(24).append({'if': 'share', 'then': [{'cam': {'near': ['w1', 2, .5, 1.5], 's': 1.6}}, {'hold': 'w1', 'it': 'loaf'}, {'do': 'w1', 'a': 'Interact'}, {'w': 500}, {'hold': 'w1', 'it': None}]})
     if i == 'gen17': at(27).append({'if': 'cloak', 'then': [{'cam': {'near': ['ish', 1.9, .5, 1.1], 's': 2}}, {'bow': 'ish'}, {'w': 1100}, {'bow': 'ish', 'k': 0}]})
     if i == 'gen18': at(15).insert(0, {'if': 'curtain', 'then': [{'snd': 'rustle'}, {'cam': {'to': [-4.6, 1.5, 8.8], 'at': [-8, 1.2, 8.8], 's': 1.6}}, {'w': 700}]})
+    if i == 'gen19': at(26).append({'if': 'wife', 'then': [{'cam': {'near': ['salt', 2.4, .4, 1.3], 's': 2}}, {'w': 1200}]}); at(29).append({'if': 'lamp', 'then': [{'hide': 'ab'}, {'show': ['z2', 'd2']}, {'put': {'d2': [4, 46.4, 0]}}, {'cam': {'to': [6.4, 1.8, 43.6], 'at': [4.4, 1.4, 47.6], 's': .1}}, {'glow': [4.2, 1.3, 46.6], 'size': 3, 's': 4, 'op': .8}, {'w': 1600}]})
     if i == 'gen18b': at(33).append({'if': 'leg', 'then': [{'cam': {'near': ['adam', 2.6, .5, 1.2], 's': 1.6}}, {'do': 'adam', 'a': 'Fixing_Kneeling', 's': 1.4}]})
     if i == 'gen16': at(16).append({'if': 'drops', 'then': [{'show': 'fl0'}, {'show': 'fl1'}, {'cam': {'to': [3.4, 1, 9], 'at': [1.6, .2, 6.8], 's': 2}}, {'w': 1200}]})
     if i == 'gen4': f[13]['acts']['16'].append({'if': 'near', 'then': [{'bow': 'cain', 'k': 0}, {'turn': 'cain', 'at': [8, 11]}, {'w': 1200}, {'turn': 'cain', 'at': [36, 11]}]})

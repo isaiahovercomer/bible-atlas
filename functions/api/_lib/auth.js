@@ -213,6 +213,18 @@ function asObj(v) {
   return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 }
 
+function cleanKit(k) {
+  const q = asObj(k);
+  if (!Number.isFinite(q.t)) return null;
+  const id = v => typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v);
+  const wear = {};
+  for (const u of Object.keys(asObj(q.wear)).filter(id).slice(0, 40)) {
+    wear[u] = {};
+    for (const s of ['arm', 'head', 'body', 'foot']) if (id(asObj(q.wear[u])[s])) wear[u][s] = q.wear[u][s];
+  }
+  return { t: q.t, team: (Array.isArray(q.team) ? q.team : []).filter(id).slice(0, 2), wear };
+}
+
 export function mergeSceneSave(a, b) {
   const oa = asObj(a);
   const ob = asObj(b);
@@ -222,6 +234,9 @@ export function mergeSceneSave(a, b) {
     seen: {},
     done: {},
   };
+  // 隊伍和穿戴：以比較新的為準
+  const kit = [cleanKit(oa.kit), cleanKit(ob.kit)].filter(Boolean).sort((x, y) => y.t - x.t)[0];
+  if (kit) out.kit = kit;
   for (const s of [asObj(oa.items), asObj(ob.items)]) {
     for (const k in s) out.items[k] = Math.max(out.items[k] || 0, +s[k] || 0);
   }

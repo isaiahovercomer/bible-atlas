@@ -29,8 +29,8 @@ class Arena(Base):
         g = self.go('arena.html?q=low&spd=5&auto=1', self.full(), kit={'team': ['noah'], 'wear': {}, 'auto': 1, 'mute': 1}); g.wait_for_selector('.fo'); xp = g.evaluate('ARENA.S.xp'); g.evaluate("void ARENA.battle('cain',1)"); g.wait_for_selector('#modal h2', timeout=200000); self.assertRegex(g.inner_text('#modal'), '得勝|沒有成'); self.assertGreater(g.evaluate('ARENA.S.xp'), xp); g.click('#modal .btn.go'); g.wait_for_selector('.fo'); self.clean()
 
     def test_battle_by_hand(self):
-        g = self.go('arena.html?q=low&spd=3&l=en', self.full(), w=800, h=380, loc='en-US'); g.wait_for_selector('.fo'); g.evaluate("void ARENA.battle('adam',1)"); g.wait_for_function('ARENA.F&&ARENA.F.sel', timeout=90000); self.assertNotRegex(g.inner_text('body'), '[\u4e00-\u9fff]'); hp = g.evaluate('ARENA.F.B.them[0].hp'); g.wait_for_timeout(600)
-        x, y = g.evaluate("(()=>{const r=document.querySelector('.aim i').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); g.mouse.click(x, y); g.wait_for_function(f'ARENA.F.B.them[0].hp<{hp}', timeout=30000); g.click('[data-b=quit]'); g.click('#modal [data-m=go]'); g.wait_for_selector('.fo', timeout=60000); self.clean()
+        g = self.go('arena.html?q=low&spd=3&l=en', self.full(), w=800, h=380, loc='en-US'); g.wait_for_selector('.fo'); g.evaluate("void ARENA.battle('adam',1)"); g.wait_for_function('ARENA.F&&ARENA.F.sel', timeout=90000); self.assertNotRegex(g.inner_text('body'), '[\u4e00-\u9fff]'); hp = g.evaluate('ARENA.F.B.them[0].hp+ARENA.F.B.them[0].sh'); g.wait_for_timeout(600)
+        x, y = g.evaluate("(()=>{const r=document.querySelector('.aim i').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); g.mouse.click(x, y); g.wait_for_function(f'ARENA.F.B.them[0].hp+ARENA.F.B.them[0].sh<{hp}', timeout=30000); g.click('[data-b=quit]'); g.click('#modal [data-m=go]'); g.wait_for_selector('.fo', timeout=60000); self.clean()
 
     def test_in_the_scene(self):
         g = self.go('scene.html?s=gen4&q=low&b=1', self.full()); g.wait_for_function('window.SCENE&&SCENE.P.free', timeout=90000); g.wait_for_timeout(1500)
@@ -39,6 +39,16 @@ class Arena(Base):
         for b in g.locator('#social button').all(): self.assertGreaterEqual(b.bounding_box()['height'], 44)
         g.evaluate("window.T=setInterval(()=>{const b=document.querySelector('#social [data-s=hit]');if(b&&Math.abs(SCENE.ACT.cain.g.rotation.x)<.01)b.click();else clearInterval(T)},60)")
         g.wait_for_function('Math.abs(SCENE.ACT.cain.g.rotation.x)>1', timeout=30000); g.wait_for_function('Math.abs(SCENE.ACT.cain.g.rotation.x)<.01', timeout=60000); self.clean()
+
+
+    def test_stories(self):
+        sv = self.full(); sv['items']['g_abram_k'] = 30; g = self.go('arena.html?q=low&who=abram', sv); g.wait_for_function('ARENA.me', timeout=60000); self.assertIn('new', g.get_attribute('[data-do=story]', 'class')); g.click('[data-do=story]'); self.assertIn('走慣了的人', g.inner_text('#modal')); g.click('#modal [data-m="2"]'); g.wait_for_selector('#modal .need'); g.click('#modal [data-m=x]')
+        self.assertEqual(g.evaluate("[ARENA.S.items.st_abram_0,ARENA.H.love(ARENA.S,'abram'),ARENA.S.items.m_wool]"), [2, 36, 23]); g.click('[data-do=story]'); self.assertIn('好感到 60', g.inner_text('#modal')); self.clean()
+
+    def test_do_not_look_back(self):
+        g = self.go('scene.html?s=gen19&q=low&b=11', self.full()); g.wait_for_function('window.SCENE&&SCENE.P.free&&SCENE.goal', timeout=90000); self.assertEqual(g.evaluate('SCENE.goal.z'), 43); g.wait_for_timeout(700)
+        g.evaluate('SCENE.P.z=30;SCENE.P.yaw=0'); g.wait_for_function("+document.querySelector('#salt').style.opacity>.5", timeout=20000); g.wait_for_function('SCENE.RUN.flags.looked===1&&SCENE.P.z<18&&SCENE.P.free', timeout=30000)      # 回頭看：從頭再跑
+        g.evaluate('SCENE.P.yaw=Math.PI;SCENE.P.z=42'); g.wait_for_function('!SCENE.goal', timeout=30000); self.clean()
 
 
 for n in dir(Base):

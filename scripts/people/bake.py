@@ -10,7 +10,7 @@ shutil.copy(os.path.join(R, 'scripts/people/robe.js'), W); srv = subprocess.Pope
 GT = ['node', '/tmp/ara/gt/node_modules/@gltf-transform/cli/bin/cli.js']
 def gt(*a): r = subprocess.run(GT + list(a), capture_output=True, text=True); assert r.returncode == 0, (a, r.stderr[-600:], r.stdout[-600:])
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = b.new_page(); g.on('pageerror', lambda e: print('ERR', e)); g.goto('http://localhost:8797/bake.html'); g.wait_for_function('window.ok', timeout=60000)
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = b.new_page(); g.on('console', lambda m: print(m.text) if 'eard' in m.text else None); g.on('pageerror', lambda e: print('ERR', e)); g.goto('http://localhost:8797/bake.html'); g.wait_for_function('window.ok', timeout=60000)
     for i in ids:
         mv = i == 'moves'; d = looks['you' if mv else i]; s = g.evaluate('([p,l,c])=>bake(p,l,c)', [dict(d['p'], name=i), None if mv else d['l'], MOVES if mv else None]); f = f'{TMP}/{i}.glb'; open(f, 'wb').write(base64.b64decode(s)); o = f'{OUT}/{i}.glb'
         if mv: gt('resample', f, f + '1.glb'); gt('meshopt', f + '1.glb', o, '--level', 'medium')

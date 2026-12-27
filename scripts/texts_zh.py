@@ -90,6 +90,7 @@ EXTRA_EVENTS = [
  (-1913, '神領亞伯蘭看天上的星，與他立約', 'God shows Abram the stars and makes a covenant with him', 'Hebron', ['Gen.15.5', 'Gen.15.6', 'Gen.15.18'], 'event'),
  (-1897, '神給亞伯蘭改名叫亞伯拉罕，立約的記號', 'God names Abram Abraham, and gives the sign of the covenant', None, ['Gen.17.1', 'Gen.17.5', 'Gen.17.15'], 'event'),
  (-1897, '耶和華在幔利橡樹那裏向亞伯拉罕顯現', 'Jehovah appears to Abraham by the oaks of Mamre', 'Hebron', ['Gen.18.1', 'Gen.18.10', 'Gen.18.14'], 'event'),
+ (-1897, '亞伯拉罕為所多瑪代求', 'Abraham pleads for Sodom', 'Hebron', ['Gen.18.22', 'Gen.18.23', 'Gen.18.32'], 'event'),
 ]
 
 # Recovery Version book introductions (bibleread.online, fetched 2026-12-24).

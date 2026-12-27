@@ -25,7 +25,7 @@ export function robe(root, l) {
     } else {
       if (v.y < top) {
         const t = (top - v.y) / (top - hem), a = Math.atan2(v.z - hip.z, v.x - hip.x), fold = 1 + .055 * t * Math.sin(a * 13) + .035 * t * Math.sin(a * 23 + 1); v.x = hip.x + (v.x - hip.x) * (1 + .42 * t * W) * fold; v.z = hip.z + (v.z - hip.z) * (1 + .62 * t * W) * fold; v.y = top - t * (top - to) * long;
-        const side = S(v.x, -.13, .13), leg = .62 * S(t, 0, .5), low = S(t, .42, .75), L1 = arms[0].a.x > 0 ? side : 1 - side, lo = leg * L1, r = leg * (1 - L1); w = [[ix('Hips'), 1 - leg], [ix('LeftUpLeg'), lo * (1 - low * .55)], [ix('RightUpLeg'), r * (1 - low * .55)], [ix(L1 > .5 ? 'LeftLeg' : 'RightLeg'), Math.max(lo, r) * low * .55]];
+        const side = S(v.x, -.13, .13), leg = .84 * S(t, 0, .42), low = S(t, .42, .75), L1 = arms[0].a.x > 0 ? side : 1 - side, lo = leg * L1, r = leg * (1 - L1); w = [[ix('Hips'), 1 - leg], [ix('LeftUpLeg'), lo * (1 - low * .55)], [ix('RightUpLeg'), r * (1 - low * .55)], [ix(L1 > .5 ? 'LeftLeg' : 'RightLeg'), Math.max(lo, r) * low * .55]];
       } else { const t = S(v.y, top, top + .35); v.z = hip.z + (v.z - hip.z) * (1.12 - .06 * t); v.x *= 1.04; }
       u = .5 * ((Math.atan2(v.z - hip.z, v.x - hip.x) + Math.PI) / 6.2832); h = (v.y - to) / (neck.y - to);
     }
@@ -33,8 +33,15 @@ export function robe(root, l) {
   }
   G.setAttribute('skinIndex', new THREE.BufferAttribute(J2, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(Q2, 4)); G.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); for (const k of ['uv1', 'tangent', 'color']) G.deleteAttribute(k); G.computeVertexNormals(); G.computeBoundingSphere();
   for (const o of named) if (o !== m && /skin/i.test(o.material.name)) {                                    // 袍子裏的腿收細，走路時才不會穿出來
-    const g2 = o.geometry = o.geometry.clone(), q = g2.attributes.position, end = top - (top - to) * long; for (const s of ['Left', 'Right']) { const a = at(s + 'UpLeg'), k = at(s + 'Leg'), f = at(s + 'Foot'); for (let i = 0; i < q.count; i++) { const y = q.getY(i), x = q.getX(i); if (y > a.y || y < end || (x > 0) !== (a.x > 0) || Math.abs(x) > .3) continue; const c = y > k.y ? a.clone().lerp(k, (a.y - y) / (a.y - k.y)) : k.clone().lerp(f, (k.y - y) / (k.y - f.y)), z = 1 - .42 * S(y, end, end + .1) * S(a.y - y, 0, .12); q.setX(i, c.x + (x - c.x) * z); q.setZ(i, c.z + (q.getZ(i) - c.z) * z); } } }
+    const g2 = o.geometry = o.geometry.clone(), q = g2.attributes.position, end = top - (top - to) * long; for (const s of ['Left', 'Right']) { const a = at(s + 'UpLeg'), k = at(s + 'Leg'), f = at(s + 'Foot'); for (let i = 0; i < q.count; i++) { const y = q.getY(i), x = q.getX(i); if (y > a.y || y < end || (x > 0) !== (a.x > 0) || Math.abs(x) > .3) continue; const c = y > k.y ? a.clone().lerp(k, (a.y - y) / (a.y - k.y)) : k.clone().lerp(f, (k.y - y) / (k.y - f.y)), z = 1 - .42 * S(y, end, end + .1) * S(a.y - y, 0, .12); q.setX(i, c.x + (x - c.x) * z); q.setZ(i, c.z + (q.getZ(i) - c.z) * z); } }
+    const k = at('LeftLeg').y - .1, lo = Math.max(k, end + .05), id = g2.index.array, keep = [], inside = i => q.getY(i) < hip.y - .04 && q.getY(i) > lo && Math.abs(q.getX(i)) < .34 && ![0, 1, 2, 3].some(n => g2.attributes.skinWeight.getComponent(i, n) > .2 && /Arm|Hand/.test(o.skeleton.bones[g2.attributes.skinIndex.getComponent(i, n)].name)); for (let i = 0; i < id.length; i += 3) if (!(inside(id[i]) && inside(id[i + 1]) && inside(id[i + 2]))) keep.push(id[i], id[i + 1], id[i + 2]); g2.setIndex(keep); }     // 大腿整個不要：袍子遮着，看不見
+  for (const o of named) if (/beard/i.test(o.material.name) && o.geometry.index.count > 15000) thin(o, .42);
   m.material = new THREE.MeshStandardMaterial({ map: clothTex(l), roughness: .93, side: THREE.DoubleSide, name: 'Cloth' }); m.name = 'robe';
+}
+// 鬍鬚是一縷一縷的：留下一部分，每一縷加粗
+function thin(o, keep) {
+  const g = o.geometry = o.geometry.clone(), id = g.index.array, p = g.attributes.position, n = p.count, par = Int32Array.from({ length: n }, (_, i) => i), f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, key = new Map(); for (let i = 0; i < n; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 2e4)).join(); if (key.has(k)) par[f(i)] = f(key.get(k)); else key.set(k, i); } for (let i = 0; i < id.length; i += 3) { par[f(id[i])] = f(id[i + 1]); par[f(id[i + 1])] = f(id[i + 2]); }
+  const rank = new Map(), out = []; for (let i = 0; i < n; i++) { const r = f(i); if (!rank.has(r)) rank.set(r, rank.size); } const ok = r => (rank.get(r) * .618034) % 1 < keep; for (let i = 0; i < id.length; i += 3) if (ok(f(id[i]))) out.push(id[i], id[i + 1], id[i + 2]); console.log(o.material.name, rank.size, id.length / 3, out.length / 3); if (rank.size > 40) g.setIndex(out);
 }
 export function headwear(root, l) {
   if (!l.head) return; let b = null; root.updateMatrixWorld(true); root.traverse(o => { if (o.isBone && o.name === 'Head') b = o; }); let t = null; root.traverse(o => { if (o.isBone && o.name === 'HeadTop_End') t = o; });

@@ -39,3 +39,5 @@ h1{font:400 27px/1.35 var(--kai);margin:6px 0 2px}h2{font:400 21px/1.4 var(--kai
 #ver{text-align:center;color:var(--ink2);font-size:12.5px;margin:22px 0 4px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 @media(min-width:900px){#battle .cmd button{max-width:190px}}
+
+.pc .nw{position:absolute;left:50%;transform:translateX(-50%);top:44%;font:400 14px/1.4 var(--kai);background:#b8742a;color:#fff;border-radius:11px;padding:1px 11px;white-space:nowrap}#see .acts .new{background:#b8742a;color:#fff}.st{font:400 19px/1.75 var(--kai);margin:8px 0 14px}.row.col{flex-direction:column}.row.col .btn{flex:none;text-align:left;font-family:var(--kai);font-size:18px}

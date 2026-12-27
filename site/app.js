@@ -1,7 +1,7 @@
 /* 聖經史地時間軸 Bible History & Geography Timeline */
 (async function () {
 'use strict';
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -706,6 +706,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.3.0</b>　${zh ? '第十九關「所多瑪」：傍晚接待兩位客人，天明以前逃往瑣珥，路上不可回頭。從該隱與亞伯起，場景裏的人物全換成細緻的新模型，各有各的長相和衣服。圖鑑裏每個人都有了自己的故事，跟他熟了就能聽；登入後，隊伍和穿戴也跟着帳號。' : 'Scene 19, Sodom: receive two visitors at evening and flee to Zoar before the day is up, without looking back. From Cain and Abel on, the people in the scenes have new, finer figures with their own faces and clothes. Everyone in People now has stories to tell once you know him, and your team and gear follow your account.'}</p>
   <p><b>v2.2.0</b>　${zh ? '新的「人物與擂台」：走過場景就點亮裏面的人物，可以拍肩、擁抱、安慰、送禮、說話，也可以跟他較量；好感夠了，請他作隊友，一同上 3D 擂台，最多三對三。有主動、大招、被動，有四種稀有度的裝備，抽裝備只用遊戲裏的銀子，機率寫明。場景裏走動的時候，點一個人也能和他相處。' : 'New: “People and Arena”. Finishing a scene lights up the people in it. Pat, embrace, comfort, give, talk, or try your strength against them; win someone’s regard and he will join you in a 3D arena, up to three on a side. There are skills, passives and gear of four rarities; draws use only silver earned in the game, with the chances shown. In the scenes, tap a person while walking about.'}</p>
   <p><b>v2.1.0</b>　${zh ? '「走進現場」加上「試煉」：從該隱與亞伯那一關起，走動的時候會有黑影、毒蛇、惡狼跑出來攔阻。你有血量和體力，起先赤手空拳，後來在路上撿到杖、火把、投石索和短劍；每擊退一個都有經驗。不想打可以繞過去，也可以整個關掉。' : '“Walk into the scene” now has trials: from the scene of Cain and Abel on, shades, vipers and wolves come out to bar your way as you walk about. You have health and stamina, begin with bare hands, and find a staff, a torch, a sling and a short sword along the road; each one driven off gives experience. You can go round them, or turn trials off.'}</p>
   <p><b>v2.0.0</b>　${zh ? '全新的版面：地圖鋪滿整頁，標題、搜尋和時間軸浮在上面；地形依高低上色，山地和平原一眼就分得出來。「探索」成了畫面下方的大按鈕，每個場景都有自己的圖，地圖上也有立體圖釘，一按就能走進去。走完一關，可以直接接着走下一關。' : 'A new look: the map fills the page, with the title, search and timeline floating over it, and the land is coloured by its height. Explore is now the large button at the foot of the map, and every scene has its own picture and a pin on the map to enter it by. At the end of a scene you can go straight on to the next.'}</p>
