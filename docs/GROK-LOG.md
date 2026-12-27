@@ -5,10 +5,10 @@
 - 部署的提交：43f351b（main 最新；site/ 與 functions/ 與 f138f40 相同，走進現場 v0.8.0）
 - 部署環境與編號：Production，main，5fc4ec98-6837-4920-8295-d8bf7f45b158，https://5fc4ec98.bible-timemap.pages.dev（正式站 https://bible-timemap.pages.dev）。回滾目標為先前的正式部署 d4429c02-d59e-49c5-9f6a-b7ab9a29d4ab
 - 檢查結果：
-  - (1) https://bible-timemap.pages.dev/scene.js 的 VERSION 是 0.8.0 試作：通過（實際看到 ，內容與 repo 的 site/scene.js 一致）
+  - (1) https://bible-timemap.pages.dev/scene.js 的 VERSION 是 0.8.0 試作：通過（實際看到 `const VERSION = '0.8.0 試作'`，內容與 repo 的 site/scene.js 一致）
   - (2) https://bible-timemap.pages.dev/scene-art.js 回 200：通過（HTTP 200，36029 bytes，與 repo 的 site/scene-art.js 一致）
   - (3) 主畫面打開正常，「探索」裏「走進現場」有四個關卡：通過（主畫面標題「聖經史地時間軸」，地圖與工具列正常；「探索」對話框頂端「走進現場（3D 子關卡）」有四張卡片：起初、伊甸園、那人獨居不好、人的墮落）
-  - (4) 未登入時 https://bible-timemap.pages.dev/api/scene/save 回 401：通過（HTTP 401，）
+  - (4) 未登入時 https://bible-timemap.pages.dev/api/scene/save 回 401：通過（HTTP 401，`{"error":"unauthorized"}`）
 - 沒做的事與原因：無。環境變數、密鑰和 D1 綁定未改。以 git archive 取出完整樹，site/ 共 59 個檔案，含 index.html，未用 rsync；functions/ 放在部署目錄旁，從該目錄執行 wrangler pages deploy site --project-name bible-timemap --branch main，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
