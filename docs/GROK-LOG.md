@@ -1,11 +1,12 @@
 ## BTM-1228-02 部署預覽分支 scene（走進現場 v0.13.0）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-27T17:31:50Z
-- 結束時間：進行中
-- 部署的提交：aa91b2a
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：無
+- 結束時間：2026-12-27T17:32:41Z
+- 部署的提交：32a03d5（main 最新，包含 aa91b2a；site/ 與 functions/ 與 aa91b2a 相同，走進現場 v0.13.0）
+- 部署環境與編號：Preview 分支 scene，8b3f058b-c72e-43ad-a7aa-d790b8c8885d，https://8b3f058b.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 9c6c47fa-78cf-42c9-8c53-e9e87b5d6911
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.13.0：通過（實際看到 `const VERSION = '0.13.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://8b3f058b.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.13.0 試作'`）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 5fc4ec98-6837-4920-8295-d8bf7f45b158，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.8.0 試作'`。以 git archive 取出完整樹，site/ 共 76 個檔案，含 index.html，未用 rsync；從該目錄根執行 wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。npx wrangler 因 /node_modules/.cache/wrangler 權限錯誤失敗，改用本機 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler 完成同一條部署指令。
 - 需要站長處理的事：無
 
 ## BTM-1228-01 部署預覽分支 scene（走進現場 v0.12.0）
