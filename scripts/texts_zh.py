@@ -88,6 +88,8 @@ EXTRA_EVENTS = [
  (70, '耶路撒冷和聖殿被羅馬太子提多毀滅', 'Jerusalem and the temple destroyed by Titus', 'Jerusalem', ['Matt.24.2', 'Luke.21.20'], 'world'),
  (-1913, '亞伯蘭救回羅得，麥基洗德為他祝福', 'Abram rescues Lot; Melchizedek blesses him', 'Jerusalem', ['Gen.14.14', 'Gen.14.16', 'Gen.14.18'], 'event'),
  (-1913, '神領亞伯蘭看天上的星，與他立約', 'God shows Abram the stars and makes a covenant with him', 'Hebron', ['Gen.15.5', 'Gen.15.6', 'Gen.15.18'], 'event'),
+ (-1897, '神給亞伯蘭改名叫亞伯拉罕，立約的記號', 'God names Abram Abraham, and gives the sign of the covenant', None, ['Gen.17.1', 'Gen.17.5', 'Gen.17.15'], 'event'),
+ (-1897, '耶和華在幔利橡樹那裏向亞伯拉罕顯現', 'Jehovah appears to Abraham by the oaks of Mamre', 'Hebron', ['Gen.18.1', 'Gen.18.10', 'Gen.18.14'], 'event'),
 ]
 
 # Recovery Version book introductions (bibleread.online, fetched 2026-12-24).

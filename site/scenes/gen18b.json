@@ -1,0 +1,2808 @@
+{
+ "id": "gen18b",
+ "book": "Gen",
+ "year": -1897,
+ "ref": {
+  "zh": "創18:16–33",
+  "en": "Gen. 18:16–33"
+ },
+ "piece": {
+  "i": 17,
+  "of": 40,
+  "cols": 8
+ },
+ "title": {
+  "zh": "為那城代求",
+  "en": "Pleading for the City"
+ },
+ "place": {
+  "zh": "望得見所多瑪的高處",
+  "en": "The height that looks toward Sodom"
+ },
+ "intro": {
+  "zh": "你是亞伯拉罕，送客人走一程。遠處就是所多瑪，羅得住在那裏。你留下來，站在耶和華面前。地上的小石頭是想像，幫你記住數目。",
+  "en": "You are Abraham, walking some way with your visitors. Far off lies Sodom, where Lot lives. You stay behind, standing before Jehovah. The pebbles on the ground are imagined, to help you keep count."
+ },
+ "items": [],
+ "spots": [],
+ "text": {
+  "far": {
+   "zh": "你走遠了，往回走",
+   "en": "You have gone far. Turn back"
+  },
+  "fruitEnd": {
+   "zh": "",
+   "en": ""
+  }
+ },
+ "end": {
+  "zh": "這一段經文到此結束",
+  "en": "The passage ends here",
+  "links": []
+ },
+ "credits": {
+  "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。景象是想像還原，只為陪襯經文；神不以任何形像出現，只用光表示。",
+  "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). What is shown is imagined, only to accompany the Scripture; God is not shown in any form, only by light."
+ },
+ "ch": 18,
+ "also": [
+  14,
+  17
+ ],
+ "start": [
+  0,
+  18
+ ],
+ "dry": 1,
+ "world": {
+  "eden": 0,
+  "river": 0,
+  "lum": 0.85,
+  "sun": 0.7
+ },
+ "hero": {
+  "color": "0xb98a64",
+  "hair": "0xc9c3b8",
+  "wear": "robe",
+  "cloth": "0x7c6a8a"
+ },
+ "clear": [
+  [
+   -16,
+   20,
+   -60,
+   22
+  ]
+ ],
+ "birds": {
+  "at": [
+   0,
+   -8
+  ],
+  "h": 12,
+  "r": 14
+ },
+ "from": 16,
+ "to": 33,
+ "animals": [
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep0",
+   "at": [
+    -9,
+    14
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep1",
+   "at": [
+    -11,
+    12
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "k": "sarah",
+   "kind": "person",
+   "x": -6,
+   "z": 14,
+   "ry": 1.2,
+   "s": 0.94,
+   "wear": "robe",
+   "cloth": "0xb0708a",
+   "color": "0xcfa283",
+   "hair": "0x8d8378",
+   "sex": "f"
+  },
+  {
+   "k": "lot",
+   "kind": "person",
+   "x": 60,
+   "z": 40,
+   "ry": 0,
+   "wear": "robe",
+   "cloth": "0x5f8a7a",
+   "color": "0xb07c56"
+  },
+  {
+   "k": "g3",
+   "kind": "lights",
+   "x": 2,
+   "z": 6
+  },
+  {
+   "k": "g2",
+   "kind": "lights",
+   "x": 3,
+   "z": -4,
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "k": "g1",
+   "kind": "lights",
+   "x": 1,
+   "z": -3.4,
+   "n": [
+    0
+   ]
+  },
+  {
+   "k": "city",
+   "kind": "city",
+   "x": 6,
+   "z": -84,
+   "ry": 0.1,
+   "vis": 1
+  },
+  {
+   "k": "peb",
+   "kind": "pebbles",
+   "x": -1.8,
+   "z": 1.4
+  },
+  {
+   "k": "tent",
+   "kind": "tent",
+   "x": -9,
+   "z": 16,
+   "ry": 0.2,
+   "vis": 1
+  },
+  {
+   "k": "oak",
+   "kind": "bush",
+   "x": -13,
+   "z": 10,
+   "h": 8.5
+  }
+ ],
+ "flow": [
+  {
+   "t": "read",
+   "v": [
+    16
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "show": "g3"
+    },
+    {
+     "hide": [
+      "g1",
+      "g2",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       9,
+       3
+      ],
+      "g3": [
+       1.6,
+       6,
+       0
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -3.4,
+       2.4,
+       13
+      ],
+      "at": [
+       1,
+       1.3,
+       2
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "16": [
+     {
+      "par": [
+       [
+        {
+         "slide": "g3",
+         "to": [
+          2.4,
+          -3.6
+         ],
+         "s": 7
+        }
+       ],
+       [
+        {
+         "go": "adam",
+         "to": [
+          -0.4,
+          0.6
+         ],
+         "sp": 1.3
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           -3.6,
+           3.4,
+           5.4
+          ],
+          "at": [
+           3,
+           1.4,
+           -30
+          ],
+          "s": 7
+         }
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    17,
+    18,
+    19
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "show": "g3"
+    },
+    {
+     "put": {
+      "g3": [
+       2.4,
+       -3.6,
+       0
+      ]
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -3.2,
+       1.9,
+       3
+      ],
+      "at": [
+       1.6,
+       1.3,
+       -3
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "18": [
+     {
+      "cam": {
+       "to": [
+        -4,
+        5,
+        7
+       ],
+       "at": [
+        2,
+        1,
+        -20
+       ],
+       "s": 7
+      }
+     }
+    ],
+    "19": [
+     {
+      "cam": {
+       "to": [
+        2.8,
+        1.7,
+        -1
+       ],
+       "at": "adam",
+       "s": 4
+      }
+     }
+    ]
+   },
+   "moments": {
+    "19": {
+     "ask": {
+      "zh": "路在這裏往下走，前面看得見平原。",
+      "en": "Here the road goes down, and the plain is in sight."
+     },
+     "opts": [
+      {
+       "zh": "找一找羅得從前走的路",
+       "en": "Look for the road that Lot took",
+       "play": [
+        {
+         "turn": "adam",
+         "at": [
+          6,
+          -84
+         ]
+        },
+        {
+         "cam": {
+          "to": [
+           -1.6,
+           2.8,
+           2.6
+          ],
+          "at": [
+           6,
+           1,
+           -60
+          ],
+          "s": 2.4
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "草已經長滿了。只有你還認得是哪一條。",
+          "en": "It is all grown over. Only you still know which it was."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "看看身邊的光",
+       "en": "Look at the lights beside you",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           -1.8,
+           1.6,
+           0.6
+          ],
+          "at": [
+           2.4,
+           1.3,
+           -3.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1200
+        },
+        {
+         "cap": {
+          "zh": "日頭在西邊，光卻沒有影子。",
+          "en": "The sun is in the west, yet these lights cast no shadow."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    20,
+    21
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "show": "g3"
+    },
+    {
+     "put": {
+      "g3": [
+       2.4,
+       -3.6,
+       0
+      ]
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -2,
+       2.6,
+       4
+      ],
+      "at": [
+       5,
+       3,
+       -80
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "20": [
+     {
+      "world": {
+       "lum": 0.6,
+       "sun": 0.4
+      }
+     },
+     {
+      "snd": "rumble",
+      "v": 0.4
+     },
+     {
+      "cam": {
+       "to": [
+        2,
+        5,
+        -8
+       ],
+       "at": [
+        6,
+        2,
+        -84
+       ],
+       "s": 6
+      }
+     }
+    ],
+    "21": [
+     {
+      "world": {
+       "lum": 0.75,
+       "sun": 0.6
+      }
+     },
+     {
+      "cam": {
+       "to": [
+        -3.4,
+        2,
+        2.6
+       ],
+       "at": [
+        1.8,
+        1.3,
+        -3.4
+       ],
+       "s": 4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    22
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "hide": "g3"
+    },
+    {
+     "show": [
+      "g2",
+      "g1"
+     ]
+    },
+    {
+     "put": {
+      "g2": [
+       3.4,
+       -4,
+       0
+      ],
+      "g1": [
+       1,
+       -3.4,
+       0
+      ]
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -3.2,
+       2.2,
+       4.4
+      ],
+      "at": [
+       2.4,
+       1.2,
+       -6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "22": [
+     {
+      "par": [
+       [
+        {
+         "slide": "g2",
+         "to": [
+          6,
+          -34
+         ],
+         "s": 11
+        }
+       ],
+       [
+        {
+         "w": 2500
+        },
+        {
+         "turn": "adam",
+         "at": [
+          1,
+          -3.4
+         ]
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           -3.6,
+           2,
+           3.4
+          ],
+          "at": [
+           3,
+           1.4,
+           -14
+          ],
+          "s": 7
+         }
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "moments": {
+    "22": {
+     "ask": {
+      "zh": "那二位走遠了。你沒有跟上去。",
+      "en": "The two have gone far off. You have not followed."
+     },
+     "opts": [
+      {
+       "zh": "往前站一步",
+       "en": "Take a step forward",
+       "play": [
+        {
+         "go": "adam",
+         "to": [
+          -0.2,
+          -0.4
+         ],
+         "sp": 1
+        },
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2.2,
+           0.6,
+           1.5
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 700
+        },
+        {
+         "cap": {
+          "zh": "你的心跳得很快。",
+          "en": "Your heart is beating fast."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "站着不動",
+       "en": "Stand quite still",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           2.4,
+           0.6,
+           1.5
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1400
+        },
+        {
+         "cap": {
+          "zh": "你站了很久。腳底下有一塊石頭頂着，你也沒有換地方。",
+          "en": "You stand a long while. A stone is hard under your foot, but you do not shift."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "leg"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "goto",
+   "x": 0.2,
+   "z": -0.8,
+   "r": 1.8,
+   "ask": {
+    "zh": "近前來",
+    "en": "Come near"
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    23,
+    24
+   ],
+   "ask": {
+    "zh": "你想問：假若那城裏有幾個義人？你先說的是多少？",
+    "en": "You are about to ask: suppose there are so many righteous in the city. What number do you name first?"
+   },
+   "hint": {
+    "zh": "看創18:24。",
+    "en": "See Gen. 18:24."
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 0,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       2.8,
+       1.9,
+       3.8
+      ],
+      "at": [
+       -1,
+       0.7,
+       0.6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "三百一十八",
+     "en": "three hundred eighteen",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.6
+      },
+      {
+       "prop": "peb",
+       "n": 50,
+       "s": 1
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "w": 500
+      },
+      {
+       "cap": {
+        "zh": "小石頭撿完了，連這裏的五十塊都不夠你排。",
+        "en": "You have run out of pebbles. There are but fifty here, and you need far more."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "14:14"
+     ],
+     "no": {
+      "zh": "那是你去救羅得時帶的壯丁（創14:14）。",
+      "en": "That was the number of your men when you went to rescue Lot (Gen. 14:14)."
+     },
+     "undo": [
+      {
+       "prop": "peb",
+       "n": 0,
+       "s": 0.1
+      }
+     ]
+    },
+    {
+     "zh": "五十",
+     "en": "fifty",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.4
+      },
+      {
+       "prop": "peb",
+       "n": 50,
+       "s": 2.4
+      },
+      {
+       "cam": {
+        "to": [
+         1.4,
+         2,
+         3.8
+        ],
+        "at": [
+         -1.8,
+         0,
+         1.2
+        ],
+        "s": 2
+       }
+      },
+      {
+       "w": 600
+      }
+     ],
+     "q": [
+      "18:24"
+     ],
+     "ok": 1
+    },
+    {
+     "zh": "十二",
+     "en": "Twelve",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.4
+      },
+      {
+       "prop": "peb",
+       "n": 12,
+       "s": 1
+      },
+      {
+       "w": 500
+      },
+      {
+       "cap": {
+        "zh": "十二塊石頭排好了，看着像以實瑪利的，不像這座城的。",
+        "en": "Twelve pebbles are laid out. They look like Ishmael’s, not like this city’s."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "17:20"
+     ],
+     "no": {
+      "zh": "十二個首領是以實瑪利的後裔（創17:20）。",
+      "en": "The twelve princes are the seed of Ishmael (Gen. 17:20)."
+     },
+     "undo": [
+      {
+       "prop": "peb",
+       "n": 0,
+       "s": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "hear",
+   "v": [
+    25,
+    26
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 50,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       -3.2,
+       1.9,
+       2.8
+      ],
+      "at": [
+       0.8,
+       1.4,
+       -3
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "25": [
+     {
+      "do": "adam",
+      "a": "Idle_Talking",
+      "s": 2.4
+     },
+     {
+      "cam": {
+       "to": [
+        2.6,
+        1.7,
+        -1.4
+       ],
+       "at": "adam",
+       "s": 4
+      }
+     }
+    ],
+    "26": [
+     {
+      "glow": [
+       1,
+       1.6,
+       -3.4
+      ],
+      "size": 7,
+      "s": 5,
+      "op": 0.5
+     },
+     {
+      "cam": {
+       "to": [
+        -3,
+        2.4,
+        3.6
+       ],
+       "at": [
+        3,
+        2,
+        -40
+       ],
+       "s": 5
+      }
+     }
+    ]
+   },
+   "moments": {
+    "26": {
+     "ask": {
+      "zh": "你心裏想到一家人。",
+      "en": "There is one household on your mind."
+     },
+     "opts": [
+      {
+       "zh": "數數羅得家有幾個人",
+       "en": "Count those in Lot’s house",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.8,
+           0.5,
+           1.4
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "w": 600
+        },
+        {
+         "cap": {
+          "zh": "羅得、他的妻子、兩個女兒。你伸出四根手指頭。",
+          "en": "Lot, his wife, two daughters. You hold up four fingers."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "four"
+      },
+      {
+       "zh": "數數地上的石頭",
+       "en": "Count the pebbles on the ground",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           1.2,
+           1.7,
+           3.6
+          ],
+          "at": [
+           -1.8,
+           0,
+           1.2
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1200
+        },
+        {
+         "cap": {
+          "zh": "五十塊，沒有錯。你又數了一次。",
+          "en": "Fifty; there is no mistake. You count them once more."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    27,
+    28
+   ],
+   "ask": {
+    "zh": "你還不放心。假若五十個缺了幾個？",
+    "en": "You are not yet at ease. Suppose the fifty lack how many?"
+   },
+   "hint": {
+    "zh": "看創18:28。",
+    "en": "See Gen. 18:28."
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 50,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       1.4,
+       1.8,
+       3.8
+      ],
+      "at": [
+       -1.8,
+       0,
+       1.2
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "五個",
+     "en": "five",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.4
+      },
+      {
+       "cam": {
+        "to": [
+         1.4,
+         1.7,
+         3.6
+        ],
+        "at": [
+         -1.8,
+         0,
+         1.2
+        ],
+        "s": 1.8
+       }
+      },
+      {
+       "prop": "peb",
+       "n": 45,
+       "s": 1.8
+      },
+      {
+       "snd": "rustle"
+      },
+      {
+       "w": 500
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      }
+     ],
+     "q": [
+      "18:28"
+     ],
+     "ok": 1
+    },
+    {
+     "zh": "一個",
+     "en": "One",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.4
+      },
+      {
+       "prop": "peb",
+       "n": 49,
+       "s": 0.6
+      },
+      {
+       "w": 800
+      },
+      {
+       "cap": {
+        "zh": "你拿走一塊，退後看看，幾乎看不出來。照這樣，要問到半夜。",
+        "en": "You take one away and step back; it hardly shows. At this rate you will be asking until midnight."
+       },
+       "ms": 3000
+      }
+     ],
+     "no": {
+      "zh": "不是一個，看創18:28。",
+      "en": "Not one; see Gen. 18:28."
+     },
+     "undo": [
+      {
+       "prop": "peb",
+       "n": 50,
+       "s": 0.1
+      }
+     ]
+    },
+    {
+     "zh": "四十個",
+     "en": "forty",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.4
+      },
+      {
+       "prop": "peb",
+       "n": 10,
+       "s": 1
+      },
+      {
+       "w": 700
+      },
+      {
+       "cap": {
+        "zh": "一下子只剩十塊。你嚇了一跳，趕快又擺回去。",
+        "en": "All at once only ten are left. You are startled, and quickly put them back."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "18:29"
+     ],
+     "no": {
+      "zh": "四十是下一次問的數目（創18:29）。",
+      "en": "Forty is the number you ask about next (Gen. 18:29)."
+     },
+     "undo": [
+      {
+       "prop": "peb",
+       "n": 50,
+       "s": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    29
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 45,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       -2.8,
+       1.8,
+       3
+      ],
+      "at": [
+       0.8,
+       1.4,
+       -3
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "29": [
+     {
+      "do": "adam",
+      "a": "Idle_Talking",
+      "s": 1.6
+     },
+     {
+      "cam": {
+       "to": [
+        1.4,
+        1.7,
+        3.6
+       ],
+       "at": [
+        -1.8,
+        0,
+        1.2
+       ],
+       "s": 1.8
+      }
+     },
+     {
+      "prop": "peb",
+      "n": 40,
+      "s": 1.8
+     },
+     {
+      "snd": "rustle"
+     },
+     {
+      "w": 500
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "any": 1,
+   "keep": 1,
+   "ask": {
+    "zh": "地上還有四十塊。你往下數以前，先作甚麼？（這是想像，經文沒有這樣記載）",
+    "en": "Forty are left. Before you count on, what do you do? (This is imagined; the Bible does not record it.)"
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 40,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       2.6,
+       1.9,
+       3.6
+      ],
+      "at": [
+       -0.8,
+       0.8,
+       0.4
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "往城裏看一看",
+     "en": "Look toward the city",
+     "play": [
+      {
+       "turn": "adam",
+       "at": [
+        6,
+        -84
+       ]
+      },
+      {
+       "cam": {
+        "to": [
+         -2,
+         2.2,
+         3
+        ],
+        "at": [
+         6,
+         3,
+         -84
+        ],
+        "s": 2.4
+       }
+      },
+      {
+       "w": 1000
+      },
+      {
+       "cap": {
+        "zh": "煙從屋頂升起來，有人在燒飯。從這裏看，和別的城一樣。",
+        "en": "Smoke rises from the roofs; someone is cooking. From here it is like any other city."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "look",
+     "echo": {
+      "zh": "你往城裏看了一看",
+      "en": "you looked toward the city"
+     }
+    },
+    {
+     "zh": "跪下來",
+     "en": "Kneel down",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Crouch_Idle",
+       "loop": 1
+      },
+      {
+       "bow": "adam"
+      },
+      {
+       "cam": {
+        "near": [
+         "adam",
+         2.2,
+         0.6,
+         1.1
+        ],
+        "s": 2
+       }
+      },
+      {
+       "w": 1200
+      },
+      {
+       "cap": {
+        "zh": "塵土就在你眼前。你說過，自己也是塵土。",
+        "en": "The dust is right before your eyes. You have said that you are dust yourself."
+       },
+       "ms": 3000
+      },
+      {
+       "bow": "adam",
+       "k": 0
+      },
+      {
+       "do": "adam",
+       "a": "Idle",
+       "loop": 1
+      }
+     ],
+     "flag": "kneel",
+     "echo": {
+      "zh": "你跪了下來",
+      "en": "you knelt down"
+     }
+    },
+    {
+     "zh": "把石頭排得整齊一點",
+     "en": "Straighten the pebbles",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 2.4
+      },
+      {
+       "cam": {
+        "to": [
+         1,
+         1.5,
+         3.4
+        ],
+        "at": [
+         -1.8,
+         0,
+         1.2
+        ],
+        "s": 2
+       }
+      },
+      {
+       "w": 500
+      },
+      {
+       "cap": {
+        "zh": "排好了。四十塊，一塊一塊都看得見。",
+        "en": "There. Forty of them, and each one can be seen."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "tidy",
+     "echo": {
+      "zh": "你把石頭排整齊",
+      "en": "you straightened the pebbles"
+     }
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    30,
+    31
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.7,
+      "moon": 0,
+      "stars": 0
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 40,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       -2.8,
+       1.8,
+       2.8
+      ],
+      "at": [
+       0.8,
+       1.4,
+       -3
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "30": [
+     {
+      "bow": "adam"
+     },
+     {
+      "w": 700
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle_Talking",
+      "s": 1.4
+     },
+     {
+      "cam": {
+       "to": [
+        1.4,
+        1.7,
+        3.6
+       ],
+       "at": [
+        -1.8,
+        0,
+        1.2
+       ],
+       "s": 1.8
+      }
+     },
+     {
+      "prop": "peb",
+      "n": 30,
+      "s": 1.8
+     },
+     {
+      "snd": "rustle"
+     },
+     {
+      "w": 500
+     }
+    ],
+    "31": [
+     {
+      "world": {
+       "lum": 0.6,
+       "sun": 0.4
+      }
+     },
+     {
+      "cam": {
+       "near": [
+        "adam",
+        2,
+        0.5,
+        1.6
+       ],
+       "s": 2
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Idle_Talking",
+      "s": 1.4
+     },
+     {
+      "cam": {
+       "to": [
+        1.4,
+        1.7,
+        3.6
+       ],
+       "at": [
+        -1.8,
+        0,
+        1.2
+       ],
+       "s": 1.8
+      }
+     },
+     {
+      "prop": "peb",
+      "n": 20,
+      "s": 1.8
+     },
+     {
+      "snd": "rustle"
+     },
+     {
+      "w": 500
+     }
+    ]
+   },
+   "moments": {
+    "31": {
+     "ask": {
+      "zh": "你的聲音越來越小。",
+      "en": "Your voice grows smaller and smaller."
+     },
+     "opts": [
+      {
+       "zh": "吸一口氣",
+       "en": "Draw a breath",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.7,
+           0.5,
+           1.5
+          ],
+          "s": 1.8
+         }
+        },
+        {
+         "snd": "breath"
+        },
+        {
+         "w": 1200
+        },
+        {
+         "cap": {
+          "zh": "你想，再說一次，就一次。",
+          "en": "Once more, you think. Only once more."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "看看天色",
+       "en": "Look at the sky",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           -2,
+           1.2,
+           3
+          ],
+          "at": [
+           10,
+           14,
+           -40
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1200
+        },
+        {
+         "cap": {
+          "zh": "日頭快落了。光還在你面前，沒有走。",
+          "en": "The sun is almost down. The light is still before you; it has not gone."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    32
+   ],
+   "ask": {
+    "zh": "「容我再說這一次」（創18:32）。最後一次，你說多少？",
+    "en": "“if I speak yet once more” (Gen. 18:32). This last time, what number do you name?"
+   },
+   "hint": {
+    "zh": "看創18:32。",
+    "en": "See Gen. 18:32."
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 0.55,
+      "sun": 0.35
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 20,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       2.4,
+       1.8,
+       3.6
+      ],
+      "at": [
+       -1,
+       0.6,
+       0.6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "一個也不要",
+     "en": "None at all",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.2
+      },
+      {
+       "prop": "peb",
+       "n": 0,
+       "s": 1.2
+      },
+      {
+       "w": 800
+      },
+      {
+       "cap": {
+        "zh": "地上空了。你看着空的地方，說不出話來。",
+        "en": "The ground is bare. You look at the empty place, and no words come."
+       },
+       "ms": 3000
+      }
+     ],
+     "no": {
+      "zh": "亞伯拉罕沒有問到底，看創18:32。",
+      "en": "Abraham did not ask to the very end; see Gen. 18:32."
+     },
+     "undo": [
+      {
+       "prop": "peb",
+       "n": 20,
+       "s": 0.1
+      }
+     ]
+    },
+    {
+     "zh": "十個",
+     "en": "ten",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.4
+      },
+      {
+       "cam": {
+        "to": [
+         0.8,
+         1.3,
+         3
+        ],
+        "at": [
+         -1.8,
+         0,
+         1.2
+        ],
+        "s": 1.8
+       }
+      },
+      {
+       "prop": "peb",
+       "n": 10,
+       "s": 1.8
+      },
+      {
+       "snd": "rustle"
+      },
+      {
+       "w": 500
+      },
+      {
+       "w": 500
+      }
+     ],
+     "q": [
+      "18:32"
+     ],
+     "ok": 1
+    },
+    {
+     "zh": "五十個",
+     "en": "fifty",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 1.4
+      },
+      {
+       "prop": "peb",
+       "n": 50,
+       "s": 1.6
+      },
+      {
+       "w": 600
+      },
+      {
+       "cap": {
+        "zh": "石頭又滿了。這不是回到開頭了麼？",
+        "en": "The pebbles are all back. Is this not where you began?"
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "18:26"
+     ],
+     "no": {
+      "zh": "五十是第一次問的數目（創18:24）。",
+      "en": "Fifty was the first number (Gen. 18:24)."
+     },
+     "undo": [
+      {
+       "prop": "peb",
+       "n": 20,
+       "s": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    33
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.5,
+      "sun": 0.3
+     }
+    },
+    {
+     "hide": [
+      "g3",
+      "g2"
+     ]
+    },
+    {
+     "show": [
+      "g1",
+      "peb"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -0.6,
+       0.4,
+       2.7
+      ]
+     }
+    },
+    {
+     "prop": "peb",
+     "n": 10,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       -3,
+       2,
+       3.4
+      ],
+      "at": [
+       0.8,
+       1.6,
+       -3.4
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "33": [
+     {
+      "glow": [
+       1,
+       3,
+       -3.4
+      ],
+      "size": 9,
+      "s": 5,
+      "op": 0.5,
+      "grow": 0.6
+     },
+     {
+      "hide": "g1"
+     },
+     {
+      "w": 900
+     },
+     {
+      "par": [
+       [
+        {
+         "go": "adam",
+         "to": [
+          -5,
+          11
+         ],
+         "sp": 1.4
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           1.6,
+           1.6,
+           -1
+          ],
+          "at": [
+           -3.6,
+           0.8,
+           9
+          ],
+          "s": 6
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "if": "leg",
+      "then": [
+       {
+        "cam": {
+         "near": [
+          "adam",
+          2.6,
+          0.5,
+          1.2
+         ],
+         "s": 1.6
+        }
+       },
+       {
+        "do": "adam",
+        "a": "Fixing_Kneeling",
+        "s": 1.4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "end",
+   "v": []
+  }
+ ],
+ "finale": {
+  "ask": {
+   "zh": "你回到自己的地方。這一夜，你在哪裏？",
+   "en": "You return to your place. Where are you this night?"
+  },
+  "undo": [
+   {
+    "world": {
+     "lum": 0.8,
+     "sun": 0.7,
+     "moon": 0,
+     "stars": 0
+    }
+   },
+   {
+    "hide": [
+     "g1",
+     "g2",
+     "g3",
+     "lot"
+    ]
+   },
+   {
+    "bow": "adam",
+    "k": 0
+   },
+   {
+    "do": "adam",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "do": "sarah",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "prop": "peb",
+    "n": 10,
+    "s": 0.1
+   },
+   {
+    "show": "peb"
+   },
+   {
+    "show": "sarah"
+   }
+  ],
+  "opts": [
+   {
+    "zh": "帳棚門口，望着遠處的燈",
+    "en": "At the tent door, watching the far lights",
+    "title": {
+     "zh": "城裏的燈",
+     "en": "The lights of the city"
+    },
+    "say": {
+     "zh": "城裏的燈還亮着。其中有一盞是羅得家的，你分不出是哪一盞。",
+     "en": "The lights of the city still burn. One of them is Lot’s; you cannot tell which."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "hide": [
+       "g1",
+       "g2",
+       "g3",
+       "lot"
+      ]
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "prop": "peb",
+      "n": 10,
+      "s": 0.1
+     },
+     {
+      "show": "peb"
+     },
+     {
+      "world": {
+       "lum": 0.28,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.3
+      }
+     },
+     {
+      "hide": "sarah"
+     },
+     {
+      "put": {
+       "adam": [
+        -4,
+        10,
+        2.8
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -6,
+        3,
+        15
+       ],
+       "to": [
+        -5,
+        2.4,
+        13
+       ],
+       "at": [
+        5,
+        4,
+        -84
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "w": 5400
+     }
+    ],
+    "sayIf": {
+     "look": {
+      "zh": "白天那裏有人燒飯，現在燈還亮着。有一盞是羅得家的，你分不出是哪一盞。",
+      "en": "By day someone was cooking there; now the lights still burn. One is Lot’s; you cannot tell which."
+     }
+    }
+   },
+   {
+    "zh": "那十塊石頭旁邊",
+    "en": "Beside the ten pebbles",
+    "title": {
+     "zh": "剩下的十塊",
+     "en": "The ten that were left"
+    },
+    "say": {
+     "zh": "你沒有再往下拿。十塊石頭在月光下，一塊一塊都看得見。",
+     "en": "You took away no more. In the moonlight each of the ten can be seen."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "hide": [
+       "g1",
+       "g2",
+       "g3",
+       "lot"
+      ]
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "prop": "peb",
+      "n": 10,
+      "s": 0.1
+     },
+     {
+      "show": "peb"
+     },
+     {
+      "world": {
+       "lum": 0.28,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.3
+      }
+     },
+     {
+      "hide": "sarah"
+     },
+     {
+      "put": {
+       "adam": [
+        -3.6,
+        2.6,
+        2.2
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "cam": {
+       "from": [
+        2.4,
+        2.2,
+        4.6
+       ],
+       "to": [
+        1.2,
+        1.4,
+        3.8
+       ],
+       "at": [
+        -2.2,
+        0.3,
+        1.4
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "glow": [
+       -1.8,
+       0.3,
+       1.4
+      ],
+      "size": 5,
+      "s": 9,
+      "op": 0.3
+     },
+     {
+      "w": 5400
+     }
+    ]
+   },
+   {
+    "zh": "撒拉的旁邊",
+    "en": "Beside Sarah",
+    "title": {
+     "zh": "她問的一句話",
+     "en": "What she asked"
+    },
+    "say": {
+     "zh": "撒拉問你站了這麼久，說了甚麼。你說，說了幾個數目。",
+     "en": "Sarah asks what you said, standing there so long. You say: a few numbers."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "hide": [
+       "g1",
+       "g2",
+       "g3",
+       "lot"
+      ]
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "prop": "peb",
+      "n": 10,
+      "s": 0.1
+     },
+     {
+      "show": "peb"
+     },
+     {
+      "world": {
+       "lum": 0.28,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.3
+      }
+     },
+     {
+      "show": "sarah"
+     },
+     {
+      "put": {
+       "adam": [
+        -6.2,
+        13.4,
+        1.4
+       ],
+       "sarah": [
+        -6.6,
+        14.6,
+        1.4
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "cam": {
+       "from": [
+        -1.4,
+        2,
+        15
+       ],
+       "to": [
+        -3,
+        1.4,
+        14.6
+       ],
+       "at": [
+        -6.6,
+        0.8,
+        14
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 1500
+     },
+     {
+      "turn": "sarah",
+      "at": "adam"
+     },
+     {
+      "w": 3400
+     }
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "zh": "四塊石頭",
+    "en": "Four pebbles",
+    "title": {
+     "zh": "四塊石頭",
+     "en": "Four pebbles"
+    },
+    "riddle": {
+     "zh": "你伸出過四根手指頭",
+     "en": "You held up four fingers"
+    },
+    "say": {
+     "zh": "夜裏你又回到那裏，從十塊石頭當中撿起四塊，握在手裏，睡着了。",
+     "en": "In the night you go back, pick four of the ten pebbles, and fall asleep with them in your hand."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.3,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1
+      }
+     },
+     {
+      "hide": [
+       "g1",
+       "g2",
+       "g3",
+       "sarah"
+      ]
+     },
+     {
+      "show": "peb"
+     },
+     {
+      "prop": "peb",
+      "n": 10,
+      "s": 0.1
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "put": {
+       "adam": [
+        -4.6,
+        6,
+        2.4
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        1,
+        1.8,
+        4.6
+       ],
+       "to": [
+        -0.4,
+        1.2,
+        4
+       ],
+       "at": [
+        -2.4,
+        0.4,
+        1.4
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "adam",
+      "to": [
+       -2.8,
+       1.8
+      ],
+      "sp": 1.4
+     },
+     {
+      "do": "adam",
+      "a": "Fixing_Kneeling",
+      "s": 1.8
+     },
+     {
+      "prop": "peb",
+      "n": 6,
+      "s": 1.2
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "adam"
+     },
+     {
+      "w": 1800
+     }
+    ],
+    "need": [
+     "four"
+    ]
+   },
+   {
+    "zh": "站得太久了",
+    "en": "Standing too long",
+    "title": {
+     "zh": "站得太久了",
+     "en": "Standing too long"
+    },
+    "riddle": {
+     "zh": "你一步也沒有挪動",
+     "en": "You did not shift one step"
+    },
+    "say": {
+     "zh": "話說完了，你才發現腳早就麻了，一步也走不動。最後是撒拉出來把你扶回去的。",
+     "en": "Only when it is over do you find that your legs have gone numb, and you cannot take one step. In the end Sarah has to come and help you home."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.5,
+       "sun": 0.3,
+       "moon": 0,
+       "stars": 0
+      }
+     },
+     {
+      "hide": [
+       "g1",
+       "g2",
+       "g3"
+      ]
+     },
+     {
+      "show": "sarah"
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "put": {
+       "adam": [
+        -0.6,
+        0.4,
+        -0.4
+       ],
+       "sarah": [
+        -5,
+        8,
+        2.6
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        3.2,
+        1.9,
+        5.4
+       ],
+       "to": [
+        2,
+        1.6,
+        5.8
+       ],
+       "at": [
+        -1.7,
+        0.8,
+        1.8
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "do": "adam",
+      "a": "Interact"
+     },
+     {
+      "shake": 0.3,
+      "amp": 0.02
+     },
+     {
+      "do": "adam",
+      "a": "Hit_Chest"
+     },
+     {
+      "go": "sarah",
+      "to": [
+       -1.4,
+       1.2
+      ],
+      "sp": 2
+     },
+     {
+      "turn": "sarah",
+      "at": "adam"
+     },
+     {
+      "do": "sarah",
+      "a": "Interact"
+     },
+     {
+      "par": [
+       [
+        {
+         "go": "adam",
+         "to": [
+          -2.2,
+          3.4
+         ],
+         "sp": 0.6
+        }
+       ],
+       [
+        {
+         "go": "sarah",
+         "to": [
+          -2.9,
+          3
+         ],
+         "sp": 0.6
+        }
+       ]
+      ]
+     }
+    ],
+    "need": [
+     "leg"
+    ]
+   }
+  ]
+ },
+ "roads": 24
+}

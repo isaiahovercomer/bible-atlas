@@ -1,0 +1,3370 @@
+{
+ "id": "gen17",
+ "book": "Gen",
+ "year": -1897,
+ "ref": {
+  "zh": "創17:1–27",
+  "en": "Gen. 17:1–27"
+ },
+ "piece": {
+  "i": 15,
+  "of": 40,
+  "cols": 8
+ },
+ "title": {
+  "zh": "新的名字",
+  "en": "A New Name"
+ },
+ "place": {
+  "zh": "帳棚外的高處",
+  "en": "The rise beyond the tents"
+ },
+ "intro": {
+  "zh": "你是亞伯蘭，九十九歲。從哈蘭出來已經二十四年。這一天，神給你一個新的名字。",
+  "en": "You are Abram, ninety-nine years old. It is twenty-four years since you left Haran. On this day God gives you a new name."
+ },
+ "items": [],
+ "spots": [],
+ "text": {
+  "far": {
+   "zh": "你走遠了，往回走",
+   "en": "You have gone far. Turn back"
+  },
+  "fruitEnd": {
+   "zh": "",
+   "en": ""
+  }
+ },
+ "end": {
+  "zh": "這一段經文到此結束",
+  "en": "The passage ends here",
+  "links": []
+ },
+ "credits": {
+  "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。景象是想像還原，只為陪襯經文；神不以任何形像出現，只用光表示。",
+  "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). What is shown is imagined, only to accompany the Scripture; God is not shown in any form, only by light."
+ },
+ "ch": 17,
+ "also": [
+  3,
+  4,
+  5,
+  32
+ ],
+ "start": [
+  2,
+  14
+ ],
+ "dry": 1,
+ "world": {
+  "eden": 0,
+  "river": 0,
+  "lum": 0.75,
+  "sun": 0.6
+ },
+ "hero": {
+  "color": "0xb98a64",
+  "hair": "0xc9c3b8",
+  "wear": "robe",
+  "cloth": "0x7c6a8a"
+ },
+ "clear": [
+  [
+   -20,
+   22,
+   -24,
+   22
+  ]
+ ],
+ "birds": {
+  "at": [
+   0,
+   -8
+  ],
+  "h": 12,
+  "r": 14
+ },
+ "from": 1,
+ "to": 27,
+ "animals": [
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep0",
+   "at": [
+    6,
+    9
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep1",
+   "at": [
+    8,
+    11
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep2",
+   "at": [
+    7,
+    6
+   ]
+  },
+  {
+   "f": "Donkey",
+   "zh": "驢",
+   "en": "donkey",
+   "h": 1.4,
+   "end": {
+    "zh": "牠抖抖長耳朵，慢慢走開了。",
+    "en": "It shakes its long ears and wanders away."
+   },
+   "id": "Donkey3",
+   "at": [
+    11,
+    12
+   ]
+  },
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   },
+   "id": "Cow4",
+   "at": [
+    12,
+    7
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "k": "sarah",
+   "kind": "person",
+   "x": -8,
+   "z": 12,
+   "ry": 1,
+   "s": 0.94,
+   "wear": "robe",
+   "cloth": "0xb0708a",
+   "color": "0xcfa283",
+   "hair": "0x8d8378",
+   "sex": "f"
+  },
+  {
+   "k": "ish",
+   "kind": "person",
+   "x": -6,
+   "z": 12,
+   "ry": 1,
+   "s": 0.84,
+   "wear": "robe",
+   "cloth": "0x9a8a62",
+   "color": "0xa87450"
+  },
+  {
+   "k": "w1",
+   "kind": "person",
+   "x": -4.0,
+   "z": 15,
+   "ry": 2.8,
+   "wear": "robe",
+   "cloth": "0x6f6350",
+   "color": "0xb07c56"
+  },
+  {
+   "k": "w2",
+   "kind": "person",
+   "x": -5.6,
+   "z": 15,
+   "ry": 2.8,
+   "wear": "robe",
+   "cloth": "0x5a6656",
+   "color": "0xb07c56"
+  },
+  {
+   "k": "w3",
+   "kind": "person",
+   "x": -7.2,
+   "z": 15,
+   "ry": 2.8,
+   "wear": "robe",
+   "cloth": "0x7d6648",
+   "color": "0xb07c56"
+  },
+  {
+   "k": "tent",
+   "kind": "tent",
+   "x": -11,
+   "z": 13,
+   "ry": 0.1,
+   "vis": 1
+  },
+  {
+   "k": "tent2",
+   "kind": "tent",
+   "x": -13,
+   "z": 6,
+   "ry": -0.3,
+   "vis": 1
+  },
+  {
+   "k": "oak",
+   "kind": "bush",
+   "x": -17,
+   "z": 10,
+   "h": 9
+  },
+  {
+   "k": "fire",
+   "kind": "fire",
+   "x": -6.4,
+   "z": 9.4
+  },
+  {
+   "k": "nat",
+   "kind": "crowd",
+   "x": 0,
+   "z": -52,
+   "n": 220,
+   "w": 70,
+   "l": 12,
+   "seed": 31,
+   "colors": [
+    "0x8a6a4a",
+    "0x5f7a8a",
+    "0x9a5a4a",
+    "0x7a8a5a",
+    "0xb09a6a"
+   ]
+  },
+  {
+   "k": "twelve",
+   "kind": "ring",
+   "x": 1.4,
+   "z": 3.2,
+   "n": 12
+  },
+  {
+   "k": "jar",
+   "kind": "item",
+   "it": "pot",
+   "x": -5,
+   "z": 11,
+   "s": 1.2,
+   "vis": 1
+  }
+ ],
+ "flow": [
+  {
+   "t": "hear",
+   "v": [
+    1,
+    2,
+    3
+   ],
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       8,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       3.4,
+       2,
+       11.4
+      ],
+      "at": [
+       -0.2,
+       1.8,
+       2
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "1": [
+     {
+      "go": "adam",
+      "to": [
+       0,
+       4
+      ],
+      "sp": 1.2
+     },
+     {
+      "glow": [
+       0,
+       3,
+       -3
+      ],
+      "size": 10,
+      "s": 5,
+      "op": 0.6
+     }
+    ],
+    "3": [
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "adam"
+     },
+     {
+      "cam": {
+       "to": [
+        2.6,
+        1.1,
+        6
+       ],
+       "at": [
+        0,
+        0.6,
+        3.2
+       ],
+       "s": 4
+      }
+     }
+    ]
+   },
+   "moments": {
+    "3": {
+     "ask": {
+      "zh": "你的臉貼着地。",
+      "en": "Your face is to the ground."
+     },
+     "opts": [
+      {
+       "zh": "聞見土的味道",
+       "en": "Smell the soil",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           1.2,
+           0.4,
+           5
+          ],
+          "at": [
+           0,
+           0.2,
+           3.6
+          ],
+          "s": 2
+         }
+        },
+        {
+         "fx": "dust",
+         "at": [
+          0,
+          0.05,
+          3.4
+         ],
+         "n": 6,
+         "r": 0.2
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "昨夜下過露水。土是涼的。",
+          "en": "There was dew in the night. The soil is cool."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "看眼前的一根草",
+       "en": "Look at one blade of grass",
+       "play": [
+        {
+         "cam": {
+          "to": [
+           0.8,
+           0.3,
+           4.4
+          ],
+          "at": [
+           0,
+           0.2,
+           3
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 1000
+        },
+        {
+         "cap": {
+          "zh": "草上有一隻小蟲，和你一樣伏着不動。",
+          "en": "On it is a small insect, as still and low as you are."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    4,
+    5
+   ],
+   "ask": {
+    "zh": "你的名不要再叫亞伯蘭。要叫甚麼？",
+    "en": "You are no longer to be called Abram. What is your name to be?"
+   },
+   "hint": {
+    "zh": "看創17:5。",
+    "en": "See Gen. 17:5."
+   },
+   "pre": [
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "bow": "adam",
+     "k": 0
+    },
+    {
+     "do": "adam",
+     "a": "Idle",
+     "loop": 1
+    },
+    {
+     "cam": {
+      "to": [
+       2.8,
+       1.9,
+       7.4
+      ],
+      "at": [
+       -0.2,
+       1.5,
+       2
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "挪亞",
+     "en": "Noah",
+     "play": [
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "挪亞？",
+        "en": "Noah?"
+       },
+       "ms": 1500
+      },
+      {
+       "snd": "rumble",
+       "v": 0.4
+      },
+      {
+       "turn": "adam",
+       "at": [
+        20,
+        10
+       ]
+      },
+      {
+       "beasts": "gather",
+       "only": [
+        "woolly-sheep0",
+        "woolly-sheep1"
+       ],
+       "at": [
+        2,
+        5
+       ],
+       "r": 1.6
+      },
+      {
+       "w": 1200
+      },
+      {
+       "cap": {
+        "zh": "兩隻羊一對一對地走了過來，抬頭看你有沒有船。",
+        "en": "Two sheep come up, side by side, and look to see whether you have a boat."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "5:29"
+     ],
+     "no": {
+      "zh": "挪亞是拉麥給兒子起的名字（創5:29）。",
+      "en": "Noah is the name Lamech gave his son (Gen. 5:29)."
+     },
+     "undo": [
+      {
+       "beasts": "back"
+      },
+      {
+       "put": {
+        "adam": [
+         0,
+         4,
+         3.14
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "zh": "亞伯拉罕",
+     "en": "Abraham",
+     "play": [
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "亞伯拉罕。",
+        "en": "Abraham."
+       },
+       "ms": 1800
+      },
+      {
+       "glow": [
+        0,
+        1.6,
+        4
+       ],
+       "size": 6,
+       "s": 4,
+       "op": 0.7
+      },
+      {
+       "fx": "light",
+       "at": [
+        0,
+        0.3,
+        4
+       ],
+       "n": 50,
+       "r": 1,
+       "rep": 2,
+       "ev": 700
+      },
+      {
+       "w": 700
+      }
+     ],
+     "q": [
+      "17:5"
+     ],
+     "ok": 1
+    },
+    {
+     "zh": "以色列",
+     "en": "Israel",
+     "play": [
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "以色列？",
+        "en": "Israel?"
+       },
+       "ms": 1500
+      },
+      {
+       "go": "adam",
+       "to": [
+        1.4,
+        5.4
+       ]
+      },
+      {
+       "do": "adam",
+       "a": "Hit_Chest"
+      },
+      {
+       "w": 500
+      },
+      {
+       "cap": {
+        "zh": "你回頭看看，以為後面還有一個人。",
+        "en": "You look behind you, thinking someone else must be there."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "32:28"
+     ],
+     "no": {
+      "zh": "這是後來雅各得的名字（創32:28）。",
+      "en": "That is the name Jacob was given later (Gen. 32:28)."
+     },
+     "undo": [
+      {
+       "put": {
+        "adam": [
+         0,
+         4,
+         3.14
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "hear",
+   "v": [
+    6,
+    7,
+    8
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "hide": "nat"
+    },
+    {
+     "cam": {
+      "to": [
+       3,
+       2.2,
+       8
+      ],
+      "at": [
+       0,
+       1.6,
+       -4
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "6": [
+     {
+      "pillar": [
+       6,
+       -6
+      ],
+      "s": 3
+     },
+     {
+      "put": {
+       "nat": [
+        0,
+        -60,
+        0
+       ]
+      }
+     },
+     {
+      "show": "nat"
+     },
+     {
+      "world": {
+       "fog": 0.012
+      }
+     },
+     {
+      "par": [
+       [
+        {
+         "slide": "nat",
+         "to": [
+          0,
+          -44
+         ],
+         "s": 8
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           2,
+           4.6,
+           9
+          ],
+          "at": [
+           0,
+           1,
+           -40
+          ],
+          "s": 6
+         }
+        }
+       ]
+      ]
+     }
+    ],
+    "7": [
+     {
+      "world": {
+       "fog": 0.02
+      }
+     },
+     {
+      "w": 1400
+     },
+     {
+      "hide": "nat"
+     },
+     {
+      "world": {
+       "fog": 0.0045
+      }
+     }
+    ],
+    "8": [
+     {
+      "cam": {
+       "to": [
+        -4,
+        12,
+        14
+       ],
+       "at": [
+        6,
+        0,
+        -30
+       ],
+       "s": 7
+      }
+     }
+    ]
+   },
+   "moments": {
+    "8": {
+     "ask": {
+      "zh": "這地你寄居了二十四年。",
+      "en": "For twenty-four years you have sojourned in this land."
+     },
+     "opts": [
+      {
+       "zh": "抓一把土在手裏",
+       "en": "Take up a handful of its soil",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.7,
+           0.5,
+           1.3
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Fixing_Kneeling",
+         "s": 1.8
+        },
+        {
+         "fx": "dust",
+         "at": "adam",
+         "h": 0.5,
+         "n": 14,
+         "r": 0.15
+        },
+        {
+         "cap": {
+          "zh": "這一把，你還沒有買過，也沒有人賣過給你。",
+          "en": "You have never bought this handful, nor has anyone sold it to you."
+         },
+         "ms": 3000
+        }
+       ]
+      },
+      {
+       "zh": "回頭看自己的帳棚",
+       "en": "Look back at your tent",
+       "play": [
+        {
+         "turn": "adam",
+         "at": [
+          -11,
+          13
+         ]
+        },
+        {
+         "cam": {
+          "to": [
+           1.6,
+           2.2,
+           1.6
+          ],
+          "at": [
+           -10,
+           1,
+           12.4
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "繩子和橛子，一拔就可以走。你拔過很多次了。",
+          "en": "Cords and pegs: pull them up and you can go. You have done it many times."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    9,
+    10,
+    11
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       2.6,
+       1.9,
+       7
+      ],
+      "at": [
+       -0.2,
+       1.6,
+       1
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "9": [
+     {
+      "turn": "adam",
+      "at": [
+       0,
+       -3
+      ]
+     }
+    ],
+    "10": [
+     {
+      "cam": {
+       "to": [
+        -4.4,
+        2.2,
+        6
+       ],
+       "at": [
+        0.4,
+        1.5,
+        1.6
+       ],
+       "s": 5
+      }
+     }
+    ],
+    "11": [
+     {
+      "glow": [
+       0,
+       2,
+       0
+      ],
+      "size": 8,
+      "s": 5,
+      "op": 0.5
+     },
+     {
+      "fx": "light",
+      "at": [
+       0,
+       0.4,
+       0.6
+      ],
+      "n": 60,
+      "r": 1.4,
+      "rep": 2,
+      "ev": 900
+     }
+    ]
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    12,
+    13,
+    14
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       -2,
+       2,
+       7.6
+      ],
+      "at": [
+       -9,
+       1,
+       13
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "12": [
+     {
+      "show": [
+       "w1",
+       "w2",
+       "w3",
+       "ish"
+      ]
+     },
+     {
+      "put": {
+       "w1": [
+        -7,
+        13.4,
+        2
+       ],
+       "w2": [
+        -8,
+        11,
+        1.6
+       ],
+       "w3": [
+        -10,
+        9,
+        1.4
+       ],
+       "ish": [
+        -5.8,
+        11,
+        2
+       ]
+      }
+     },
+     {
+      "do": "ish",
+      "a": "Interact"
+     }
+    ],
+    "13": [
+     {
+      "cam": {
+       "to": [
+        -1.4,
+        1.8,
+        9.4
+       ],
+       "at": [
+        -7,
+        1,
+        11.4
+       ],
+       "s": 5
+      }
+     }
+    ],
+    "14": [
+     {
+      "cam": {
+       "to": [
+        3,
+        2,
+        7.4
+       ],
+       "at": [
+        -0.2,
+        1.7,
+        0.6
+       ],
+       "s": 4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    15,
+    16
+   ],
+   "ask": {
+    "zh": "你的妻子不可再叫撒萊。她的名要叫甚麼？",
+    "en": "Your wife is no longer to be called Sarai. What is her name to be?"
+   },
+   "hint": {
+    "zh": "看創17:15。",
+    "en": "See Gen. 17:15."
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "show": "sarah"
+    },
+    {
+     "put": {
+      "sarah": [
+       -7.6,
+       11.4,
+       1.8
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -3.4,
+       1.9,
+       7.8
+      ],
+      "at": [
+       -7.6,
+       1.2,
+       11.4
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "夏娃",
+     "en": "Eve",
+     "play": [
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "夏娃？",
+        "en": "Eve?"
+       },
+       "ms": 1500
+      },
+      {
+       "cam": {
+        "near": [
+         "sarah",
+         2,
+         0.5,
+         1.5
+        ],
+        "s": 1.6
+       }
+      },
+      {
+       "do": "sarah",
+       "a": "Interact"
+      },
+      {
+       "w": 500
+      },
+      {
+       "cap": {
+        "zh": "她繼續作她的事，頭也沒有抬。",
+        "en": "She goes on with her work and does not even look up."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "3:20"
+     ],
+     "no": {
+      "zh": "夏娃是那人給他妻子起的名（創3:20）。",
+      "en": "Eve is the name the man gave his wife (Gen. 3:20)."
+     }
+    },
+    {
+     "zh": "亞大",
+     "en": "Adah",
+     "play": [
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "亞大？",
+        "en": "Adah?"
+       },
+       "ms": 1500
+      },
+      {
+       "bto": "woolly-sheep0",
+       "to": [
+        -1.4,
+        6
+       ]
+      },
+      {
+       "w": 700
+      },
+      {
+       "cap": {
+        "zh": "只有一隻羊應了你。",
+        "en": "Only a sheep answers."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "4:19"
+     ],
+     "no": {
+      "zh": "亞大是拉麥的妻子（創4:19）。",
+      "en": "Adah was a wife of Lamech (Gen. 4:19)."
+     },
+     "undo": [
+      {
+       "beasts": "back"
+      }
+     ]
+    },
+    {
+     "zh": "撒拉",
+     "en": "Sarah",
+     "play": [
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "撒拉。",
+        "en": "Sarah."
+       },
+       "ms": 1800
+      },
+      {
+       "turn": "sarah",
+       "at": "adam"
+      },
+      {
+       "glow": [
+        -7.6,
+        1.4,
+        11.4
+       ],
+       "size": 5,
+       "s": 4,
+       "op": 0.6
+      },
+      {
+       "w": 800
+      }
+     ],
+     "q": [
+      "17:15"
+     ],
+     "ok": 1
+    }
+   ]
+  },
+  {
+   "t": "hear",
+   "v": [
+    17,
+    18
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       2.4,
+       1.6,
+       6.8
+      ],
+      "at": "adam",
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "17": [
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "adam"
+     },
+     {
+      "cam": {
+       "to": [
+        2.2,
+        0.9,
+        5.6
+       ],
+       "at": [
+        0,
+        0.7,
+        3.6
+       ],
+       "s": 3
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Hit_Chest"
+     },
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     }
+    ],
+    "18": [
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "show": "ish"
+     },
+     {
+      "put": {
+       "ish": [
+        -5,
+        10,
+        1
+       ]
+      }
+     },
+     {
+      "turn": "adam",
+      "at": "ish"
+     },
+     {
+      "cam": {
+       "to": [
+        2.4,
+        2,
+        1.6
+       ],
+       "at": [
+        -3.4,
+        1.2,
+        8
+       ],
+       "s": 4
+      }
+     }
+    ]
+   },
+   "moments": {
+    "17": {
+     "ask": {
+      "zh": "你笑了。",
+      "en": "You have laughed."
+     },
+     "opts": [
+      {
+       "zh": "用袖子遮住嘴",
+       "en": "Cover your mouth with your sleeve",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.6,
+           0.5,
+           0.9
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Hit_Chest"
+        },
+        {
+         "cap": {
+          "zh": "遮住了嘴，肩膀還在抖。",
+          "en": "Your mouth is hidden, but your shoulders still shake."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "laugh"
+      },
+      {
+       "zh": "在心裏算一算歲數",
+       "en": "Reckon up the years",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.7,
+           0.5,
+           1
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "一百加九十。你又算了一次，還是一樣。",
+          "en": "A hundred, and ninety. You reckon it again, and it comes out the same."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    19,
+    20,
+    21
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       3,
+       1.9,
+       7.2
+      ],
+      "at": [
+       -0.2,
+       1.7,
+       0.6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "19": [
+     {
+      "turn": "adam",
+      "at": [
+       0,
+       -3
+      ]
+     },
+     {
+      "glow": [
+       0,
+       3,
+       -3
+      ],
+      "size": 10,
+      "s": 5,
+      "op": 0.6
+     }
+    ],
+    "20": [
+     {
+      "show": "ish"
+     },
+     {
+      "cam": {
+       "to": [
+        -1,
+        2,
+        5
+       ],
+       "at": [
+        -5.4,
+        1.1,
+        10.4
+       ],
+       "s": 4
+      }
+     },
+     {
+      "do": "ish",
+      "a": "Interact"
+     }
+    ],
+    "21": [
+     {
+      "cam": {
+       "to": [
+        -3.6,
+        2.2,
+        6.8
+       ],
+       "at": [
+        0.2,
+        1.7,
+        0.4
+       ],
+       "s": 5
+      }
+     }
+    ]
+   },
+   "moments": {
+    "20": {
+     "ask": {
+      "zh": "十二個首領。你想記住這個數目。",
+      "en": "Twelve princes. You want to remember the number."
+     },
+     "opts": [
+      {
+       "zh": "在地上排十二塊石頭",
+       "en": "Set twelve stones on the ground",
+       "play": [
+        {
+         "show": "twelve"
+        },
+        {
+         "turn": "adam",
+         "at": [
+          1.4,
+          3.2
+         ]
+        },
+        {
+         "do": "adam",
+         "a": "Fixing_Kneeling",
+         "s": 1.8
+        },
+        {
+         "cam": {
+          "to": [
+           3.4,
+           1.9,
+           6
+          ],
+          "at": [
+           1.4,
+           0.1,
+           3.2
+          ],
+          "s": 2
+         }
+        },
+        {
+         "w": 700
+        },
+        {
+         "cap": {
+          "zh": "你數了兩遍，剛好排成一圈。",
+          "en": "You count them twice. They make just one ring."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "twelve"
+      },
+      {
+       "zh": "用手指頭數",
+       "en": "Count on your fingers",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "adam",
+           1.6,
+           0.5,
+           1.3
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "cap": {
+          "zh": "手指頭只有十個，還差兩個。",
+          "en": "You have only ten fingers. There are two over."
+         },
+         "ms": 3000
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    22
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       4,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      -3
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       2.6,
+       1.4,
+       8
+      ],
+      "at": [
+       0,
+       3,
+       -2
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "22": [
+     {
+      "par": [
+       [
+        {
+         "glow": [
+          0,
+          5,
+          -3
+         ],
+         "size": 14,
+         "s": 6,
+         "grow": 1
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           2.6,
+           1.1,
+           8.4
+          ],
+          "at": [
+           0,
+           14,
+           -8
+          ],
+          "s": 5
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "snd": "gust"
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "any": 1,
+   "ask": {
+    "zh": "你下來了。僕人照舊叫你「亞伯蘭」。你怎麼作？（這是想像，經文沒有這樣記載）",
+    "en": "You come down, and a servant calls you Abram as before. What do you do? (This is imagined; the Bible does not record it.)"
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "pillar": 0
+    },
+    {
+     "show": [
+      "w1",
+      "w2",
+      "sarah"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -3,
+       8,
+       -0.8
+      ],
+      "w1": [
+       -5,
+       10,
+       2.4
+      ],
+      "w2": [
+       -6.6,
+       9.4,
+       2
+      ],
+      "sarah": [
+       -8,
+       12,
+       1.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -1.6,
+       2,
+       11.6
+      ],
+      "at": [
+       -4.6,
+       1.2,
+       9
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "把新的名字告訴他",
+     "en": "Tell him the new name",
+     "play": [
+      {
+       "talk": "w1",
+       "text": {
+        "zh": "亞伯蘭！",
+        "en": "Abram!"
+       },
+       "ms": 1300
+      },
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "亞伯拉罕。",
+        "en": "Abraham."
+       },
+       "ms": 1500
+      },
+      {
+       "turn": "w1",
+       "at": "w2"
+      },
+      {
+       "turn": "w2",
+       "at": "w1"
+      },
+      {
+       "w": 500
+      },
+      {
+       "cap": {
+        "zh": "兩個僕人彼此看看：多國的父？他只有一個兒子。",
+        "en": "The two servants look at one another: father of many nations? He has one son."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "tell",
+     "echo": {
+      "zh": "你把新的名字告訴僕人",
+      "en": "you told the servant your new name"
+     }
+    },
+    {
+     "zh": "不應聲，等他再叫",
+     "en": "Say nothing, and wait for him to call again",
+     "play": [
+      {
+       "talk": "w1",
+       "text": {
+        "zh": "亞伯蘭！",
+        "en": "Abram!"
+       },
+       "ms": 1300
+      },
+      {
+       "turn": "adam",
+       "at": [
+        6,
+        6
+       ]
+      },
+      {
+       "w": 700
+      },
+      {
+       "talk": "w1",
+       "text": {
+        "zh": "亞伯蘭？",
+        "en": "Abram?"
+       },
+       "ms": 1300
+      },
+      {
+       "go": "w1",
+       "to": [
+        -4,
+        8.6
+       ]
+      },
+      {
+       "cap": {
+        "zh": "他繞到你面前，看你是不是耳朵不好了。",
+        "en": "He walks round in front of you, to see whether you have grown deaf."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "wait",
+     "echo": {
+      "zh": "你不應聲，等僕人再叫",
+      "en": "you gave no answer and waited"
+     }
+    },
+    {
+     "zh": "先去告訴撒拉她的名字",
+     "en": "Go first and tell Sarah her name",
+     "play": [
+      {
+       "go": "adam",
+       "to": [
+        -6.8,
+        11.4
+       ]
+      },
+      {
+       "turn": "sarah",
+       "at": "adam"
+      },
+      {
+       "talk": "adam",
+       "text": {
+        "zh": "撒拉。",
+        "en": "Sarah."
+       },
+       "ms": 1500
+      },
+      {
+       "cam": {
+        "to": [
+         -5,
+         1.8,
+         14
+        ],
+        "at": [
+         -7.4,
+         1.3,
+         11.6
+        ],
+        "s": 1.6
+       }
+      },
+      {
+       "do": "sarah",
+       "a": "Interact"
+      },
+      {
+       "cap": {
+        "zh": "她把這個名字念了兩遍，像在試一件新衣服。",
+        "en": "She says it over twice, as one tries on a new garment."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "sarah",
+     "echo": {
+      "zh": "你先去告訴撒拉她的名字",
+      "en": "you went first to tell Sarah her name"
+     }
+    }
+   ]
+  },
+  {
+   "t": "touch",
+   "what": "thing",
+   "k": [
+    "w1",
+    "w2",
+    "w3",
+    "ish"
+   ],
+   "n": 4,
+   "told": 1,
+   "ask": {
+    "zh": "正當那日。點家裏的男子，把他們叫來",
+    "en": "That very day. Tap the men of the house to call them together"
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "show": [
+      "w1",
+      "w2",
+      "w3",
+      "ish"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -4,
+       6,
+       0
+      ],
+      "w1": [
+       -3.4,
+       12,
+       3
+      ],
+      "w2": [
+       -6.4,
+       14,
+       2.8
+      ],
+      "w3": [
+       -9.4,
+       10,
+       1.4
+      ],
+      "ish": [
+       -1,
+       11,
+       3.4
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       0.6,
+       2.6,
+       5.4
+      ],
+      "at": [
+       -5.4,
+       1,
+       11.4
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "each": {
+    "w1": [
+     {
+      "turn": "w1",
+      "at": "adam"
+     },
+     {
+      "talk": "w1",
+      "text": {
+       "zh": "我在家裏生的。",
+       "en": "I was born in this house."
+      },
+      "ms": 1300
+     },
+     {
+      "go": "w1",
+      "to": [
+       -3.4,
+       8
+      ],
+      "sp": 1.8
+     },
+     {
+      "turn": "w1",
+      "at": "adam"
+     }
+    ],
+    "w2": [
+     {
+      "turn": "w2",
+      "at": "adam"
+     },
+     {
+      "talk": "w2",
+      "text": {
+       "zh": "我是用銀子買來的。",
+       "en": "I was bought with money."
+      },
+      "ms": 1300
+     },
+     {
+      "go": "w2",
+      "to": [
+       -5,
+       8.2
+      ],
+      "sp": 1.8
+     },
+     {
+      "turn": "w2",
+      "at": "adam"
+     }
+    ],
+    "w3": [
+     {
+      "turn": "w3",
+      "at": "adam"
+     },
+     {
+      "talk": "w3",
+      "text": {
+       "zh": "我也算麼？",
+       "en": "Do I count too?"
+      },
+      "ms": 1300
+     },
+     {
+      "go": "w3",
+      "to": [
+       -6.4,
+       7.4
+      ],
+      "sp": 1.8
+     },
+     {
+      "turn": "w3",
+      "at": "adam"
+     }
+    ],
+    "ish": [
+     {
+      "turn": "ish",
+      "at": "adam"
+     },
+     {
+      "talk": "ish",
+      "text": {
+       "zh": "父親，我來了。",
+       "en": "Father, I am here."
+      },
+      "ms": 1300
+     },
+     {
+      "go": "ish",
+      "to": [
+       -2.2,
+       7.4
+      ],
+      "sp": 1.8
+     },
+     {
+      "turn": "ish",
+      "at": "adam"
+     }
+    ]
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.75,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1
+     }
+    },
+    {
+     "show": [
+      "w1",
+      "w2",
+      "w3",
+      "ish",
+      "sarah"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -8.4,
+       7.6,
+       -1.6
+      ],
+      "ish": [
+       -6.8,
+       7.4,
+       -1.6
+      ],
+      "w1": [
+       -5.4,
+       8.4,
+       -1.6
+      ],
+      "w2": [
+       -4.2,
+       7,
+       -1.6
+      ],
+      "w3": [
+       -3,
+       8,
+       -1.6
+      ],
+      "sarah": [
+       -8,
+       12.6,
+       2
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -2.4,
+       2.4,
+       3.4
+      ],
+      "at": [
+       -8,
+       1,
+       7.6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "23": [
+     {
+      "par": [
+       [
+        {
+         "go": "adam",
+         "to": [
+          -11.4,
+          6.4
+         ],
+         "sp": 1.2
+        }
+       ],
+       [
+        {
+         "w": 700
+        },
+        {
+         "go": "ish",
+         "to": [
+          -10.4,
+          7
+         ],
+         "sp": 1.2
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           -3,
+           5,
+           1
+          ],
+          "at": [
+           -11,
+           1,
+           6.4
+          ],
+          "s": 5
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "hide": [
+       "adam",
+       "ish"
+      ]
+     }
+    ],
+    "24": [
+     {
+      "world": {
+       "lum": 0.55,
+       "sun": 0.3
+      }
+     },
+     {
+      "par": [
+       [
+        {
+         "go": "w1",
+         "to": [
+          -10.6,
+          6.8
+         ],
+         "sp": 1.1
+        }
+       ],
+       [
+        {
+         "go": "w2",
+         "to": [
+          -10.6,
+          6.8
+         ],
+         "sp": 1.1
+        }
+       ],
+       [
+        {
+         "go": "w3",
+         "to": [
+          -10.6,
+          6.8
+         ],
+         "sp": 1.1
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           2,
+           7,
+           -2
+          ],
+          "at": [
+           -10,
+           1,
+           9
+          ],
+          "s": 7
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "hide": [
+       "w1",
+       "w2",
+       "w3"
+      ]
+     }
+    ],
+    "25": [
+     {
+      "world": {
+       "lum": 0.32,
+       "sun": 0.05,
+       "moon": 1,
+       "stars": 1
+      }
+     },
+     {
+      "show": [
+       "w1",
+       "w2",
+       "w3",
+       "ish",
+       "fire"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        -7.8,
+        9.8,
+        1.8
+       ],
+       "ish": [
+        -7.4,
+        8.4,
+        1.2
+       ],
+       "w1": [
+        -5,
+        9,
+        -1.6
+       ],
+       "w2": [
+        -5.4,
+        10.6,
+        -2.4
+       ],
+       "w3": [
+        -6.6,
+        11,
+        3
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "do": "w1",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "do": "w2",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "do": "w3",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "do": "ish",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "cam": {
+       "to": [
+        -3.4,
+        2,
+        6
+       ],
+       "at": [
+        -7,
+        0.8,
+        9.4
+       ],
+       "s": 2
+      }
+     }
+    ],
+    "27": [
+     {
+      "cam": {
+       "to": [
+        -1,
+        4.4,
+        4
+       ],
+       "at": [
+        -8,
+        0.8,
+        10
+       ],
+       "s": 6
+      }
+     },
+     {
+      "if": "cloak",
+      "then": [
+       {
+        "cam": {
+         "near": [
+          "ish",
+          1.9,
+          0.5,
+          1.1
+         ],
+         "s": 2
+        }
+       },
+       {
+        "bow": "ish"
+       },
+       {
+        "w": 1100
+       },
+       {
+        "bow": "ish",
+        "k": 0
+       }
+      ]
+     }
+    ]
+   },
+   "moments": {
+    "25": {
+     "ask": {
+      "zh": "以實瑪利坐在你旁邊。",
+      "en": "Ishmael is sitting beside you."
+     },
+     "opts": [
+      {
+       "zh": "把外衣披在他身上",
+       "en": "Put your cloak about him",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "ish",
+           1.9,
+           0.5,
+           1.1
+          ],
+          "s": 2
+         }
+        },
+        {
+         "do": "adam",
+         "a": "Interact"
+        },
+        {
+         "w": 600
+        },
+        {
+         "do": "adam",
+         "a": "Sitting_Idle",
+         "loop": 1
+        },
+        {
+         "cap": {
+          "zh": "他把衣服拉緊了，沒有說話。",
+          "en": "He draws it close, and says nothing."
+         },
+         "ms": 3000
+        }
+       ],
+       "flag": "cloak"
+      },
+      {
+       "zh": "遞水給他",
+       "en": "Hand him some water",
+       "play": [
+        {
+         "cam": {
+          "near": [
+           "ish",
+           1.9,
+           0.5,
+           1.1
+          ],
+          "s": 2
+         }
+        },
+        {
+         "hold": "ish",
+         "it": "bag"
+        },
+        {
+         "w": 900
+        },
+        {
+         "cap": {
+          "zh": "他喝了一口，又遞回來給你。",
+          "en": "He takes one mouthful, and hands it back to you."
+         },
+         "ms": 3000
+        },
+        {
+         "hold": "ish",
+         "it": null
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "t": "end",
+   "v": []
+  }
+ ],
+ "finale": {
+  "ask": {
+   "zh": "這一天過去了。夜裏你在哪裏？",
+   "en": "The day is over. Where are you in the night?"
+  },
+  "undo": [
+   {
+    "world": {
+     "lum": 0.85,
+     "sun": 0.75,
+     "moon": 0,
+     "stars": 0,
+     "clouds": 1
+    }
+   },
+   {
+    "pillar": 0
+   },
+   {
+    "bow": "adam",
+    "k": 0
+   },
+   {
+    "do": "adam",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "do": "sarah",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "do": "w1",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "do": "w2",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "do": "w3",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "do": "ish",
+    "a": "Idle",
+    "loop": 1
+   },
+   {
+    "hide": [
+     "fire",
+     "nat",
+     "twelve"
+    ]
+   }
+  ],
+  "opts": [
+   {
+    "zh": "撒拉的帳棚裏",
+    "en": "In Sarah’s tent",
+    "title": {
+     "zh": "第一次叫新名字",
+     "en": "The new name spoken"
+    },
+    "say": {
+     "zh": "你叫了一聲撒拉。她過了一會才回頭，原來是在叫她。",
+     "en": "You say, Sarah. It is a moment before she turns: it is she who is being called."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w1",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w2",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w3",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "ish",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "world": {
+       "lum": 0.32,
+       "sun": 0.05,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.4
+      }
+     },
+     {
+      "show": "sarah"
+     },
+     {
+      "hide": [
+       "w1",
+       "w2",
+       "w3",
+       "ish"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        -6.4,
+        11,
+        -1.2
+       ],
+       "sarah": [
+        -8.6,
+        12,
+        -1.6
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -3.4,
+        2,
+        8.4
+       ],
+       "to": [
+        -4.6,
+        1.7,
+        9.4
+       ],
+       "at": [
+        -8.4,
+        1.2,
+        12
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 1200
+     },
+     {
+      "talk": "adam",
+      "text": {
+       "zh": "撒拉。",
+       "en": "Sarah."
+      },
+      "ms": 1800
+     },
+     {
+      "w": 1200
+     },
+     {
+      "turn": "sarah",
+      "at": "adam"
+     },
+     {
+      "w": 1500
+     }
+    ]
+   },
+   {
+    "zh": "以實瑪利旁邊",
+    "en": "Beside Ishmael",
+    "title": {
+     "zh": "十三歲的兒子",
+     "en": "A son of thirteen"
+    },
+    "say": {
+     "zh": "他靠着你睡着了。你想起神說的話：「我也應允你」（創17:20）。",
+     "en": "He has fallen asleep against you. You recall what God said: “I have heard you” (Gen. 17:20)."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w1",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w2",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w3",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "ish",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "world": {
+       "lum": 0.32,
+       "sun": 0.05,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.4
+      }
+     },
+     {
+      "show": [
+       "ish",
+       "fire"
+      ]
+     },
+     {
+      "hide": [
+       "w1",
+       "w2",
+       "w3",
+       "sarah"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        -7.8,
+        9.8,
+        1.8
+       ],
+       "ish": [
+        -7.7,
+        9,
+        1.8
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "do": "ish",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "ish"
+     },
+     {
+      "cam": {
+       "from": [
+        -3,
+        1.8,
+        7
+       ],
+       "to": [
+        -4.2,
+        1.4,
+        8
+       ],
+       "at": [
+        -7.8,
+        0.8,
+        9.5
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "w": 4600
+     },
+     {
+      "bow": "ish",
+      "k": 0
+     }
+    ]
+   },
+   {
+    "zh": "再到高處，看這地",
+    "en": "On the rise again, looking over the land",
+    "title": {
+     "zh": "幾盞燈，許多國",
+     "en": "A few lamps, many nations"
+    },
+    "say": {
+     "zh": "營地裏只有幾盞燈。神說：「你要成為多國的父。」（創17:4）",
+     "en": "In the camp there are only a few lamps. God has said, “you shall become the father of a multitude of nations.” (Gen. 17:4)"
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w1",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w2",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "w3",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "ish",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "world": {
+       "lum": 0.32,
+       "sun": 0.05,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.4
+      }
+     },
+     {
+      "show": "fire"
+     },
+     {
+      "hide": [
+       "w1",
+       "w2",
+       "w3",
+       "ish",
+       "sarah"
+      ]
+     },
+     {
+      "put": {
+       "adam": [
+        4,
+        1,
+        -0.9
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        8,
+        3.4,
+        -4
+       ],
+       "to": [
+        10,
+        6,
+        -7
+       ],
+       "at": [
+        -8,
+        0,
+        10
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "w": 5400
+     }
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "zh": "另一個人的笑聲",
+    "en": "Someone else laughing",
+    "title": {
+     "zh": "另一個人的笑聲",
+     "en": "Someone else laughing"
+    },
+    "riddle": {
+     "zh": "你笑過，又遮住了",
+     "en": "You laughed, and hid it"
+    },
+    "say": {
+     "zh": "第二年，帳棚裏又有笑聲。這一次不是你，也不是撒拉，是一個嬰孩。",
+     "en": "The next year there is laughter in the tent again. This time it is not you, nor Sarah. It is a baby."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "hide": [
+       "w1",
+       "w2",
+       "w3",
+       "ish",
+       "fire",
+       "nat"
+      ]
+     },
+     {
+      "show": "sarah"
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarah",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "hold": "sarah",
+      "it": "baby"
+     },
+     {
+      "put": {
+       "sarah": [
+        -7.6,
+        11.6,
+        1.5
+       ],
+       "adam": [
+        -2,
+        9,
+        -1
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -1.6,
+        2,
+        14.4
+       ],
+       "to": [
+        -2.6,
+        1.5,
+        14
+       ],
+       "at": [
+        -6.8,
+        0.9,
+        11.2
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "rustle"
+     },
+     {
+      "go": "adam",
+      "to": [
+       -6.4,
+       10.8
+      ],
+      "sp": 1.5
+     },
+     {
+      "turn": "adam",
+      "at": "sarah"
+     },
+     {
+      "bow": "adam"
+     },
+     {
+      "w": 2600
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "hold": "sarah",
+      "it": null
+     }
+    ],
+    "need": [
+     "laugh"
+    ]
+   },
+   {
+    "zh": "十二塊石頭",
+    "en": "Twelve stones",
+    "title": {
+     "zh": "十二塊石頭",
+     "en": "Twelve stones"
+    },
+    "riddle": {
+     "zh": "你怕自己忘記一個數目",
+     "en": "You were afraid to forget a number"
+    },
+    "say": {
+     "zh": "第二天早上，以實瑪利在你排的十二塊石頭當中跳來跳去，一塊也沒有踩到。",
+     "en": "Next morning Ishmael is leaping about within your ring of twelve stones, and touches not one of them."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1
+      }
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "hide": [
+       "w1",
+       "w2",
+       "w3",
+       "sarah",
+       "fire",
+       "nat"
+      ]
+     },
+     {
+      "show": [
+       "ish",
+       "twelve"
+      ]
+     },
+     {
+      "do": "ish",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "bow": "adam",
+      "k": 0
+     },
+     {
+      "do": "adam",
+      "a": "Idle",
+      "loop": 1
+     },
+     {
+      "put": {
+       "adam": [
+        -3,
+        7,
+        2.4
+       ],
+       "ish": [
+        0.4,
+        5.4,
+        2.6
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        5,
+        2.6,
+        8
+       ],
+       "to": [
+        4.6,
+        2,
+        7.2
+       ],
+       "at": [
+        1.2,
+        0.5,
+        3.4
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "ish",
+      "to": [
+       1.4,
+       3.4
+      ],
+      "run": 1
+     },
+     {
+      "go": "ish",
+      "to": [
+       2,
+       2.8
+      ],
+      "run": 1
+     },
+     {
+      "go": "ish",
+      "to": [
+       0.8,
+       2.8
+      ],
+      "run": 1
+     },
+     {
+      "go": "ish",
+      "to": [
+       1.4,
+       3.6
+      ],
+      "run": 1
+     },
+     {
+      "turn": "ish",
+      "at": "adam"
+     },
+     {
+      "do": "ish",
+      "a": "Interact"
+     },
+     {
+      "w": 900
+     }
+    ],
+    "need": [
+     "twelve"
+    ]
+   }
+  ]
+ },
+ "roads": 24
+}

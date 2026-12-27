@@ -217,3 +217,4 @@
 
 新的東西用 `mat(顏色)` 就自動有質地；種類寫在 `makeProps` 的 `MADE`。驗收用同一鏡頭拍前後對照，不要只看新的。
 新東西：`palace`（`open`、`flick`）、`palm`、`pyramid`、`camel`（`kneel`，用 `slide` 就會走）、`pits`、`spring`、`crowd`（遠看的隊伍）、`item`（`it`＝手上的小東西）。
+v0.14 再加：`lights`（三道光；`n` 選哪幾道）、`pebbles`（`n`＝留幾塊）、`ring`（一圈石頭）；`item` 多了 basin、spread、meat、flour。
