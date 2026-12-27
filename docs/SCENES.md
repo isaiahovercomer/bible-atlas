@@ -174,3 +174,22 @@
 ## 十六、文字框與字型（v0.9）
 - 樣式都在 `site/scene.html`：`--dark` 深色金邊（畫面上說的話、按鈕、演出時的經文），`--parch` 紙卷（要讀的卡片、經文、背包），角飾是 `--fg`／`--fs` 的 border-image。
 - 字型由 `scripts/build_fonts.py` 產生，只含創世記全卷和劇本用到的字；加新的書卷要改 `BOOKS` 再跑一次。授權 OFL，檔案在 `site/fonts/`。
+
+## 十七、結局、走過的路與場景物件（v0.10）
+
+**劇本在哪裏**：第 1–4 關文字在 `scripts/scene_base/`、演出在 `scripts/scene_acts.py`；第 5 關以後文字和演出都在 `scripts/scene_new.py`。都由 `python3 -I scripts/scene_acts.py` 產生，並把每關的結局數和路數寫進 `site/scenes/index.json`。新的關卡用 `level(...)` 開頭、`save(id, d)` 結尾。
+
+**結局**：`d['finale'] = {ask, pre, undo, opts:[end(選項中文, 英文, (結局名), (結局的話), 演出, sayIf={旗標: 話})]}`。每關三個，都是想像的收場，不可和經文相反；卡片上標明是想像。
+**旗標與回響**：選項加 `flag:'名'`，後面用 `{if:'名', then:[…], else:[…]}` 或結局的 `sayIf`；`echo` 是結局卡片上「這一趟」列出的話。走過的選項自動記在 `S.seen['關.r.幕.選項']`，結局記在 `S.seen['關.end.n']`，登入後一同同步。
+
+**物件**（`actors` 的 kind，用 `{prop:名, …}` 改變；`vis:1` 一開始就看得見）：
+- `altar`：`course`（疊到第幾層）、`fire`、`smoke:'up'|'low'|0`、`lay:'lamb'|'sheaf'|'basket'|0`
+- `field`：`grow` 0–1、`dry` 0–1；`tent`：`crouch`；`rain`：`on`；`rainbow`：`on`；`kiln`：`on`
+- `ark`：`frame`、`plank`、`pitch`、`door`（0–1）、`roof`、`ramp`、`size:[長,寬,高]`（肘）、`tilt`、`float`、`y:'base'|'sea'`
+- `tower`：`k` 0–1；`bird`：`put`、`fly:[點…]`、`round`、`leaf`
+- 手裏拿的（`hold`）：lamb、sheaf、basket、baby、staff、hoe、plank、pot、brick、stone、leaf
+
+**新的幕**：`work`（從 `at` 各處搬 `it` 到 `drop`，每次演 `each[n]`）、`touch` 的 `what:'board'`（領活物上方舟）和 `what:'thing'`（點 `k` 裏的人或物，演 `each`）。
+**新的動作**：`board`、`leave`、`bput`、`bhide`、`talk`、`bow`（垂頭）、`wear … it:'robe'`。
+
+**測試**：`python3 -m unittest tests.test_scene_plays` 把每一關走到結局、看第二個結局，並把所有選項和結局的演出演一遍。

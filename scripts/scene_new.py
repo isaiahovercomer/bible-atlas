@@ -12,7 +12,7 @@ sheep = lambda i, x, z: {**AN['woolly-sheep'], 'id': i, 'at': [x, z]}
 who = lambda k, x, z, ry=0, **q: {'k': k, 'kind': 'person', 'x': x, 'z': z, 'ry': ry, **q}
 
 # ================================================================ 5 該隱與亞伯（創4:1–16，旁觀）
-d = level('gen4', 5, '該隱與亞伯', 'Cain and Abel', '創4:1–16', 'Gen. 4:1–16', '兩個兄弟、兩樣供物；田間的事，和神的問話', 'Two brothers and two offerings; what happened in the field, and what God asked', -4003, 4, T('伊甸園外', 'Outside the garden of Eden'),
+d = level('gen4', 5, '該隱與亞伯', 'Cain and Abel', '創4:1–16', 'Gen. 4:1–16', '兩個兄弟、兩樣供物；田間的事，和神的問話', 'Two brothers and two offerings; what happened in the field, and what God asked', -3875, 5, T('伊甸園外', 'Outside the garden of Eden'),
     T('這一關你是旁觀的人。亞當和夏娃離開了園子，生了兩個兒子。你會跟着他們走過田地、羊群和兩座壇；有些地方請你照經文回答，有些地方由你決定跟着誰、留在哪裏看。', 'In this scene you look on. Adam and Eve have left the garden and have two sons. You go with them through the field, the flock and the two altars. In some places you answer according to the Scripture; in others you decide whom to follow and where to stay.'),
     ch=4, also=[3], start=[0, 22], onlooker=1, dry=1, world={'eden': 0, 'river': 0}, clear=[[5, 20, -20, 9], [14, 36, 3, 19]], keep=[[-9, 13, 6]], birds={'at': [0, -14], 'h': 12, 'r': 17}, **{'from': 1, 'to': 16},
     animals=[sheep('s1', -8, 1), sheep('s2', -10.5, 3), sheep('s3', -7, -2.5), sheep('s4', -11, -1.5), sheep('s5', -5.6, 3.2)],
@@ -85,7 +85,7 @@ def pairs(x0=2, z0=-9):
 opened = lambda q: {'q': q}
 
 # ================================================================ 6 造方舟（創6:5–22，挪亞）
-d = level('gen6', 6, '造方舟', 'Building the Ark', '創6:5–22', 'Gen. 6:5–22', '你是挪亞：照所吩咐的材料、尺寸造方舟；造錯了會怎樣，看得見', 'You are Noah: build the ark with the material and measures commanded, and see what comes of building it wrong', -2468, 7, T('地上滿了強暴的日子', 'In the days when the earth was filled with violence'),
+d = level('gen6', 6, '造方舟', 'Building the Ark', '創6:5–22', 'Gen. 6:5–22', '你是挪亞：照所吩咐的材料、尺寸造方舟；造錯了會怎樣，看得見', 'You are Noah: build the ark with the material and measures commanded, and see what comes of building it wrong', -2400, 35, T('地上滿了強暴的日子', 'In the days when the earth was filled with violence'),
     T('你是挪亞。神把方舟的造法告訴你：用甚麼木料、多長多寬多高、門開在哪裏。你要照所吩咐的造；選錯了，方舟會照你選的樣子立起來，你可以看看結果，再重新選。', 'You are Noah. God tells you how the ark is to be made: what wood, how long and wide and high, and where the door is to be. If you choose wrongly, the ark will go up just as you chose; see what comes of it, then choose again.'),
     ch=6, also=[11, 3], start=[2, 22], dry=1, world={'eden': 0, 'river': 0}, hero=NOAH, clear=ARKW['clear'] + [[-9, 26, 52, 104]], walls=ARKW['walls'], keep=[[6, 12, 4], [8, 0, 4], [4, -9, 5], [16, 14, 6]], birds={'at': [0, -10], 'h': 14, 'r': 16}, **{'from': 5, 'to': 22},
     animals=[{**q, 'at': [q['at'][0] + 4, q['at'][1] - 6]} for q in pairs() if q['f'] in ('Cow', 'Deer', 'woolly-sheep', 'Donkey')],
@@ -135,7 +135,7 @@ save('gen6', d)
 
 # ================================================================ 7 洪水（創7:1–8:19，挪亞）
 bd = lambda k, c, s: {'k': k, 'kind': 'bird', 'x': -20, 'z': 6, 'color': c, 's': s}
-d = level('gen7', 7, '洪水', 'The Flood', '創7:1–8:19', 'Gen. 7:1–8:19', '領活物進方舟、關門、水漲、放出烏鴉和鴿子，到地面乾了', 'Lead the animals in, the door is shut, the waters rise; the raven and the dove; and at last dry ground', -2348, 7, T('方舟旁', 'Beside the ark'),
+d = level('gen7', 7, '洪水', 'The Flood', '創7:1–8:19', 'Gen. 7:1–8:19', '領活物進方舟、關門、水漲、放出烏鴉和鴿子，到地面乾了', 'Lead the animals in, the door is shut, the waters rise; the raven and the dove; and at last dry ground', -2348, 39, T('方舟旁', 'Beside the ark'),
     T('你是挪亞。方舟已經造好了。你要領活物進去；洪水來的時候，你在方舟裏；水退的時候，你要打開窗戶。', 'You are Noah. The ark is ready. You lead the animals in; when the flood comes you are inside; and when the waters go down it is you who open the window.'),
     ch=7, also=[8, 3], more=[f'8:{i}' for i in range(1, 20)], start=[2, 20], dry=1, world={'eden': 0, 'river': 0}, hero=NOAH, **ARKW, keep=[[2, -9, 9], [10, -12, 8]], **{'from': 1, 'to': 24}, animals=pairs(),
     actors=house() + [{**ARK, 'done': 1}, {'k': 'rain', 'kind': 'rain', 'x': 0, 'z': 0, 'vis': 1}, bd('raven', '0x18161a', 1.9), bd('dove', '0xf6f3ec', 1.7)])
@@ -191,7 +191,7 @@ save('gen7', d)
 
 # ================================================================ 8 壇與虹（創8:20–9:17，挪亞）
 CLEAR = {'world': {'lum': 1, 'sun': 1, 'moon': 0, 'stars': 0, 'clouds': 1, 'fog': .0045}}
-d = level('gen8', 8, '壇與虹', 'The Altar and the Bow', '創8:20–9:17', 'Gen. 8:20–9:17', '搬石頭築一座壇；雲彩起來的時候，天上出現立約的記號', 'Carry stones and build an altar; and when the clouds gather, the sign of the covenant appears', -2347, 7, T('方舟停住的地方', 'Where the ark came to rest'),
+d = level('gen8', 8, '壇與虹', 'The Altar and the Bow', '創8:20–9:17', 'Gen. 8:20–9:17', '搬石頭築一座壇；雲彩起來的時候，天上出現立約的記號', 'Carry stones and build an altar; and when the clouds gather, the sign of the covenant appears', -2347, 43, T('方舟停住的地方', 'Where the ark came to rest'),
     T('你是挪亞。你和全家出了方舟，站在乾了的地上。第一件事是築一座壇。後來雲彩又起來了，家裏的人都抬頭看天。', 'You are Noah. You and your household have come out of the ark and stand on dry ground. The first thing is to build an altar. Later clouds gather again, and all your household look up at the sky.'),
     ch=9, also=[8, 7, 3, 4], lead=['8:20', '8:21', '8:22'], start=[2, 18], dry=1, world={'eden': 0, 'river': 0}, hero=NOAH, **ARKW, keep=[[12, 12, 3], [13, 0, 3], [-6, -8, 3], [16, -8, 7]], birds={'at': [2, -8], 'h': 12, 'r': 15}, **{'from': 1, 'to': 17},
     animals=[{**q, 'at': [q['at'][0] + 3, q['at'][1] - 4]} for q in pairs() if q['f'] in ('Cow', 'Deer', 'woolly-sheep', 'Horse_White')],
@@ -227,7 +227,7 @@ save('gen8', d)
 # ================================================================ 9 巴別（創11:1–9，旁觀）
 MEN = [f'm{i}' for i in range(1, 9)]
 cl = ['0x8a5f3c', '0x5f6f7c', '0xb09468', '0x7a4038', '0x6c7a4c', '0xa9876a', '0x54506a', '0x9c6a3c']; pos9 = [(-4, 1), (-1.4, 2.6), (1.2, .6), (3.6, 2.4), (6, 1), (-6, 4), (8, 3), (-2.8, 5)]
-d = level('gen11', 9, '巴別', 'Babel', '創11:1–9', 'Gen. 11:1–9', '搬磚造塔的人說着同樣的話；一天之內，旁邊的人說話聽不懂了', 'Those who carry brick for the tower all speak alike; then the one beside you can no longer be understood', -2247, 9, T('示拿地的平原', 'A plain in the land of Shinar'),
+d = level('gen11', 9, '巴別', 'Babel', '創11:1–9', 'Gen. 11:1–9', '搬磚造塔的人說着同樣的話；一天之內，旁邊的人說話聽不懂了', 'Those who carry brick for the tower all speak alike; then the one beside you can no longer be understood', -2246, 53, T('示拿地的平原', 'A plain in the land of Shinar'),
     T('你走在示拿地的平原上，和一羣人一同作工。他們說的話你都聽得懂。你可以搬磚、和人說話；後來會有一件事，使他們的工停下來。', 'You walk on the plain of Shinar and work among a crowd of people. You understand all that they say. You can carry bricks and talk with them; then something happens, and their work stops.'),
     ch=11, also=[9, 7], start=[0, 24], dry=1, world={'eden': 0, 'river': 0}, hero={'wear': 'robe', 'cloth': '0xa08a5e'}, clear=[[-34, 34, -62, 20]], walls=[[-17, 17, -53, -13]], birds={'at': [0, -34], 'h': 30, 'r': 24}, **{'from': 1, 'to': 9},
     animals=[{**AN['Donkey'], 'id': 'dk', 'at': [10, 9]}, {**AN['Cow'], 'id': 'cw', 'at': [-11, 10]}, sheep('s1', -13, 6)],
