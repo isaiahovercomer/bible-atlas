@@ -41,7 +41,7 @@ class Scene(unittest.TestCase):
         g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .bag svg'); g.wait_for_timeout(450)       # 背包
         t = g.inner_text('#card'); self.assertIn('背包', t); self.assertNotIn('揹', g.inner_text('body')); self.assertIn('金子', t); self.assertIn('創世記 0/40', t)
         self.assertTrue(g.evaluate("document.fonts.check('20px \"BTM Kai\"','背包為')&&[...document.fonts].filter(f=>f.status==='loaded').length>=2"))   # 典雅的字型有載入
-        self.assertEqual(g.locator('#card .lv a').count(), 4); self.assertEqual(g.locator('#card .lv a.on').count(), 0)   # 關卡圖鑑：還沒走過的是灰的
+        self.assertEqual(g.locator('#card .lv a').count(), 9); self.assertEqual(g.locator('#card .lv a.on').count(), 0)   # 關卡圖鑑：還沒走過的是灰的
         self.assertEqual(g.locator('#card svg #pzc rect').count(), 0); g.click('#card [data-a=x]')
         g.evaluate('SCENE.P.z=11.5;SCENE.P.x=0;SCENE.P.yaw=0;SCENE.P.pitch=-.03')                          # 走到光那裏
         g.wait_for_function("document.querySelector('#prompt').textContent.includes('起名')", timeout=90000)
@@ -69,6 +69,7 @@ class Scene(unittest.TestCase):
         g.wait_for_selector('#card .tag', timeout=90000); g.wait_for_timeout(450); self.assertIn('聖經不是這樣記載', g.inner_text('#card')); g.click('#card [data-a=retry]')
         g.wait_for_timeout(4500); g.locator('#labels button', has_text='肋骨').evaluate('e=>e.click()')
         g.wait_for_selector('#card .tag.ok', timeout=90000); g.wait_for_timeout(450); self.assertIn('一條肋骨', g.inner_text('#card')); g.click('#card [data-a=next]')
+        g.wait_for_function("document.querySelector('#card h2')?.textContent.includes('一同往哪裏去')", timeout=120000); g.wait_for_timeout(450); g.locator('#card .tools.col button').first.click()      # 選一個結局
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:18–25')", timeout=120000)   # 結局
         t = g.inner_text('#card'); self.assertIn('骨中的骨', t); self.assertIn('回地圖', t); self.assertIn('得到一片拼圖', t)
         g.click('#card [data-a=bag]'); g.wait_for_selector('#card .lv a.on'); self.assertEqual(g.locator('#card .lv a.on').count(), 1)   # 走過的關卡變彩色，拼圖那一片也是
@@ -158,6 +159,7 @@ class Scene(unittest.TestCase):
         g.wait_for_selector('#card .tools.col button'); g.wait_for_timeout(450); g.locator('#card button', has_text='善惡知識樹').click()
         g.wait_for_selector('#card .tag.warn', timeout=90000); g.wait_for_timeout(450); self.assertIn('必定死', g.inner_text('#card')); g.click('#card [data-a=back]')
         g.wait_for_selector('#card .tools.col button', timeout=90000); g.wait_for_timeout(450); g.locator('#card button', has_text='園中各樣樹上的果子').click()
+        g.wait_for_function("document.querySelector('#card h2')?.textContent.includes('你往哪裏去')", timeout=120000); g.wait_for_timeout(450); g.locator('#card .tools.col button').first.click()      # 選一個結局
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創2:7–17')", timeout=90000)
         self.assertEqual(self.er, [])
 
@@ -187,7 +189,7 @@ class Scene(unittest.TestCase):
         g.wait_for_function("document.querySelector('#vp').textContent.includes('要有光')", timeout=90000); g.wait_for_function('SCENE.world.lum>.5', timeout=90000)
         g.wait_for_function("document.querySelector('#vp').textContent.includes('第四日')", timeout=300000); self.assertTrue(g.evaluate('SCENE.layers.stars[0].visible'))
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創1:1–2:3')", timeout=500000)
-        t = g.inner_text('#card'); self.assertIn('創2:3', t); self.assertIn('安息了', t); self.assertIn('得到一片拼圖', t)
+        t = g.inner_text('#card') + g.evaluate("document.querySelector('#card details').textContent"); self.assertIn('創2:3', t); self.assertIn('安息了', t); self.assertIn('得到一片拼圖', t)
         self.assertEqual(g.evaluate("JSON.parse(localStorage.getItem('ba.scene.v1')).done.gen1.i"), 0)
         g.goto('http://localhost:8791/scene.html?s=gen1&q=low&spd=4&b=4'); g.wait_for_function('window.SCENE', timeout=90000)   # 選錯日子：指出那是第幾日的事
         g.wait_for_selector('#card .tools.col button'); g.wait_for_timeout(450); g.locator('#card button', has_text='水要多多滋生').click()

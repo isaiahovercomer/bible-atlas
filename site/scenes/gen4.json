@@ -1,0 +1,2670 @@
+{
+ "id": "gen4",
+ "book": "Gen",
+ "year": -4003,
+ "ref": {
+  "zh": "創4:1–16",
+  "en": "Gen. 4:1–16"
+ },
+ "piece": {
+  "i": 4,
+  "of": 40,
+  "cols": 8
+ },
+ "title": {
+  "zh": "該隱與亞伯",
+  "en": "Cain and Abel"
+ },
+ "place": {
+  "zh": "伊甸園外",
+  "en": "Outside the garden of Eden"
+ },
+ "intro": {
+  "zh": "這一關你是旁觀的人。亞當和夏娃離開了園子，生了兩個兒子。你會跟着他們走過田地、羊群和兩座壇；有些地方請你照經文回答，有些地方由你決定跟着誰、留在哪裏看。",
+  "en": "In this scene you look on. Adam and Eve have left the garden and have two sons. You go with them through the field, the flock and the two altars. In some places you answer according to the Scripture; in others you decide whom to follow and where to stay."
+ },
+ "items": [],
+ "spots": [],
+ "text": {
+  "far": {
+   "zh": "你走遠了，往回走",
+   "en": "You have gone far. Turn back"
+  },
+  "fruitEnd": {
+   "zh": "",
+   "en": ""
+  }
+ },
+ "end": {
+  "zh": "這一段經文到此結束",
+  "en": "The passage ends here",
+  "links": []
+ },
+ "credits": {
+  "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。景象是想像還原，只為陪襯經文；神不以任何形像出現，只用光表示。",
+  "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). What is shown is imagined, only to accompany the Scripture; God is not shown in any form, only by light."
+ },
+ "ch": 4,
+ "also": [
+  3
+ ],
+ "start": [
+  0,
+  22
+ ],
+ "onlooker": 1,
+ "dry": 1,
+ "world": {
+  "eden": 0,
+  "river": 0
+ },
+ "clear": [
+  [
+   5,
+   20,
+   -20,
+   9
+  ],
+  [
+   14,
+   36,
+   3,
+   19
+  ]
+ ],
+ "keep": [
+  [
+   -9,
+   13,
+   6
+  ]
+ ],
+ "birds": {
+  "at": [
+   0,
+   -14
+  ],
+  "h": 12,
+  "r": 17
+ },
+ "from": 1,
+ "to": 16,
+ "animals": [
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "s1",
+   "at": [
+    -8,
+    1
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "s2",
+   "at": [
+    -10.5,
+    3
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "s3",
+   "at": [
+    -7,
+    -2.5
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "s4",
+   "at": [
+    -11,
+    -1.5
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "s5",
+   "at": [
+    -5.6,
+    3.2
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "k": "man",
+   "kind": "person",
+   "x": -6.4,
+   "z": 12.4,
+   "ry": 1.2,
+   "wear": "coat"
+  },
+  {
+   "k": "woman",
+   "kind": "person",
+   "x": -5.6,
+   "z": 13.6,
+   "ry": 2.4,
+   "s": 0.94,
+   "wear": "coat",
+   "color": "0xcfa283"
+  },
+  {
+   "k": "cain",
+   "kind": "person",
+   "x": 11,
+   "z": 3,
+   "ry": 0,
+   "wear": "robe",
+   "cloth": "0x80522c",
+   "color": "0xb07c56"
+  },
+  {
+   "k": "abel",
+   "kind": "person",
+   "x": -7,
+   "z": 3,
+   "ry": 0,
+   "wear": "robe",
+   "cloth": "0xd2c6a8",
+   "color": "0xba8a64",
+   "s": 0.97
+  },
+  {
+   "k": "tent",
+   "kind": "tent",
+   "x": -10,
+   "z": 13,
+   "ry": 0,
+   "vis": 1
+  },
+  {
+   "k": "tent2",
+   "kind": "tent",
+   "x": 11.5,
+   "z": -13.5,
+   "ry": 3.14,
+   "vis": 1
+  },
+  {
+   "k": "field",
+   "kind": "field",
+   "x": 13,
+   "z": 0,
+   "w": 9,
+   "l": 12,
+   "vis": 1
+  },
+  {
+   "k": "altC",
+   "kind": "altar",
+   "x": 3.8,
+   "z": -10,
+   "seed": 5
+  },
+  {
+   "k": "altA",
+   "kind": "altar",
+   "x": -3.8,
+   "z": -10,
+   "seed": 12
+  },
+  {
+   "k": "staff",
+   "kind": "staff",
+   "x": 12.2,
+   "z": 6.9,
+   "ry": 0.5
+  },
+  {
+   "k": "fire",
+   "kind": "fire",
+   "x": 20,
+   "z": -20
+  }
+ ],
+ "flow": [
+  {
+   "t": "read",
+   "v": [
+    1,
+    2
+   ],
+   "pre": [
+    {
+     "show": [
+      "man",
+      "woman"
+     ]
+    },
+    {
+     "hold": "woman",
+     "it": "baby"
+    },
+    {
+     "cam": {
+      "to": [
+       -1.6,
+       1.8,
+       16.4
+      ],
+      "at": [
+       -6.4,
+       1.1,
+       12.8
+      ],
+      "s": 1,
+      "from": [
+       1.5,
+       2.2,
+       19
+      ]
+     }
+    }
+   ],
+   "acts": {
+    "1": [
+     {
+      "turn": "man",
+      "at": "woman"
+     },
+     {
+      "do": "man",
+      "a": "Interact"
+     },
+     {
+      "cam": {
+       "to": [
+        -3.4,
+        1.6,
+        15.2
+       ],
+       "at": [
+        -6,
+        1.15,
+        13
+       ],
+       "s": 6
+      }
+     }
+    ],
+    "2": [
+     {
+      "fade": 1
+     },
+     {
+      "hide": [
+       "man",
+       "woman"
+      ]
+     },
+     {
+      "show": [
+       "cain",
+       "abel"
+      ]
+     },
+     {
+      "hold": "abel",
+      "it": "staff"
+     },
+     {
+      "put": {
+       "abel": [
+        -6,
+        5,
+        3.6
+       ],
+       "cain": [
+        9.4,
+        4.4,
+        1.57
+       ]
+      }
+     },
+     {
+      "cam": {
+       "to": [
+        -2.6,
+        1.8,
+        7.6
+       ],
+       "at": "abel",
+       "s": 0.1,
+       "from": [
+        -2.6,
+        1.8,
+        7.6
+       ]
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "bto": "s5",
+      "to": [
+       -6.6,
+       3.4
+      ],
+      "nb": 1
+     },
+     {
+      "go": "abel",
+      "to": [
+       -7.6,
+       3
+      ]
+     },
+     {
+      "w": 1200
+     },
+     {
+      "cam": {
+       "to": [
+        5.6,
+        1.9,
+        7.4
+       ],
+       "at": "cain",
+       "s": 2.4
+      }
+     },
+     {
+      "hold": "cain",
+      "it": "hoe"
+     },
+     {
+      "do": "cain",
+      "a": "Fixing_Kneeling",
+      "s": 4
+     }
+    ]
+   }
+  },
+  {
+   "t": "goto",
+   "x": -5,
+   "z": 5.6,
+   "r": 3.4,
+   "ask": {
+    "zh": "走到羊群那裏，看看亞伯",
+    "en": "Go to the flock and see Abel"
+   }
+  },
+  {
+   "t": "touch",
+   "what": "beast",
+   "n": 2,
+   "ask": {
+    "zh": "點一隻羊，看牠作甚麼",
+    "en": "Tap a sheep and see what it does"
+   }
+  },
+  {
+   "t": "goto",
+   "x": 6.8,
+   "z": 5,
+   "r": 3,
+   "ask": {
+    "zh": "再到田邊，看看該隱",
+    "en": "Then go to the edge of the field and see Cain"
+   }
+  },
+  {
+   "t": "choose",
+   "any": 1,
+   "ask": {
+    "zh": "「有一日」（創4:3），兩個兄弟各自豫備供物。你跟着誰去看？",
+    "en": "The two brothers each make ready an offering (Gen. 4:3–4). Whom do you follow?"
+   },
+   "pre": [
+    {
+     "hold": "cain",
+     "it": null
+    },
+    {
+     "hold": "abel",
+     "it": null
+    },
+    {
+     "put": {
+      "cain": [
+       8,
+       3,
+       1.57
+      ],
+      "abel": [
+       -5,
+       1,
+       -1.57
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       0,
+       4.6,
+       15
+      ],
+      "at": [
+       0,
+       0.8,
+       1
+      ],
+      "s": 2.5
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "跟着該隱，到田裏去",
+     "en": "Go with Cain into the field",
+     "play": [
+      {
+       "cam": {
+        "to": [
+         5.8,
+         1.6,
+         6.6
+        ],
+        "at": "cain",
+        "s": 2
+       }
+      },
+      {
+       "go": "cain",
+       "to": [
+        9.4,
+        2.4
+       ]
+      },
+      {
+       "par": [
+        [
+         {
+          "do": "cain",
+          "a": "Fixing_Kneeling",
+          "s": 3.6
+         }
+        ],
+        [
+         {
+          "w": 700
+         },
+         {
+          "snd": "rustle"
+         },
+         {
+          "w": 1500
+         },
+         {
+          "snd": "rustle"
+         }
+        ]
+       ]
+      },
+      {
+       "hold": "cain",
+       "it": "basket"
+      },
+      {
+       "turn": "cain",
+       "at": [
+        5.8,
+        6.6
+       ]
+      },
+      {
+       "cap": {
+        "zh": "他走進田裏，收取地裏的出產，裝滿了籃子。",
+        "en": "He goes into the field, gathers the fruit of the ground and fills a basket."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "withCain",
+     "echo": {
+      "zh": "你跟着該隱到田裏",
+      "en": "you went with Cain into the field"
+     }
+    },
+    {
+     "zh": "跟着亞伯，到羊群中去",
+     "en": "Go with Abel among the flock",
+     "play": [
+      {
+       "cam": {
+        "to": [
+         -3.4,
+         1.6,
+         4.8
+        ],
+        "at": "abel",
+        "s": 2
+       }
+      },
+      {
+       "go": "abel",
+       "to": [
+        -7.3,
+        1
+       ]
+      },
+      {
+       "bto": "s1",
+       "to": [
+        -8,
+        0.9
+       ]
+      },
+      {
+       "do": "abel",
+       "a": "Crouch_Idle",
+       "s": 1.6
+      },
+      {
+       "hold": "abel",
+       "it": "lamb"
+      },
+      {
+       "turn": "abel",
+       "at": [
+        -3.4,
+        4.8
+       ]
+      },
+      {
+       "bto": "s3",
+       "to": [
+        -6.6,
+        0.2
+       ],
+       "nb": 1
+      },
+      {
+       "cap": {
+        "zh": "他走到羊群中，抱出一隻頭生的。",
+        "en": "He goes among the flock and takes up one of the firstlings."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "withAbel",
+     "echo": {
+      "zh": "你跟着亞伯到羊群中",
+      "en": "you went with Abel among the flock"
+     }
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    3,
+    4,
+    5
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "fade": 1
+    },
+    {
+     "show": [
+      "cain",
+      "abel"
+     ]
+    },
+    {
+     "show": [
+      "altC",
+      "altA"
+     ]
+    },
+    {
+     "hold": "cain",
+     "it": "basket"
+    },
+    {
+     "hold": "abel",
+     "it": "lamb"
+    },
+    {
+     "put": {
+      "cain": [
+       5.4,
+       -4.6,
+       3.3
+      ],
+      "abel": [
+       -5.4,
+       -4.6,
+       3
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       6.8,
+       1.8,
+       -5
+      ],
+      "at": [
+       4,
+       1,
+       -9.6
+      ],
+      "s": 0.1,
+      "from": [
+       6.8,
+       1.8,
+       -5
+      ]
+     }
+    },
+    {
+     "fade": 0
+    }
+   ],
+   "acts": {
+    "3": [
+     {
+      "go": "cain",
+      "to": [
+       3.9,
+       -8.8
+      ]
+     },
+     {
+      "turn": "cain",
+      "at": [
+       3.8,
+       -10
+      ]
+     },
+     {
+      "do": "cain",
+      "a": "Interact"
+     },
+     {
+      "hold": "cain",
+      "it": null
+     },
+     {
+      "prop": "altC",
+      "lay": "basket",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "w": 800
+     }
+    ],
+    "4": [
+     {
+      "cam": {
+       "to": [
+        -7,
+        1.8,
+        -5.2
+       ],
+       "at": [
+        -4,
+        1,
+        -9.6
+       ],
+       "s": 2.4
+      }
+     },
+     {
+      "go": "abel",
+      "to": [
+       -3.9,
+       -8.8
+      ]
+     },
+     {
+      "turn": "abel",
+      "at": [
+       -3.8,
+       -10
+      ]
+     },
+     {
+      "do": "abel",
+      "a": "Interact"
+     },
+     {
+      "hold": "abel",
+      "it": null
+     },
+     {
+      "prop": "altA",
+      "lay": "lamb",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "w": 700
+     },
+     {
+      "pillar": [
+       -5.4,
+       -14
+      ]
+     },
+     {
+      "glow": [
+       -3.8,
+       1.6,
+       -10
+      ],
+      "size": 8,
+      "s": 5,
+      "op": 0.7
+     },
+     {
+      "fx": "light",
+      "at": [
+       -3.8,
+       1.2,
+       -10
+      ],
+      "n": 50,
+      "r": 1.2,
+      "rep": 3,
+      "ev": 700
+     },
+     {
+      "cam": {
+       "to": [
+        -1.6,
+        2.2,
+        -4.2
+       ],
+       "at": [
+        -4,
+        1.5,
+        -10.4
+       ],
+       "s": 5
+      }
+     }
+    ],
+    "5": [
+     {
+      "cam": {
+       "to": [
+        1.4,
+        1.8,
+        -5
+       ],
+       "at": [
+        4,
+        1.1,
+        -9.4
+       ],
+       "s": 3
+      }
+     },
+     {
+      "prop": "altC",
+      "smoke": 0,
+      "fire": 0
+     },
+     {
+      "w": 900
+     },
+     {
+      "turn": "cain",
+      "at": "abel"
+     },
+     {
+      "do": "cain",
+      "a": "Hit_Chest"
+     },
+     {
+      "world": {
+       "lum": 0.62,
+       "sun": 0.4
+      }
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "turn": "cain",
+      "at": [
+       6,
+       -5
+      ]
+     },
+     {
+      "bow": "cain"
+     },
+     {
+      "cam": {
+       "to": [
+        5.4,
+        1.35,
+        -6.4
+       ],
+       "at": "cain",
+       "s": 3
+      }
+     },
+     {
+      "w": 1500
+     }
+    ]
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    6,
+    7
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": [
+      "altC",
+      "altA"
+     ]
+    },
+    {
+     "put": {
+      "cain": [
+       7.4,
+       -9.4,
+       0.8
+      ]
+     }
+    },
+    {
+     "bow": "cain"
+    },
+    {
+     "pillar": 0
+    },
+    {
+     "pillar": [
+      11,
+      -5.6
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       4.4,
+       1.8,
+       -11.6
+      ],
+      "at": [
+       8.6,
+       1.2,
+       -8
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "6": [
+     {
+      "cam": {
+       "to": [
+        5.4,
+        1.5,
+        -11
+       ],
+       "at": "cain",
+       "s": 6
+      }
+     }
+    ],
+    "7": [
+     {
+      "cam": {
+       "to": [
+        5.2,
+        1.7,
+        -8.2
+       ],
+       "at": [
+        8.8,
+        0.9,
+        -13
+       ],
+       "s": 4
+      }
+     },
+     {
+      "prop": "tent2",
+      "crouch": 1,
+      "s": 5,
+      "nb": 1
+     },
+     {
+      "snd": "breath"
+     },
+     {
+      "w": 3500
+     },
+     {
+      "turn": "cain",
+      "at": [
+       8.6,
+       -13.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": null,
+   "ask": {
+    "zh": "「你若行得好」（創4:7），後面接着的是哪一句？",
+    "en": "“If you do well” (Gen. 4:7): which words follow?"
+   },
+   "hint": {
+    "zh": "看創4:7，神先說行得好的，再說行得不好的。",
+    "en": "See Gen. 4:7: God speaks first of doing well, then of not doing well."
+   },
+   "opts": [
+    {
+     "zh": "罪就伏在門前",
+     "en": "sin is crouching at the door",
+     "play": [
+      {
+       "cam": {
+        "to": [
+         6.2,
+         1.1,
+         -11
+        ],
+        "at": [
+         8.6,
+         0.5,
+         -13.5
+        ],
+        "s": 2.4
+       }
+      },
+      {
+       "prop": "tent2",
+       "crouch": 1,
+       "s": 1.5
+      },
+      {
+       "snd": "breath"
+      },
+      {
+       "world": {
+        "lum": 0.35
+       }
+      },
+      {
+       "cap": {
+        "zh": "門前的黑影動了一下，更靠近了。",
+        "en": "The dark shape at the door stirs and comes nearer."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "4:7"
+     ],
+     "no": {
+      "zh": "這是「你若行得不好」（創4:7）後面的話。",
+      "en": "These words follow “if you do not do well” (Gen. 4:7)."
+     },
+     "undo": [
+      {
+       "world": {
+        "lum": 0.62
+       }
+      },
+      {
+       "cam": {
+        "to": [
+         5.2,
+         1.7,
+         -8.2
+        ],
+        "at": [
+         8.8,
+         0.9,
+         -12
+        ],
+        "s": 1.6
+       }
+      }
+     ]
+    },
+    {
+     "zh": "豈不仰起臉來麼",
+     "en": "will not your countenance be lifted up",
+     "play": [
+      {
+       "prop": "tent2",
+       "crouch": 0,
+       "s": 1.6
+      },
+      {
+       "turn": "cain",
+       "at": [
+        11,
+        -5.6
+       ]
+      },
+      {
+       "bow": "cain",
+       "k": 0
+      },
+      {
+       "world": {
+        "lum": 1,
+        "sun": 1
+       }
+      },
+      {
+       "cam": {
+        "to": [
+         10.4,
+         1.7,
+         -5.4
+        ],
+        "at": "cain",
+        "s": 2.4
+       }
+      },
+      {
+       "fx": "light",
+       "at": [
+        7.4,
+        0.4,
+        -9.4
+       ],
+       "n": 40,
+       "r": 0.9
+      },
+      {
+       "cap": {
+        "zh": "該隱還有另一條路。光就在他面前。",
+        "en": "Another way is still open to Cain. The light is before him."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "4:7"
+     ],
+     "ok": 1
+    },
+    {
+     "zh": "地不再給你效力",
+     "en": "it will no longer yield its strength to you",
+     "play": [
+      {
+       "cam": {
+        "to": [
+         6,
+         3,
+         7
+        ],
+        "at": [
+         13,
+         0.4,
+         0
+        ],
+        "s": 2.2
+       }
+      },
+      {
+       "prop": "field",
+       "dry": 1,
+       "s": 2.4
+      },
+      {
+       "snd": "rustle"
+      },
+      {
+       "cap": {
+        "zh": "田裏的莊稼一下子枯乾了，隨後又恢復過來。",
+        "en": "The standing grain withers in a moment, and then is as it was."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "4:12"
+     ],
+     "no": {
+      "zh": "這是該隱殺了弟弟以後，神對他說的話（創4:12）。",
+      "en": "God said this to Cain after he had slain his brother (Gen. 4:12)."
+     },
+     "undo": [
+      {
+       "prop": "field",
+       "dry": 0,
+       "s": 1
+      },
+      {
+       "cam": {
+        "to": [
+         5.2,
+         1.7,
+         -8.2
+        ],
+        "at": [
+         8.8,
+         0.9,
+         -12
+        ],
+        "s": 1.6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "choose",
+   "any": 1,
+   "keep": 1,
+   "pre": [
+    {
+     "pillar": 0
+    },
+    {
+     "turn": "cain",
+     "at": [
+      3,
+      -4
+     ]
+    },
+    {
+     "bow": "cain"
+    },
+    {
+     "world": {
+      "lum": 0.8,
+      "sun": 0.6
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       3.6,
+       1.8,
+       -5.4
+      ],
+      "at": "cain",
+      "s": 2
+     }
+    }
+   ],
+   "ask": {
+    "zh": "該隱轉身走開。你盼望他往哪裏去？（這是想像，經文沒有這樣記載）",
+    "en": "Cain turns to go. Where do you wish he would go? (This is imagined; the Bible does not record it.)"
+   },
+   "opts": [
+    {
+     "zh": "去找亞伯，和他一同看羊",
+     "en": "To Abel, to watch the flock with him",
+     "play": [
+      {
+       "put": {
+        "abel": [
+         -6.4,
+         2,
+         1.2
+        ]
+       }
+      },
+      {
+       "fade": 1
+      },
+      {
+       "put": {
+        "cain": [
+         -1.6,
+         3.4,
+         -1.7
+        ]
+       }
+      },
+      {
+       "bow": "cain",
+       "k": 0
+      },
+      {
+       "cam": {
+        "from": [
+         -3.4,
+         1.7,
+         7.4
+        ],
+        "to": [
+         -3.6,
+         1.6,
+         6.4
+        ],
+        "at": [
+         -5.2,
+         1,
+         2.2
+        ],
+        "s": 6
+       }
+      },
+      {
+       "fade": 0
+      },
+      {
+       "go": "cain",
+       "to": [
+        -5.2,
+        2.6
+       ]
+      },
+      {
+       "turn": "abel",
+       "at": "cain"
+      },
+      {
+       "par": [
+        [
+         {
+          "do": "cain",
+          "a": "Interact"
+         }
+        ],
+        [
+         {
+          "w": 500
+         },
+         {
+          "do": "abel",
+          "a": "Interact"
+         }
+        ]
+       ]
+      },
+      {
+       "bto": "s5",
+       "to": [
+        -5.4,
+        1
+       ],
+       "nb": 1
+      },
+      {
+       "cap": {
+        "zh": "兩個兄弟站在羊群中間。",
+        "en": "The two brothers stand among the sheep."
+       },
+       "ms": 3000
+      }
+     ],
+     "echo": {
+      "zh": "你盼望該隱回到弟弟那裏",
+      "en": "you wished that Cain would go back to his brother"
+     }
+    },
+    {
+     "zh": "再回到壇前",
+     "en": "Back to the altar",
+     "play": [
+      {
+       "go": "cain",
+       "to": [
+        4.4,
+        -8.6
+       ]
+      },
+      {
+       "turn": "cain",
+       "at": [
+        3.8,
+        -10
+       ]
+      },
+      {
+       "cam": {
+        "to": [
+         6,
+         1.6,
+         -7
+        ],
+        "at": [
+         4,
+         0.9,
+         -9.4
+        ],
+        "s": 2
+       }
+      },
+      {
+       "do": "cain",
+       "a": "Crouch_Idle",
+       "loop": 1
+      },
+      {
+       "w": 1200
+      },
+      {
+       "cap": {
+        "zh": "他在壇前跪下來，很久沒有起來。",
+        "en": "He kneels before the altar and stays there a long time."
+       },
+       "ms": 3000
+      }
+     ],
+     "echo": {
+      "zh": "你盼望該隱回到壇前",
+      "en": "you wished that Cain would go back to the altar"
+     }
+    },
+    {
+     "zh": "一個人坐下來，安靜一下",
+     "en": "To sit down alone and be quiet",
+     "play": [
+      {
+       "go": "cain",
+       "to": [
+        7.4,
+        -5.4
+       ]
+      },
+      {
+       "turn": "cain",
+       "at": [
+        3,
+        0
+       ]
+      },
+      {
+       "do": "cain",
+       "a": "Sitting_Idle",
+       "loop": 1
+      },
+      {
+       "cam": {
+        "to": [
+         4.4,
+         1.4,
+         -2
+        ],
+        "at": "cain",
+        "s": 3
+       }
+      },
+      {
+       "world": {
+        "lum": 0.7,
+        "sun": 0.4
+       }
+      },
+      {
+       "w": 1200
+      },
+      {
+       "cap": {
+        "zh": "風慢慢停了。他坐到天色轉涼。",
+        "en": "The wind dies down. He sits until the day grows cool."
+       },
+       "ms": 3000
+      }
+     ],
+     "echo": {
+      "zh": "你盼望該隱安靜下來",
+      "en": "you wished that Cain would be quiet for a while"
+     }
+    }
+   ],
+   "post": [
+    {
+     "fade": 1
+    },
+    {
+     "cap": {
+      "zh": "但經文接着記載的，不是這樣。",
+      "en": "But what the Scripture goes on to record is not so."
+     },
+     "ms": 2600
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    8
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.7
+     }
+    },
+    {
+     "hold": "abel",
+     "it": "staff"
+    },
+    {
+     "bow": "cain",
+     "k": 0
+    },
+    {
+     "put": {
+      "cain": [
+       3,
+       5.6,
+       1.4
+      ],
+      "abel": [
+       1.6,
+       5,
+       1.4
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       2,
+       1.9,
+       10.4
+      ],
+      "at": [
+       4,
+       1.1,
+       5
+      ],
+      "s": 0.1,
+      "from": [
+       2,
+       1.9,
+       10.4
+      ]
+     }
+    },
+    {
+     "fade": 0
+    }
+   ],
+   "acts": {
+    "8": [
+     {
+      "par": [
+       [
+        {
+         "do": "cain",
+         "a": "Idle_Talking",
+         "s": 2
+        }
+       ],
+       [
+        {
+         "turn": "abel",
+         "at": "cain"
+        }
+       ]
+      ]
+     },
+     {
+      "par": [
+       [
+        {
+         "go": "cain",
+         "to": [
+          11.4,
+          7.6
+         ],
+         "sp": 1.9
+        }
+       ],
+       [
+        {
+         "w": 300
+        },
+        {
+         "go": "abel",
+         "to": [
+          12.4,
+          6.8
+         ],
+         "sp": 1.9
+        }
+       ],
+       [
+        {
+         "bto": "s2",
+         "to": [
+          4,
+          6.6
+         ],
+         "nb": 1
+        },
+        {
+         "bto": "s5",
+         "to": [
+          5.4,
+          5.4
+         ],
+         "nb": 1
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           6.6,
+           2,
+           11.4
+          ],
+          "at": [
+           11.6,
+           1,
+           6.8
+          ],
+          "s": 5
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "quiet": 1
+     },
+     {
+      "turn": "cain",
+      "at": "abel"
+     },
+     {
+      "w": 700
+     },
+     {
+      "cam": {
+       "to": [
+        9,
+        3.4,
+        12
+       ],
+       "at": [
+        16,
+        15,
+        -14
+       ],
+       "s": 1.8
+      }
+     },
+     {
+      "birds": "flee",
+      "at": [
+       13,
+       2
+      ],
+      "h": 2,
+      "dir": [
+       0.2,
+       0.6,
+       -0.7
+      ]
+     },
+     {
+      "snd": "thud"
+     },
+     {
+      "shake": 0.9,
+      "amp": 0.09
+     },
+     {
+      "world": {
+       "lum": 0.3,
+       "sun": 0.1
+      }
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "beasts": "flee",
+      "at": [
+       12,
+       7
+      ]
+     },
+     {
+      "hide": "abel"
+     },
+     {
+      "show": "staff"
+     },
+     {
+      "put": {
+       "cain": [
+        9.6,
+        8.4,
+        -1.2
+       ]
+      }
+     },
+     {
+      "bow": "cain"
+     },
+     {
+      "w": 2400
+     },
+     {
+      "cam": {
+       "to": [
+        10.4,
+        1.5,
+        9.4
+       ],
+       "at": [
+        12.4,
+        0.1,
+        6.9
+       ],
+       "s": 4
+      }
+     },
+     {
+      "w": 1800
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "v": [
+    9
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "hide": "abel"
+    },
+    {
+     "show": "staff"
+    },
+    {
+     "world": {
+      "lum": 0.45,
+      "sun": 0.2
+     }
+    },
+    {
+     "put": {
+      "cain": [
+       5,
+       9,
+       -1.4
+      ]
+     }
+    },
+    {
+     "bow": "cain"
+    },
+    {
+     "pillar": [
+      1,
+      6
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       8.4,
+       1.9,
+       11.6
+      ],
+      "at": [
+       3.6,
+       1.2,
+       7.8
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "ask": {
+    "zh": "神問該隱：「你弟弟亞伯在那裏？」（創4:9）該隱怎樣回答？",
+    "en": "God asks Cain, “Where is Abel your brother?” (Gen. 4:9). What does Cain answer?"
+   },
+   "hint": {
+    "zh": "答案就在同一節，創4:9。另外兩句在第三章。",
+    "en": "The answer is in the same verse, Gen. 4:9. The other two are in chapter 3."
+   },
+   "opts": [
+    {
+     "zh": "那蛇誘騙我，我就喫了",
+     "en": "The serpent deceived me, and I ate",
+     "play": [
+      {
+       "turn": "cain",
+       "at": [
+        10,
+        14
+       ]
+      },
+      {
+       "do": "cain",
+       "a": "Interact"
+      },
+      {
+       "cam": {
+        "to": [
+         5.6,
+         1.5,
+         6.4
+        ],
+        "at": [
+         9,
+         0.5,
+         13
+        ],
+        "s": 2
+       }
+      },
+      {
+       "cap": {
+        "zh": "他往旁邊一指，那裏甚麼也沒有。",
+        "en": "He points to one side. There is nothing there."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "3:13"
+     ],
+     "no": {
+      "zh": "這是女人回答神的話（創3:13）。",
+      "en": "This is the woman’s answer to God (Gen. 3:13)."
+     },
+     "undo": [
+      {
+       "turn": "cain",
+       "at": [
+        1,
+        6
+       ]
+      },
+      {
+       "cam": {
+        "to": [
+         8.4,
+         1.9,
+         11.6
+        ],
+        "at": [
+         3.6,
+         1.2,
+         7.8
+        ],
+        "s": 1.6
+       }
+      }
+     ]
+    },
+    {
+     "zh": "我在園中聽見你的聲音，我就害怕",
+     "en": "I heard the sound of You in the garden, and I was afraid",
+     "play": [
+      {
+       "go": "cain",
+       "to": [
+        9.6,
+        4
+       ],
+       "run": 1
+      },
+      {
+       "do": "cain",
+       "a": "Crouch_Idle",
+       "loop": 1
+      },
+      {
+       "cam": {
+        "to": [
+         5.4,
+         2,
+         4.6
+        ],
+        "at": "cain",
+        "s": 2
+       }
+      },
+      {
+       "pillar": [
+        5.4,
+        1.6
+       ],
+       "s": 2.4
+      },
+      {
+       "cap": {
+        "zh": "他躲進莊稼裏。光也到了那裏。",
+        "en": "He hides in the standing grain. The light comes there too."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "3:10"
+     ],
+     "no": {
+      "zh": "這是亞當回答神的話（創3:10）。",
+      "en": "This is Adam’s answer to God (Gen. 3:10)."
+     },
+     "undo": [
+      {
+       "pillar": [
+        1,
+        6
+       ]
+      },
+      {
+       "put": {
+        "cain": [
+         5,
+         9,
+         -1.4
+        ]
+       }
+      },
+      {
+       "do": "cain",
+       "a": "Idle",
+       "loop": 1
+      },
+      {
+       "cam": {
+        "to": [
+         8.4,
+         1.9,
+         11.6
+        ],
+        "at": [
+         3.6,
+         1.2,
+         7.8
+        ],
+        "s": 1.6
+       }
+      }
+     ]
+    },
+    {
+     "zh": "我不知道。我豈是看守我弟弟的麼？",
+     "en": "I do not know. Am I my brother’s keeper?",
+     "play": [
+      {
+       "bow": "cain",
+       "k": 0
+      },
+      {
+       "do": "cain",
+       "a": "Idle_Talking",
+       "s": 2.4
+      },
+      {
+       "turn": "cain",
+       "at": [
+        9,
+        13
+       ]
+      },
+      {
+       "cam": {
+        "to": [
+         7.2,
+         1.6,
+         11
+        ],
+        "at": "cain",
+        "s": 2
+       }
+      },
+      {
+       "w": 900
+      }
+     ],
+     "q": [
+      "4:9"
+     ],
+     "ok": 1
+    }
+   ]
+  },
+  {
+   "t": "hear",
+   "v": [
+    10,
+    11,
+    12
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": "staff"
+    },
+    {
+     "hide": "abel"
+    },
+    {
+     "pillar": [
+      8,
+      3.2
+     ]
+    },
+    {
+     "put": {
+      "cain": [
+       9.6,
+       9.4,
+       2.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       9.4,
+       1.7,
+       10.8
+      ],
+      "at": [
+       12.2,
+       0.2,
+       6.6
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "acts": {
+    "10": [
+     {
+      "snd": "breath"
+     },
+     {
+      "glow": [
+       12.2,
+       0.3,
+       6.9
+      ],
+      "size": 3,
+      "s": 5,
+      "op": 0.5
+     },
+     {
+      "bto": "s5",
+      "to": [
+       11.2,
+       6
+      ],
+      "face": [
+       12.2,
+       6.9
+      ],
+      "nb": 1
+     },
+     {
+      "bto": "s2",
+      "to": [
+       13.4,
+       7.8
+      ],
+      "face": [
+       12.2,
+       6.9
+      ],
+      "nb": 1
+     },
+     {
+      "bto": "s3",
+      "to": [
+       11.4,
+       7.9
+      ],
+      "face": [
+       12.2,
+       6.9
+      ],
+      "nb": 1
+     },
+     {
+      "cam": {
+       "to": [
+        10.2,
+        1.1,
+        9.4
+       ],
+       "at": [
+        12.2,
+        0.2,
+        6.9
+       ],
+       "s": 6
+      }
+     }
+    ],
+    "11": [
+     {
+      "shake": 2.4,
+      "amp": 0.07
+     },
+     {
+      "snd": "rumble"
+     },
+     {
+      "fx": "dust",
+      "at": [
+       12.2,
+       0,
+       6.9
+      ],
+      "n": 20,
+      "r": 1.4,
+      "rep": 3,
+      "ev": 700
+     },
+     {
+      "turn": "cain",
+      "at": [
+       12.2,
+       6.9
+      ]
+     },
+     {
+      "bow": "cain"
+     }
+    ],
+    "12": [
+     {
+      "cam": {
+       "to": [
+        6.2,
+        2.6,
+        8.6
+       ],
+       "at": [
+        13,
+        0.3,
+        0
+       ],
+       "s": 3
+      }
+     },
+     {
+      "prop": "field",
+      "dry": 1,
+      "s": 5,
+      "nb": 1
+     },
+     {
+      "snd": "rustle"
+     },
+     {
+      "go": "cain",
+      "to": [
+       8.6,
+       4.6
+      ]
+     },
+     {
+      "do": "cain",
+      "a": "Fixing_Kneeling",
+      "s": 2.6
+     },
+     {
+      "thorns": [
+       8.4,
+       3.4
+      ],
+      "n": 12,
+      "r": 1.4
+     },
+     {
+      "w": 1200
+     }
+    ]
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    13,
+    14,
+    15
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": "staff"
+    },
+    {
+     "hide": "abel"
+    },
+    {
+     "prop": "field",
+     "dry": 1,
+     "s": 0.1
+    },
+    {
+     "pillar": [
+      4,
+      1.4
+     ]
+    },
+    {
+     "put": {
+      "cain": [
+       7.2,
+       5,
+       -2.4
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       10.4,
+       1.7,
+       7.6
+      ],
+      "at": [
+       6,
+       1,
+       3.8
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "acts": {
+    "13": [
+     {
+      "do": "cain",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "cain"
+     }
+    ],
+    "14": [
+     {
+      "do": "cain",
+      "a": "Idle_Talking",
+      "s": 2.4
+     },
+     {
+      "turn": "cain",
+      "at": [
+       20,
+       8
+      ]
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "turn": "cain",
+      "at": [
+       -6,
+       12
+      ]
+     },
+     {
+      "cam": {
+       "to": [
+        4.6,
+        1.6,
+        8.4
+       ],
+       "at": "cain",
+       "s": 4
+      }
+     }
+    ],
+    "15": [
+     {
+      "turn": "cain",
+      "at": [
+       4,
+       1.4
+      ]
+     },
+     {
+      "pillar": [
+       6,
+       3.2
+      ],
+      "s": 3
+     },
+     {
+      "glow": [
+       7.2,
+       1.6,
+       5
+      ],
+      "size": 4,
+      "s": 4,
+      "op": 0.7
+     },
+     {
+      "fx": "light",
+      "at": [
+       7.2,
+       1,
+       5
+      ],
+      "n": 40,
+      "r": 0.5,
+      "rep": 2,
+      "ev": 800
+     },
+     {
+      "w": 2000
+     }
+    ]
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    16
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "pillar": [
+      6,
+      3.2
+     ]
+    },
+    {
+     "put": {
+      "cain": [
+       8,
+       8.6,
+       1.57
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       5,
+       2,
+       11
+      ],
+      "at": "cain",
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "16": [
+     {
+      "bow": "cain"
+     },
+     {
+      "par": [
+       [
+        {
+         "go": "cain",
+         "to": [
+          24,
+          11
+         ],
+         "sp": 1.5
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           7,
+           3.4,
+           11.5
+          ],
+          "at": "cain",
+          "s": 7
+         }
+        }
+       ],
+       [
+        {
+         "w": 2500
+        },
+        {
+         "snd": "gust"
+        },
+        {
+         "pillar": 0
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "end",
+   "v": []
+  }
+ ],
+ "finale": {
+  "ask": {
+   "zh": "該隱往東邊去了。你留在哪裏看？",
+   "en": "Cain has gone away to the east. Where do you stay to look?"
+  },
+  "undo": [
+   {
+    "world": {
+     "lum": 0.8,
+     "sun": 0.6,
+     "moon": 0,
+     "stars": 0,
+     "clouds": 1
+    }
+   },
+   {
+    "hide": "fire"
+   }
+  ],
+  "opts": [
+   {
+    "zh": "遠遠跟着該隱",
+    "en": "Follow Cain from afar",
+    "title": {
+     "zh": "流離的路",
+     "en": "A wanderer’s road"
+    },
+    "say": {
+     "zh": "夜裏，他一個人坐在火旁。四圍沒有別人的腳步聲。",
+     "en": "At night he sits alone by a fire. No other footsteps are heard."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 0.2,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1,
+       "clouds": 0.3
+      }
+     },
+     {
+      "show": [
+       "cain",
+       "fire"
+      ]
+     },
+     {
+      "put": {
+       "cain": [
+        18.6,
+        -18.9,
+        2.2
+       ]
+      }
+     },
+     {
+      "do": "cain",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "bow": "cain"
+     },
+     {
+      "cam": {
+       "from": [
+        13,
+        2.4,
+        -11
+       ],
+       "to": [
+        15.6,
+        1.5,
+        -15.4
+       ],
+       "at": [
+        19.2,
+        0.8,
+        -19.4
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "w": 3500
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "w": 2500
+     }
+    ]
+   },
+   {
+    "zh": "留在羊群那裏",
+    "en": "Stay with the flock",
+    "title": {
+     "zh": "沒有牧人的羊",
+     "en": "Sheep without their shepherd"
+    },
+    "say": {
+     "zh": "羊圍着地上的杖站着，沒有人來領牠們。",
+     "en": "The sheep stand round the staff on the ground. No one comes to lead them."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "show": "staff"
+     },
+     {
+      "hide": "cain"
+     },
+     {
+      "beasts": "gather",
+      "at": [
+       12.2,
+       6.9
+      ],
+      "r": 2
+     },
+     {
+      "world": {
+       "lum": 0.7,
+       "sun": 0.4
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        5.4,
+        2.6,
+        13
+       ],
+       "to": [
+        8.4,
+        1.3,
+        10.2
+       ],
+       "at": [
+        12.2,
+        0.4,
+        6.9
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 4500
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "w": 2000
+     }
+    ],
+    "sayIf": {
+     "withAbel": {
+      "zh": "羊圍着地上的杖站着。那天亞伯抱出頭生的，也是在牠們中間。",
+      "en": "The sheep stand round the staff. It was from among them that Abel took up the firstling."
+     }
+    }
+   },
+   {
+    "zh": "回到兩座壇前",
+    "en": "Go back to the two altars",
+    "title": {
+     "zh": "兩座壇",
+     "en": "Two altars"
+    },
+    "say": {
+     "zh": "一邊的出產已經乾了，另一邊還有一縷煙往上去。",
+     "en": "On one the fruit of the ground has dried; from the other a thread of smoke still rises."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "hide": "cain"
+     },
+     {
+      "show": [
+       "altA",
+       "altC"
+      ]
+     },
+     {
+      "prop": "altC",
+      "lay": "sheaf",
+      "fire": 0,
+      "smoke": 0
+     },
+     {
+      "prop": "altA",
+      "lay": 0,
+      "fire": 0,
+      "smoke": "up"
+     },
+     {
+      "world": {
+       "lum": 0.5,
+       "sun": 0.3
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        0,
+        2.6,
+        -1.5
+       ],
+       "to": [
+        0,
+        1.9,
+        -4.6
+       ],
+       "at": [
+        0,
+        1.2,
+        -10
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 7000
+     }
+    ]
+   }
+  ]
+ },
+ "roads": 11
+}

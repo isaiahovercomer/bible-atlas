@@ -513,5 +513,308 @@
   ],
   "h": 12,
   "r": 18
- }
+ },
+ "finale": {
+  "ask": {
+   "zh": "你們二人一同往哪裏去？",
+   "en": "Where do the two of you go together?"
+  },
+  "opts": [
+   {
+    "zh": "到河邊去",
+    "en": "To the river",
+    "title": {
+     "zh": "水邊的二人",
+     "en": "Two by the water"
+    },
+    "say": {
+     "zh": "水裏映出來的，是兩個人。",
+     "en": "The water shows two of you."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "put": {
+       "adam": [
+        21,
+        7,
+        1.57
+       ],
+       "bride": [
+        21,
+        5.4,
+        1.57
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        19,
+        2.6,
+        13
+       ],
+       "to": [
+        21.6,
+        1.9,
+        10.8
+       ],
+       "at": [
+        28,
+        0.6,
+        4
+       ],
+       "s": 8
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "par": [
+       [
+        {
+         "go": "adam",
+         "to": [
+          27,
+          5.4
+         ]
+        }
+       ],
+       [
+        {
+         "go": "bride",
+         "to": [
+          27,
+          4.2
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "par": [
+       [
+        {
+         "do": "adam",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "bride",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ]
+      ]
+     },
+     {
+      "leap": [
+       36,
+       0,
+       -2
+      ],
+      "size": 0.8,
+      "nb": 1
+     },
+     {
+      "w": 3000
+     }
+    ]
+   },
+   {
+    "zh": "到你起過名字的活物那裏",
+    "en": "To the creatures you have named",
+    "title": {
+     "zh": "說起那些名字",
+     "en": "Telling the names"
+    },
+    "say": {
+     "zh": "你把起過的名字，一個一個告訴她。",
+     "en": "One by one you tell her the names you have given."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "put": {
+       "adam": [
+        -0.5,
+        5,
+        3.1416
+       ],
+       "bride": [
+        0.5,
+        5,
+        3.1416
+       ]
+      }
+     },
+     {
+      "beasts": "gather",
+      "at": [
+       0,
+       2
+      ],
+      "r": 4.4
+     },
+     {
+      "cam": {
+       "from": [
+        4.6,
+        2.4,
+        10
+       ],
+       "to": [
+        2.4,
+        1.8,
+        8.6
+       ],
+       "at": [
+        0,
+        1,
+        2
+       ],
+       "s": 8
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "turn": "adam",
+      "at": "f:Cow"
+     },
+     {
+      "do": "adam",
+      "a": "Interact"
+     },
+     {
+      "turn": "bride",
+      "at": "f:Deer"
+     },
+     {
+      "turn": "adam",
+      "at": "f:Deer"
+     },
+     {
+      "do": "adam",
+      "a": "Interact"
+     },
+     {
+      "do": "bride",
+      "a": "Interact"
+     },
+     {
+      "w": 1200
+     }
+    ]
+   },
+   {
+    "zh": "在樹下坐下來",
+    "en": "To sit beneath the tree",
+    "title": {
+     "zh": "樹下的二人",
+     "en": "Two beneath the tree"
+    },
+    "say": {
+     "zh": "起過名字的那一天，坐在這裏的只有一個人。",
+     "en": "On the day the names were given, only one sat here."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "put": {
+       "adam": [
+        -5.6,
+        -15.4,
+        0.3
+       ],
+       "bride": [
+        -4.4,
+        -15.6,
+        0.1
+       ]
+      }
+     },
+     {
+      "beasts": "back"
+     },
+     {
+      "cam": {
+       "from": [
+        -1,
+        1.6,
+        -9
+       ],
+       "to": [
+        -3.4,
+        1.3,
+        -11
+       ],
+       "at": [
+        -5,
+        1.1,
+        -16
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "par": [
+       [
+        {
+         "do": "adam",
+         "a": "Sitting_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "bride",
+         "a": "Sitting_Idle",
+         "loop": 1
+        }
+       ]
+      ]
+     },
+     {
+      "fx": "petals",
+      "at": [
+       -5,
+       3,
+       -15
+      ],
+      "n": 20,
+      "r": 2,
+      "rep": 4,
+      "ev": 1300
+     },
+     {
+      "birds": "circle",
+      "at": [
+       -9,
+       -22
+      ],
+      "h": 9,
+      "r": 8
+     },
+     {
+      "w": 4200
+     }
+    ]
+   }
+  ]
+ },
+ "roads": 11
 }

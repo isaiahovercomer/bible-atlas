@@ -573,6 +573,10 @@
      "end": {
       "zh": "鹿跟着你走開，過一會又回來，安靜的站在旁邊。",
       "en": "The deer goes with you; after a while it comes back and stands quietly by."
+     },
+     "echo": {
+      "zh": "你輕輕領開了鹿",
+      "en": "you led the deer gently away"
      }
     },
     {
@@ -581,6 +585,10 @@
      "end": {
       "zh": "鹿跳開了。羊、馬和飛鳥也都嚇跑了，四圍一下子空了。",
       "en": "The deer bounds away. The sheep, the horse and the birds take fright too, and all around is empty."
+     },
+     "echo": {
+      "zh": "你大聲趕走了鹿",
+      "en": "you chased the deer off"
      }
     }
    ]
@@ -1079,5 +1087,341 @@
   ],
   "h": 11,
   "r": 17
- }
+ },
+ "finale": {
+  "ask": {
+   "zh": "園子交在你手裏。這一天，你往哪裏去？",
+   "en": "The garden is in your hands. Where do you go today?"
+  },
+  "pre": [
+   {
+    "put": {
+     "adam": [
+      0,
+      13,
+      3.1416
+     ]
+    }
+   },
+   {
+    "cam": {
+     "to": [
+      -2.6,
+      1.9,
+      17.4
+     ],
+     "at": [
+      0,
+      1.4,
+      11
+     ],
+     "s": 2
+    }
+   }
+  ],
+  "opts": [
+   {
+    "zh": "去看你耕種的幼苗",
+    "en": "To the young plants you tended",
+    "title": {
+     "zh": "幼苗旁邊",
+     "en": "Beside the young plants"
+    },
+    "say": {
+     "zh": "幼苗開了花。你在旁邊坐下來。",
+     "en": "The young plants are in flower. You sit down beside them."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "put": {
+       "adam": [
+        -1,
+        4,
+        0.4
+       ]
+      }
+     },
+     {
+      "fx": "petals",
+      "at": [
+       0,
+       0.3,
+       6
+      ],
+      "n": 30,
+      "r": 2,
+      "rep": 4,
+      "ev": 1200
+     },
+     {
+      "cam": {
+       "from": [
+        4.4,
+        1.6,
+        9.4
+       ],
+       "to": [
+        3,
+        1.3,
+        7.8
+       ],
+       "at": [
+        -0.6,
+        0.8,
+        4.6
+       ],
+       "s": 8
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "adam",
+      "to": [
+       -0.6,
+       5
+      ]
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "if": "chased",
+      "then": [
+       {
+        "beasts": "flee",
+        "at": [
+         0,
+         5
+        ]
+       },
+       {
+        "quiet": 1
+       },
+       {
+        "w": 3200
+       }
+      ],
+      "else": [
+       {
+        "bto": "Deer",
+        "to": [
+         0.9,
+         4.4
+        ],
+        "face": [
+         -0.6,
+         5
+        ]
+       },
+       {
+        "bto": "woolly-sheep",
+        "to": [
+         -2.2,
+         5.6
+        ],
+        "face": [
+         -0.6,
+         5
+        ],
+        "nb": 1
+       },
+       {
+        "w": 2400
+       }
+      ]
+     }
+    ],
+    "sayIf": {
+     "gentle": {
+      "zh": "你坐下來，那隻鹿走過來，臥在你身旁。",
+      "en": "You sit down, and the deer comes and stays at your side."
+     },
+     "chased": {
+      "zh": "你坐下來等了很久，沒有一隻活物走近。",
+      "en": "You sit and wait a long time, but no creature comes near."
+     }
+    }
+   },
+   {
+    "zh": "到河邊去",
+    "en": "To the river",
+    "title": {
+     "zh": "河邊",
+     "en": "By the river"
+    },
+    "say": {
+     "zh": "河水流過，滋潤園子，往四方去了。",
+     "en": "The river flows by, waters the garden, and goes on its way."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "put": {
+       "adam": [
+        22,
+        6,
+        1.57
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        20,
+        2.4,
+        11
+       ],
+       "to": [
+        22.6,
+        1.8,
+        9.4
+       ],
+       "at": [
+        29,
+        0.5,
+        3
+       ],
+       "s": 8
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "adam",
+      "to": [
+       27.2,
+       4.4
+      ]
+     },
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "fx": "splash",
+      "at": [
+       28.6,
+       0.3,
+       4.2
+      ],
+      "n": 14,
+      "r": 0.2
+     },
+     {
+      "snd": "water"
+     },
+     {
+      "leap": [
+       36,
+       0,
+       0
+      ],
+      "size": 0.8,
+      "nb": 1
+     },
+     {
+      "w": 2800
+     }
+    ]
+   },
+   {
+    "zh": "到園子當中的樹下",
+    "en": "To the trees in the middle of the garden",
+    "title": {
+     "zh": "兩棵樹之間",
+     "en": "Between the two trees"
+    },
+    "say": {
+     "zh": "園子當中，生命樹和善惡知識樹都在你眼前。",
+     "en": "In the middle of the garden the tree of life and the tree of the knowledge of good and evil are both before you."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "put": {
+       "adam": [
+        0,
+        -8,
+        3.1416
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        0,
+        2,
+        -1
+       ],
+       "to": [
+        0,
+        3.6,
+        -2.6
+       ],
+       "at": [
+        0,
+        3.8,
+        -24
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "go": "adam",
+      "to": [
+       0,
+       -13
+      ]
+     },
+     {
+      "glow": [
+       -9,
+       6,
+       -22
+      ],
+      "size": 14,
+      "s": 6,
+      "op": 0.5
+     },
+     {
+      "turn": "adam",
+      "at": [
+       -9,
+       -22
+      ]
+     },
+     {
+      "w": 2600
+     },
+     {
+      "turn": "adam",
+      "at": [
+       9,
+       -24
+      ]
+     },
+     {
+      "w": 2000
+     }
+    ]
+   }
+  ]
+ },
+ "roads": 8
 }

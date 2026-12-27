@@ -1771,5 +1771,185 @@
   "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). What is shown is imagined, only to accompany the Scripture; God is not shown in any form."
  },
  "onlooker": 1,
- "stand0": 1
+ "stand0": 1,
+ "finale": {
+  "ask": {
+   "zh": "第七日，四圍都安靜下來。你停在哪裏看？",
+   "en": "It is the seventh day, and all around is still. Where do you stay to look?"
+  },
+  "opts": [
+   {
+    "zh": "水邊",
+    "en": "By the water",
+    "title": {
+     "zh": "水邊的安靜",
+     "en": "Stillness by the water"
+    },
+    "say": {
+     "zh": "水面上只有一圈一圈的波紋。",
+     "en": "On the water there are only rings, one within another."
+    },
+    "play": [
+     {
+      "birds": "off"
+     },
+     {
+      "cam": {
+       "from": [
+        24,
+        4,
+        14
+       ],
+       "to": [
+        26.4,
+        2.2,
+        8
+       ],
+       "at": [
+        38,
+        0.4,
+        -8
+       ],
+       "s": 8
+      }
+     },
+     {
+      "leap": [
+       36.5,
+       0,
+       -1
+      ],
+      "size": 0.7,
+      "nb": 1
+     },
+     {
+      "w": 2400
+     },
+     {
+      "leap": [
+       37.4,
+       0,
+       -6
+      ],
+      "size": 1.1,
+      "c": "0xe0a060",
+      "dir": -1,
+      "nb": 1
+     },
+     {
+      "w": 3000
+     }
+    ]
+   },
+   {
+    "zh": "活物中間",
+    "en": "Among the living creatures",
+    "title": {
+     "zh": "活物中間",
+     "en": "Among the living creatures"
+    },
+    "say": {
+     "zh": "活物在那人身旁低頭喫草。",
+     "en": "The living creatures graze close by the man."
+    },
+    "play": [
+     {
+      "show": [
+       "man",
+       "woman"
+      ]
+     },
+     {
+      "beasts": "gather",
+      "at": [
+       0,
+       3.2
+      ],
+      "r": 3.6
+     },
+     {
+      "cam": {
+       "from": [
+        7,
+        1.1,
+        9
+       ],
+       "to": [
+        2.6,
+        1,
+        8.2
+       ],
+       "at": [
+        0,
+        0.8,
+        3
+       ],
+       "s": 9
+      }
+     },
+     {
+      "w": 3600
+     },
+     {
+      "beasts": "calm"
+     },
+     {
+      "turn": "woman",
+      "at": "f:Deer"
+     },
+     {
+      "w": 1800
+     }
+    ]
+   },
+   {
+    "zh": "高處",
+    "en": "From on high",
+    "title": {
+     "zh": "從高處看全地",
+     "en": "The whole earth from on high"
+    },
+    "say": {
+     "zh": "旱地、海、樹木、活物，都在光中。",
+     "en": "The dry land, the seas, the trees and the living creatures are all in the light."
+    },
+    "play": [
+     {
+      "birds": "circle",
+      "at": [
+       6,
+       -6
+      ],
+      "h": 24,
+      "r": 20
+     },
+     {
+      "cam": {
+       "from": [
+        6,
+        15,
+        34
+       ],
+       "to": [
+        -18,
+        46,
+        52
+       ],
+       "at": [
+        8,
+        0,
+        -14
+       ],
+       "s": 10,
+       "orbit": 0.5
+      }
+     },
+     {
+      "w": 9500
+     }
+    ]
+   }
+  ]
+ },
+ "roads": 7
 }

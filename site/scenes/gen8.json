@@ -1,0 +1,2468 @@
+{
+ "id": "gen8",
+ "book": "Gen",
+ "year": -2347,
+ "ref": {
+  "zh": "創8:20–9:17",
+  "en": "Gen. 8:20–9:17"
+ },
+ "piece": {
+  "i": 7,
+  "of": 40,
+  "cols": 8
+ },
+ "title": {
+  "zh": "壇與虹",
+  "en": "The Altar and the Bow"
+ },
+ "place": {
+  "zh": "方舟停住的地方",
+  "en": "Where the ark came to rest"
+ },
+ "intro": {
+  "zh": "你是挪亞。你和全家出了方舟，站在乾了的地上。第一件事是築一座壇。後來雲彩又起來了，家裏的人都抬頭看天。",
+  "en": "You are Noah. You and your household have come out of the ark and stand on dry ground. The first thing is to build an altar. Later clouds gather again, and all your household look up at the sky."
+ },
+ "items": [],
+ "spots": [],
+ "text": {
+  "far": {
+   "zh": "你走遠了，往回走",
+   "en": "You have gone far. Turn back"
+  },
+  "fruitEnd": {
+   "zh": "",
+   "en": ""
+  }
+ },
+ "end": {
+  "zh": "這一段經文到此結束",
+  "en": "The passage ends here",
+  "links": []
+ },
+ "credits": {
+  "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。景象是想像還原，只為陪襯經文；神不以任何形像出現，只用光表示。",
+  "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). What is shown is imagined, only to accompany the Scripture; God is not shown in any form, only by light."
+ },
+ "ch": 9,
+ "also": [
+  8,
+  7,
+  3,
+  4
+ ],
+ "lead": [
+  "8:20",
+  "8:21",
+  "8:22"
+ ],
+ "start": [
+  2,
+  18
+ ],
+ "dry": 1,
+ "world": {
+  "eden": 0,
+  "river": 0
+ },
+ "hero": {
+  "color": "0xb98a64",
+  "hair": "0xb7b0a5",
+  "wear": "robe",
+  "cloth": "0x8f7d5e"
+ },
+ "clear": [
+  [
+   -52,
+   -8,
+   -74,
+   86
+  ]
+ ],
+ "walls": [
+  [
+   -52,
+   -23.6,
+   -64,
+   76
+  ]
+ ],
+ "keep": [
+  [
+   12,
+   12,
+   3
+  ],
+  [
+   13,
+   0,
+   3
+  ],
+  [
+   -6,
+   -8,
+   3
+  ],
+  [
+   16,
+   -8,
+   7
+  ]
+ ],
+ "birds": {
+  "at": [
+   2,
+   -8
+  ],
+  "h": 12,
+  "r": 15
+ },
+ "from": 1,
+ "to": 17,
+ "animals": [
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   },
+   "id": "Cow0",
+   "at": [
+    5.0,
+    -13.0
+   ]
+  },
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   },
+   "id": "Cow1",
+   "at": [
+    6.5,
+    -12.2
+   ]
+  },
+  {
+   "f": "Deer",
+   "zh": "鹿",
+   "en": "deer",
+   "h": 1.35,
+   "end": {
+    "zh": "牠受了驚，幾步就跳進了樹林。",
+    "en": "Startled, it bounds away into the trees."
+   },
+   "id": "Deer0",
+   "at": [
+    15.0,
+    -13.0
+   ]
+  },
+  {
+   "f": "Deer",
+   "zh": "鹿",
+   "en": "deer",
+   "h": 1.35,
+   "end": {
+    "zh": "牠受了驚，幾步就跳進了樹林。",
+    "en": "Startled, it bounds away into the trees."
+   },
+   "id": "Deer1",
+   "at": [
+    16.5,
+    -12.2
+   ]
+  },
+  {
+   "f": "Horse_White",
+   "zh": "馬",
+   "en": "horse",
+   "h": 1.85,
+   "end": {
+    "zh": "牠打了個響鼻，轉身奔向草場。",
+    "en": "It snorts, turns, and runs off to the meadow."
+   },
+   "id": "Horse_White0",
+   "at": [
+    5.0,
+    -18.0
+   ]
+  },
+  {
+   "f": "Horse_White",
+   "zh": "馬",
+   "en": "horse",
+   "h": 1.85,
+   "end": {
+    "zh": "牠打了個響鼻，轉身奔向草場。",
+    "en": "It snorts, turns, and runs off to the meadow."
+   },
+   "id": "Horse_White1",
+   "at": [
+    6.5,
+    -17.2
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep0",
+   "at": [
+    10.0,
+    -18.0
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep1",
+   "at": [
+    11.5,
+    -17.2
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "k": "shem",
+   "kind": "person",
+   "x": 3,
+   "z": 9,
+   "ry": 3.6,
+   "wear": "robe",
+   "cloth": "0x6f7f8c"
+  },
+  {
+   "k": "ham",
+   "kind": "person",
+   "x": 4.4,
+   "z": 8,
+   "ry": 3.8,
+   "wear": "robe",
+   "cloth": "0x8c5a40",
+   "color": "0xa87450"
+  },
+  {
+   "k": "japh",
+   "kind": "person",
+   "x": 5.6,
+   "z": 9.4,
+   "ry": 3.9,
+   "wear": "robe",
+   "cloth": "0x77805a"
+  },
+  {
+   "k": "wife",
+   "kind": "person",
+   "x": 1.6,
+   "z": 10,
+   "ry": 3.4,
+   "s": 0.94,
+   "wear": "robe",
+   "cloth": "0xa58f8a",
+   "color": "0xcfa283",
+   "hair": "0x8d8378",
+   "sex": "f"
+  },
+  {
+   "k": "w1",
+   "kind": "person",
+   "x": 3.4,
+   "z": 10.6,
+   "ry": 3.6,
+   "s": 0.93,
+   "wear": "robe",
+   "cloth": "0xb58a5a",
+   "color": "0xcfa283",
+   "sex": "f"
+  },
+  {
+   "k": "w2",
+   "kind": "person",
+   "x": 5,
+   "z": 10.8,
+   "ry": 3.8,
+   "s": 0.94,
+   "wear": "robe",
+   "cloth": "0x9a6a72",
+   "color": "0xc4966f",
+   "sex": "f"
+  },
+  {
+   "k": "w3",
+   "kind": "person",
+   "x": 6.4,
+   "z": 11,
+   "ry": 3.9,
+   "s": 0.93,
+   "wear": "robe",
+   "cloth": "0x6d8a86",
+   "color": "0xd4aa8a",
+   "sex": "f"
+  },
+  {
+   "k": "ark",
+   "kind": "ark",
+   "x": -36,
+   "z": 6,
+   "ry": 1.5708,
+   "vis": 1,
+   "done": 1,
+   "roof": 0
+  },
+  {
+   "k": "altar",
+   "kind": "altar",
+   "x": 2,
+   "z": 1,
+   "s": 1.25,
+   "seed": 21,
+   "course": 0,
+   "vis": 1
+  },
+  {
+   "k": "st1",
+   "kind": "stones",
+   "x": 12,
+   "z": 12,
+   "seed": 3
+  },
+  {
+   "k": "st2",
+   "kind": "stones",
+   "x": 13,
+   "z": 0,
+   "seed": 6
+  },
+  {
+   "k": "st3",
+   "kind": "stones",
+   "x": -6,
+   "z": -8,
+   "seed": 9
+  },
+  {
+   "k": "field",
+   "kind": "field",
+   "x": 15,
+   "z": -9,
+   "w": 8,
+   "l": 8,
+   "grow": 0.02
+  },
+  {
+   "k": "rain",
+   "kind": "rain",
+   "x": 0,
+   "z": 0,
+   "vis": 1
+  },
+  {
+   "k": "bow",
+   "kind": "rainbow",
+   "x": 30,
+   "z": -190,
+   "r": 130,
+   "vis": 1
+  },
+  {
+   "k": "dove",
+   "kind": "bird",
+   "x": -20,
+   "z": 6,
+   "color": "0xf6f3ec",
+   "s": 1.6
+  }
+ ],
+ "flow": [
+  {
+   "t": "work",
+   "ask": {
+    "zh": "搬石頭來，築一座壇",
+    "en": "Bring stones and build an altar"
+   },
+   "it": "stone",
+   "snd": "thud",
+   "at": [
+    [
+     11,
+     11.4
+    ],
+    [
+     12,
+     0.6
+    ],
+    [
+     -5,
+     -7
+    ]
+   ],
+   "drop": [
+    2,
+    3
+   ],
+   "eye": [
+    6.4,
+    2,
+    6.4
+   ],
+   "see": [
+    2,
+    0.8,
+    1
+   ],
+   "pre": [
+    {
+     "show": [
+      "st1",
+      "st2",
+      "st3",
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "put": {
+      "wife": [
+       4.6,
+       5.2,
+       3.6
+      ],
+      "shem": [
+       -0.4,
+       5.4,
+       2.7
+      ],
+      "ham": [
+       5.8,
+       4,
+       4
+      ],
+      "japh": [
+       -1.6,
+       4.4,
+       2.4
+      ],
+      "w1": [
+       0.6,
+       6.6,
+       2.9
+      ],
+      "w2": [
+       5.6,
+       6.4,
+       3.8
+      ],
+      "w3": [
+       -2,
+       6,
+       2.6
+      ]
+     }
+    }
+   ],
+   "xp": 15,
+   "done": {
+    "zh": "壇築好了",
+    "en": "The altar is built"
+   },
+   "each": [
+    [
+     {
+      "prop": "altar",
+      "course": 1
+     },
+     {
+      "fx": "dust",
+      "at": [
+       2,
+       0.2,
+       1
+      ],
+      "n": 12,
+      "r": 0.8
+     }
+    ],
+    [
+     {
+      "prop": "altar",
+      "course": 2
+     },
+     {
+      "fx": "dust",
+      "at": [
+       2,
+       0.4,
+       1
+      ],
+      "n": 12,
+      "r": 0.8
+     }
+    ],
+    [
+     {
+      "prop": "altar",
+      "course": 9
+     },
+     {
+      "fx": "dust",
+      "at": [
+       2,
+       0.8,
+       1
+      ],
+      "n": 12,
+      "r": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    "8:20"
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "prop": "altar",
+     "course": 9
+    },
+    {
+     "show": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "put": {
+      "wife": [
+       4.6,
+       5.2,
+       3.6
+      ],
+      "shem": [
+       -0.4,
+       5.4,
+       2.7
+      ],
+      "ham": [
+       5.8,
+       4,
+       4
+      ],
+      "japh": [
+       -1.6,
+       4.4,
+       2.4
+      ],
+      "w1": [
+       0.6,
+       6.6,
+       2.9
+      ],
+      "w2": [
+       5.6,
+       6.4,
+       3.8
+      ],
+      "w3": [
+       -2,
+       6,
+       2.6
+      ]
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       2,
+       4.6,
+       3.14
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       6.4,
+       2.1,
+       7
+      ],
+      "at": [
+       2,
+       1.2,
+       1
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "8:20": [
+     {
+      "hold": "adam",
+      "it": "lamb"
+     },
+     {
+      "go": "adam",
+      "to": [
+       2,
+       2.8
+      ]
+     },
+     {
+      "do": "adam",
+      "a": "Interact"
+     },
+     {
+      "hold": "adam",
+      "it": null
+     },
+     {
+      "prop": "altar",
+      "lay": "lamb",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "par": [
+       [
+        {
+         "do": "shem",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "ham",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "japh",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "wife",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "w1",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "w2",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ],
+       [
+        {
+         "do": "w3",
+         "a": "Crouch_Idle",
+         "loop": 1
+        }
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "to": [
+        -3,
+        1.7,
+        8.6
+       ],
+       "at": [
+        2,
+        2.4,
+        0
+       ],
+       "s": 5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    "8:21"
+   ],
+   "pre": [
+    {
+     "prop": "altar",
+     "course": 9
+    },
+    {
+     "prop": "altar",
+     "fire": 1,
+     "smoke": "up"
+    },
+    {
+     "put": {
+      "adam": [
+       2,
+       3.6,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      2,
+      -5
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       5.6,
+       2,
+       8.6
+      ],
+      "at": [
+       1.6,
+       1.8,
+       0
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "ask": {
+    "zh": "香氣上升的時候，耶和華心裏說甚麼？",
+    "en": "As the fragrance goes up, what does Jehovah say in His heart?"
+   },
+   "hint": {
+    "zh": "看創8:21。另外兩句在第三章和第七章。",
+    "en": "See Gen. 8:21. The other two are in chapters 3 and 7."
+   },
+   "opts": [
+    {
+     "zh": "地必因你的緣故受咒詛",
+     "en": "Cursed is the ground because of you",
+     "play": [
+      {
+       "pillar": 0
+      },
+      {
+       "cam": {
+        "to": [
+         6,
+         1.7,
+         8
+        ],
+        "at": [
+         5.2,
+         0.2,
+         3.6
+        ],
+        "s": 2
+       }
+      },
+      {
+       "thorns": [
+        5,
+        3.4
+       ],
+       "n": 16,
+       "r": 1.6
+      },
+      {
+       "snd": "rustle"
+      },
+      {
+       "world": {
+        "lum": 0.55
+       }
+      },
+      {
+       "w": 2400
+      },
+      {
+       "cap": {
+        "zh": "荊棘從地裏冒出來。這是很早以前的景象。",
+        "en": "Thorns push up out of the ground. This is a sight from long before."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "3:17"
+     ],
+     "no": {
+      "zh": "這是神對亞當說的話（創3:17）。",
+      "en": "God said this to Adam (Gen. 3:17)."
+     },
+     "undo": [
+      {
+       "world": {
+        "lum": 1
+       }
+      },
+      {
+       "pillar": [
+        2,
+        -5
+       ]
+      },
+      {
+       "cam": {
+        "to": [
+         5.6,
+         2,
+         8.6
+        ],
+        "at": [
+         1.6,
+         1.8,
+         0
+        ],
+        "s": 1.4
+       }
+      }
+     ]
+    },
+    {
+     "zh": "我不再因人的緣故咒詛地",
+     "en": "I will never again curse the ground on account of man",
+     "play": [
+      {
+       "world": {
+        "lum": 1.12
+       }
+      },
+      {
+       "fx": "petals",
+       "at": [
+        2,
+        0.2,
+        5
+       ],
+       "n": 40,
+       "r": 4,
+       "rep": 3,
+       "ev": 700
+      },
+      {
+       "cam": {
+        "to": [
+         0,
+         4.6,
+         13
+        ],
+        "at": [
+         3,
+         0.6,
+         -3
+        ],
+        "s": 4
+       }
+      },
+      {
+       "birds": "circle",
+       "at": [
+        2,
+        -4
+       ],
+       "h": 8,
+       "r": 10
+      },
+      {
+       "w": 1200
+      }
+     ],
+     "q": [
+      "8:21"
+     ],
+     "ok": 1
+    },
+    {
+     "zh": "我要降雨在地上四十晝四十夜",
+     "en": "I will cause it to rain on the earth forty days and forty nights",
+     "play": [
+      {
+       "pillar": 0
+      },
+      {
+       "world": {
+        "lum": 0.34,
+        "sun": 0,
+        "clouds": 1,
+        "fog": 0.012
+       }
+      },
+      {
+       "prop": "rain",
+       "on": 1,
+       "s": 1.4
+      },
+      {
+       "snd": "rumble"
+      },
+      {
+       "prop": "altar",
+       "fire": 0,
+       "smoke": 0
+      },
+      {
+       "beasts": "flee",
+       "at": [
+        2,
+        2
+       ]
+      },
+      {
+       "w": 1600
+      },
+      {
+       "cap": {
+        "zh": "雨又落下來，火滅了，活物都往方舟那裏跑。",
+        "en": "Rain falls again, the fire goes out, and the animals run for the ark."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "7:4"
+     ],
+     "no": {
+      "zh": "這是洪水以前說的話（創7:4）。",
+      "en": "This was said before the flood (Gen. 7:4)."
+     },
+     "undo": [
+      {
+       "prop": "rain",
+       "on": 0,
+       "s": 1
+      },
+      {
+       "world": {
+        "lum": 1,
+        "sun": 1,
+        "moon": 0,
+        "stars": 0,
+        "clouds": 1,
+        "fog": 0.0045
+       }
+      },
+      {
+       "beasts": "back"
+      },
+      {
+       "prop": "altar",
+       "fire": 1,
+       "smoke": "up"
+      },
+      {
+       "pillar": [
+        2,
+        -5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    "8:22"
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "pillar": 0
+    },
+    {
+     "show": "field"
+    },
+    {
+     "world": {
+      "lum": 1,
+      "sun": 1,
+      "moon": 0,
+      "stars": 0,
+      "clouds": 1,
+      "fog": 0.0045
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       8,
+       2.6,
+       -1
+      ],
+      "at": [
+       15,
+       0.5,
+       -9
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "acts": {
+    "8:22": [
+     {
+      "prop": "field",
+      "grow": 1,
+      "s": 4
+     },
+     {
+      "world": {
+       "lum": 1.15,
+       "sun": 1
+      }
+     },
+     {
+      "w": 900
+     },
+     {
+      "prop": "field",
+      "dry": 0.8,
+      "s": 2.4
+     },
+     {
+      "world": {
+       "lum": 0.7,
+       "sun": 0.4
+      }
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "fx": "leaves",
+      "at": [
+       14,
+       3,
+       -8
+      ],
+      "n": 30,
+      "r": 4
+     },
+     {
+      "w": 900
+     },
+     {
+      "world": {
+       "lum": 0.2,
+       "sun": 0,
+       "moon": 1,
+       "stars": 1
+      }
+     },
+     {
+      "cam": {
+       "to": [
+        8,
+        2.6,
+        -1
+       ],
+       "at": [
+        6,
+        14,
+        -20
+       ],
+       "s": 2.6
+      }
+     },
+     {
+      "w": 1800
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0
+      }
+     },
+     {
+      "prop": "field",
+      "dry": 0,
+      "grow": 0.4,
+      "s": 1.4
+     },
+     {
+      "cam": {
+       "to": [
+        8,
+        2.6,
+        -1
+       ],
+       "at": [
+        15,
+        0.5,
+        -9
+       ],
+       "s": 2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "pre": [
+    {
+     "show": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "put": {
+      "wife": [
+       4.6,
+       5.2,
+       3.6
+      ],
+      "shem": [
+       -0.4,
+       5.4,
+       2.7
+      ],
+      "ham": [
+       5.8,
+       4,
+       4
+      ],
+      "japh": [
+       -1.6,
+       4.4,
+       2.4
+      ],
+      "w1": [
+       0.6,
+       6.6,
+       2.9
+      ],
+      "w2": [
+       5.6,
+       6.4,
+       3.8
+      ],
+      "w3": [
+       -2,
+       6,
+       2.6
+      ]
+     }
+    },
+    {
+     "do": "shem",
+     "a": "Idle",
+     "loop": 1,
+     "nb": 1
+    },
+    {
+     "do": "ham",
+     "a": "Idle",
+     "loop": 1,
+     "nb": 1
+    },
+    {
+     "do": "japh",
+     "a": "Idle",
+     "loop": 1,
+     "nb": 1
+    },
+    {
+     "do": "wife",
+     "a": "Idle",
+     "loop": 1,
+     "nb": 1
+    },
+    {
+     "do": "w1",
+     "a": "Idle",
+     "loop": 1,
+     "nb": 1
+    },
+    {
+     "do": "w2",
+     "a": "Idle",
+     "loop": 1,
+     "nb": 1
+    },
+    {
+     "do": "w3",
+     "a": "Idle",
+     "loop": 1,
+     "nb": 1
+    },
+    {
+     "put": {
+      "adam": [
+       2,
+       5,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      3,
+      -6
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       7,
+       2.4,
+       11
+      ],
+      "at": [
+       2,
+       1.5,
+       0
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "acts": {
+    "1": [
+     {
+      "fx": "light",
+      "at": [
+       2,
+       0.3,
+       5
+      ],
+      "n": 40,
+      "r": 3
+     },
+     {
+      "cam": {
+       "to": [
+        -5,
+        2.6,
+        9.6
+       ],
+       "at": [
+        2,
+        1.2,
+        4
+       ],
+       "s": 5
+      }
+     }
+    ],
+    "2": [
+     {
+      "cam": {
+       "to": [
+        -3,
+        2.2,
+        9
+       ],
+       "at": [
+        7,
+        0.8,
+        -10
+       ],
+       "s": 3
+      }
+     },
+     {
+      "beasts": "flee",
+      "at": [
+       3,
+       2
+      ]
+     },
+     {
+      "birds": "flee",
+      "at": [
+       2,
+       -4
+      ],
+      "h": 6,
+      "dir": [
+       0.6,
+       0.3,
+       -0.7
+      ]
+     }
+    ],
+    "3": [
+     {
+      "hold": "wife",
+      "it": "basket"
+     },
+     {
+      "turn": "wife",
+      "at": "shem"
+     },
+     {
+      "do": "wife",
+      "a": "Interact"
+     },
+     {
+      "cam": {
+       "to": [
+        2,
+        1.8,
+        9.6
+       ],
+       "at": "wife",
+       "s": 3
+      }
+     }
+    ],
+    "5": [
+     {
+      "cam": {
+       "to": [
+        7,
+        2.4,
+        11
+       ],
+       "at": [
+        2,
+        1.6,
+        -2
+       ],
+       "s": 4
+      }
+     },
+     {
+      "snd": "rumble",
+      "v": 0.4
+     }
+    ],
+    "7": [
+     {
+      "par": [
+       [
+        {
+         "turn": "shem",
+         "at": "w1"
+        }
+       ],
+       [
+        {
+         "turn": "ham",
+         "at": "w2"
+        }
+       ],
+       [
+        {
+         "turn": "japh",
+         "at": "w3"
+        }
+       ]
+      ]
+     },
+     {
+      "beasts": "back"
+     }
+    ]
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "put": {
+      "wife": [
+       4.6,
+       5.2,
+       3.6
+      ],
+      "shem": [
+       -0.4,
+       5.4,
+       2.7
+      ],
+      "ham": [
+       5.8,
+       4,
+       4
+      ],
+      "japh": [
+       -1.6,
+       4.4,
+       2.4
+      ],
+      "w1": [
+       0.6,
+       6.6,
+       2.9
+      ],
+      "w2": [
+       5.6,
+       6.4,
+       3.8
+      ],
+      "w3": [
+       -2,
+       6,
+       2.6
+      ]
+     }
+    },
+    {
+     "pillar": [
+      3,
+      -6
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       -4.4,
+       2.2,
+       10
+      ],
+      "at": [
+       2.4,
+       1.6,
+       0
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "10": [
+     {
+      "beasts": "gather",
+      "at": [
+       2,
+       4
+      ],
+      "r": 6.5
+     },
+     {
+      "cam": {
+       "to": [
+        -7,
+        4,
+        12
+       ],
+       "at": [
+        3,
+        0.8,
+        1
+       ],
+       "s": 5
+      }
+     }
+    ],
+    "11": [
+     {
+      "cam": {
+       "to": [
+        6,
+        3,
+        13
+       ],
+       "at": [
+        -30,
+        6,
+        0
+       ],
+       "s": 5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "pre": [
+    {
+     "pillar": 0
+    },
+    {
+     "world": {
+      "lum": 0.5,
+      "sun": 0.35,
+      "clouds": 1
+     }
+    },
+    {
+     "snd": "rumble",
+     "v": 0.6
+    },
+    {
+     "prop": "rain",
+     "on": 0.5,
+     "s": 2
+    },
+    {
+     "par": [
+      [
+       {
+        "turn": "shem",
+        "at": [
+         20,
+         -40
+        ]
+       }
+      ],
+      [
+       {
+        "turn": "ham",
+        "at": [
+         20,
+         -40
+        ]
+       }
+      ],
+      [
+       {
+        "turn": "japh",
+        "at": [
+         20,
+         -40
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       2,
+       1.7,
+       10.6
+      ],
+      "at": [
+       14,
+       13,
+       -50
+      ],
+      "s": 3
+     }
+    }
+   ],
+   "ask": {
+    "zh": "天又陰了，雨落下來。神給你們甚麼作立約的記號？",
+    "en": "The sky darkens and rain begins to fall. What does God give you for a sign of the covenant?"
+   },
+   "hint": {
+    "zh": "看創9:13。",
+    "en": "See Gen. 9:13."
+   },
+   "opts": [
+    {
+     "zh": "一片新擰下來的橄欖葉子",
+     "en": "a freshly plucked olive leaf",
+     "play": [
+      {
+       "show": "dove"
+      },
+      {
+       "prop": "dove",
+       "leaf": 1,
+       "leafc": "0x8fa85a",
+       "put": [
+        12,
+        8,
+        -14
+       ]
+      },
+      {
+       "prop": "dove",
+       "fly": [
+        [
+         6,
+         4,
+         -2
+        ],
+        [
+         2.6,
+         2.1,
+         4.4
+        ]
+       ],
+       "s": 3
+      },
+      {
+       "cam": {
+        "to": [
+         4.6,
+         2.2,
+         7.6
+        ],
+        "at": [
+         2.4,
+         2,
+         4.4
+        ],
+        "s": 1.6
+       }
+      },
+      {
+       "prop": "dove",
+       "fly": [
+        [
+         -4,
+         5,
+         0
+        ],
+        [
+         -20,
+         10,
+         -20
+        ]
+       ],
+       "s": 3
+      },
+      {
+       "hide": "dove"
+      },
+      {
+       "cap": {
+        "zh": "鴿子帶着葉子飛過去了。天還是陰的。",
+        "en": "The dove flies by with the leaf. The sky is still dark."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "8:11"
+     ],
+     "no": {
+      "zh": "那是挪亞用來知道水退了的（創8:11）。",
+      "en": "By that Noah knew that the waters had abated (Gen. 8:11)."
+     },
+     "undo": [
+      {
+       "cam": {
+        "to": [
+         2,
+         1.7,
+         10.6
+        ],
+        "at": [
+         14,
+         13,
+         -50
+        ],
+        "s": 1.6
+       }
+      }
+     ]
+    },
+    {
+     "zh": "耶和華就在該隱身上作一個記號",
+     "en": "Jehovah put a mark on Cain",
+     "play": [
+      {
+       "glow": [
+        2,
+        1.6,
+        5
+       ],
+       "size": 4,
+       "s": 3
+      },
+      {
+       "cam": {
+        "to": [
+         4.8,
+         1.8,
+         8
+        ],
+        "at": "adam",
+        "s": 1.6
+       }
+      },
+      {
+       "turn": "adam",
+       "at": [
+        4.8,
+        8
+       ]
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "cap": {
+        "zh": "你看看自己的手，又看看身上，甚麼記號也沒有。",
+        "en": "You look at your hands and at yourself. There is no mark at all."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "4:15"
+     ],
+     "no": {
+      "zh": "那個記號是給該隱的（創4:15）。",
+      "en": "That mark was for Cain (Gen. 4:15)."
+     },
+     "undo": [
+      {
+       "turn": "adam",
+       "at": [
+        20,
+        -40
+       ]
+      },
+      {
+       "cam": {
+        "to": [
+         2,
+         1.7,
+         10.6
+        ],
+        "at": [
+         14,
+         13,
+         -50
+        ],
+        "s": 1.6
+       }
+      }
+     ]
+    },
+    {
+     "zh": "我把虹放在雲彩中",
+     "en": "I set My bow in the clouds",
+     "play": [
+      {
+       "prop": "rain",
+       "on": 0.2,
+       "s": 2,
+       "nb": 1
+      },
+      {
+       "world": {
+        "lum": 0.8,
+        "sun": 0.8
+       }
+      },
+      {
+       "par": [
+        [
+         {
+          "prop": "bow",
+          "on": 1,
+          "s": 6
+         }
+        ],
+        [
+         {
+          "cam": {
+           "to": [
+            0,
+            1.7,
+            13
+           ],
+           "at": [
+            22,
+            34,
+            -100
+           ],
+           "s": 6
+          }
+         }
+        ]
+       ]
+      },
+      {
+       "w": 1500
+      }
+     ],
+     "q": [
+      "9:13"
+     ],
+     "ok": 1
+    }
+   ]
+  },
+  {
+   "t": "hear",
+   "v": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "put": {
+      "wife": [
+       4.6,
+       5.2,
+       3.6
+      ],
+      "shem": [
+       -0.4,
+       5.4,
+       2.7
+      ],
+      "ham": [
+       5.8,
+       4,
+       4
+      ],
+      "japh": [
+       -1.6,
+       4.4,
+       2.4
+      ],
+      "w1": [
+       0.6,
+       6.6,
+       2.9
+      ],
+      "w2": [
+       5.6,
+       6.4,
+       3.8
+      ],
+      "w3": [
+       -2,
+       6,
+       2.6
+      ]
+     }
+    },
+    {
+     "pillar": 0
+    },
+    {
+     "world": {
+      "lum": 0.85,
+      "sun": 0.8
+     }
+    },
+    {
+     "prop": "bow",
+     "on": 1,
+     "s": 0.5
+    },
+    {
+     "put": {
+      "adam": [
+       1.6,
+       7,
+       2.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -1,
+       1.8,
+       13.4
+      ],
+      "at": [
+       20,
+       26,
+       -100
+      ],
+      "s": 3
+     }
+    },
+    {
+     "pillar": 0
+    }
+   ],
+   "acts": {
+    "12": [
+     {
+      "par": [
+       [
+        {
+         "turn": "adam",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ],
+       [
+        {
+         "turn": "shem",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ],
+       [
+        {
+         "turn": "ham",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ],
+       [
+        {
+         "turn": "japh",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ],
+       [
+        {
+         "turn": "wife",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ],
+       [
+        {
+         "turn": "w1",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ],
+       [
+        {
+         "turn": "w2",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ],
+       [
+        {
+         "turn": "w3",
+         "at": [
+          20,
+          -60
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    "13": [
+     {
+      "cam": {
+       "to": [
+        -3,
+        2,
+        16
+       ],
+       "at": [
+        18,
+        28,
+        -100
+       ],
+       "s": 6
+      }
+     }
+    ],
+    "14": [
+     {
+      "prop": "rain",
+      "on": 0,
+      "s": 3,
+      "nb": 1
+     }
+    ],
+    "15": [
+     {
+      "beasts": "gather",
+      "at": [
+       3,
+       0
+      ],
+      "r": 7
+     },
+     {
+      "cam": {
+       "to": [
+        -6,
+        4,
+        20
+       ],
+       "at": [
+        14,
+        16,
+        -80
+       ],
+       "s": 6
+      }
+     }
+    ],
+    "16": [
+     {
+      "birds": "cross",
+      "at": [
+       -10,
+       -10
+      ],
+      "h": 14,
+      "dir": [
+       1,
+       0.08,
+       -0.3
+      ]
+     }
+    ],
+    "17": [
+     {
+      "cam": {
+       "to": [
+        -14,
+        9,
+        28
+       ],
+       "at": [
+        16,
+        14,
+        -80
+       ],
+       "s": 7
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "end",
+   "v": []
+  }
+ ],
+ "finale": {
+  "ask": {
+   "zh": "虹還在雲彩中。你在哪裏看？",
+   "en": "The bow is still in the clouds. Where do you stand to look?"
+  },
+  "opts": [
+   {
+    "zh": "壇的旁邊",
+    "en": "Beside the altar",
+    "title": {
+     "zh": "壇上的煙",
+     "en": "Smoke from the altar"
+    },
+    "say": {
+     "zh": "壇上的煙往上去，虹在煙的那一邊。",
+     "en": "The smoke of the altar goes up, and beyond it is the bow."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1,
+       "fog": 0.0045
+      }
+     },
+     {
+      "prop": "rain",
+      "on": 0,
+      "s": 0.1
+     },
+     {
+      "prop": "bow",
+      "on": 1,
+      "s": 0.5
+     },
+     {
+      "prop": "altar",
+      "course": 9
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "prop": "altar",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "put": {
+       "adam": [
+        0.6,
+        3.4,
+        2.7
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -2.6,
+        1.5,
+        8.6
+       ],
+       "to": [
+        -1.8,
+        1.3,
+        7.4
+       ],
+       "at": [
+        8,
+        9,
+        -34
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "w": 5200
+     }
+    ]
+   },
+   {
+    "zh": "和家人站在一起",
+    "en": "With your household",
+    "title": {
+     "zh": "方舟出來的人",
+     "en": "Those who came out of the ark"
+    },
+    "say": {
+     "zh": "你們八個人並排站着，沒有人說話。",
+     "en": "The eight of you stand side by side, and no one speaks."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1,
+       "fog": 0.0045
+      }
+     },
+     {
+      "prop": "rain",
+      "on": 0,
+      "s": 0.1
+     },
+     {
+      "prop": "bow",
+      "on": 1,
+      "s": 0.5
+     },
+     {
+      "prop": "altar",
+      "course": 9
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "show": [
+       "shem",
+       "ham",
+       "japh",
+       "wife",
+       "w1",
+       "w2",
+       "w3"
+      ]
+     },
+     {
+      "put": {
+       "shem": [
+        -3.6,
+        8.0,
+        2.75
+       ],
+       "w1": [
+        -2.55,
+        8.5,
+        2.75
+       ],
+       "adam": [
+        -1.5,
+        8.0,
+        2.75
+       ],
+       "wife": [
+        -0.44999999999999973,
+        8.5,
+        2.75
+       ],
+       "ham": [
+        0.6000000000000001,
+        8.0,
+        2.75
+       ],
+       "w2": [
+        1.65,
+        8.5,
+        2.75
+       ],
+       "japh": [
+        2.7000000000000006,
+        8.0,
+        2.75
+       ],
+       "w3": [
+        3.7500000000000004,
+        8.5,
+        2.75
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        -1,
+        2.6,
+        15.6
+       ],
+       "to": [
+        -1.6,
+        1.9,
+        13.4
+       ],
+       "at": [
+        6,
+        6,
+        -30
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "w": 5400
+     }
+    ]
+   },
+   {
+    "zh": "走到活物中間",
+    "en": "Among the living creatures",
+    "title": {
+     "zh": "與活物所立的約",
+     "en": "A covenant with every living creature"
+    },
+    "say": {
+     "zh": "這約也是與飛鳥、牲畜、走獸立的。",
+     "en": "This covenant is also with the birds, the cattle and every animal of the earth."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0,
+       "clouds": 1,
+       "fog": 0.0045
+      }
+     },
+     {
+      "prop": "rain",
+      "on": 0,
+      "s": 0.1
+     },
+     {
+      "prop": "bow",
+      "on": 1,
+      "s": 0.5
+     },
+     {
+      "prop": "altar",
+      "course": 9
+     },
+     {
+      "pillar": 0
+     },
+     {
+      "put": {
+       "adam": [
+        5,
+        -2,
+        2.8
+       ]
+      }
+     },
+     {
+      "beasts": "gather",
+      "at": [
+       5,
+       -2
+      ],
+      "r": 4
+     },
+     {
+      "cam": {
+       "from": [
+        0,
+        2.4,
+        8
+       ],
+       "to": [
+        1,
+        1.8,
+        6.4
+       ],
+       "at": [
+        10,
+        6,
+        -34
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "birds": "circle",
+      "at": [
+       8,
+       -10
+      ],
+      "h": 9,
+      "r": 9
+     },
+     {
+      "turn": "adam",
+      "at": "f:Deer"
+     },
+     {
+      "do": "adam",
+      "a": "Interact"
+     },
+     {
+      "beasts": "calm"
+     },
+     {
+      "w": 3000
+     }
+    ]
+   }
+  ]
+ },
+ "roads": 6
+}

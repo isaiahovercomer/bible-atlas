@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { makeArt } from './scene-art.js';
 import { makeStage } from './scene-act.js';
+import { makeProps, makeThing } from './scene-props.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.9.0 試作';
+const VERSION = '0.10.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -18,9 +19,9 @@ function clamp0(v) { return Math.max(.5, Math.min(12, v)); }
 const wait = ms => new Promise(r => setTimeout(r, ms / SPD));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI = zh ? { map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', tomap: '回地圖', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
-  bag: '背包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進背包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡' }
+  bag: '背包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進背包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡', ending: '這一趟的結局', endings: '結局', other: '看別的結局', unseen: '還沒有走到', roads: '走過的路', newEnd: n => `新的結局：${n}`, went: '這一趟', text: '這一段經文' }
   : { map: '‹ Map', fp: 'First person', top: 'From above', story: 'Story only', start: 'Begin', retry: 'Choose again', hint: 'Hint', next: 'Continue', imagine: 'Imagined · the Bible does not record this', bible: 'Scripture', scene: 'The scenery is imagined', again: 'Walk it again', read: 'Read the chapter', tomap: 'Back to the map', suggest: 'Suggested', loading: 'Loading…', fail: 'Could not load. Check the connection and reload.', typ: 'Type', named: n => `${n} named`, nolink: '(The text could not be loaded; tap “Read the chapter”.)',
-    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', levels: 'Scenes', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed' };
+    bag: 'Bag', sound: 'Sound', warning: 'The warning in the Scripture', close: 'Close', level: 'Level', xp: 'XP', items: 'Items', seen: 'Discoveries', puzzle: 'Puzzle', levels: 'Scenes', pieces: (a, b) => `Genesis ${a}/${b} pieces`, local: 'Your record is kept on this device.', acct: 'Sign in and your record follows your account to any phone.', login: 'Sign in with LINE', glogin: 'Sign in with Google', go: n => `➤ Take me there (${n} m)`, logout: 'Sign out', signed: n => `Signed in: ${n}`, loginFail: 'Could not sign in. Please try again.', got: n => `${n} added to the bag`, found: n => `Found: ${n}`, piece: 'A puzzle piece', where: 'by the river', later: 'Later scenes will use these', reward: 'Gained in this scene', firstTry: 'Right the first time', noHint: 'No hints', done: 'Scene completed', ending: 'How this walk ended', endings: 'Endings', other: 'See another ending', unseen: 'Not reached yet', roads: 'Roads walked', newEnd: n => `A new ending: ${n}`, went: 'On this walk', text: 'The passage' };
 const IL = 'https://isaiahovercomer.github.io/interlinear-bible/';
 const RCV = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/';
 const ASSET = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@c1af9d0bec/scene-assets/';   // models are served from the open repository
@@ -35,9 +36,11 @@ const Q = { low: { pr: 1, grass: 2500, trees: 40, shadow: 0, aa: false }, mid: {
 // ---------- script, scripture, saved progress ----------
 const SC = await fetch(`scenes/${(qs.get('s') || 'gen2').replace(/\W/g, '')}.json`).then(r => r.json());
 const VERSES = {};
-const verseReady = fetch(`${RCV}rcv-${lang}/${SC.book}/${SC.ch}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[v.n] = v.text; }).then(() => Promise.all((SC.also || []).map(c => fetch(`${RCV}rcv-${lang}/${SC.book}/${c}.json`).then(r => r.json()).then(d => { for (const v of d.verses) VERSES[`${c}:${v.n}`] = v.text; })))).catch(() => {});
+// each chapter is asked for from the CDN, then from the original site; one that fails does not spoil the others
+const chapter = async (c, own) => { for (const base of [RCV, IL + 'data/', RCV]) { try { const r = await fetch(`${base}rcv-${lang}/${SC.book}/${c}.json`); if (!r.ok) continue; for (const v of (await r.json()).verses) { if (own) VERSES[v.n] = v.text; VERSES[`${c}:${v.n}`] = v.text; } return; } catch (e) {} } };
+const verseReady = Promise.all([SC.ch, ...(SC.also || [])].map((c, i) => chapter(c, !i)));
 const BOOKS = { Gen: ['創', 'Gen.'] };
-const spanRef = () => SC.ref ? L(SC.ref) : `${refOf(SC.from)}–${SC.to}`, allVerses = () => { const a = []; for (let n = SC.from; n <= SC.to; n++) a.push(n); return a.concat(SC.more || []); };
+const spanRef = () => SC.ref ? L(SC.ref) : `${refOf(SC.from)}–${SC.to}`, allVerses = () => { const a = []; for (let n = SC.from; n <= SC.to; n++) a.push(n); return (SC.lead || []).concat(a, SC.more || []); };
 const refOf = n => `${BOOKS[SC.book][zh ? 0 : 1]}${zh ? '' : ' '}${typeof n === 'string' ? n : SC.ch + ':' + n}`;
 const TX = k => L(SC.text[k]);
 // progress: { xp, items:{gold:1}, seen:{'gen2.river':1}, done:{gen2:{n,wrong,hints,t,b:'Gen',i:2}} } — kept on this device; when signed in the same object is merged with the account's copy.
@@ -49,7 +52,10 @@ const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catc
 let LEVELS = []; fetch('scenes/index.json').then(r => r.json()).then(d => { LEVELS = d; }).catch(() => {});
 const piecesOf = b => Object.values(S.done).filter(d => d.b === b).map(d => d.i);
 const levelOf = xp => Math.floor(Math.sqrt(xp / 50)) + 1, xpAt = lv => (lv - 1) ** 2 * 50;
-const RUN = { wrong: 0, hints: 0, xp: 0 };
+const RUN = { wrong: 0, hints: 0, xp: 0, flags: {}, went: [], end: -1 };
+// every road taken at a choice, and every ending reached, is remembered (in `seen`), so that a scene is worth walking again
+const road = k => { const key = `${SC.id}.r.${k}`; RUN.flags[k] = 1; if (!S.seen[key]) { S.seen[key] = 1; save(); } };
+const countSeen = (id, t) => Object.keys(S.seen).filter(k => k.startsWith(`${id}.${t}.`)).length;
 let muted = false, actx = null;
 function ding(notes = [660, 880], vol = .07) {
   if (muted) return;
@@ -134,7 +140,7 @@ const treeOf = {};
   let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, wood = [];
   for (let n = 0, k = 0; n < Q.trees && k < 4000; k++) {
     const r = 17 + 118 * rnd() ** .72, a = rnd() * 6.283, x = HOME.x + r * Math.cos(a), z = HOME.y + r * Math.sin(a);
-    if (Math.abs(x - riverX(z)) < 12 || (Math.abs(x) < 7 && z > 0 && z < 44) || Math.hypot(x, z + 23) < 17 || SC.spots.some(p => p.tree && Math.hypot(x - p.x, z - p.z) < 7) || (SC.keep || []).some(p => Math.hypot(x - p[0], z - p[1]) < 4.5) || wood.some(t => Math.hypot(x - t.x, z - t.z) < 4.2)) continue;
+    if (Math.abs(x - riverX(z)) < 12 || (Math.abs(x) < 7 && z > 0 && z < 44) || Math.hypot(x, z + 23) < 17 || SC.spots.some(p => p.tree && Math.hypot(x - p.x, z - p.z) < 7) || (SC.keep || []).some(p => Math.hypot(x - p[0], z - p[1]) < (p[2] || 4.5)) || (SC.clear || []).some(p => x > p[0] && x < p[1] && z > p[2] && z < p[3]) || wood.some(t => Math.hypot(x - t.x, z - t.z) < 4.2)) continue;
     const q = rnd(), kind = q < .5 ? 'broad' : q < .8 ? 'olive' : 'slim', s = .8 + rnd() * .55; wood.push({ x, z, kind, v: rnd() < .5 ? 0 : 1, s, sy: .92 + rnd() * .2, ry: rnd() * 6.283, r: kind === 'slim' ? 2 : 3.6 * s }); n++;
   }
   const eden = !SC.world || SC.world.eden !== 0, big = eden ? [{ x: -9, z: -22, r: 6 }, { x: 9, z: -24, r: 5.5 }] : [];
@@ -230,14 +236,16 @@ function person(mat) {
   const w = fit(o, 1.74), a = animated(o, MAN.animations); a.root = w; a.bone = re => { let f = null; o.traverse(n => { if (!f && n.isBone && re.test(n.name)) f = n; }); return f; }; a.play('Idle'); return a;
 }
 const skin = c => new THREE.MeshStandardMaterial({ color: c, roughness: .62, envMapIntensity: .9 });
-const adamA = person(skin(0xb98a64)), adam = adamA.root; adam.visible = false; scene.add(adam);
+const adamA = person(skin(SC.hero && SC.hero.color ? +SC.hero.color : 0xb98a64)), adam = adamA.root; adam.visible = false; scene.add(adam);
 const womanA = person(skin(0xcfa283)), woman = womanA.root; woman.scale.setScalar(.94); const halo = glow(4.6, .8, 1.1), halo2 = glow(2.4, .55, 1.2); halo.position.y = 1.1; halo2.position.y = 1.2; woman.add(halo, halo2, ART.contact(1.1, 1.1)); woman.visible = false; scene.add(woman);
 adam.add(ART.contact(1.1, 1.1));
 
 // ---------- other figures and things a scene's script can place (`actors`), shown and moved by its beats ----------
-const ACT = { adam: { k: 'adam', a: {}, g: adam, an: adamA }, bride: { k: 'bride', a: {}, g: woman, an: womanA } };
+const PROPS = makeProps({ ART, ground, glow, W, LOW: tier === 'low', camera, thing: makeThing, over: (...a) => ST.over(...a), FX: () => ST.FX });
+const DECK = { f: null };          // a raised way (the ramp and door of the ark): height above the ground at x, z
+const ACT = { adam: { k: 'adam', a: SC.hero || {}, g: adam, an: adamA }, bride: { k: 'bride', a: {}, g: woman, an: womanA } };
 for (const a of SC.actors || []) {
-  let g, an = null, spin = null;
+  let g, an = null, spin = null, pr = null;
   if (a.kind === 'person') { an = person(skin(a.color ? +a.color : 0xb98a64)); g = an.root; g.add(ART.contact(1.1, 1.1)); if (a.s) g.scale.setScalar(a.s); }
   else if (a.kind === 'serpent') {
     // coiled about a trunk: a tube wound upward, with a head
@@ -250,8 +258,9 @@ for (const a of SC.actors || []) {
     const blade = new THREE.Mesh(new THREE.OctahedronGeometry(.5, 0), new THREE.MeshBasicMaterial({ color: 0xffb040, fog: false })); blade.scale.set(.22, 3.2, .22);
     const f1 = glow(3.4, .5), f2 = glow(1.6, .8); f2.position.y = .9; spin.add(blade, f1, f2, ART.flame()); spin.position.y = 2.1; spin.rotation.z = .5; g.add(spin);
     for (const dx of [-3.2, 3.2]) { const c1 = glow(4.6, .5), c2 = glow(2.2, .8); c1.scale.y = 8; c2.scale.y = 5; c1.position.set(dx, 2.6, 0); c2.position.set(dx, 3.4, 0); g.add(c1, c2); }
-  } else continue;
-  g.position.set(a.x, ground(a.x, a.z), a.z); g.rotation.y = a.ry || 0; g.visible = false; if (a.kind === 'bush') g.visible = true; scene.add(g); ACT[a.k] = { k: a.k, a, g, an, spin };
+  } else { pr = PROPS.build(a); if (!pr) continue; g = pr.g; g.rotation.order = 'YXZ'; }
+  g.position.set(a.x, ground(a.x, a.z), a.z); g.rotation.y = a.ry || 0; g.visible = !!a.vis; if (a.kind === 'bush') g.visible = true; scene.add(g); ACT[a.k] = { k: a.k, a, g, an, spin, op: pr && pr.op, step: pr && pr.step, pr };
+  if (a.kind === 'ark') { const s = a.s || 1; DECK.f = (x, z) => { if (!g.visible || !a.ramp) return 0; const dx = x - g.position.x, dz = z - g.position.z, c = Math.cos(g.rotation.y), q = Math.sin(g.rotation.y), lx = (dx * c - dz * q) / s, lz = (dx * q + dz * c) / s; return Math.abs(lx) > 3.6 || lz > 27.2 || lz < 2 ? 0 : 4.3 * s * Math.min(1, (27.2 - lz) / 15.5); }; }
 }
 
 // ---------- player and camera ----------
@@ -345,7 +354,7 @@ function bagCard() {
   const its = SC.items.map(i => S.items[i.k] ? `<li><i style="background:${esc(i.c)}"></i>${esc(L(i))}<small>${esc(refOf(i.v))}</small></li>` : `<li class="no"><i></i>？<small>${esc(UI.where)}</small></li>`).join('');
   const seen = SC.spots.map(s => S.seen[`${SC.id}.${s.k}`] ? `<li>${esc(L(s))}<small>${esc(refOf(s.v[0]))}</small></li>` : `<li class="no">？</li>`).join('');
   return card(`<div class="bag"><h2>${esc(UI.bag)}</h2><div class="meta">${esc(UI.level)} ${lv}　${esc(UI.xp)} ${S.xp} / ${b}</div><div class="xp"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
-  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul>${LEVELS.length ? `<h3>${esc(UI.levels)}</h3><div class="lv">${LEVELS.map(o => `<a href="scene.html?s=${esc(o.id)}${zh ? '' : '&l=en'}" class="${S.done[o.id] ? 'on' : ''}"><b>${esc(zh ? o.zh : o.en)}</b><small>${esc(zh ? o.rz : o.re)}</small></a>`).join('')}</div>` : ''}<h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}${acctRow() || `<small>${esc(UI.local)}</small>`}
+  <h3>${esc(UI.items)}　<small style="display:inline">${esc(UI.later)}</small></h3><ul>${its}</ul><h3>${esc(UI.seen)}</h3><ul>${seen}</ul>${LEVELS.length ? `<h3>${esc(UI.levels)}</h3><div class="lv">${LEVELS.map(o => `<a href="scene.html?s=${esc(o.id)}${zh ? '' : '&l=en'}" class="${S.done[o.id] ? 'on' : ''}"><b>${esc(zh ? o.zh : o.en)}</b><small>${esc(zh ? o.rz : o.re)}</small>${o.ends ? `<small class="st">${esc(UI.endings)} ${countSeen(o.id, 'end')}/${o.ends}　${esc(UI.roads)} ${countSeen(o.id, 'r')}/${o.roads}</small>` : ''}</a>`).join('')}</div>` : ''}<h3>${esc(UI.puzzle)}　${esc(UI.pieces(got, SC.piece.of))}</h3>${puzzle()}${acctRow() || `<small>${esc(UI.local)}</small>`}
   <div class="tools"><button class="go" data-a="x">${esc(UI.close)}</button></div></div>`);
 }
 
@@ -372,17 +381,17 @@ function stepBeasts(dt, t) {
       // a standing creature changes what it does every few seconds: looks about, or lowers its head to eat
       if (!moving && t > b.mood) { b.idle = ['Idle', 'Idle_2', 'Eating', 'Idle'][Math.floor(Math.random() * 4)]; b.mood = t + 3 + Math.random() * 5; }
       b.an.play(moving ? (fast ? 'Gallop' : 'Walk') : b.idle); b.an.mixer.update(dt);
-      p.y = ground(p.x, p.z);
+      p.y = ground(p.x, p.z) + (DECK.f ? DECK.f(p.x, p.z) : 0);
     } else {
-      p.y = ground(p.x, p.z) + fly + (moving ? Math.abs(Math.sin(t * 9 + b.ph)) * .09 : b.hop ? Math.abs(Math.sin(t * 7)) * .22 : Math.max(0, Math.sin(t * 1.1 + b.ph) - .93) * .9) + (fly ? Math.sin(t * 2.2 + b.ph) * .16 : 0);
+      p.y = ground(p.x, p.z) + (DECK.f ? DECK.f(p.x, p.z) : 0) + fly + (moving ? Math.abs(Math.sin(t * 9 + b.ph)) * .09 : b.hop ? Math.abs(Math.sin(t * 7)) * .22 : Math.max(0, Math.sin(t * 1.1 + b.ph) - .93) * .9) + (fly ? Math.sin(t * 2.2 + b.ph) * .16 : 0);
       b.g.children[0].rotation.x = moving ? Math.sin(t * 9 + b.ph) * .06 : Math.sin(t * 1.3 + b.ph) * .02;
     }
   }
 }
 const allHome = () => beasts.every(b => !b.to);
 
-const ST = makeStage({ scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick: (() => { tick = []; return tick; })(), wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, SPD, LOW: tier === 'low', onlooker: !!SC.onlooker, isMuted: () => muted, started: () => started, px: () => renderer.getPixelRatio() * innerHeight / 760, audio: () => { if (!started) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } } });
-for (const k in ACT) if (ACT[k].an) { ACT[k].an.mixer.update(.01); ACT[k].g.updateMatrixWorld(true); ST.hair(ACT[k], k === 'woman' || k === 'bride' || ACT[k].a.sex === 'f'); ST.wear(ACT[k], ACT[k].a.wear || 'veil'); }
+const ST = makeStage({ DECK, thing: makeThing, flags: RUN.flags, scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick: (() => { tick = []; return tick; })(), wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, SPD, LOW: tier === 'low', onlooker: !!SC.onlooker, isMuted: () => muted, started: () => started, px: () => renderer.getPixelRatio() * innerHeight / 760, audio: () => { if (!started) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } } });
+for (const k in ACT) if (ACT[k].an) { ACT[k].an.mixer.update(.01); ACT[k].g.updateMatrixWorld(true); ST.hair(ACT[k], k === 'woman' || k === 'bride' || ACT[k].a.sex === 'f'); ACT[k].an.mixer.update(.7); ACT[k].g.updateMatrixWorld(true); ST.wear(ACT[k], ACT[k].a.wear || 'veil', ACT[k].a.cloth); }
 if (ACT.serpent) ST.serpent(ACT.serpent);
 
 // ---------- things to find while walking about ----------
@@ -439,7 +448,7 @@ function frame() {
     const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; } moving = m > .12;
     const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw), dx = -sin * f + cos * s, dz = -cos * f - sin * s, nx = P.x + dx * 4.4 * dt, nz = P.z + dz * 4.4 * dt;
     if (moving) P.face = Math.atan2(dx, dz);
-    if (Math.hypot(nx - HOME.x, nz - HOME.y) < 70 && Math.abs(nx - riverX(nz)) > 6.5) { P.x = nx; P.z = nz; }
+    if (Math.hypot(nx - HOME.x, nz - HOME.y) < 70 && (Math.abs(nx - riverX(nz)) > 6.5 || W.deep > -3 || SC.dry) && !(SC.walls || []).some(q => nx > q[0] && nx < q[1] && nz > q[2] && nz < q[3])) { P.x = nx; P.z = nz; }
     if (T > exT) { exT = T + .25; explore(); }
   }
   for (const f of tick.slice()) f(dt, T);
@@ -452,7 +461,7 @@ function frame() {
   adam.visible = (!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker; if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }
   if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, moving && P.face != null ? P.face : P.yaw + Math.PI, 10 * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
   if (!adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' && !P.cine ? 1.6 : 1));
-  for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; }
+  for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; if (o.step) o.step(dt, T); }
   for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
   ST.step(dt, T); renderer.render(scene, camera); drawLabels();
@@ -513,7 +522,7 @@ async function beatSeek() {
   let tried = 0, done = false, busy = false; const ask = () => { const b = prompt(L(B.seek.ask), tried >= B.seek.need ? L(B.seek.none) : ''); if (b) b.onclick = () => { done = true; }; };
   ask(); exploring = true;
   const tryOne = async b => {
-    busy = true; exploring = false; P.free = false; prompt(''); hint(''); vpFold(true); RUN.wrong++;
+    busy = true; exploring = false; P.free = false; prompt(''); hint(''); vpFold(true); RUN.wrong++; road('s.' + b.i);
     const px = P.x, pz = P.z, g = b.g.position, d0 = Math.hypot(g.x - px, g.z - pz), k = Math.min(1, 2.3 / d0), at = new THREE.Vector2(px + (g.x - px) * k, pz + (g.z - pz) * k), side = b.i < 4 ? 1 : -1, far = innerWidth < innerHeight ? 6.4 : 4.4, mx = (px + at.x) / 2, mz = (pz + at.y) / 2, dx = (at.x - px) / 2.3, dz = (at.y - pz) / 2.3;
     b.hop = b.low = 0; b.face = new THREE.Vector2(px, pz); b.to = at; ST.cam({ to: [mx - dz * side * far - dx * 2.2, 1.9, mz + dx * side * far - dz * 2.2], at: [mx, .95, mz], s: 2 }); await ST.face(ACT.adam, at.x, at.y);      // it comes up close; we look on from the side
     await ST.until(() => !b.to); b.idle = 'Idle_2'; b.mood = T + 20; ST.doClip(ACT.adam, 'Interact', {}); await wait(700);
@@ -538,7 +547,7 @@ async function beatPick() {
   const bone = { head: adamA.bone(/head$/i), rib: adamA.bone(/spine.?002$/i), hand: adamA.bone(/hand.?L$/i), foot: adamA.bone(/foot.?L$/i) };
   let ok = false, busy = false; const ls = [];
   const wrong = async pt => {
-    busy = true; RUN.wrong++; prompt(''); ls.forEach(l => { l.el.style.visibility = 'hidden'; });
+    busy = true; RUN.wrong++; road('p.' + pt.k); prompt(''); ls.forEach(l => { l.el.style.visibility = 'hidden'; });
     const g = glow(1.8, 1); bone[pt.k].add(g); ding([392, 330], .06);
     await cap(TX('light').replace('{n}', zh ? L(pt) : L(pt).toLowerCase()), 2400); await fade(true); g.removeFromParent();
     // imagined: he wakes, and no one is there; what he does then differs with the part that was chosen
@@ -573,9 +582,19 @@ async function beatBuilt(g2) {
   prompt(L(B.built.ask)); await ST.play([{ turn: 'bride', at: 'adam' }, { beasts: 'gather', at: [ax, wz + 8], r: 7 }, { birds: 'circle', at: [ax, wz + 6], h: 6, r: 9 }, { cam: { from: [ax - 5.5, 1.8, az - 3], at: [ax, 1.1, az - 7], s: 7 } }, { go: 'bride', to: [ax, az - 6.4], a: 'Walk_Formal', sp: 1.35 }, { par: [[{ go: 'adam', to: [ax, az - 4.75] }], [{ go: 'bride', to: [ax, az - 5.75], a: 'Walk_Formal', sp: .7 }]] }, { cam: { to: [ax - 2.6, 1.55, az - 4.6], at: [ax, 1.2, az - 5.25], s: 3 } }, { par: [[{ do: 'adam', a: 'Interact' }], [{ w: 350 }, { do: 'bride', a: 'Interact' }], [{ fx: 'petals', at: [ax, 1.2, az - 5.25], n: 40, r: 1 }]] }]);
   prompt(''); ST.cam({ to: [ax + 3.2, 1.7, az - 3.2], at: [ax, 1.15, az - 5.25], s: 14 }); ST.doClip(ACT.adam, 'Idle_Talking', { loop: 1 });
 }
+// how the walk ends: after the last verse the one who has looked on chooses where to stay, and each choice closes the scene in its own way
+async function finale(b) {
+  const key = i => `${SC.id}.end.${i}`; P.free = false; vpFold(true); if (b.pre) await ST.play(b.pre);
+  let i; if (AUTO) i = Math.max(0, b.opts.findIndex((o, j) => !S.seen[key(j)])); else i = +await card(`<span class="tag">${esc(UI.imagine)}</span><h2>${esc(L(b.ask))}</h2><div class="tools col">${b.opts.map((o, j) => `<button data-a="${j}">${esc(L(o))}${S.seen[key(j)] ? '　✓' : ''}</button>`).join('')}</div>`);
+  const o = b.opts[i]; RUN.end = i; vp.hidden = true; if (o.play) await ST.play(o.play); RUN.say = Object.keys(o.sayIf || {}).filter(k => RUN.flags[k]).map(k => o.sayIf[k])[0] || o.say; if (!AUTO) await cap(L(RUN.say), 4200); else await wait(2600);
+  const first = !S.seen[key(i)]; S.seen[key(i)] = 1; if (first) gain(15, UI.newEnd(L(o.title)), [523, 659, 784, 1047]); else save(); await wait(900);
+}
+const endBlock = () => { if (!SC.finale) return ''; const o = SC.finale.opts[RUN.end], went = [...new Set(RUN.went)];
+  return `<div class="fin"><small>${esc(UI.ending)}</small><b>${esc(L(o.title))}</b><p>${esc(L(RUN.say))}</p>${went.length ? `<p class="went">${esc(UI.went)}：${went.map(esc).join(zh ? '；' : '; ')}</p>` : ''}<ul>${SC.finale.opts.map((q, j) => S.seen[`${SC.id}.end.${j}`] ? `<li class="on">◆ ${esc(L(q.title))}</li>` : `<li>◇ ${esc(UI.unseen)}</li>`).join('')}</ul>${SC.roads ? `<small>${esc(UI.roads)} ${countSeen(SC.id, 'r')}/${SC.roads}</small>` : ''}</div>`; };
 async function beatSay(vs = B.say.v) {
   for (const n of vs) { await verses([n], 60000); if (n === 24) ST.play([{ cam: { to: [1.6, 2.3, 10.5], at: 'bride', s: 7 } }, { par: [[{ go: 'adam', to: [-.45, 1], sp: 1.1 }], [{ go: 'bride', to: [.45, 1], sp: 1.1 }]] }]); await wait(n === 23 ? 6500 : 5200); }
   await wait(1000);
+  if (SC.finale) await finale(SC.finale);
   // what this scene gave: experience, and a piece of the book's picture
   const old = S.done[SC.id], lines = [];
   let xp = old ? 20 : 100; if (!RUN.wrong) { xp += 30; lines.push(UI.firstTry); } if (!RUN.hints) { xp += 20; lines.push(UI.noHint); }
@@ -584,8 +603,8 @@ async function beatSay(vs = B.say.v) {
   S.xp += xp; RUN.xp += xp; save(); ding([523, 659, 784, 1047, 1319], .08);
   const all = allVerses().map(vBlock);
   for (;;) {
-    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(spanRef())}</h1>${all.join('')}<div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button><button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
-    if (a === 'bag') await bag(); else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
+    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(spanRef())}</h1>${endBlock()}<details${all.length < 13 ? ' open' : ''}><summary>${esc(UI.text)}</summary>${all.join('')}</details><div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button>${SC.finale ? `<button data-a="other">${esc(UI.other)}</button>` : ''}<button data-a="again">${esc(UI.again)}</button><a class="go" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div>`);
+    if (a === 'bag') await bag(); else if (a === 'other') { AUTO = false; hud(); await fade(true); if (SC.finale.undo) await ST.play(SC.finale.undo); fade(false); await finale(SC.finale); } else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
   }
 }
 // a deer is nibbling the young plant: how it is led off makes a difference
@@ -594,7 +613,7 @@ async function guard(o, b) {
   P.x = o.x - dx * 2.6; P.z = o.z - dz * 2.6; P.yaw = a + Math.PI; d.roam = 0; d.g.position.set(o.x + dx * 1.1, 0, o.z + dz * 1.1); d.to = null; d.face = new THREE.Vector2(o.x, o.z); d.idle = 'Eating'; d.mood = 1e9;
   await ST.play([{ cam: { to: [o.x + dz * 4.4 - dx, 1.7, o.z - dx * 4.4 - dz], at: [o.x, .7, o.z], s: 1.6 } }]);
   const k = AUTO ? '0' : await card(`<h2>${esc(L(b.guardAsk))}</h2><div class="tools col">${b.guardOpts.map((q, i) => `<button data-a="${i}">${esc(L(q))}</button>`).join('')}</div>`);
-  if (k === '0') { await ST.play([{ go: 'adam', to: [o.x + dz * 1.0, o.z - dx * 1.0], sp: 1.1 }, { turn: 'adam', at: 'f:Deer' }, { do: 'adam', a: 'Interact' }]); d.face = null; d.to = new THREE.Vector2(o.x + dx * 5, o.z + dz * 5); await cap(L(b.guardOpts[0].end), 2600); d.to = new THREE.Vector2(o.x - dz * 2.2 + dx, o.z + dx * 2.2 + dz); d.face = new THREE.Vector2(o.x, o.z); await ST.until(() => !d.to); d.idle = 'Idle'; }
+  road('g.' + k); RUN.flags[k === '0' ? 'gentle' : 'chased'] = 1; RUN.went.push(L(b.guardOpts[+k].echo)); if (k === '0') { await ST.play([{ go: 'adam', to: [o.x + dz * 1.0, o.z - dx * 1.0], sp: 1.1 }, { turn: 'adam', at: 'f:Deer' }, { do: 'adam', a: 'Interact' }]); d.face = null; d.to = new THREE.Vector2(o.x + dx * 5, o.z + dz * 5); await cap(L(b.guardOpts[0].end), 2600); d.to = new THREE.Vector2(o.x - dz * 2.2 + dx, o.z + dx * 2.2 + dz); d.face = new THREE.Vector2(o.x, o.z); await ST.until(() => !d.to); d.idle = 'Idle'; }
   else { await ST.play([{ go: 'adam', to: [o.x - dx * .8, o.z - dz * .8], run: 1 }, { do: 'adam', a: 'Hit_Chest' }, { snd: 'thud', v: .5 }, { beasts: 'flee', at: [o.x, o.z] }, { birds: 'flee', at: [o.x, o.z], h: 4, dir: [.6, .5, -.6] }, { fx: 'dust', at: [o.x + dx, 0, o.z + dz], n: 24 }]); await cap(L(b.guardOpts[1].end), 3000); setTimeout(() => ST.play([{ beasts: 'back' }]), 14000 / SPD); }
 }
 
@@ -606,7 +625,7 @@ const FLOW = {
   async goto(b) {
     const sp = b.spot ? SC.spots.find(q => q.k === b.spot) : b, x = sp.river ? riverX(b.z ?? 10) - 9.5 : sp.x, z = sp.river ? (b.z ?? 10) : sp.z, r = b.r || 4.5;
     GOAL = { x, z, r }; if (b.light) { pillar.position.set(x, 0, z); pillar.visible = true; } prompt(L(b.ask));
-    const near = () => Math.hypot(P.x - x, P.z - z) < r;
+    if (b.pre) { P.free = false; await ST.play(b.pre); await ST.release(); P.free = true; } const near = () => Math.hypot(P.x - x, P.z - z) < r;
     await until(() => AUTO || near()); if (!near()) { P.free = false; await walkTo(x, z, r * .6); P.free = true; }
     GOAL = null; prompt(''); pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y);
     if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 3200 : 1600); }
@@ -616,7 +635,7 @@ const FLOW = {
     await verseReady; P.free = false; if (b.pre) await ST.play(b.pre);
     for (;;) {
       const a = AUTO ? b.opts.findIndex(o => o.ok || b.any) : +await card(`<h2>${esc(L(b.ask))}</h2><div class="tools col">${b.opts.map((o, i) => `<button data-a="${i}">${esc(L(o))}</button>`).join('')}</div>`), o = b.opts[a];
-      vpFold(true); if (o.play) await ST.play(o.play);
+      vpFold(true); road(`${SC.flow.indexOf(b)}.${a}`); if (o.flag) RUN.flags[o.flag] = 1; if (o.echo) RUN.went.push(L(o.echo)); if (o.play) await ST.play(o.play);
       if (o.ok || b.any) { if (o.item && !S.items[o.item.k]) { S.items[o.item.k] = 1; gain(10, UI.got(L(o.item)), [784, 988, 1319]); } break; }
       RUN.wrong++;
       if (o.warn) { if (!o.play) await fade(true); ding([220, 196, 165], .09); await card(`<span class="tag warn">${esc(UI.warning)}</span>${vBlock(o.warn)}<p>${esc(TX('fruitEnd'))}</p><div class="tools"><button class="go" data-a="back">${esc(UI.retry)}</button></div>`); if (!o.play) await fade(false); }
@@ -628,15 +647,26 @@ const FLOW = {
   },
   // something to do with a tap: call up a leap from the water, or see what a creature does
   async touch(b) {
-    if (b.pre) await ST.play(b.pre); let n = 0, busy = 0, done = false; const show = () => { const q = prompt(`${L(b.ask)}　${Math.min(n, b.n)}/${b.n}`, UI.next); if (q) q.onclick = () => { done = true; }; }; show(); const pf = P.free; P.free = !P.cine;
+    vpFold(true); if (b.pre) await ST.play(b.pre); let n = 0, busy = 0, done = false; const show = () => { const q = prompt(`${L(b.ask)}　${Math.min(n, b.n)}/${b.n}`, UI.next); if (q) q.onclick = () => { done = true; }; }; show(); const pf = P.free; P.free = !P.cine;
     const act = async (x, y) => {
-      if (b.what === 'water') { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)), camera); const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.05), new THREE.Vector3()); if (!p || p.distanceTo(camera.position) > 60) return; p.x = clamp(p.x, riverX(p.z) - 3.4, riverX(p.z) + 3.4); n++; show(); ST.leap(p, [.7, 1.1, 2.6][n % 3], Math.random() < .5 ? 1 : -1, [0x9fc4d6, 0xe0a060, 0x6f8894][n % 3]); }
+      if (b.what === 'thing') { const q = hit(x, y, b.k.map(k => ACT[k]).filter(o => o.g.visible && !o.told)); if (!q || busy) return; busy = 1; n++; show(); if (b.told) q.told = 1; ding([784], .05); if (b.each) await ST.play(b.each[q.k] || b.each.any || []); busy = 0; } else if (b.what === 'board') { const q = hit(x, y, beasts.filter(q => q.g.visible && !q.inn)); if (!q) return; const pr = beasts.filter(o => o.a.f === q.a.f && !o.inn); n++; show(); ding([659, 784], .05); toast(L(q.a)); ST.board(pr.map(o => o.a.id), b); } else if (b.what === 'water') { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)), camera); const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.05), new THREE.Vector3()); if (!p || p.distanceTo(camera.position) > 60) return; p.x = clamp(p.x, riverX(p.z) - 3.4, riverX(p.z) + 3.4); n++; show(); ST.leap(p, [.7, 1.1, 2.6][n % 3], Math.random() < .5 ? 1 : -1, [0x9fc4d6, 0xe0a060, 0x6f8894][n % 3]); }
       else { const q = hit(x, y, beasts.filter(q => q.g.visible)); if (!q || busy) return; busy = 1; n++; show(); toast(L(q.a)); await ST.answer(q); busy = 0; }
     };
-    tapHandler = act; let nx = 0; await until(() => { if (AUTO && T > nx && n < b.n) { nx = T + 1.4; if (b.what === 'water') act(innerWidth * (.35 + n * .15), innerHeight * .55); else n++; } return done || n >= b.n; });
+    tapHandler = act; let nx = 0; await until(() => { if (AUTO && T > nx && n < b.n) { nx = T + 1.4; if (b.what === 'water') act(innerWidth * (.35 + n * .15), innerHeight * .55); else if (b.what === 'thing' && b.each) { if (!busy) { const k = b.k.find(k => !ACT[k].told) || b.k[0]; busy = 1; n++; if (b.told) ACT[k].told = 1; ST.play(b.each[k] || b.each.any || []).then(() => { busy = 0; }); } } else if (b.what === 'board') { const q = beasts.find(o => !o.inn); n++; if (q) ST.board(beasts.filter(o => o.a.f === q.a.f).map(o => o.a.id), b); } else n++; } return (done || n >= b.n) && !(b.what === 'thing' && busy); });
     tapHandler = null; prompt(''); await wait(b.what === 'water' ? 2600 : 1500); if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = pf; P.free = true;
   },
   async play(b) { P.free = false; await ST.play(b.do); if (!b.keep) await ST.release(); P.free = true; },
+  // carry things from where they lie to where the work goes on; the work grows with every load
+  async work(b) {
+    vpFold(true); if (b.pre) await ST.play(b.pre).then(() => ST.release()); let n = 0;
+    for (const [x, z] of b.at) {
+      prompt(`${L(b.ask)}　${n}/${b.at.length}`); GOAL = { x, z, r: 1.8 }; const near = () => Math.hypot(P.x - x, P.z - z) < 1.8; await until(() => AUTO || near()); if (!near()) { P.free = false; await walkTo(x, z, 1.3); } P.free = false; GOAL = null; prompt('');
+      const a = Math.atan2(x - P.x, z - P.z), [dx, dz] = b.drop, e = Math.atan2(dx - x, dz - z), sx = Math.cos(e), sz = -Math.sin(e); P.yaw = a + Math.PI;
+      await ST.play([{ cam: { to: [x + sx * 4 + Math.sin(e) * 1.5, 1.8, z + sz * 4 + Math.cos(e) * 1.5], at: 'adam', s: 1.2 } }, { do: 'adam', a: 'PickUp_Table', s: 1.1 }, { hold: 'adam', it: b.it }, { snd: b.snd || 'rustle' }, { par: [[{ go: 'adam', to: b.drop, sp: 3 }], [{ w: 500 }, { cam: { to: b.eye || [dx + sx * 5, 2.4, dz + sz * 5], at: b.see || b.drop, s: 3 } }]] }, { do: 'adam', a: 'Interact', s: 1 }, { hold: 'adam', it: null }, { snd: 'thud', v: .5 }, ...(b.each[n] || [])]);
+      n++; ding([659, 784], .05); await ST.release(); P.free = true;
+    }
+    prompt(''); if (b.xp) gain(b.xp, L(b.done), [659, 880, 1047]); if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 2600 : 1600); } await wait(700);
+  },
   // work to do with the hands: go to each marked place in turn
   async tend(b) {
     if (b.v) { await verses(b.v, 6000); await wait(1200); }

@@ -1,0 +1,3591 @@
+{
+ "id": "gen7",
+ "book": "Gen",
+ "year": -2348,
+ "ref": {
+  "zh": "創7:1–8:19",
+  "en": "Gen. 7:1–8:19"
+ },
+ "piece": {
+  "i": 6,
+  "of": 40,
+  "cols": 8
+ },
+ "title": {
+  "zh": "洪水",
+  "en": "The Flood"
+ },
+ "place": {
+  "zh": "方舟旁",
+  "en": "Beside the ark"
+ },
+ "intro": {
+  "zh": "你是挪亞。方舟已經造好了。你要領活物進去；洪水來的時候，你在方舟裏；水退的時候，你要打開窗戶。",
+  "en": "You are Noah. The ark is ready. You lead the animals in; when the flood comes you are inside; and when the waters go down it is you who open the window."
+ },
+ "items": [],
+ "spots": [],
+ "text": {
+  "far": {
+   "zh": "你走遠了，往回走",
+   "en": "You have gone far. Turn back"
+  },
+  "fruitEnd": {
+   "zh": "",
+   "en": ""
+  }
+ },
+ "end": {
+  "zh": "這一段經文到此結束",
+  "en": "The passage ends here",
+  "links": []
+ },
+ "credits": {
+  "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。景象是想像還原，只為陪襯經文；神不以任何形像出現，只用光表示。",
+  "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). What is shown is imagined, only to accompany the Scripture; God is not shown in any form, only by light."
+ },
+ "ch": 7,
+ "also": [
+  8,
+  3
+ ],
+ "more": [
+  "8:1",
+  "8:2",
+  "8:3",
+  "8:4",
+  "8:5",
+  "8:6",
+  "8:7",
+  "8:8",
+  "8:9",
+  "8:10",
+  "8:11",
+  "8:12",
+  "8:13",
+  "8:14",
+  "8:15",
+  "8:16",
+  "8:17",
+  "8:18",
+  "8:19"
+ ],
+ "start": [
+  2,
+  20
+ ],
+ "dry": 1,
+ "world": {
+  "eden": 0,
+  "river": 0
+ },
+ "hero": {
+  "color": "0xb98a64",
+  "hair": "0xb7b0a5",
+  "wear": "robe",
+  "cloth": "0x8f7d5e"
+ },
+ "clear": [
+  [
+   -52,
+   -8,
+   -74,
+   86
+  ]
+ ],
+ "walls": [
+  [
+   -52,
+   -23.6,
+   -64,
+   76
+  ]
+ ],
+ "keep": [
+  [
+   2,
+   -9,
+   9
+  ],
+  [
+   10,
+   -12,
+   8
+  ]
+ ],
+ "from": 1,
+ "to": 24,
+ "animals": [
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   },
+   "id": "Cow0",
+   "at": [
+    2.0,
+    -9.0
+   ]
+  },
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   },
+   "id": "Cow1",
+   "at": [
+    3.5,
+    -8.2
+   ]
+  },
+  {
+   "f": "Donkey",
+   "zh": "驢",
+   "en": "donkey",
+   "h": 1.4,
+   "end": {
+    "zh": "牠抖抖長耳朵，慢慢走開了。",
+    "en": "It shakes its long ears and wanders away."
+   },
+   "id": "Donkey0",
+   "at": [
+    7.0,
+    -9.0
+   ]
+  },
+  {
+   "f": "Donkey",
+   "zh": "驢",
+   "en": "donkey",
+   "h": 1.4,
+   "end": {
+    "zh": "牠抖抖長耳朵，慢慢走開了。",
+    "en": "It shakes its long ears and wanders away."
+   },
+   "id": "Donkey1",
+   "at": [
+    8.5,
+    -8.2
+   ]
+  },
+  {
+   "f": "Deer",
+   "zh": "鹿",
+   "en": "deer",
+   "h": 1.35,
+   "end": {
+    "zh": "牠受了驚，幾步就跳進了樹林。",
+    "en": "Startled, it bounds away into the trees."
+   },
+   "id": "Deer0",
+   "at": [
+    12.0,
+    -9.0
+   ]
+  },
+  {
+   "f": "Deer",
+   "zh": "鹿",
+   "en": "deer",
+   "h": 1.35,
+   "end": {
+    "zh": "牠受了驚，幾步就跳進了樹林。",
+    "en": "Startled, it bounds away into the trees."
+   },
+   "id": "Deer1",
+   "at": [
+    13.5,
+    -8.2
+   ]
+  },
+  {
+   "f": "Horse_White",
+   "zh": "馬",
+   "en": "horse",
+   "h": 1.85,
+   "end": {
+    "zh": "牠打了個響鼻，轉身奔向草場。",
+    "en": "It snorts, turns, and runs off to the meadow."
+   },
+   "id": "Horse_White0",
+   "at": [
+    2.0,
+    -14.0
+   ]
+  },
+  {
+   "f": "Horse_White",
+   "zh": "馬",
+   "en": "horse",
+   "h": 1.85,
+   "end": {
+    "zh": "牠打了個響鼻，轉身奔向草場。",
+    "en": "It snorts, turns, and runs off to the meadow."
+   },
+   "id": "Horse_White1",
+   "at": [
+    3.5,
+    -13.2
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep0",
+   "at": [
+    7.0,
+    -14.0
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep1",
+   "at": [
+    8.5,
+    -13.2
+   ]
+  },
+  {
+   "f": "Wolf",
+   "zh": "狼",
+   "en": "wolf",
+   "h": 0.9,
+   "end": {
+    "zh": "牠望了你一眼，轉身沒入林間。",
+    "en": "It gives you one look and slips away among the trees."
+   },
+   "id": "Wolf0",
+   "at": [
+    12.0,
+    -14.0
+   ]
+  },
+  {
+   "f": "Wolf",
+   "zh": "狼",
+   "en": "wolf",
+   "h": 0.9,
+   "end": {
+    "zh": "牠望了你一眼，轉身沒入林間。",
+    "en": "It gives you one look and slips away among the trees."
+   },
+   "id": "Wolf1",
+   "at": [
+    13.5,
+    -13.2
+   ]
+  },
+  {
+   "f": "Fox",
+   "zh": "狐狸",
+   "en": "fox",
+   "h": 0.55,
+   "end": {
+    "zh": "牠繞了你一圈，鑽進草叢不見了。",
+    "en": "It circles you once and vanishes into the grass."
+   },
+   "id": "Fox0",
+   "at": [
+    2.0,
+    -19.0
+   ]
+  },
+  {
+   "f": "Fox",
+   "zh": "狐狸",
+   "en": "fox",
+   "h": 0.55,
+   "end": {
+    "zh": "牠繞了你一圈，鑽進草叢不見了。",
+    "en": "It circles you once and vanishes into the grass."
+   },
+   "id": "Fox1",
+   "at": [
+    3.5,
+    -18.2
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "k": "shem",
+   "kind": "person",
+   "x": 3,
+   "z": 9,
+   "ry": 3.6,
+   "wear": "robe",
+   "cloth": "0x6f7f8c"
+  },
+  {
+   "k": "ham",
+   "kind": "person",
+   "x": 4.4,
+   "z": 8,
+   "ry": 3.8,
+   "wear": "robe",
+   "cloth": "0x8c5a40",
+   "color": "0xa87450"
+  },
+  {
+   "k": "japh",
+   "kind": "person",
+   "x": 5.6,
+   "z": 9.4,
+   "ry": 3.9,
+   "wear": "robe",
+   "cloth": "0x77805a"
+  },
+  {
+   "k": "wife",
+   "kind": "person",
+   "x": 1.6,
+   "z": 10,
+   "ry": 3.4,
+   "s": 0.94,
+   "wear": "robe",
+   "cloth": "0xa58f8a",
+   "color": "0xcfa283",
+   "hair": "0x8d8378",
+   "sex": "f"
+  },
+  {
+   "k": "w1",
+   "kind": "person",
+   "x": 3.4,
+   "z": 10.6,
+   "ry": 3.6,
+   "s": 0.93,
+   "wear": "robe",
+   "cloth": "0xb58a5a",
+   "color": "0xcfa283",
+   "sex": "f"
+  },
+  {
+   "k": "w2",
+   "kind": "person",
+   "x": 5,
+   "z": 10.8,
+   "ry": 3.8,
+   "s": 0.94,
+   "wear": "robe",
+   "cloth": "0x9a6a72",
+   "color": "0xc4966f",
+   "sex": "f"
+  },
+  {
+   "k": "w3",
+   "kind": "person",
+   "x": 6.4,
+   "z": 11,
+   "ry": 3.9,
+   "s": 0.93,
+   "wear": "robe",
+   "cloth": "0x6d8a86",
+   "color": "0xd4aa8a",
+   "sex": "f"
+  },
+  {
+   "k": "ark",
+   "kind": "ark",
+   "x": -36,
+   "z": 6,
+   "ry": 1.5708,
+   "vis": 1,
+   "done": 1
+  },
+  {
+   "k": "rain",
+   "kind": "rain",
+   "x": 0,
+   "z": 0,
+   "vis": 1
+  },
+  {
+   "k": "raven",
+   "kind": "bird",
+   "x": -20,
+   "z": 6,
+   "color": "0x18161a",
+   "s": 1.9
+  },
+  {
+   "k": "dove",
+   "kind": "bird",
+   "x": -20,
+   "z": 6,
+   "color": "0xf6f3ec",
+   "s": 1.7
+  }
+ ],
+ "flow": [
+  {
+   "t": "hear",
+   "v": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "pre": [
+    {
+     "put": {
+      "adam": [
+       0,
+       11,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      -4,
+      5
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       4,
+       2,
+       14.4
+      ],
+      "at": [
+       -3,
+       2,
+       6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "2": [
+     {
+      "cam": {
+       "to": [
+        -5,
+        2.4,
+        10
+       ],
+       "at": [
+        6,
+        0.8,
+        -10
+       ],
+       "s": 4
+      }
+     }
+    ],
+    "3": [
+     {
+      "birds": "circle",
+      "at": [
+       -4,
+       -4
+      ],
+      "h": 8,
+      "r": 10
+     }
+    ],
+    "4": [
+     {
+      "cam": {
+       "to": [
+        4,
+        2,
+        14.4
+       ],
+       "at": [
+        -4,
+        9,
+        -30
+       ],
+       "s": 4
+      }
+     },
+     {
+      "world": {
+       "lum": 0.8
+      }
+     },
+     {
+      "snd": "rumble",
+      "v": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "ask": {
+    "zh": "神說：「凡潔淨的畜類，你要帶」（創7:2）多少？",
+    "en": "God said, “Of every clean animal you shall take with you” (Gen. 7:2) how many?"
+   },
+   "hint": {
+    "zh": "創7:2 前半句說潔淨的，後半句說不潔淨的。",
+    "en": "The first half of Gen. 7:2 speaks of the clean, the second of the unclean."
+   },
+   "pre": [
+    {
+     "put": {
+      "adam": [
+       -4,
+       9,
+       1.8
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -7,
+       2.2,
+       11
+      ],
+      "at": [
+       2,
+       0.8,
+       2
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "一對公母",
+     "en": "two, a male and its female",
+     "play": [
+      {
+       "bto": "woolly-sheep0",
+       "to": [
+        -2.6,
+        6.2
+       ],
+       "nb": 1
+      },
+      {
+       "bto": "woolly-sheep1",
+       "to": [
+        -2.8,
+        7.4
+       ]
+      },
+      {
+       "turn": "adam",
+       "at": "f:woolly-sheep0"
+      },
+      {
+       "w": 900
+      },
+      {
+       "cap": {
+        "zh": "只來了兩隻羊。外面還有羊在等着。",
+        "en": "Only two sheep come. There are others still waiting outside."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "7:2"
+     ],
+     "no": {
+      "zh": "「一對公母」（創7:2）說的是不潔淨的畜類。",
+      "en": "That is said of the animals that are not clean (Gen. 7:2)."
+     },
+     "undo": [
+      {
+       "beasts": "back"
+      }
+     ]
+    },
+    {
+     "zh": "七對公母",
+     "en": "seven pairs, a male and its female",
+     "play": [
+      {
+       "beasts": "gather",
+       "at": [
+        -3,
+        4
+       ],
+       "r": 5
+      },
+      {
+       "cam": {
+        "to": [
+         -8,
+         3,
+         11
+        ],
+        "at": [
+         -1,
+         0.8,
+         2
+        ],
+        "s": 3
+       }
+      },
+      {
+       "w": 2600
+      },
+      {
+       "cap": {
+        "zh": "牛、羊一對一對的往你這裏來。",
+        "en": "Cattle and sheep come to you, pair after pair."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "7:2"
+     ],
+     "ok": 1
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    5,
+    6,
+    7
+   ],
+   "pre": [
+    {
+     "beasts": "back"
+    },
+    {
+     "show": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -7,
+       8.4,
+       0.8
+      ],
+      "shem": [
+       1.0,
+       9.0,
+       -1.6
+      ],
+      "ham": [
+       1.9,
+       10.2,
+       -1.6
+      ],
+      "japh": [
+       2.8,
+       9.0,
+       -1.6
+      ],
+      "wife": [
+       3.7,
+       10.2,
+       -1.6
+      ],
+      "w1": [
+       4.6,
+       9.0,
+       -1.6
+      ],
+      "w2": [
+       5.5,
+       10.2,
+       -1.6
+      ],
+      "w3": [
+       6.4,
+       9.0,
+       -1.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -13,
+       3.4,
+       13.6
+      ],
+      "at": [
+       -4,
+       1,
+       7
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "6": [
+     {
+      "world": {
+       "lum": 0.7,
+       "sun": 0.5
+      }
+     },
+     {
+      "cam": {
+       "to": [
+        4,
+        2.4,
+        16
+       ],
+       "at": [
+        -4,
+        12,
+        -30
+       ],
+       "s": 5
+      }
+     },
+     {
+      "snd": "gust"
+     }
+    ],
+    "7": [
+     {
+      "cam": {
+       "to": [
+        -2,
+        2.6,
+        13
+       ],
+       "at": [
+        -14,
+        2.4,
+        6
+       ],
+       "s": 3
+      }
+     },
+     {
+      "par": [
+       [
+        {
+         "w": 0
+        },
+        {
+         "go": "shem",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "shem",
+         "to": [
+          -27.6,
+          6
+         ]
+        },
+        {
+         "hide": "shem"
+        }
+       ],
+       [
+        {
+         "w": 900
+        },
+        {
+         "go": "ham",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "ham",
+         "to": [
+          -27.6,
+          6
+         ]
+        },
+        {
+         "hide": "ham"
+        }
+       ],
+       [
+        {
+         "w": 1800
+        },
+        {
+         "go": "japh",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "japh",
+         "to": [
+          -27.6,
+          6
+         ]
+        },
+        {
+         "hide": "japh"
+        }
+       ],
+       [
+        {
+         "w": 2700
+        },
+        {
+         "go": "wife",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "wife",
+         "to": [
+          -27.6,
+          6
+         ]
+        },
+        {
+         "hide": "wife"
+        }
+       ],
+       [
+        {
+         "w": 3600
+        },
+        {
+         "go": "w1",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "w1",
+         "to": [
+          -27.6,
+          6
+         ]
+        },
+        {
+         "hide": "w1"
+        }
+       ],
+       [
+        {
+         "w": 4500
+        },
+        {
+         "go": "w2",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "w2",
+         "to": [
+          -27.6,
+          6
+         ]
+        },
+        {
+         "hide": "w2"
+        }
+       ],
+       [
+        {
+         "w": 5400
+        },
+        {
+         "go": "w3",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "w3",
+         "to": [
+          -27.6,
+          6
+         ]
+        },
+        {
+         "hide": "w3"
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "touch",
+   "what": "board",
+   "n": 7,
+   "keep": 1,
+   "gap": 900,
+   "ask": {
+    "zh": "點一種活物，領牠們一對一對的進方舟",
+    "en": "Tap a kind of animal to lead the pair into the ark"
+   },
+   "pre": [
+    {
+     "hide": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -6.4,
+       9,
+       2
+      ]
+     }
+    },
+    {
+     "beasts": "back"
+    },
+    {
+     "cam": {
+      "to": [
+       -15,
+       6,
+       15
+      ],
+      "at": [
+       2,
+       0.4,
+       -4
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "post": [
+    {
+     "w": 5000
+    },
+    {
+     "cam": {
+      "to": [
+       -3,
+       3,
+       14
+      ],
+      "at": [
+       -15,
+       2.6,
+       6
+      ],
+      "s": 3
+     }
+    },
+    {
+     "w": 6000
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.6,
+      "sun": 0.3
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       -6.4,
+       9,
+       0.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -1,
+       2.4,
+       14
+      ],
+      "at": [
+       -14,
+       3,
+       6
+      ],
+      "s": 2.4
+     }
+    }
+   ],
+   "acts": {
+    "8": [
+     {
+      "board": "all",
+      "gap": 500,
+      "nb": 1
+     }
+    ],
+    "9": [
+     {
+      "birds": "cross",
+      "at": [
+       4,
+       8
+      ],
+      "h": 6,
+      "dir": [
+       -1,
+       0,
+       -0.1
+      ]
+     }
+    ],
+    "10": [
+     {
+      "par": [
+       [
+        {
+         "go": "adam",
+         "to": [
+          -9,
+          6
+         ]
+        },
+        {
+         "go": "adam",
+         "to": [
+          -24,
+          6
+         ]
+        }
+       ],
+       [
+        {
+         "world": {
+          "lum": 0.34,
+          "sun": 0,
+          "clouds": 1,
+          "fog": 0.012
+         }
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           -8,
+           5,
+           13
+          ],
+          "at": [
+           -26,
+           6,
+           6
+          ],
+          "s": 5
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "turn": "adam",
+      "at": [
+       0,
+       6
+      ]
+     }
+    ],
+    "11": [
+     {
+      "prop": "rain",
+      "on": 1,
+      "s": 3,
+      "nb": 1
+     },
+     {
+      "snd": "rumble"
+     },
+     {
+      "shake": 4,
+      "amp": 0.12
+     },
+     {
+      "cam": {
+       "to": [
+        -17,
+        7,
+        12
+       ],
+       "at": [
+        4,
+        0,
+        2
+       ],
+       "s": 3
+      }
+     },
+     {
+      "par": [
+       [
+        {
+         "fx": "splash",
+         "at": [
+          -2,
+          0.1,
+          8
+         ],
+         "n": 60,
+         "r": 0.4,
+         "rep": 6,
+         "ev": 420
+        }
+       ],
+       [
+        {
+         "fx": "splash",
+         "at": [
+          5,
+          0.1,
+          1
+         ],
+         "n": 60,
+         "r": 0.4,
+         "rep": 6,
+         "ev": 420
+        }
+       ],
+       [
+        {
+         "fx": "splash",
+         "at": [
+          1,
+          0.1,
+          -6
+         ],
+         "n": 60,
+         "r": 0.4,
+         "rep": 6,
+         "ev": 420
+        }
+       ],
+       [
+        {
+         "fx": "splash",
+         "at": [
+          8,
+          0.1,
+          10
+         ],
+         "n": 60,
+         "r": 0.4,
+         "rep": 6,
+         "ev": 420
+        }
+       ]
+      ]
+     },
+     {
+      "snd": "splash"
+     },
+     {
+      "w": 1400
+     },
+     {
+      "snd": "splash"
+     },
+     {
+      "world": {
+       "deep": 0.6,
+       "trees": 1,
+       "grass": 0
+      }
+     }
+    ],
+    "12": [
+     {
+      "snd": "water"
+     },
+     {
+      "cam": {
+       "to": [
+        -12,
+        4,
+        15
+       ],
+       "at": [
+        -26,
+        6,
+        6
+       ],
+       "s": 5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.34,
+      "sun": 0,
+      "clouds": 1,
+      "fog": 0.012
+     }
+    },
+    {
+     "prop": "rain",
+     "on": 1,
+     "s": 0.5
+    },
+    {
+     "world": {
+      "deep": 0.6,
+      "trees": 1,
+      "grass": 0
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       -23.6,
+       6,
+       1.57
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -12,
+       4,
+       14
+      ],
+      "at": [
+       -25,
+       6,
+       6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "15": [
+     {
+      "go": "adam",
+      "to": [
+       -27.6,
+       6
+      ]
+     },
+     {
+      "hide": "adam"
+     }
+    ],
+    "16": [
+     {
+      "pillar": [
+       -20,
+       6
+      ]
+     },
+     {
+      "w": 900
+     },
+     {
+      "prop": "ark",
+      "ramp": 0
+     },
+     {
+      "prop": "ark",
+      "door": 0,
+      "s": 3
+     },
+     {
+      "snd": "thud"
+     },
+     {
+      "shake": 0.8,
+      "amp": 0.08
+     },
+     {
+      "glow": [
+       -24.4,
+       5.4,
+       6
+      ],
+      "size": 9,
+      "s": 4
+     },
+     {
+      "w": 1200
+     },
+     {
+      "pillar": 0
+     }
+    ]
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    17,
+    18
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.34,
+      "sun": 0,
+      "clouds": 1,
+      "fog": 0.012
+     }
+    },
+    {
+     "prop": "rain",
+     "on": 1,
+     "s": 0.5
+    },
+    {
+     "hide": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "prop": "ark",
+     "door": 0,
+     "ramp": 0,
+     "float": 1,
+     "y": "sea",
+     "s": 0.1
+    },
+    {
+     "world": {
+      "deep": 5,
+      "trees": 1,
+      "grass": 0
+     }
+    }
+   ],
+   "acts": {
+    "17": [
+     {
+      "cam": {
+       "abs": 1,
+       "from": [
+        10,
+        7,
+        34
+       ],
+       "to": [
+        24,
+        12,
+        44
+       ],
+       "at": [
+        -34,
+        5,
+        6
+       ],
+       "s": 9
+      }
+     },
+     {
+      "snd": "rumble"
+     }
+    ],
+    "18": [
+     {
+      "world": {
+       "deep": 13,
+       "trees": 0,
+       "grass": 0
+      }
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        30,
+        21,
+        56
+       ],
+       "at": [
+        -34,
+        12,
+        6
+       ],
+       "s": 9
+      }
+     },
+     {
+      "snd": "gust"
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "any": 1,
+   "keep": 1,
+   "pre": [
+    {
+     "fade": 1
+    },
+    {
+     "prop": "ark",
+     "float": 0,
+     "y": "base"
+    },
+    {
+     "prop": "ark",
+     "ramp": 1,
+     "door": 0,
+     "s": 0.1
+    },
+    {
+     "show": [
+      "wife",
+      "shem",
+      "w1"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -29,
+       5,
+       1.2
+      ],
+      "wife": [
+       -28,
+       7.6,
+       2.4
+      ],
+      "shem": [
+       -31,
+       8.2,
+       2.2
+      ],
+      "w1": [
+       -31.6,
+       6.8,
+       1.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "from": [
+       -32.4,
+       6.4,
+       3.2
+      ],
+      "to": [
+       -31.8,
+       6.2,
+       3.6
+      ],
+      "at": [
+       -28.4,
+       5.2,
+       6.8
+      ],
+      "s": 8
+     }
+    },
+    {
+     "prop": "rain",
+     "on": 0,
+     "s": 0.1
+    },
+    {
+     "fade": 0
+    },
+    {
+     "snd": "rumble",
+     "v": 0.5
+    }
+   ],
+   "ask": {
+    "zh": "雨打在頂上，方舟在水上晃動。你在方舟裏作甚麼？（這是想像，經文沒有這樣記載）",
+    "en": "Rain beats on the roof and the ark rocks on the water. What do you do inside? (This is imagined; the Bible does not record it.)"
+   },
+   "opts": [
+    {
+     "zh": "去餵活物",
+     "en": "Feed the animals",
+     "play": [
+      {
+       "hold": "adam",
+       "it": "sheaf"
+      },
+      {
+       "put": {
+        "adam": [
+         -30,
+         4.6,
+         0.6
+        ]
+       }
+      },
+      {
+       "bput": {
+        "woolly-sheep0": [
+         -28.7,
+         4.4
+        ],
+        "woolly-sheep1": [
+         -27.6,
+         5.2
+        ],
+        "Deer0": [
+         -27.4,
+         3.4
+        ]
+       }
+      },
+      {
+       "w": 500
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "do": "adam",
+       "a": "Crouch_Idle",
+       "s": 1.6
+      },
+      {
+       "hold": "adam",
+       "it": null
+      },
+      {
+       "snd": "rustle"
+      },
+      {
+       "cap": {
+        "zh": "你把草一把一把的分給牠們。每一間都要走到。",
+        "en": "You give them their fodder handful by handful, and go to every room."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "fed",
+     "echo": {
+      "zh": "你在方舟裏餵活物",
+      "en": "you fed the animals in the ark"
+     }
+    },
+    {
+     "zh": "坐在家人旁邊",
+     "en": "Sit with your household",
+     "play": [
+      {
+       "go": "adam",
+       "to": [
+        -28.8,
+        6.8
+       ]
+      },
+      {
+       "turn": "adam",
+       "at": "wife"
+      },
+      {
+       "do": "adam",
+       "a": "Sitting_Idle",
+       "loop": 1
+      },
+      {
+       "do": "wife",
+       "a": "Sitting_Idle",
+       "loop": 1
+      },
+      {
+       "do": "shem",
+       "a": "Sitting_Idle",
+       "loop": 1
+      },
+      {
+       "do": "w1",
+       "a": "Sitting_Idle",
+       "loop": 1
+      },
+      {
+       "w": 1600
+      },
+      {
+       "cap": {
+        "zh": "外面風浪很大。你們八個人都在裏頭。",
+        "en": "Outside the wind and waves are great. All eight of you are within."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "sat",
+     "echo": {
+      "zh": "你坐在家人旁邊",
+      "en": "you sat with your household"
+     }
+    },
+    {
+     "zh": "抬頭往透光處看",
+     "en": "Look up to the opening for light",
+     "play": [
+      {
+       "turn": "adam",
+       "at": [
+        -34,
+        6
+       ]
+      },
+      {
+       "cam": {
+        "abs": 1,
+        "to": [
+         -30,
+         6,
+         4
+        ],
+        "at": [
+         -26,
+         13,
+         9
+        ],
+        "s": 4
+       }
+      },
+      {
+       "glow": [
+        -26,
+        12.6,
+        9
+       ],
+       "size": 5,
+       "s": 5
+      },
+      {
+       "w": 2000
+      },
+      {
+       "cap": {
+        "zh": "四圍都看不見，只有上面透進一點光。",
+        "en": "You can see nothing round about; only from above does a little light come in."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "looked",
+     "echo": {
+      "zh": "你抬頭往透光處看",
+      "en": "you looked up to the opening for light"
+     }
+    }
+   ],
+   "post": [
+    {
+     "fade": 1
+    },
+    {
+     "bhide": 1
+    },
+    {
+     "prop": "ark",
+     "ramp": 0
+    },
+    {
+     "hide": [
+      "wife",
+      "shem",
+      "w1"
+     ]
+    },
+    {
+     "prop": "ark",
+     "float": 1,
+     "y": "sea"
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "world": {
+      "lum": 0.34,
+      "sun": 0,
+      "clouds": 1,
+      "fog": 0.012
+     }
+    },
+    {
+     "hide": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "prop": "ark",
+     "door": 0,
+     "ramp": 0,
+     "float": 1,
+     "y": "sea",
+     "s": 0.1
+    },
+    {
+     "world": {
+      "deep": 22,
+      "trees": 0,
+      "grass": 0,
+      "hills": 0.25
+     }
+    },
+    {
+     "prop": "rain",
+     "on": 1,
+     "s": 0.3
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "from": [
+       16,
+       26,
+       40
+      ],
+      "to": [
+       26,
+       30,
+       52
+      ],
+      "at": [
+       -34,
+       20,
+       6
+      ],
+      "s": 6
+     }
+    },
+    {
+     "fade": 0
+    }
+   ],
+   "acts": {
+    "19": [
+     {
+      "snd": "gust"
+     }
+    ],
+    "20": [
+     {
+      "world": {
+       "deep": 28,
+       "trees": 0,
+       "grass": 0,
+       "hills": 0
+      }
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        44,
+        42,
+        74
+       ],
+       "at": [
+        -34,
+        26,
+        6
+       ],
+       "s": 8
+      }
+     }
+    ],
+    "21": [
+     {
+      "world": {
+       "lum": 0.24
+      }
+     }
+    ],
+    "23": [
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        70,
+        62,
+        110
+       ],
+       "at": [
+        -34,
+        26,
+        6
+       ],
+       "s": 10
+      }
+     },
+     {
+      "snd": "gust"
+     }
+    ],
+    "24": [
+     {
+      "prop": "rain",
+      "on": 0.35,
+      "s": 4,
+      "nb": 1
+     }
+    ]
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    "8:1",
+    "8:2",
+    "8:3",
+    "8:4",
+    "8:5"
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "hide": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "prop": "ark",
+     "door": 0,
+     "ramp": 0,
+     "float": 1,
+     "y": "sea",
+     "s": 0.1
+    },
+    {
+     "world": {
+      "deep": 26,
+      "trees": 0,
+      "grass": 0,
+      "hills": 0
+     }
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "to": [
+       30,
+       36,
+       60
+      ],
+      "at": [
+       -34,
+       24,
+       6
+      ],
+      "s": 3
+     }
+    }
+   ],
+   "acts": {
+    "8:1": [
+     {
+      "snd": "gust"
+     },
+     {
+      "glow": [
+       -60,
+       70,
+       -120
+      ],
+      "size": 70,
+      "s": 7,
+      "op": 0.7
+     },
+     {
+      "world": {
+       "lum": 0.7,
+       "sun": 0.7,
+       "fog": 0.006
+      }
+     }
+    ],
+    "8:2": [
+     {
+      "prop": "rain",
+      "on": 0,
+      "s": 3,
+      "nb": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "clouds": 0.6
+      }
+     }
+    ],
+    "8:3": [
+     {
+      "world": {
+       "deep": 14,
+       "trees": 0,
+       "grass": 0,
+       "hills": 0.4
+      }
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        22,
+        22,
+        46
+       ],
+       "at": [
+        -34,
+        14,
+        6
+       ],
+       "s": 8
+      }
+     }
+    ],
+    "8:4": [
+     {
+      "world": {
+       "deep": 6.4,
+       "trees": 1,
+       "grass": 0,
+       "hills": 0.75
+      }
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        16,
+        13,
+        40
+       ],
+       "at": [
+        -34,
+        7,
+        6
+       ],
+       "s": 6
+      }
+     },
+     {
+      "w": 3400
+     },
+     {
+      "shake": 1,
+      "amp": 0.16
+     },
+     {
+      "snd": "thud"
+     }
+    ],
+    "8:5": [
+     {
+      "world": {
+       "deep": 5,
+       "trees": 1,
+       "grass": 0,
+       "hills": 1
+      }
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        -2,
+        12,
+        34
+       ],
+       "at": [
+        20,
+        14,
+        -120
+       ],
+       "s": 6
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    "8:7"
+   ],
+   "pre": [
+    {
+     "hide": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "prop": "ark",
+     "door": 0,
+     "ramp": 0,
+     "float": 1,
+     "y": "sea",
+     "s": 0.1
+    },
+    {
+     "world": {
+      "deep": 4.6,
+      "trees": 1,
+      "grass": 0,
+      "hills": 1
+     }
+    },
+    {
+     "hide": [
+      "raven",
+      "dove"
+     ]
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "to": [
+       -10,
+       13,
+       0
+      ],
+      "at": [
+       -24.8,
+       11.4,
+       -8
+      ],
+      "s": 3
+     }
+    }
+   ],
+   "ask": {
+    "zh": "過了四十天，你開了窗戶。先放出哪一隻？",
+    "en": "After forty days you open the window. Which do you send out first?"
+   },
+   "hint": {
+    "zh": "看創8:6–8 的次序。",
+    "en": "See the order in Gen. 8:6–8."
+   },
+   "opts": [
+    {
+     "zh": "一隻鴿子",
+     "en": "the dove",
+     "play": [
+      {
+       "show": "dove"
+      },
+      {
+       "prop": "dove",
+       "put": [
+        -24,
+        11.6,
+        -8
+       ]
+      },
+      {
+       "prop": "dove",
+       "fly": [
+        [
+         -14,
+         13,
+         -4
+        ],
+        [
+         4,
+         12,
+         4
+        ],
+        [
+         10,
+         11,
+         -10
+        ],
+        [
+         -8,
+         12.6,
+         -12
+        ],
+        [
+         -23,
+         11.6,
+         -8
+        ]
+       ],
+       "s": 6
+      },
+      {
+       "hide": "dove"
+      },
+      {
+       "cap": {
+        "zh": "鴿子飛出去，又飛回來了。",
+        "en": "The dove flies out, and comes back again."
+       },
+       "ms": 3000
+      }
+     ],
+     "no": {
+      "zh": "鴿子是第二次放出去的：「他又放出一隻鴿子」（創8:8）。",
+      "en": "The dove was sent out after the raven (Gen. 8:7–8)."
+     }
+    },
+    {
+     "zh": "一隻烏鴉",
+     "en": "the raven",
+     "play": [
+      {
+       "show": "raven"
+      },
+      {
+       "prop": "raven",
+       "put": [
+        -24,
+        11.6,
+        -8
+       ]
+      },
+      {
+       "prop": "raven",
+       "fly": [
+        [
+         -14,
+         13.4,
+         -4
+        ],
+        [
+         0,
+         14,
+         6
+        ],
+        [
+         16,
+         13,
+         0
+        ]
+       ],
+       "s": 4
+      },
+      {
+       "prop": "raven",
+       "round": [
+        10,
+        13,
+        -4
+       ],
+       "r": 11
+      },
+      {
+       "cam": {
+        "abs": 1,
+        "to": [
+         -16,
+         13,
+         6
+        ],
+        "at": [
+         12,
+         13,
+         -6
+        ],
+        "s": 4
+       }
+      },
+      {
+       "w": 3000
+      }
+     ],
+     "ok": 1
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    "8:8",
+    "8:9"
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "hide": [
+      "shem",
+      "ham",
+      "japh",
+      "wife",
+      "w1",
+      "w2",
+      "w3"
+     ]
+    },
+    {
+     "prop": "ark",
+     "door": 0,
+     "ramp": 0,
+     "float": 1,
+     "y": "sea",
+     "s": 0.1
+    },
+    {
+     "world": {
+      "deep": 4.4,
+      "trees": 1,
+      "grass": 0,
+      "hills": 1
+     }
+    },
+    {
+     "show": [
+      "raven",
+      "dove"
+     ]
+    },
+    {
+     "prop": "raven",
+     "round": [
+      26,
+      14,
+      -20
+     ],
+     "r": 13
+    },
+    {
+     "prop": "dove",
+     "put": [
+      -24,
+      11.6,
+      -8
+     ]
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "to": [
+       -15,
+       12.6,
+       -1
+      ],
+      "at": [
+       -24,
+       11.6,
+       -8
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "8:8": [
+     {
+      "prop": "dove",
+      "fly": [
+       [
+        -14,
+        12.4,
+        -6
+       ],
+       [
+        0,
+        9,
+        0
+       ],
+       [
+        14,
+        7,
+        8
+       ]
+      ],
+      "s": 5,
+      "nb": 1
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        -14,
+        11,
+        0
+       ],
+       "at": [
+        10,
+        6,
+        6
+       ],
+       "s": 4
+      }
+     }
+    ],
+    "8:9": [
+     {
+      "prop": "dove",
+      "fly": [
+       [
+        20,
+        6,
+        -4
+       ],
+       [
+        6,
+        6,
+        -14
+       ],
+       [
+        -8,
+        9,
+        -12
+       ],
+       [
+        -20,
+        11.4,
+        -8.6
+       ]
+      ],
+      "s": 6,
+      "nb": 1
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        -17,
+        12.2,
+        -2.6
+       ],
+       "at": [
+        -24,
+        11.4,
+        -8
+       ],
+       "s": 6
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "touch",
+   "what": "thing",
+   "k": [
+    "dove"
+   ],
+   "n": 1,
+   "keep": 1,
+   "ask": {
+    "zh": "點鴿子，伸手把牠接進來",
+    "en": "Tap the dove to put out your hand and take her in"
+   },
+   "pre": [
+    {
+     "show": "dove"
+    },
+    {
+     "prop": "dove",
+     "round": [
+      -19,
+      11.6,
+      -7
+     ],
+     "r": 1.6
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "to": [
+       -14,
+       12.4,
+       -2.4
+      ],
+      "at": [
+       -22,
+       11.4,
+       -8
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "each": {
+    "dove": [
+     {
+      "prop": "dove",
+      "stop": 1,
+      "fly": [
+       [
+        -21,
+        11.8,
+        -8
+       ],
+       [
+        -24.4,
+        11.4,
+        -8
+       ]
+      ],
+      "s": 1.6
+     },
+     {
+      "hide": "dove"
+     },
+     {
+      "glow": [
+       -24.4,
+       11.4,
+       -8
+      ],
+      "size": 3,
+      "s": 2
+     },
+     {
+      "cap": {
+       "zh": "你伸手把她接進方舟。",
+       "en": "You put out your hand and bring her in to you."
+      },
+      "ms": 2200
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    "8:10",
+    "8:11"
+   ],
+   "pre": [
+    {
+     "world": {
+      "deep": 1.6,
+      "trees": 1,
+      "grass": 0,
+      "hills": 1
+     }
+    },
+    {
+     "cap": {
+      "zh": "又過了七天。",
+      "en": "Seven more days pass."
+     },
+     "ms": 1800
+    },
+    {
+     "show": "dove"
+    },
+    {
+     "prop": "dove",
+     "leaf": 0,
+     "put": [
+      -24,
+      11.6,
+      -8
+     ]
+    },
+    {
+     "prop": "dove",
+     "fly": [
+      [
+       -10,
+       13,
+       -4
+      ],
+      [
+       14,
+       12,
+       6
+      ],
+      [
+       40,
+       14,
+       0
+      ]
+     ],
+     "s": 4
+    },
+    {
+     "world": {
+      "lum": 0.7,
+      "sun": 0.6
+     }
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "to": [
+       -18,
+       12.4,
+       -3
+      ],
+      "at": [
+       0,
+       12,
+       -10
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "ask": {
+    "zh": "到了晚上，鴿子回來了。牠嘴裏叼着甚麼？",
+    "en": "Toward evening the dove comes back. What is in her beak?"
+   },
+   "hint": {
+    "zh": "看創8:11。",
+    "en": "See Gen. 8:11."
+   },
+   "opts": [
+    {
+     "zh": "甚麼也沒有",
+     "en": "Nothing",
+     "play": [
+      {
+       "prop": "dove",
+       "leaf": 0,
+       "fly": [
+        [
+         20,
+         13,
+         -8
+        ],
+        [
+         0,
+         12,
+         -12
+        ],
+        [
+         -19.6,
+         11.6,
+         -7
+        ]
+       ],
+       "s": 3.4
+      },
+      {
+       "w": 900
+      },
+      {
+       "cap": {
+        "zh": "牠空着嘴回來，和上一次一樣。",
+        "en": "She comes back with nothing, as she did the last time."
+       },
+       "ms": 3000
+      }
+     ],
+     "no": {
+      "zh": "這一次不一樣了，看創8:11。",
+      "en": "This time it was different; see Gen. 8:11."
+     }
+    },
+    {
+     "zh": "無花果樹的葉子",
+     "en": "A fig leaf",
+     "play": [
+      {
+       "prop": "dove",
+       "leaf": 1,
+       "leafc": "0x4d6b2a",
+       "fly": [
+        [
+         20,
+         13,
+         -8
+        ],
+        [
+         0,
+         12,
+         -12
+        ],
+        [
+         -19.6,
+         11.6,
+         -7
+        ]
+       ],
+       "s": 3.4
+      },
+      {
+       "w": 900
+      },
+      {
+       "cap": {
+        "zh": "你把葉子拿到燈下看，不是這一種。",
+        "en": "You hold the leaf to the lamp. It is not this kind."
+       },
+       "ms": 3000
+      }
+     ],
+     "no": {
+      "zh": "無花果樹的葉子在創3:7；這裏是另一種樹。",
+      "en": "Fig leaves are in Gen. 3:7; here it is another tree."
+     }
+    },
+    {
+     "zh": "一片新擰下來的橄欖葉子",
+     "en": "a freshly plucked olive leaf",
+     "play": [
+      {
+       "prop": "dove",
+       "leaf": 1,
+       "leafc": "0x8fa85a",
+       "fly": [
+        [
+         20,
+         13,
+         -8
+        ],
+        [
+         0,
+         12,
+         -12
+        ],
+        [
+         -19.4,
+         11.7,
+         -6.4
+        ]
+       ],
+       "s": 4
+      },
+      {
+       "cam": {
+        "abs": 1,
+        "to": [
+         -17.6,
+         12,
+         -4.8
+        ],
+        "at": [
+         -19.4,
+         11.7,
+         -6.4
+        ],
+        "s": 2
+       }
+      },
+      {
+       "fx": "light",
+       "at": [
+        -19.4,
+        11,
+        -6.4
+       ],
+       "n": 20,
+       "r": 0.5
+      },
+      {
+       "w": 1800
+      }
+     ],
+     "q": [
+      "8:11"
+     ],
+     "ok": 1
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    "8:12",
+    "8:13",
+    "8:14"
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": "dove"
+    },
+    {
+     "prop": "dove",
+     "put": [
+      -22,
+      11.6,
+      -7
+     ]
+    },
+    {
+     "world": {
+      "lum": 1,
+      "sun": 1
+     }
+    },
+    {
+     "cam": {
+      "abs": 1,
+      "to": [
+       -16,
+       12.6,
+       -2
+      ],
+      "at": [
+       0,
+       13,
+       -14
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "8:12": [
+     {
+      "prop": "dove",
+      "leaf": 0,
+      "fly": [
+       [
+        -6,
+        14,
+        -10
+       ],
+       [
+        20,
+        18,
+        -40
+       ],
+       [
+        40,
+        26,
+        -110
+       ]
+      ],
+      "s": 7,
+      "nb": 1
+     }
+    ],
+    "8:13": [
+     {
+      "hide": [
+       "dove",
+       "raven"
+      ]
+     },
+     {
+      "world": {
+       "deep": -9,
+       "trees": 1,
+       "grass": 0,
+       "hills": 1
+      }
+     },
+     {
+      "prop": "ark",
+      "float": 0,
+      "y": "base"
+     },
+     {
+      "cam": {
+       "abs": 1,
+       "to": [
+        8,
+        22,
+        40
+       ],
+       "at": [
+        -34,
+        8,
+        0
+       ],
+       "s": 4
+      }
+     },
+     {
+      "prop": "ark",
+      "roof": 0
+     },
+     {
+      "snd": "thud"
+     },
+     {
+      "w": 1500
+     }
+    ],
+    "8:14": [
+     {
+      "world": {
+       "grass": 1,
+       "trees": 1
+      }
+     },
+     {
+      "cam": {
+       "to": [
+        -6,
+        3,
+        20
+       ],
+       "at": [
+        6,
+        0.5,
+        -10
+       ],
+       "s": 6
+      }
+     }
+    ]
+   }
+  },
+  {
+   "t": "hear",
+   "v": [
+    "8:15",
+    "8:16",
+    "8:17"
+   ],
+   "pre": [
+    {
+     "world": {
+      "deep": -9,
+      "lum": 1,
+      "sun": 1,
+      "hills": 1,
+      "trees": 1,
+      "grass": 1,
+      "clouds": 1,
+      "fog": 0.0045
+     }
+    },
+    {
+     "prop": "ark",
+     "float": 0,
+     "y": "base"
+    },
+    {
+     "prop": "ark",
+     "roof": 0,
+     "ramp": 1,
+     "door": 1,
+     "s": 2
+    },
+    {
+     "show": "adam"
+    },
+    {
+     "put": {
+      "adam": [
+       -24,
+       6,
+       1.57
+      ]
+     }
+    },
+    {
+     "pillar": [
+      -12,
+      6
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       -12,
+       4.4,
+       14
+      ],
+      "at": [
+       -22,
+       5,
+       6
+      ],
+      "s": 2
+     }
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    "8:18",
+    "8:19"
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "prop": "ark",
+     "roof": 0,
+     "ramp": 1,
+     "door": 1,
+     "s": 0.1
+    },
+    {
+     "cam": {
+      "to": [
+       -2,
+       3.4,
+       15
+      ],
+      "at": [
+       -14,
+       2,
+       6
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "8:18": [
+     {
+      "par": [
+       [
+        {
+         "go": "adam",
+         "to": [
+          -4,
+          8.6
+         ]
+        }
+       ],
+       [
+        {
+         "w": 700
+        },
+        {
+         "show": "wife"
+        },
+        {
+         "put": {
+          "wife": [
+           -27,
+           6,
+           1.57
+          ]
+         }
+        },
+        {
+         "go": "wife",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "wife",
+         "to": [
+          -3.0,
+          9.4
+         ]
+        }
+       ],
+       [
+        {
+         "w": 1500
+        },
+        {
+         "show": "shem"
+        },
+        {
+         "put": {
+          "shem": [
+           -27,
+           6,
+           1.57
+          ]
+         }
+        },
+        {
+         "go": "shem",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "shem",
+         "to": [
+          -1.9,
+          10.700000000000001
+         ]
+        }
+       ],
+       [
+        {
+         "w": 2300
+        },
+        {
+         "show": "w1"
+        },
+        {
+         "put": {
+          "w1": [
+           -27,
+           6,
+           1.57
+          ]
+         }
+        },
+        {
+         "go": "w1",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "w1",
+         "to": [
+          -0.7999999999999998,
+          9.4
+         ]
+        }
+       ],
+       [
+        {
+         "w": 3100
+        },
+        {
+         "show": "ham"
+        },
+        {
+         "put": {
+          "ham": [
+           -27,
+           6,
+           1.57
+          ]
+         }
+        },
+        {
+         "go": "ham",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "ham",
+         "to": [
+          0.30000000000000027,
+          10.700000000000001
+         ]
+        }
+       ],
+       [
+        {
+         "w": 3900
+        },
+        {
+         "show": "w2"
+        },
+        {
+         "put": {
+          "w2": [
+           -27,
+           6,
+           1.57
+          ]
+         }
+        },
+        {
+         "go": "w2",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "w2",
+         "to": [
+          1.4000000000000004,
+          9.4
+         ]
+        }
+       ],
+       [
+        {
+         "w": 4700
+        },
+        {
+         "show": "japh"
+        },
+        {
+         "put": {
+          "japh": [
+           -27,
+           6,
+           1.57
+          ]
+         }
+        },
+        {
+         "go": "japh",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "japh",
+         "to": [
+          2.5,
+          10.700000000000001
+         ]
+        }
+       ],
+       [
+        {
+         "w": 5500
+        },
+        {
+         "show": "w3"
+        },
+        {
+         "put": {
+          "w3": [
+           -27,
+           6,
+           1.57
+          ]
+         }
+        },
+        {
+         "go": "w3",
+         "to": [
+          -8,
+          6
+         ]
+        },
+        {
+         "go": "w3",
+         "to": [
+          3.6000000000000005,
+          9.4
+         ]
+        }
+       ]
+      ]
+     }
+    ],
+    "8:19": [
+     {
+      "par": [
+       [
+        {
+         "leave": "all",
+         "gap": 900
+        }
+       ],
+       [
+        {
+         "birds": "circle",
+         "at": [
+          -2,
+          0
+         ],
+         "h": 9,
+         "r": 13
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           10,
+           8,
+           26
+          ],
+          "at": [
+           -6,
+           1,
+           2
+          ],
+          "s": 9
+         }
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "end",
+   "v": []
+  }
+ ],
+ "finale": {
+  "ask": {
+   "zh": "你踏在地上了。你先往哪裏去？",
+   "en": "You stand on the ground again. Where do you go first?"
+  },
+  "opts": [
+   {
+    "zh": "看活物散開",
+    "en": "To see the animals go their ways",
+    "title": {
+     "zh": "各從其類",
+     "en": "Each after its kind"
+    },
+    "say": {
+     "zh": "牠們一對一對的走進草地裏去了。",
+     "en": "Pair by pair they go off into the grass."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "deep": -9,
+       "lum": 1,
+       "sun": 1,
+       "hills": 1,
+       "trees": 1,
+       "grass": 1,
+       "clouds": 1
+      }
+     },
+     {
+      "prop": "ark",
+      "roof": 0,
+      "ramp": 1,
+      "door": 1,
+      "s": 0.1
+     },
+     {
+      "put": {
+       "adam": [
+        -2,
+        4,
+        1.8
+       ]
+      }
+     },
+     {
+      "beasts": "back"
+     },
+     {
+      "cam": {
+       "from": [
+        -6,
+        3,
+        9
+       ],
+       "to": [
+        -5,
+        2.2,
+        7.4
+       ],
+       "at": [
+        6,
+        0.8,
+        -4
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "birds": "cross",
+      "at": [
+       -6,
+       4
+      ],
+      "h": 7,
+      "dir": [
+       1,
+       0.05,
+       -0.6
+      ]
+     },
+     {
+      "w": 5000
+     }
+    ],
+    "sayIf": {
+     "fed": {
+      "zh": "你餵過的那些活物，走了幾步，又回頭望了一望。",
+      "en": "The animals you fed go a few steps, and turn to look back."
+     }
+    }
+   },
+   {
+    "zh": "蹲下來摸一摸地",
+    "en": "To kneel and feel the ground",
+    "title": {
+     "zh": "乾了的地",
+     "en": "Dry ground"
+    },
+    "say": {
+     "zh": "地是乾的。草已經從土裏長出來。",
+     "en": "The ground is dry. Grass has already come up out of the soil."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "deep": -9,
+       "lum": 1,
+       "sun": 1,
+       "hills": 1,
+       "trees": 1,
+       "grass": 1,
+       "clouds": 1
+      }
+     },
+     {
+      "prop": "ark",
+      "roof": 0,
+      "ramp": 1,
+      "door": 1,
+      "s": 0.1
+     },
+     {
+      "put": {
+       "adam": [
+        2,
+        9,
+        2.6
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        5,
+        1.4,
+        12.4
+       ],
+       "to": [
+        4,
+        1,
+        11
+       ],
+       "at": [
+        2.2,
+        0.6,
+        8.8
+       ],
+       "s": 8
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "do": "adam",
+      "a": "Fixing_Kneeling",
+      "s": 3
+     },
+     {
+      "fx": "dust",
+      "at": [
+       2.4,
+       0.05,
+       8.3
+      ],
+      "n": 8,
+      "r": 0.2
+     },
+     {
+      "fx": "petals",
+      "at": [
+       2.6,
+       0.1,
+       8
+      ],
+      "n": 14,
+      "r": 0.6
+     },
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     },
+     {
+      "w": 1800
+     }
+    ]
+   },
+   {
+    "zh": "回頭看方舟",
+    "en": "To look back at the ark",
+    "title": {
+     "zh": "停住了的方舟",
+     "en": "The ark at rest"
+    },
+    "say": {
+     "zh": "方舟停在那裏，門開着。水聲已經沒有了。",
+     "en": "The ark lies there with its door open. The sound of water is gone."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "deep": -9,
+       "lum": 1,
+       "sun": 1,
+       "hills": 1,
+       "trees": 1,
+       "grass": 1,
+       "clouds": 1
+      }
+     },
+     {
+      "prop": "ark",
+      "roof": 0,
+      "ramp": 1,
+      "door": 1,
+      "s": 0.1
+     },
+     {
+      "put": {
+       "adam": [
+        4,
+        16,
+        -2.2
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        12,
+        3,
+        26
+       ],
+       "to": [
+        9,
+        2.4,
+        22.6
+       ],
+       "at": [
+        -24,
+        6,
+        4
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "w": 5400
+     }
+    ],
+    "sayIf": {
+     "sat": {
+      "zh": "八個人都站在這裏。方舟的門開着，水聲已經沒有了。",
+      "en": "All eight are standing here. The door of the ark is open, and the sound of water is gone."
+     }
+    }
+   }
+  ]
+ },
+ "roads": 10
+}
