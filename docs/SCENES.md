@@ -193,3 +193,5 @@
 **新的動作**：`board`、`leave`、`bput`、`bhide`、`talk`、`bow`（垂頭）、`wear … it:'robe'`。
 
 **測試**：`python3 -m unittest tests.test_scene_plays` 把每一關走到結局、看第二個結局，並把所有選項和結局的演出演一遍。
+
+**v0.11 補充**：`touch` 的 `what:'look'`（轉身看四方，n:4）和 `what:'sky'`（點星空，越點越多）；`slide:{物件, to, s}` 讓物件平移；物件 `city`、`rows`。

@@ -41,7 +41,7 @@ class Scene(unittest.TestCase):
         g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .bag svg'); g.wait_for_timeout(450)       # 背包
         t = g.inner_text('#card'); self.assertIn('背包', t); self.assertNotIn('揹', g.inner_text('body')); self.assertIn('金子', t); self.assertIn('創世記 0/40', t)
         self.assertTrue(g.evaluate("document.fonts.check('20px \"BTM Kai\"','背包為')&&[...document.fonts].filter(f=>f.status==='loaded').length>=2"))   # 典雅的字型有載入
-        self.assertEqual(g.locator('#card .lv a').count(), 9); self.assertEqual(g.locator('#card .lv a.on').count(), 0)   # 關卡圖鑑：還沒走過的是灰的
+        self.assertEqual(g.locator('#card .lv a').count(), 12); self.assertEqual(g.locator('#card .lv a.on').count(), 0)   # 關卡圖鑑：還沒走過的是灰的
         self.assertEqual(g.locator('#card svg #pzc rect').count(), 0); g.click('#card [data-a=x]')
         g.evaluate('SCENE.P.z=11.5;SCENE.P.x=0;SCENE.P.yaw=0;SCENE.P.pitch=-.03')                          # 走到光那裏
         g.wait_for_function("document.querySelector('#prompt').textContent.includes('起名')", timeout=90000)
@@ -177,7 +177,7 @@ class Scene(unittest.TestCase):
         g.goto('http://localhost:8791/scene.html?s=gen3&q=low&spd=4&auto=1'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); g.wait_for_timeout(450); g.click('#card [data-a=go]')
         g.wait_for_function("document.querySelector('#vp').textContent.includes('你在那裏')", timeout=400000)
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創3:1–24')", timeout=500000)
-        t = g.inner_text('#card'); self.assertIn('發火焰的劍', t); self.assertIn('得到一片拼圖', t)
+        t = g.inner_text('#card') + g.evaluate("document.querySelector('#card details').textContent"); self.assertIn('發火焰的劍', t); self.assertIn('得到一片拼圖', t)
         s = g.evaluate("JSON.parse(localStorage.getItem('ba.scene.v1'))"); self.assertEqual(s['done']['gen3']['i'], 3); self.assertEqual(sorted(s['items']), ['fig', 'skin'])
         self.assertEqual(self.er, [])
 

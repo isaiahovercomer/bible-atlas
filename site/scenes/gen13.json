@@ -1,0 +1,1796 @@
+{
+ "id": "gen13",
+ "book": "Gen",
+ "year": -1920,
+ "ref": {
+  "zh": "創13:5–18",
+  "en": "Gen. 13:5–18"
+ },
+ "piece": {
+  "i": 11,
+  "of": 40,
+  "cols": 8
+ },
+ "title": {
+  "zh": "與羅得分離",
+  "en": "Abram and Lot Separate"
+ },
+ "place": {
+  "zh": "伯特利和艾的中間",
+  "en": "Between Bethel and Ai"
+ },
+ "intro": {
+  "zh": "你是亞伯蘭。你和羅得的牛群羊群多得擠在一起，牧人爭吵起來。這地先給誰選？後來神叫你自己抬頭看。",
+  "en": "You are Abram. Your herds and Lot’s have grown so many that they crowd one another, and the herdsmen quarrel. Who is to choose first? Afterward God tells you to lift up your own eyes."
+ },
+ "items": [],
+ "spots": [],
+ "text": {
+  "far": {
+   "zh": "你走遠了，往回走",
+   "en": "You have gone far. Turn back"
+  },
+  "fruitEnd": {
+   "zh": "",
+   "en": ""
+  }
+ },
+ "end": {
+  "zh": "這一段經文到此結束",
+  "en": "The passage ends here",
+  "links": []
+ },
+ "credits": {
+  "zh": "動物、人形與樹木模型：Quaternius、Kenney（CC0）；程式庫 Three.js（MIT）。景象是想像還原，只為陪襯經文；神不以任何形像出現，只用光表示。",
+  "en": "Animal, figure and tree models: Quaternius and Kenney (CC0); Three.js (MIT). What is shown is imagined, only to accompany the Scripture; God is not shown in any form, only by light."
+ },
+ "ch": 13,
+ "also": [
+  4,
+  12
+ ],
+ "start": [
+  0,
+  20
+ ],
+ "world": {
+  "eden": 0
+ },
+ "hero": {
+  "color": "0xb98a64",
+  "hair": "0x8f877c",
+  "wear": "robe",
+  "cloth": "0x7c6a8a"
+ },
+ "clear": [
+  [
+   -22,
+   24,
+   -20,
+   24
+  ]
+ ],
+ "birds": {
+  "at": [
+   0,
+   -12
+  ],
+  "h": 13,
+  "r": 17
+ },
+ "from": 5,
+ "to": 18,
+ "animals": [
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep0",
+   "at": [
+    -3,
+    5
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep1",
+   "at": [
+    -4.4,
+    3
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep2",
+   "at": [
+    1,
+    4
+   ]
+  },
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   },
+   "id": "Cow3",
+   "at": [
+    -6,
+    1
+   ]
+  },
+  {
+   "f": "Cow",
+   "zh": "牛",
+   "en": "ox",
+   "h": 1.5,
+   "end": {
+    "zh": "牠低下頭喫草，沒有回答你。",
+    "en": "It lowers its head to graze and gives you no answer."
+   },
+   "id": "Cow4",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep5",
+   "at": [
+    5,
+    5
+   ]
+  },
+  {
+   "f": "Donkey",
+   "zh": "驢",
+   "en": "donkey",
+   "h": 1.4,
+   "end": {
+    "zh": "牠抖抖長耳朵，慢慢走開了。",
+    "en": "It shakes its long ears and wanders away."
+   },
+   "id": "Donkey6",
+   "at": [
+    7,
+    1
+   ]
+  },
+  {
+   "f": "woolly-sheep",
+   "zh": "羊",
+   "en": "sheep",
+   "h": 0.85,
+   "static": 1,
+   "end": {
+    "zh": "牠咩了一聲，回到草地上去了。",
+    "en": "It bleats once and goes back to the grass."
+   },
+   "id": "woolly-sheep7",
+   "at": [
+    2.4,
+    1.6
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "k": "sarai",
+   "kind": "person",
+   "x": 2,
+   "z": 12,
+   "ry": 3.2,
+   "s": 0.94,
+   "wear": "robe",
+   "cloth": "0xb0708a",
+   "color": "0xcfa283",
+   "sex": "f"
+  },
+  {
+   "k": "lot",
+   "kind": "person",
+   "x": 4,
+   "z": 11,
+   "ry": 3.4,
+   "wear": "robe",
+   "cloth": "0x5f8a7a",
+   "color": "0xb07c56"
+  },
+  {
+   "k": "h1",
+   "kind": "person",
+   "x": -1,
+   "z": 7,
+   "ry": 1.5,
+   "wear": "robe",
+   "cloth": "0x6f6350"
+  },
+  {
+   "k": "h2",
+   "kind": "person",
+   "x": 1.2,
+   "z": 7,
+   "ry": -1.5,
+   "wear": "robe",
+   "cloth": "0x4f7a6a",
+   "color": "0xa87450"
+  },
+  {
+   "k": "h3",
+   "kind": "person",
+   "x": 2.6,
+   "z": 8,
+   "ry": -1.8,
+   "wear": "robe",
+   "cloth": "0x5f8a7a"
+  },
+  {
+   "k": "tent",
+   "kind": "tent",
+   "x": -10,
+   "z": 14,
+   "ry": 0.4,
+   "vis": 1
+  },
+  {
+   "k": "tentL",
+   "kind": "tent",
+   "x": 11,
+   "z": 13,
+   "ry": 2.7,
+   "vis": 1
+  },
+  {
+   "k": "well",
+   "kind": "stones",
+   "x": 0,
+   "z": 4,
+   "seed": 6,
+   "vis": 1
+  },
+  {
+   "k": "city",
+   "kind": "city",
+   "x": 74,
+   "z": -58,
+   "ry": -0.6,
+   "vis": 1
+  },
+  {
+   "k": "tentS",
+   "kind": "tent",
+   "x": 27,
+   "z": -8,
+   "ry": 2.6
+  },
+  {
+   "k": "oak",
+   "kind": "bush",
+   "x": -14,
+   "z": -14,
+   "h": 9
+  },
+  {
+   "k": "oak2",
+   "kind": "bush",
+   "x": -20,
+   "z": -9,
+   "h": 7.6
+  },
+  {
+   "k": "alt",
+   "kind": "altar",
+   "x": -9,
+   "z": -11,
+   "seed": 8
+  },
+  {
+   "k": "tentH",
+   "kind": "tent",
+   "x": -15,
+   "z": -5,
+   "ry": -0.2
+  }
+ ],
+ "flow": [
+  {
+   "t": "read",
+   "v": [
+    5,
+    6,
+    7
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": [
+      "h1",
+      "h2",
+      "h3",
+      "lot"
+     ]
+    },
+    {
+     "put": {
+      "lot": [
+       9,
+       11,
+       -2
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -7,
+       4,
+       12
+      ],
+      "at": [
+       0,
+       0.6,
+       3.4
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "5": [
+     {
+      "beasts": "gather",
+      "at": [
+       0,
+       3.4
+      ],
+      "r": 3
+     },
+     {
+      "cam": {
+       "to": [
+        8,
+        3.4,
+        13
+       ],
+       "at": [
+        0,
+        0.6,
+        3.4
+       ],
+       "s": 6
+      }
+     }
+    ],
+    "6": [
+     {
+      "fx": "dust",
+      "at": [
+       0,
+       0.1,
+       3.4
+      ],
+      "n": 26,
+      "r": 3,
+      "rep": 4,
+      "ev": 700
+     },
+     {
+      "snd": "rumble",
+      "v": 0.4
+     }
+    ],
+    "7": [
+     {
+      "cam": {
+       "to": [
+        3.4,
+        1.8,
+        11
+       ],
+       "at": [
+        0.2,
+        1.2,
+        7
+       ],
+       "s": 2
+      }
+     },
+     {
+      "do": "h1",
+      "a": "Interact"
+     },
+     {
+      "do": "h2",
+      "a": "Hit_Chest"
+     },
+     {
+      "go": "h3",
+      "to": [
+       0.4,
+       8
+      ]
+     },
+     {
+      "do": "h3",
+      "a": "Interact"
+     },
+     {
+      "do": "h1",
+      "a": "Hit_Chest"
+     }
+    ]
+   }
+  },
+  {
+   "t": "choose",
+   "any": 1,
+   "ask": {
+    "zh": "牧人越吵越大聲。你先作甚麼？（這是想像，經文沒有這樣記載）",
+    "en": "The herdsmen’s voices grow louder. What do you do first? (This is imagined; the Bible does not record it.)"
+   },
+   "pre": [
+    {
+     "show": [
+      "h1",
+      "h2",
+      "h3",
+      "lot"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -5,
+       10,
+       1.9
+      ],
+      "h1": [
+       -1,
+       7,
+       1.5
+      ],
+      "h2": [
+       1.2,
+       7,
+       -1.5
+      ],
+      "h3": [
+       2,
+       8,
+       -1.8
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       -2,
+       2,
+       13
+      ],
+      "at": [
+       0,
+       1,
+       7.4
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "站到他們中間",
+     "en": "Step in between them",
+     "play": [
+      {
+       "go": "adam",
+       "to": [
+        0.1,
+        7.6
+       ]
+      },
+      {
+       "turn": "adam",
+       "at": "h2"
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "par": [
+        [
+         {
+          "go": "h1",
+          "to": [
+           -3,
+           7
+          ]
+         }
+        ],
+        [
+         {
+          "go": "h2",
+          "to": [
+           3.6,
+           7
+          ]
+         }
+        ],
+        [
+         {
+          "go": "h3",
+          "to": [
+           4.6,
+           8.4
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "cap": {
+        "zh": "他們各退了幾步，都看着你。",
+        "en": "They step back on either side, and all look at you."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "between",
+     "echo": {
+      "zh": "你站到牧人中間",
+      "en": "you stepped in between the herdsmen"
+     }
+    },
+    {
+     "zh": "先去找羅得",
+     "en": "Go first to find Lot",
+     "play": [
+      {
+       "go": "adam",
+       "to": [
+        7.6,
+        11
+       ]
+      },
+      {
+       "turn": "lot",
+       "at": "adam"
+      },
+      {
+       "cam": {
+        "to": [
+         5,
+         1.8,
+         14
+        ],
+        "at": [
+         8.4,
+         1.2,
+         11
+        ],
+        "s": 2
+       }
+      },
+      {
+       "do": "adam",
+       "a": "Idle_Talking",
+       "s": 2.4
+      },
+      {
+       "cap": {
+        "zh": "羅得也聽見了。你們一同往井那邊看。",
+        "en": "Lot has heard it too. Together you look toward the well."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "lotfirst",
+     "echo": {
+      "zh": "你先去找羅得",
+      "en": "you went first to find Lot"
+     }
+    },
+    {
+     "zh": "去打水給羊喝",
+     "en": "Draw water for the sheep",
+     "play": [
+      {
+       "go": "adam",
+       "to": [
+        -1.6,
+        5
+       ]
+      },
+      {
+       "do": "adam",
+       "a": "Fixing_Kneeling",
+       "s": 2.4
+      },
+      {
+       "fx": "splash",
+       "at": [
+        -1,
+        0.4,
+        4.4
+       ],
+       "n": 26,
+       "r": 0.3
+      },
+      {
+       "snd": "water"
+      },
+      {
+       "bto": "woolly-sheep0",
+       "to": [
+        -2.4,
+        4
+       ],
+       "nb": 1
+      },
+      {
+       "bto": "woolly-sheep5",
+       "to": [
+        0.4,
+        5.4
+       ]
+      },
+      {
+       "cap": {
+        "zh": "兩邊的羊都湊過來喝。牧人看見，聲音小了下來。",
+        "en": "Sheep of both sides crowd up to drink. The herdsmen see it, and their voices drop."
+       },
+       "ms": 3000
+      }
+     ],
+     "flag": "water",
+     "echo": {
+      "zh": "你打水給兩邊的羊喝",
+      "en": "you drew water for the sheep of both sides"
+     }
+    }
+   ]
+  },
+  {
+   "t": "choose",
+   "v": [
+    8,
+    9
+   ],
+   "keep": 1,
+   "ask": {
+    "zh": "你對羅得怎樣說？",
+    "en": "What do you say to Lot?"
+   },
+   "hint": {
+    "zh": "看創13:9。",
+    "en": "See Gen. 13:9."
+   },
+   "pre": [
+    {
+     "hide": [
+      "h1",
+      "h2",
+      "h3"
+     ]
+    },
+    {
+     "show": "lot"
+    },
+    {
+     "put": {
+      "adam": [
+       2,
+       10,
+       1.5
+      ],
+      "lot": [
+       4.4,
+       10,
+       -1.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       1.4,
+       1.9,
+       13.8
+      ],
+      "at": [
+       3.4,
+       1.3,
+       9.8
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "我豈是看守我弟弟的麼？",
+     "en": "Am I my brother’s keeper?",
+     "play": [
+      {
+       "turn": "adam",
+       "at": [
+        -6,
+        12
+       ]
+      },
+      {
+       "go": "adam",
+       "to": [
+        -2,
+        11
+       ]
+      },
+      {
+       "turn": "lot",
+       "at": [
+        11,
+        13
+       ]
+      },
+      {
+       "world": {
+        "lum": 0.7
+       }
+      },
+      {
+       "cap": {
+        "zh": "你轉身走開，羅得站在那裏，沒有說話。",
+        "en": "You turn and walk off; Lot stands there and says nothing."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "4:9"
+     ],
+     "no": {
+      "zh": "這是該隱說的話（創4:9）。",
+      "en": "Those are the words of Cain (Gen. 4:9)."
+     },
+     "undo": [
+      {
+       "world": {
+        "lum": 1
+       }
+      },
+      {
+       "put": {
+        "adam": [
+         2,
+         10,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "zh": "你向左，我就向右；你向右，我就向左",
+     "en": "If you go to the left, then I will go to the right. Or if you go to the right, then I will go to the left",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Idle_Talking",
+       "s": 2
+      },
+      {
+       "turn": "adam",
+       "at": [
+        -20,
+        0
+       ]
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "turn": "adam",
+       "at": [
+        30,
+        0
+       ]
+      },
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "turn": "lot",
+       "at": [
+        30,
+        0
+       ]
+      }
+     ],
+     "q": [
+      "13:9"
+     ],
+     "ok": 1
+    },
+    {
+     "zh": "你要離開本地、親族、父家",
+     "en": "Go from your land And from your relatives And from your father’s house",
+     "play": [
+      {
+       "do": "adam",
+       "a": "Interact"
+      },
+      {
+       "go": "lot",
+       "to": [
+        9,
+        12
+       ]
+      },
+      {
+       "turn": "lot",
+       "at": "adam"
+      },
+      {
+       "cap": {
+        "zh": "羅得愣住了。他早已跟着你離開了本地。",
+        "en": "Lot is taken aback. He left that land long ago, with you."
+       },
+       "ms": 3000
+      }
+     ],
+     "q": [
+      "12:1"
+     ],
+     "no": {
+      "zh": "這是神對亞伯蘭說的話（創12:1）。",
+      "en": "That is what God said to Abram (Gen. 12:1)."
+     },
+     "undo": [
+      {
+       "put": {
+        "lot": [
+         4.4,
+         10,
+         -1.6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "choose",
+   "keep": 1,
+   "v": [
+    10,
+    11
+   ],
+   "ask": {
+    "zh": "羅得舉目觀看。他選了哪裏？",
+    "en": "Lot lifts up his eyes and looks. What does he choose?"
+   },
+   "hint": {
+    "zh": "看創13:11。",
+    "en": "See Gen. 13:11."
+   },
+   "pre": [
+    {
+     "show": "lot"
+    },
+    {
+     "put": {
+      "adam": [
+       8,
+       6,
+       1.6
+      ],
+      "lot": [
+       10.4,
+       5,
+       1.6
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       5,
+       3,
+       9.6
+      ],
+      "at": [
+       30,
+       1,
+       -6
+      ],
+      "s": 3
+     }
+    }
+   ],
+   "opts": [
+    {
+     "zh": "山地，留給亞伯蘭平原",
+     "en": "The hills, leaving the plain to Abram",
+     "play": [
+      {
+       "cam": {
+        "to": [
+         10,
+         3,
+         8
+        ],
+        "at": [
+         -30,
+         5,
+         -14
+        ],
+        "s": 3
+       }
+      },
+      {
+       "turn": "lot",
+       "at": [
+        -30,
+        -14
+       ]
+      },
+      {
+       "w": 1600
+      },
+      {
+       "turn": "lot",
+       "at": [
+        30,
+        -6
+       ]
+      },
+      {
+       "cap": {
+        "zh": "羅得望了望山地，又回過頭去看平原。",
+        "en": "Lot looks at the hills, and then turns back to look at the plain."
+       },
+       "ms": 3000
+      }
+     ],
+     "no": {
+      "zh": "羅得選的不是山地，看創13:11。",
+      "en": "It was not the hills that Lot chose; see Gen. 13:11."
+     },
+     "undo": [
+      {
+       "cam": {
+        "to": [
+         5,
+         3,
+         9.6
+        ],
+        "at": [
+         30,
+         1,
+         -6
+        ],
+        "s": 1.4
+       }
+      }
+     ]
+    },
+    {
+     "zh": "約但河的全平原",
+     "en": "the entire plain of the Jordan",
+     "play": [
+      {
+       "cam": {
+        "to": [
+         18,
+         6,
+         8
+        ],
+        "at": [
+         38,
+         0,
+         -12
+        ],
+        "s": 4
+       }
+      },
+      {
+       "leap": [
+        36,
+        0,
+        -4
+       ],
+       "size": 0.8,
+       "nb": 1
+      },
+      {
+       "birds": "cross",
+       "at": [
+        16,
+        0
+       ],
+       "h": 6,
+       "dir": [
+        1,
+        0.05,
+        -0.3
+       ]
+      },
+      {
+       "do": "lot",
+       "a": "Interact"
+      },
+      {
+       "w": 900
+      }
+     ],
+     "q": [
+      "13:11"
+     ],
+     "ok": 1
+    }
+   ]
+  },
+  {
+   "t": "read",
+   "v": [
+    12,
+    13
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "show": "lot"
+    },
+    {
+     "put": {
+      "adam": [
+       7,
+       7,
+       1.7
+      ],
+      "lot": [
+       12,
+       5,
+       1.9
+      ]
+     }
+    },
+    {
+     "cam": {
+      "to": [
+       4,
+       2.6,
+       9.6
+      ],
+      "at": [
+       16,
+       1,
+       1
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "12": [
+     {
+      "hide": "tentL"
+     },
+     {
+      "par": [
+       [
+        {
+         "go": "lot",
+         "to": [
+          25,
+          -5
+         ],
+         "sp": 1.9
+        }
+       ],
+       [
+        {
+         "bto": "Cow4",
+         "to": [
+          21.0,
+          -3
+         ],
+         "nb": 1
+        }
+       ],
+       [
+        {
+         "bto": "woolly-sheep5",
+         "to": [
+          22.4,
+          -4
+         ],
+         "nb": 1
+        }
+       ],
+       [
+        {
+         "bto": "Donkey6",
+         "to": [
+          23.8,
+          -5
+         ],
+         "nb": 1
+        }
+       ],
+       [
+        {
+         "bto": "woolly-sheep7",
+         "to": [
+          25.2,
+          -6
+         ],
+         "nb": 1
+        }
+       ],
+       [
+        {
+         "cam": {
+          "to": [
+           7,
+           3.2,
+           9
+          ],
+          "at": "lot",
+          "s": 7
+         }
+        }
+       ]
+      ]
+     },
+     {
+      "show": "tentS"
+     },
+     {
+      "fx": "dust",
+      "at": [
+       27,
+       0.2,
+       -8
+      ],
+      "n": 30,
+      "r": 2
+     }
+    ],
+    "13": [
+     {
+      "world": {
+       "lum": 0.4,
+       "sun": 0.15
+      }
+     },
+     {
+      "cam": {
+       "to": [
+        22,
+        4,
+        2
+       ],
+       "at": [
+        70,
+        5,
+        -54
+       ],
+       "s": 4
+      }
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "w": 1600
+     }
+    ]
+   }
+  },
+  {
+   "t": "touch",
+   "what": "look",
+   "n": 4,
+   "ask": {
+    "zh": "從你所在的地方，轉身向東西南北觀看",
+    "en": "From where you are, turn and look north, east, south and west"
+   },
+   "pre": [
+    {
+     "world": {
+      "lum": 1,
+      "sun": 1
+     }
+    },
+    {
+     "hide": "lot"
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       9,
+       3.14
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "t": "hear",
+   "v": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "pre": [
+    {
+     "world": {
+      "lum": 1,
+      "sun": 1
+     }
+    },
+    {
+     "put": {
+      "adam": [
+       0,
+       9,
+       3.14
+      ]
+     }
+    },
+    {
+     "pillar": [
+      0,
+      1
+     ]
+    },
+    {
+     "cam": {
+      "to": [
+       3.6,
+       2,
+       13
+      ],
+      "at": [
+       -0.4,
+       1.8,
+       4
+      ],
+      "s": 2
+     }
+    }
+   ],
+   "acts": {
+    "14": [
+     {
+      "cam": {
+       "to": [
+        10,
+        9,
+        22
+       ],
+       "at": [
+        -6,
+        3,
+        -20
+       ],
+       "s": 6
+      }
+     }
+    ],
+    "15": [
+     {
+      "cam": {
+       "to": [
+        -14,
+        13,
+        20
+       ],
+       "at": [
+        10,
+        2,
+        -20
+       ],
+       "s": 7
+      }
+     }
+    ],
+    "16": [
+     {
+      "cam": {
+       "to": [
+        1.6,
+        0.8,
+        11
+       ],
+       "at": [
+        0.4,
+        0.3,
+        8.6
+       ],
+       "s": 2
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Fixing_Kneeling",
+      "s": 2
+     },
+     {
+      "fx": "dust",
+      "at": [
+       0,
+       0.5,
+       8.4
+      ],
+      "n": 40,
+      "r": 0.3,
+      "rep": 3,
+      "ev": 500
+     }
+    ],
+    "17": [
+     {
+      "go": "adam",
+      "to": [
+       -4,
+       3
+      ],
+      "sp": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "t": "read",
+   "v": [
+    18
+   ],
+   "keep": 1,
+   "pre": [
+    {
+     "fade": 1
+    },
+    {
+     "hide": "tent"
+    },
+    {
+     "show": [
+      "tentH",
+      "alt",
+      "sarai"
+     ]
+    },
+    {
+     "put": {
+      "adam": [
+       -7,
+       -5,
+       3.6
+      ],
+      "sarai": [
+       -12,
+       -5.6,
+       2.6
+      ]
+     }
+    },
+    {
+     "beasts": "back"
+    },
+    {
+     "cam": {
+      "to": [
+       -4,
+       2.4,
+       -2
+      ],
+      "at": [
+       -10.6,
+       2,
+       -11
+      ],
+      "s": 0.1,
+      "from": [
+       -3,
+       2.8,
+       -0.6
+      ]
+     }
+    },
+    {
+     "fade": 0
+    }
+   ],
+   "acts": {
+    "18": [
+     {
+      "go": "adam",
+      "to": [
+       -8.4,
+       -9
+      ]
+     },
+     {
+      "turn": "adam",
+      "at": "alt"
+     },
+     {
+      "prop": "alt",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "snd": "flame"
+     },
+     {
+      "do": "adam",
+      "a": "Crouch_Idle",
+      "loop": 1
+     }
+    ]
+   }
+  },
+  {
+   "t": "end",
+   "v": []
+  }
+ ],
+ "finale": {
+  "ask": {
+   "zh": "羅得往東去了。你在哪裏停下來？",
+   "en": "Lot has gone to the east. Where do you stop?"
+  },
+  "opts": [
+   {
+    "zh": "幔利的橡樹下",
+    "en": "Under the oaks of Mamre",
+    "title": {
+     "zh": "橡樹下的帳棚",
+     "en": "A tent under the oaks"
+    },
+    "say": {
+     "zh": "帳棚支搭在橡樹旁。壇上的煙往上去。",
+     "en": "The tent is pitched by the oaks. The smoke of the altar goes up."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0
+      }
+     },
+     {
+      "hide": [
+       "tent",
+       "tentL",
+       "lot",
+       "h1",
+       "h2",
+       "h3"
+      ]
+     },
+     {
+      "show": [
+       "tentH",
+       "alt",
+       "sarai",
+       "tentS"
+      ]
+     },
+     {
+      "prop": "alt",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "put": {
+       "adam": [
+        -12.4,
+        -7,
+        1
+       ],
+       "sarai": [
+        -13.4,
+        -5.4,
+        1.4
+       ]
+      }
+     },
+     {
+      "do": "adam",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "do": "sarai",
+      "a": "Sitting_Idle",
+      "loop": 1
+     },
+     {
+      "cam": {
+       "from": [
+        -5,
+        2.4,
+        -1
+       ],
+       "to": [
+        -7,
+        1.8,
+        -3.4
+       ],
+       "at": [
+        -13,
+        1.8,
+        -9
+       ],
+       "s": 9
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "fx": "leaves",
+      "at": [
+       -13,
+       5,
+       -11
+      ],
+      "n": 16,
+      "r": 3,
+      "rep": 3,
+      "ev": 1300
+     },
+     {
+      "w": 4800
+     }
+    ]
+   },
+   {
+    "zh": "山邊，望着羅得的帳棚",
+    "en": "On the hillside, watching Lot’s tent",
+    "title": {
+     "zh": "漸漸挪移的帳棚",
+     "en": "A tent moved farther and farther"
+    },
+    "say": {
+     "zh": "天黑了。羅得的帳棚後面，城裏的燈一盞一盞亮起來。",
+     "en": "It grows dark. Behind Lot’s tent the lights of the city come on one after another."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0
+      }
+     },
+     {
+      "hide": [
+       "tent",
+       "tentL",
+       "lot",
+       "h1",
+       "h2",
+       "h3"
+      ]
+     },
+     {
+      "show": [
+       "tentH",
+       "alt",
+       "sarai",
+       "tentS"
+      ]
+     },
+     {
+      "prop": "alt",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "world": {
+       "lum": 0.3,
+       "sun": 0.05,
+       "moon": 1,
+       "stars": 1
+      }
+     },
+     {
+      "put": {
+       "adam": [
+        18,
+        3,
+        2.2
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        13,
+        3,
+        9
+       ],
+       "to": [
+        15,
+        2.6,
+        6.6
+       ],
+       "at": [
+        44,
+        3,
+        -28
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "snd": "gust"
+     },
+     {
+      "w": 5400
+     }
+    ],
+    "sayIf": {
+     "lotfirst": {
+      "zh": "那天你先去找的是他。如今他的帳棚後面，城裏的燈一盞一盞亮起來。",
+      "en": "That day it was he whom you went to find. Now behind his tent the lights of the city come on one by one."
+     }
+    }
+   },
+   {
+    "zh": "一直往前走，走遍這地",
+    "en": "On and on, through the length of the land",
+    "title": {
+     "zh": "縱橫走遍這地",
+     "en": "Through the length and breadth of the land"
+    },
+    "say": {
+     "zh": "你走過的每一處，神都說要賜給你和你的後裔。",
+     "en": "Every place you walk through, God has said He will give to you and to your seed."
+    },
+    "play": [
+     {
+      "fade": 1
+     },
+     {
+      "world": {
+       "lum": 1,
+       "sun": 1,
+       "moon": 0,
+       "stars": 0
+      }
+     },
+     {
+      "hide": [
+       "tent",
+       "tentL",
+       "lot",
+       "h1",
+       "h2",
+       "h3"
+      ]
+     },
+     {
+      "show": [
+       "tentH",
+       "alt",
+       "sarai",
+       "tentS"
+      ]
+     },
+     {
+      "prop": "alt",
+      "fire": 1,
+      "smoke": "up"
+     },
+     {
+      "put": {
+       "adam": [
+        -2,
+        12,
+        3.3
+       ]
+      }
+     },
+     {
+      "cam": {
+       "from": [
+        2,
+        3,
+        18
+       ],
+       "to": [
+        4,
+        9,
+        20
+       ],
+       "at": [
+        -6,
+        1,
+        -12
+       ],
+       "s": 10
+      }
+     },
+     {
+      "fade": 0
+     },
+     {
+      "birds": "circle",
+      "at": [
+       -4,
+       -8
+      ],
+      "h": 10,
+      "r": 12
+     },
+     {
+      "go": "adam",
+      "to": [
+       -7,
+       -4
+      ],
+      "sp": 1.8
+     }
+    ]
+   }
+  ]
+ },
+ "roads": 8
+}
