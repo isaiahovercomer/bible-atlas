@@ -2,7 +2,7 @@
 import json, os, unittest
 from tests.test_scene import Scene, ROOT
 IDS = [q['id'] for q in json.load(open(os.path.join(ROOT, 'site/scenes/index.json'), encoding='utf8'))]
-ALL = """async () => { document.querySelector('#card').style.display='none'; const S=SCENE.ST, d=await fetch('scenes/ID.json').then(r=>r.json()), bad=[]; let n=0;
+ALL = """async () => { document.querySelector('#card').style.display='none'; const S=SCENE.ST, d=await fetch('scenes/ID.json').then(r=>r.json()), bad=[]; let n=0; if (d.dry) await S.play([{cam:{to:[1,1.8,19],at:[0,1,14],s:.1}}]);
   const go = async (w,c) => { try { await S.play(c||[]); n++; } catch(e) { bad.push(w+': '+e.message); } };
   for (const [i,b] of (d.flow||[]).entries()) if (b.opts) { await go(i+'.pre',b.pre); for (const [j,o] of b.opts.entries()) { await go(i+'.'+j,o.play); await go(i+'.'+j+'.undo',o.undo||b.undo); } await go(i+'.post',b.post); }
   for (const b of [...(d.flow||[]), ((d.beats||{}).say)||{}]) for (const [v,m] of Object.entries(b.moments||{})) { for (const [j,o] of m.opts.entries()) await go('m'+v+'.'+j,o.play); if (m.idle) await go('m'+v+'.x',m.idle.play); }
