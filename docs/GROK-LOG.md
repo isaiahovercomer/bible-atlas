@@ -1,12 +1,17 @@
 ## BTM-1229-01 部署預覽站（不要動正式站）
-- 狀態：開始
+- 狀態：部分完成
 - 開始時間：2026-12-28T22:18:41Z
-- 結束時間：進行中
-- 部署的提交：待確認
-- 部署環境與編號：Preview 分支 scene，進行中
-- 檢查結果：進行中
-- 沒做的事與原因：進行中
-- 需要站長處理的事：進行中
+- 結束時間：2026-12-28T22:21:20Z
+- 部署的提交：1ec7eff（部署時 main 為 18e32e5，只多了本任務的開始紀錄；site/ 與 functions/ 與 1ec7eff 相同）
+- 部署環境與編號：Preview 分支 scene，ccfc34d3-0e29-4e8f-b373-b8be2e499645，https://ccfc34d3.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 188ff2df-2625-4c2e-836f-d3064b74ca4d
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.22.0：通過（HTTP 200，實際看到 `const VERSION = '0.22.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://ccfc34d3.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.22.0 試作'`。別名剛部署完的第一次讀取仍是舊的 `const VERSION = '0.21.0 試作'`，約半分鐘後重讀已是 0.22.0）
+  - (2) https://scene.bible-timemap.pages.dev/app.js 內含 2.8.0：通過（HTTP 200，實際看到 `const VERSION = '2.8.0'`，內容與 repo 的 site/app.js 一致；部署網址 https://ccfc34d3.bible-timemap.pages.dev/app.js 同樣是 `const VERSION = '2.8.0'`）
+  - (3) https://scene.bible-timemap.pages.dev/arena.html 回 200：不通過＋實際看到 HTTP 308，Location: /arena。跟隨轉址後 https://scene.bible-timemap.pages.dev/arena 回 HTTP 200，1147 bytes，內容與 repo 的 site/arena.html 一致，標題為「擂台與人物｜聖經之旅」。部署網址 https://ccfc34d3.bible-timemap.pages.dev/arena.html 同樣是 308 轉到 /arena
+  - (4) https://scene.bible-timemap.pages.dev/people/scene.glb 回 200：通過（HTTP 200，content-type model/gltf-binary，240064 bytes，內容與 repo 的 site/people/scene.glb 一致）
+  - (5) https://scene.bible-timemap.pages.dev/scenes/gen19.json 回 200：通過（HTTP 200，content-type application/json，52817 bytes，內容與 repo 的 site/scenes/gen19.json 一致）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 bbec3981-90f7-43da-bf77-1be73ef9cfbe，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.20.1 試作'`，app.js 仍是 `const VERSION = '2.6.1'`。以 git archive 取出 18e32e5 完整樹到 /tmp，site/ 共 379 個檔案，含 index.html，functions/ 共 6 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。npx wrangler 因 /node_modules/.cache/wrangler 權限錯誤失敗，改用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。未登入 GET /api/scene/save 回 HTTP 401，內容 `{"error":"unauthorized"}`。
+- 需要站長處理的事：預覽站 /arena.html 本身回 308 轉到 /arena，不是直接 200；轉址後的 /arena 是 200 且內容正確。若要 /arena.html 直接回 200，需要站長決定是否調整。
 
 ## BTM-1228-18 部署預覽站（不要動正式站）
 - 狀態：部分完成
