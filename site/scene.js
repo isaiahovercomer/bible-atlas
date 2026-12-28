@@ -11,7 +11,7 @@ import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.20.0 試作';
+const VERSION = '0.20.1 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -91,7 +91,7 @@ function sync(ms = 1500) { if (!ACCT) return; clearTimeout(syncT); syncT = setTi
 addEventListener('online', () => cfgReady.then(() => { if (ACCT) return jf('api/scene/save').then(d => { adopt(d.save); sync(0); }); return jf('api/auth/me').then(d => { if (d.authenticated && d.user) { ACCT = { name: d.user.displayName || '', pic: d.user.avatarUrl || '' }; return jf('api/scene/save').then(q => { adopt(q.save); sync(0); }); } }); }).catch(() => {}));                         // 離線時的進度，連上網就和帳號比對，留比較高的
 const acctRow = () => {
   if (!CFG) return ''; const next = encodeURIComponent(location.pathname + location.search);
-  return ACCT ? `<div class="acct">${ACCT.pic ? `<img src="${esc(ACCT.pic)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(UI.signed(ACCT.name))}</span><button data-a="logout">${esc(UI.logout)}</button></div>`
+  return ACCT ? `<div class="acct in">${ACCT.pic ? `<img src="${esc(ACCT.pic)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(ACCT.name)}</span><button data-a="logout">${esc(UI.logout)}</button></div>`
     : `<div class="acct"><span>${esc(UI.acct)}</span>${CFG.line ? `<a class="line" href="api/auth/line/start?next=${next}">${esc(UI.login)}</a>` : ''}${CFG.google ? `<a class="goog" href="api/auth/google/start?next=${next}">${esc(UI.glogin)}</a>` : ''}</div>`;
 };
 // true when the card's button was about the account, so the card is shown again
@@ -517,7 +517,7 @@ async function intro() {
   await cfgReady;
   if (ACCT) jf('api/scene/save').then(d => { adopt(d.save); sync(0); }).catch(() => {});
   if (/[?&]auth_error=/.test(location.search)) toast(UI.loginFail);
-  let a; do a = await card(`<div class="meta">${esc(spanRef())}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p><small>${esc(UI.scene)}。${esc(L(SC.credits))}</small>${PLAN[SC.id] ? `<button class="trial" data-a="trial" aria-pressed="${TRIAL}"><b>${esc(UI.trial)}　${esc(TRIAL ? UI.on : UI.off)}</b><small>${esc(UI.trial_d)}</small></button>` : ''}${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a) || (a === 'trial' && setTrial(!TRIAL)));
+  let a; do a = await card(`<div class="meta">${esc(spanRef())}　${esc(L(SC.place))}</div><h1>${esc(L(SC.title))}</h1><p>${esc(L(SC.intro))}</p>${PLAN[SC.id] ? `<button class="trial" data-a="trial" aria-pressed="${TRIAL}"><b>${esc(UI.trial)}　${esc(TRIAL ? UI.on : UI.off)}</b><small>${esc(UI.trial_d)}</small></button>` : ''}${acctRow()}<div class="tools"><button data-a="auto">${esc(UI.story)}</button><button class="go" data-a="go">${esc(UI.start)}</button></div>`); while (await acctAct(a) || (a === 'trial' && setTrial(!TRIAL)));
   AUTO = AUTO || a === 'auto'; hud(); ding([523, 659, 784]);
 }
 async function beatGo() {

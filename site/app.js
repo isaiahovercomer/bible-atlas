@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.6.0';
+const VERSION = '2.6.1';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -786,6 +786,7 @@ function buildAbout() {
   <tr><td>${zh ? '召會歷史' : 'Church history'}</td><td>${zh ? '倪柝聲、李常受職事書報（各則事件所附出處）' : 'Ministry books of Watchman Nee and Witness Lee (linked from each event)'} © Living Stream Ministry／${zh ? '臺灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr>
   <tr><td>${zh ? '平行與引用經文' : 'Parallel passages'}</td><td>UBS Parallel Passages © United Bible Societies</td><td>CC BY-SA 4.0</td></tr>
   <tr><td>${zh ? '地形' : 'Relief'}</td><td><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>（Mapzen；SRTM、GMTED2010、ETOPO1 ${zh ? '等' : 'and others'}）</td><td>${zh ? '開放資料' : 'open data'}</td></tr>
+  <tr><td>${zh ? '走進現場' : 'Walk-in scenes'}</td><td>${zh ? '動物、人形與樹木模型' : 'Animals, figures and trees'} Quaternius、Kenney；Three.js。${zh ? '場景是想像還原，只為陪襯經文；神不以任何形像出現' : 'The scenes are imagined, only to set off the text; God is never given a form'}</td><td>CC0；MIT</td></tr>
   <tr><td>${zh ? '地圖程式' : 'Map software'}</td><td>Leaflet 1.9.4；MapLibre GL JS 5.24；${zh ? '字形' : 'glyphs'} Noto Sans</td><td>BSD-2；BSD-3；OFL</td></tr>
   <tr><td>${zh ? '羅馬行省' : 'Roman provinces'}</td><td>Digital Atlas of the Roman Empire (DARE), Johan Åhlfeldt; <a href="https://github.com/klokantech/roman-empire" target="_blank" rel="noopener">klokantech/roman-empire</a></td><td>CC BY</td></tr>
   <tr><td>${zh ? '羅馬大道' : 'Roman roads'}</td><td>Ancient World Mapping Center (AWMC geodata)</td><td>ODbL 1.0</td></tr>

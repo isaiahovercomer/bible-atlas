@@ -1,6 +1,6 @@
 /* 靜態資料先用快取並在背景更新；頁面與程式優先取得最新版。
    另有「離線包」（offline.js 下載到 ba-offline）：更新版本時不會被清掉，只補有變的檔案。設計見 docs/OFFLINE.md。 */
-const V = 'ba-2.6.0', PACK = 'ba-offline';
+const V = 'ba-2.6.1', PACK = 'ba-offline';
 const CORE = ['./', 'index.html', 'style.css', 'auth-admin.css', 'app.js', 'auth-admin.js', 'relief.js', 'globe.js', 'play.js', 'offline.js', 'boot.js', 'fonts/scene-ming.woff2', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'data/core.json', 'data/places.json', 'data/polities.json', 'data/base.json', 'data/world.json', 'data/tours.json', 'data/chap.json', 'data/photos.json', 'data/names.json', 'icons/favicon.svg'];
 const ROOT = new URL('./', self.location.href).pathname, RCV = /\/(rcv-(?:zh|en)\/\w+\/\d+\.json)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(path => c.add(path).catch(() => {})))).then(() => self.skipWaiting())); });

@@ -104,7 +104,7 @@ class Scene(unittest.TestCase):
         self.assertIn('api/auth/line/start?next=%2Fscene.html%3Fq%3Dlow%26spd%3D4', g.get_attribute('#card .acct a.line', 'href'))   # 沒登入：進場卡片上有登入連結，但不強制
         self.assertEqual(g.locator('#card .acct a.goog').count(), 1)
         st['in'] = True; g.reload()
-        g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); self.assertIn('已登入：測試', g.inner_text('#card'))
+        g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); self.assertIn('測試', g.inner_text('#card'))
         g.wait_for_function('SCENE.S.xp===200 && SCENE.S.items.pearl===1', timeout=90000)      # 帳號上的記錄合併進來
         g.wait_for_timeout(450); g.click('#card [data-a=go]')
         g.evaluate('(()=>{const p=SCENE.items[0].g.position;SCENE.P.x=p.x-.5;SCENE.P.z=p.z})()')
