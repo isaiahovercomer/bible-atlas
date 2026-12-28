@@ -1,12 +1,17 @@
 ## BTM-1228-18 部署預覽站（不要動正式站）
-- 狀態：開始
+- 狀態：部分完成
 - 開始時間：2026-12-28T10:30:04Z
-- 結束時間：進行中
-- 部署的提交：6eb582d
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
-- 需要站長處理的事：無
+- 結束時間：2026-12-28T10:31:27Z
+- 部署的提交：6eb582d（部署時 main 為 29e20df，只多了本任務的開始紀錄；site/ 與 functions/ 與 6eb582d 相同）
+- 部署環境與編號：Preview 分支 scene，188ff2df-2625-4c2e-836f-d3064b74ca4d，https://188ff2df.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 27f34eea-4a05-41de-82d4-d328c7555cd9
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.21.0：通過（HTTP 200，實際看到 `const VERSION = '0.21.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://188ff2df.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.21.0 試作'`）
+  - (2) https://scene.bible-timemap.pages.dev/app.js 內含 2.7.0：通過（HTTP 200，實際看到 `const VERSION = '2.7.0'`，內容與 repo 的 site/app.js 一致；部署網址 https://188ff2df.bible-timemap.pages.dev/app.js 同樣是 `const VERSION = '2.7.0'`）
+  - (3) https://scene.bible-timemap.pages.dev/arena.html 回 200：不通過＋實際看到 HTTP 308，Location: /arena。跟隨轉址後 https://scene.bible-timemap.pages.dev/arena 回 HTTP 200，1147 bytes，內容與 repo 的 site/arena.html 一致，標題為「擂台與人物｜聖經之旅」。部署網址 https://188ff2df.bible-timemap.pages.dev/arena.html 同樣是 308 轉到 /arena
+  - (4) https://scene.bible-timemap.pages.dev/people/scene.glb 回 200：通過（HTTP 200，content-type model/gltf-binary，240064 bytes，內容與 repo 的 site/people/scene.glb 一致）
+  - (5) https://scene.bible-timemap.pages.dev/scenes/gen19.json 回 200：通過（HTTP 200，content-type application/json，51173 bytes，內容與 repo 的 site/scenes/gen19.json 一致）
+- 沒做的事與原因：沒有動正式站（Production）。部署後正式站仍是 bbec3981-90f7-43da-bf77-1be73ef9cfbe，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.20.1 試作'`，app.js 仍是 `const VERSION = '2.6.1'`。以 git archive 取出 29e20df 完整樹到 /tmp，site/ 共 344 個檔案，含 index.html，functions/ 共 6 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。npx 未直接使用，改用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true，輸出有 Uploading Functions bundle。未登入 GET /api/scene/save 回 HTTP 401，內容 `{"error":"unauthorized"}`。
+- 需要站長處理的事：預覽站 /arena.html 本身回 308 轉到 /arena，不是直接 200；轉址後的 /arena 是 200 且內容正確。若要 /arena.html 直接回 200，需要站長決定是否調整。
 
 ## BTM-1228-17 部署預覽站（不要動正式站）
 - 狀態：部分完成
