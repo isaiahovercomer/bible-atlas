@@ -26,6 +26,6 @@ test('scene save: sign-in required, merge keeps everything, size limit', async (
   const [, m] = await call('PUT', cookie, { save: { xp: 40, items: { pearl: 1 }, done: { gen2: { n: 3, wrong: 0, hints: 0, t: 9, b: 'Gen', i: 2 } } } });
   assert.deepEqual(m.save, { xp: 130, items: { gold: 1, pearl: 1 }, seen: { 'gen2.river': 1 }, done: { gen2: { n: 3, wrong: 0, hints: 0, t: 9, b: 'Gen', i: 2 } } });
   assert.deepEqual((await call('GET', cookie))[1], m);
-  assert.equal((await call('PUT', cookie, 'x'.repeat(70000)))[0], 413);
+  assert.equal((await call('PUT', cookie, 'x'.repeat(300000)))[0], 413);
   assert.deepEqual((await call('PUT', cookie, 'not json'))[1], m);          // 壞掉的內容不會洗掉記錄
 });

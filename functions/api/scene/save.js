@@ -15,7 +15,7 @@ export async function onRequest(context) {
   const stored = mergeSceneSave(parse(auth.user.scene_save), null);
   if (method === 'GET') return jsonResponse({ save: stored });
   const text = await request.text();
-  if (text.length > 65536) return jsonResponse({ error: 'too_large' }, 413);
+  if (text.length > 262144) return jsonResponse({ error: 'too_large' }, 413);
   const body = parse(text);
   const save = mergeSceneSave(stored, body && body.save);
   await env.DB.prepare('UPDATE users SET scene_save = ? WHERE id = ?').bind(JSON.stringify(save), auth.user.id).run();

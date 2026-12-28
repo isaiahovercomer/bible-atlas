@@ -13,7 +13,7 @@ import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.20.1 試作';
+const VERSION = '0.21.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -321,6 +321,7 @@ function drawLabels() {
     l.el.style.display = on ? '' : 'none'; if (!on) continue; let X = (v3.x + 1) / 2 * innerWidth, Y = (1 - v3.y) / 2 * innerHeight;
     if (l.el.tagName === 'BUTTON') { const w = (l.w = l.w || l.el.offsetWidth) + 6, h = 50; for (let i = 0; i < 4; i++) { const o = put.find(p => Math.abs(p[0] - X) < (p[2] + w) / 2 && Math.abs(p[1] - Y) < h); if (!o) break; X = o[0] + (X >= o[0] ? 1 : -1) * ((o[2] + w) / 2 + 1); } X = clamp(X, w / 2 + 4, innerWidth - w / 2 - 4); put.push([X, Y, w]); }
     else { const w = (l.w = l.w || l.el.offsetWidth) - 14; for (let i = 0; i < 6; i++) { const o = put.find(p => Math.abs(p[0] - X) < (p[2] + w) / 2 && Math.abs(p[1] - Y) < 27); if (!o) break; Y = o[1] - 28; } put.push([X, Y, w]); }
+    if (l.el.classList.contains('talk')) { const h = l.el.offsetWidth / 2 + 6; X = innerWidth > h * 2 ? clamp(X, h, innerWidth - h) : innerWidth / 2; }      // what someone says stays whole on a narrow screen
     l.el.style.transform = `translate(-50%,-100%) translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
   }
 }
@@ -650,7 +651,7 @@ async function beatSay(vs = B.say.v) {
   const gf = GIFT[SC.id]; if (gf && gf[1] === 'end' && !FIGHT.has(gf[0]) && !FIGHT.own(gf[0])) { FIGHT.give(gf[0]); lines.push(L(GEAR[gf[0]])); }
   const all = allVerses().map(vBlock), here = LEVELS.findIndex(o => o.id === SC.id), nextUp = LEVELS[here + 1] || LEVELS.find(o => !S.done[o.id]) || null;      // straight on to the next scene, or home
   for (;;) {
-    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(spanRef())}</h1>${endBlock()}<details${all.length < 13 ? ' open' : ''}><summary>${esc(UI.text)}</summary>${all.join('')}</details><div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul></div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools end">${nextUp ? `<a class="go" href="scene.html?s=${nextUp.id}${zh ? '' : '&l=en'}"><small>${esc(UI.nextL)}</small>${esc(L(nextUp))} ›</a>` : ''}<a class="home" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button>${SC.finale ? `<button data-a="other">${esc(UI.other)}</button>` : ''}${FOLK.people().length ? `<button data-a="free">${esc(UI.free)}</button>` : ''}<a href="arena.html${zh ? '' : '?l=en'}">${esc(UI.arena)}</a><button data-a="again">${esc(UI.again)}</button></div>`);
+    const a = await card(`<div class="meta">${esc(L(SC.end))}</div><h1>${esc(spanRef())}</h1>${endBlock()}<details${all.length < 13 ? ' open' : ''}><summary>${esc(UI.text)}</summary>${all.join('')}</details><div class="bag"><h3>${esc(UI.reward)}</h3><ul><li>${esc(UI.done)}${lines.length ? '（' + lines.map(esc).join(zh ? '、' : ', ') + '）' : ''}<small>+${RUN.xp} ${esc(UI.xp)}</small></li>${newPiece ? `<li>${esc(UI.piece)}<small>${esc(UI.pieces(ps.length, SC.piece.of))}</small></li>` : ''}</ul>${ps.length >= SC.piece.of ? `<p class="whole">${zh ? '四十片都齊了。你走完了創世記。' : 'All forty pieces are in place. You have walked through Genesis.'}</p>` : ''}</div>${acctRow()}<small>${SC.end.links.map(k => `<a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(L(k))}</a>`).join('　')}</small><div class="tools end">${nextUp ? `<a class="go" href="scene.html?s=${nextUp.id}${zh ? '' : '&l=en'}"><small>${esc(UI.nextL)}</small>${esc(L(nextUp))} ›</a>` : ''}<a class="home" href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.tomap)}</a></div><div class="tools"><a href="${IL}#${SC.book}.${SC.ch}" target="_blank" rel="noopener">${esc(UI.read)}</a><button data-a="bag">${esc(UI.bag)}</button>${SC.finale ? `<button data-a="other">${esc(UI.other)}</button>` : ''}${FOLK.people().length ? `<button data-a="free">${esc(UI.free)}</button>` : ''}<a href="arena.html${zh ? '' : '?l=en'}">${esc(UI.arena)}</a><button data-a="again">${esc(UI.again)}</button></div>`);
     if (a === 'bag') await bag(); else if (a === 'free') await freeWalk(); else if (a === 'other') { AUTO = false; hud(); await fade(true); if (SC.finale.undo) await ST.play(SC.finale.undo); fade(false); await finale(SC.finale, true); } else if (!await acctAct(a)) { if (a === 'again') location.reload(); break; }
   }
 }

@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.6.1';
+const VERSION = '2.7.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -730,6 +730,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.7.0</b>　${zh ? '「走進現場」走完了創世記：新增二十一關，從以撒出生、摩利亞山、伯特利的梯子、雅各摔跤，到約瑟被賣、解夢、和哥哥們相認，共四十關、四十片拼圖。選錯的路也改寫了：每一條「歧路」都有自己的一段戲，有危急的一刻要你動手或決定，再走到兩種不同的下場；看過了就回到那一刻，照經文重走。另有推石頭、忍住不動、排次序、量五分之一等新的玩法。' : '“Walk into the scene” now goes through the whole of Genesis: twenty-one new scenes, from the birth of Isaac, Moriah, the ladder at Bethel and the wrestling at Peniel to Joseph sold, the dreams, and “I am Joseph”. That makes forty scenes and forty puzzle pieces. Wrong turns are now stories of their own: each lost road has a moment of crisis in which you must act or decide, and two different ends; then you come back to that moment and go the way the verses go. There are new things to do as well: roll a stone, hold still, put things in order, measure out a fifth.'}</p>
   <p><b>v2.6.0</b>　${zh ? '一打開就是 3D 地球，地圖也空出來了：選單和搜尋收在上面兩個按鈕裏；事件和時間軸合成下面一個抽屜，往上拉看全部，往下收只剩一行，拖動地圖時自動收起。選單裏的「只看地圖」可以把其他東西都藏起來。' : 'The globe is now what you see first, and the map has room: the menu and the search fold into two buttons, and the event and the timeline share one drawer at the foot. Pull it up for everything, down for a single line; it folds by itself as you move the map. “Map only” in the menu hides the rest.'}</p>
   <p><b>v2.5.0</b>　${zh ? '網站改名「聖經之旅」，副標題「恢復本聖經實境探索」；網址不變。打開網站先看到主畫面，寫明正在載入甚麼、到了幾成，並可以在這裏登入。走進現場和擂台也一樣有進度。' : 'The site is now called The Bible Journey; the address is unchanged. An opening screen shows what is loading and how far it has come, and you can sign in there. The scenes and the arena show their progress too.'}</p>
   <p><b>v2.4.0</b>　${zh ? '「人物與擂台」全面擴充：認識的人從亞當到保羅共一百二十七位，各有自己的招式、屬性和專屬裝備，招式都附經節，一點就看恢復本。新的「歷代之路」一站一位，先讀經文猜是誰。你自己有六種職業和技能可以培養；家人、同工組在一起有羈絆；裝備增到八個部位、七階；另有十二寶石、差遣、每星期的上行的路、簽到和成就，隊伍最多四對四。「探索」裏多了「離線包」：存好以後，沒有網路也能玩、能過關，連上網再同步。' : 'People and Arena has grown: one hundred and twenty-seven people from Adam to Paul, each with his own skills, attributes and gear, every skill with a verse you can tap to read. On the new Road you read a verse at each stop and tell who it is. You can follow one of six callings and train its skills; families and fellow workers form bonds; gear now has eight places and seven tiers; and there are the twelve stones, errands, a weekly climb, daily sign-in and achievements, with up to four on a side. Explore now offers an offline pack: once saved, everything can be played without a connection and synced later.'}</p>
