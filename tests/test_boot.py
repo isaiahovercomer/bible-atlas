@@ -13,7 +13,7 @@ class Boot(unittest.TestCase):
     def tearDownClass(c): c.b.close(); c.p.stop(); c.sv.shutdown(); c.sv.server_close()
 
     def go(self, q='', user=None, loc='zh-TW', w=360, h=640, slow=None):
-        g = self.b.new_context(viewport={'width': w, 'height': h}, locale=loc).new_page(); self.er = []; g.on('pageerror', lambda e: self.er.append(str(e))); g.route('**/api/auth/me', lambda r: r.fulfill(json={'authenticated': bool(user), 'user': user, 'providers': {'line': True, 'google': True}}))
+        g = self.b.new_context(viewport={'width': w, 'height': h}, locale=loc).new_page(); self.er = []; g.on('pageerror', lambda e: self.er.append(str(e))); g.on('console', lambda m: self.er.append(m.text[:200]) if m.type == 'error' and 'Security Policy' in m.text else None); g.route('**/api/auth/me', lambda r: r.fulfill(json={'authenticated': bool(user), 'user': user, 'providers': {'line': True, 'google': True}}))
         if slow: slow(g)
         g.goto('http://localhost:8799/' + q, wait_until='commit'); return g
 

@@ -1,12 +1,11 @@
 """離線包：下載以後關掉主機，首頁、關卡、擂台都還能開。  python3 -m unittest tests.test_offline"""
 import http.server, json, os, re, threading, unittest
 from playwright.sync_api import sync_playwright
+from tests.serve import Csp
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IL = os.environ.get('IL', '/home/claude/bible-atlas/user-repos/interlinear-bible')
 
 
-class H(http.server.SimpleHTTPRequestHandler):                                     # 像 Cloudflare Pages：x.html 轉到 /x
-    def __init__(s, *a, **k): super().__init__(*a, directory=R + '/site', **k)
-    def log_message(s, *a): pass
+class H(Csp):                                     # 像 Cloudflare Pages：x.html 轉到 /x
     def do_GET(s):
         p, _, q = s.path.partition('?'); q = '?' + q if q else ''
         if p.endswith('.html'): s.send_response(308); s.send_header('Location', (p[:-10] if p.endswith('/index.html') else p[:-5]) + q); s.end_headers(); return

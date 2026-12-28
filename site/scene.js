@@ -637,7 +637,7 @@ async function moment(m, n) {
   TIME.stop();
   const el = $('#moment'), ms = m.ms || 12000; vpFold(true); RUN.moments++; let a = null;
   el.innerHTML = `<small>${esc(UI.now)}</small><p>${esc(L(m.ask))}</p><div>${m.opts.map((o, i) => `<button data-m="${i}">${esc(L(o))}</button>`).join('')}</div><i></i>`; el.hidden = false; ding([523, 784], .04); const bar = el.querySelector('i'), key = i => `m${n}.${i < 0 ? 'x' : i}`;
-  if (AUTO) { await wait(1500); a = m.opts.findIndex((o, i) => !S.seen[`${SC.id}.r.${key(i)}`]); } else { el.onclick = e => { const q = e.target.closest('[data-m]'); if (q) a = +q.dataset.m; }; let left = ms, t = performance.now(); await until(() => { const d = performance.now() - t; t = performance.now(); if (!cardOpen && !document.hidden) left -= d * SPD; bar.style.transform = `scaleX(${Math.max(0, left / ms)})`; if (a === null && left <= 0) a = -1; return a !== null; }); }
+  if (AUTO) { await wait(1500); a = m.opts.findIndex((o, i) => !S.seen[`${SC.id}.r.${key(i)}`]); } else { el.onclick = e => { const q = e.target.closest('[data-m]'); if (q) a = +q.dataset.m; }; let left = ms, t = performance.now(); await until(() => { const d = performance.now() - t; t = performance.now(); if (!cardOpen && !document.hidden && !document.getElementById('shot')) left -= d * SPD; bar.style.transform = `scaleX(${Math.max(0, left / ms)})`; if (a === null && left <= 0) a = -1; return a !== null; }); }
   el.hidden = true; road(key(a)); const o = a < 0 ? m.idle : m.opts[a]; if (a >= 0) { RUN.acted++; RUN.went.push(L(o)); ding([659, 988], .05); } if (!o) return; if (o.flag) RUN.flags[o.flag] = 1; if (o.play) await ST.play(o.play);
 }
 // how the walk ends (2): some endings are not offered. They come of themselves to one who has done certain things on the way
@@ -830,3 +830,4 @@ $('#load').remove(); if (BT) { BT.tick('w'); BT.say(T_('正在載入經文', 'Lo
 window.SCENE = { ready: () => NEO && ROADS.ready(), lens: v => { WIDE = v; resize(); }, ROADS, SC, ST, ACT, P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 if (SC.birds) ST.flock.set('circle', SC.birds); if (SC.moves) await ROADS.armAll();
 run(+qs.get('b') || 0).catch(e => { console.error(e); });
+if (window.SHOT) { const b = SHOT.button('fl'); document.body.append(b); SHOT.set({ title: () => `${zh ? '聖經之旅' : 'The Bible Journey'}　${zh ? SC.title?.zh || SC.zh || '' : SC.title?.en || SC.en || ''}`, before: () => TIME.hold(true), after: () => TIME.hold(false), bare: 'body>*:not(canvas):not(#dusk):not(#tint)' }); }

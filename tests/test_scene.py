@@ -13,7 +13,7 @@ def local_assets(route):
 class Scene(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8791', '-d', os.path.join(ROOT, 'site')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+        cls.srv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'tests/serve.py'), '8791'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
         cls.p = sync_playwright().start()
         cls.b = cls.p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
 
@@ -24,7 +24,12 @@ class Scene(unittest.TestCase):
     def page(self, **kw):
         c = self.b.new_context(**kw); self.addCleanup(c.close);      # 不關掉的頁面會繼續繪圖，拖慢後面的測試
         c.route('**/scene-assets/*', local_assets); g = c.new_page()
-        self.er = []; g.on('pageerror', lambda e: self.er.append(str(e))); return g
+        self.er = []; g.on('pageerror', lambda e: self.er.append(str(e))); g.on('console', lambda m: self.er.append(m.text[:200]) if m.type == 'error' and 'Security Policy' in m.text else None); return g
+
+    def test_picture(self):                                                                                       # 一鍵截圖：3D 畫面不是空白，截圖時演出停住
+        g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True); g.goto('http://localhost:8791/scene.html?s=gen8&q=low&auto=1&b=2'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('.shotb.fl:visible', timeout=90000); g.wait_for_timeout(1500); g.click('.shotb.fl'); g.wait_for_selector('#shot img', timeout=90000)
+        n = g.evaluate("(async()=>{const i=document.querySelector('#shot img');await i.decode();const c=document.createElement('canvas');c.width=40;c.height=60;const x=c.getContext('2d');x.drawImage(i,0,0,40,60);const d=x.getImageData(0,0,40,50).data,s=new Set();for(let k=0;k<d.length;k+=4)s.add((d[k]>>4)+','+(d[k+1]>>4)+','+(d[k+2]>>4));return s.size})()"); self.assertGreater(n, 25)
+        t = g.inner_text('#cap'); g.wait_for_timeout(6000); self.assertEqual(g.inner_text('#cap'), t); g.screenshot(path='/tmp/c_scene.png'); g.click('#shot [data-k=x]'); self.assertEqual(self.er, [])
 
     def test_whole_scene(self):
         g = self.page(viewport={'width': 390, 'height': 800}, locale='zh-TW', has_touch=True)
