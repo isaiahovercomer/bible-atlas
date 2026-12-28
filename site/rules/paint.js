@@ -109,6 +109,7 @@ priscilla wifes 5a8a7a ece4c8 30504a - - 4a2e1e 1
 apollos egypt 4a6a9a f0e0a8 2a3c5a - - - 1
 titus soldier 6a7a8a d8d0b4 3a444e - - 4a3220 1
 joseph17 youth c8584a e8c860 3a5a8a e0a848 - 2a1a10 1
+josephg shem d8b060 3f6fa0 b03a3a a84a3a - 2a1a10 1
 josephs shem 9a8a70 c8bca0 5a4a38 - - 2a1a10 1
 potiphar egypt e6dcc0 a03a2a 3a2a5a - - - .97
 baker egypt efe6d0 b0a080 8a7a5a - - - 1

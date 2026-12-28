@@ -37,6 +37,13 @@ class Text(unittest.TestCase):
             walk(d)
         self.assertGreater(n, 50); print(n, 'quotations match the Recovery Version')
 
+    def test_chapters_are_loaded(self):      # a verse of another chapter is shown only if the scene also loads that chapter
+        for f in sorted(glob.glob(os.path.join(ROOT, 'site/scenes/gen*.json'))):
+            d = json.load(open(f, encoding='utf8')); have = {str(d['ch']), *map(str, d.get('also') or [])}
+            for b in d.get('flow', []):
+                for v in b.get('v', []) or []:
+                    if ':' in str(v): self.assertIn(str(v).split(':')[0], have, (os.path.basename(f), v))
+
 
 if __name__ == '__main__':
     unittest.main()
