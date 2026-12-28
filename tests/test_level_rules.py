@@ -56,5 +56,34 @@ class Rules(unittest.TestCase):
             for o in d['finale']['opts'] + d['finale']['hidden']: self.assertLessEqual(len(o['say']['zh']), 56, o['say']['zh'])
         self.each(f)
 
+    def test_cues_exist(self):    # 劇本裏寫的粒子、道具、手裏的東西、人物，程式裏都要有；寫錯一個字，那條路就會演到一半斷掉
+        import re
+        act, props, paint = (open(f'{ROOT}/site/{n}', encoding='utf8').read() for n in ('scene-act.js', 'scene-props.js', 'rules/paint.js'))
+        i = act.index('const FX = {'); fx = set(re.findall(r'^    (\w+)\(p,', act[i:], re.M)); kinds = set(re.findall(r'\bK\.(\w+) = ', props)); things = set(re.findall(r"k === '(\w+)'", props)) | {'fruit'}
+        looks = {l.split(' ')[0] for l in paint.split('`')[1].split('\n')} | {f[:-4] for f in os.listdir(ROOT + '/site/people')} | {'hero'}
+        def f(i, d):
+            ids = {a['k'] for a in d.get('actors', [])} | {'adam', 'woman', 'bride'}
+            def walk(o, who):
+                if isinstance(o, list): [walk(x, who) for x in o]
+                if not isinstance(o, dict): return
+                if 'fates' in o:
+                    for k, v in o.get('cast', {}).items():
+                        if isinstance(v, dict): self.assertIn(v['kind'], kinds, (o['title']['zh'], k))
+                        elif v[0] == '#': self.assertIn(v[1:], kinds, (o['title']['zh'], k))
+                        elif v[0] != '*': self.assertIn(v.split('*')[0], looks, (o['title']['zh'], k))
+                    who = who | set(o.get('cast', {}))
+                if isinstance(o.get('fx'), str): self.assertIn(o['fx'], fx)
+                if o.get('hold') and isinstance(o.get('it'), str): self.assertIn(o['it'], things)
+                if isinstance(o.get('dress'), str): self.assertIn(o['as'], looks)
+                for c in ('go', 'do', 'turn', 'hold', 'bow', 'fall', 'talk', 'lie', 'slide', 'prop', 'show', 'hide', 'put'):
+                    if c in o and 'zh' not in o:
+                        for k in (o[c] if isinstance(o[c], (list, dict)) else [o[c]]):
+                            if isinstance(k, str): self.assertIn(k, who, (c, o))
+                for v in o.values(): walk(v, who)
+            walk(d.get('flow', []) + [d['finale']], ids)
+            for a in d.get('actors', []):
+                if a.get('as'): self.assertIn(a['as'], looks, a['k'])
+        self.each(f)
+
 
 if __name__ == '__main__': unittest.main()

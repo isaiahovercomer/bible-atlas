@@ -16,13 +16,13 @@ export function makeRoads(c) {
   const arm = (an, mv) => { if (an.neo) for (const m of mv) an.act['_' + m.name] = an.mixer.clipAction(m); };
   async function armAll() { const mv = await getMoves(); for (const k in ACT) if (ACT[k].an) arm(ACT[k].an, mv); }
   async function cast(q) {
-    const mv = await getMoves(); await Promise.all(Object.values(q).filter(v => typeof v === 'string' && !/^[*#]/.test(v)).map(v => gl(body(v))));
+    const mv = await getMoves(); await Promise.all(Object.values(q).filter(v => typeof v === 'string' && !/^[*#]/.test(v)).map(v => gl(body(v.split('*')[0]))));
     for (const k in q) {
-      const v = q[k], id = JSON.stringify(v); if (made[k] && made[k].src === id && made[k].an) { ACT[k] = made[k]; continue; } if (made[k]) { made[k].g.removeFromParent(); delete made[k]; } let o;
-      if (typeof v === 'object' || v[0] === '#') { const a = { k, ...(typeof v === 'object' ? v : { kind: v.slice(1) }) }, pr = PROPS.build(a); pr.g.rotation.order = 'YXZ'; o = { k, a, g: pr.g, an: null, op: pr.op, step: pr.step, pr }; }
+      const v = q[k], id = JSON.stringify(v); if (made[k] && made[k].src === id && made[k].an) { ACT[k] = made[k]; if (made[k].dressed) { c.dressUp(THREE, v.split('*')[0], made[k].g); made[k].dressed = 0; } continue; } if (made[k]) { made[k].g.removeFromParent(); delete made[k]; } let o;
+      if (typeof v === 'object' || v[0] === '#') { const a = { k, x: 0, z: 20, ...(typeof v === 'object' ? v : { kind: v.slice(1) }) }, pr = PROPS.build(a); pr.g.rotation.order = 'YXZ'; o = { k, a, g: pr.g, an: null, op: pr.op, step: pr.step, pr }; }
       else if (v[0] === '*') { const w = await load(v.slice(1), v === '*Wolf' ? 1 : v === '*woolly-sheep' ? .85 : v === '*Horse_White' || v === '*Cow' ? 1.6 : 1.3), clip = w.userData.clips || [], an = clip.length ? animated(w.children[0] || w, clip) : { mixer: { update() {} }, act: {} }, base = an.play || (() => {}); if (v === '*Wolf') w.traverse(m => { if (m.isMesh) for (const q of [].concat(m.material)) q.color.multiplyScalar(.5); });
         an.play = (n, f) => base({ Walk: 'Walk', Jog_Fwd: 'Gallop', Eating: 'Eating', Crouch_Idle: 'Idle_2' }[n] || 'Idle', f); an.play('Idle'); an.bone = () => null; an.root = w; o = { k, a: {}, g: w, an, wild: 1 }; }
-      else { const an = folk(body(v)); c.dressUp(THREE, v, an.root); arm(an, mv); an.root.add(ART.contact(1.1, 1.1)); if (/^boy$|^child/.test(v)) an.root.scale.setScalar(v === 'boy' ? .72 : .8); o = { k, a: {}, g: an.root, an, hurt: 1 }; }
+      else { const [who, size] = v.split('*'), an = folk(body(who)); c.dressUp(THREE, who, an.root); if (size) an.root.scale.setScalar(+size); arm(an, mv); an.root.add(ART.contact(1.1, 1.1)); if (!size && /^boy$|^child/.test(v)) an.root.scale.setScalar(v === 'boy' ? .72 : .8); o = { k, a: {}, g: an.root, an, hurt: 1 }; }
       o.src = id; o.g.visible = false; scene.add(o.g); made[k] = ACT[k] = o;
     }
   }
