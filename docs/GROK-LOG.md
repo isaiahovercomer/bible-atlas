@@ -1,11 +1,16 @@
 ## BTM-1228-13 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-28T00:16:01Z
-- 結束時間：進行中
-- 部署的提交：尚未部署
-- 部署環境與編號：尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：無
+- 結束時間：2026-12-28T00:18:04Z
+- 部署的提交：8dd5275（部署時 main；含 d29ee26，其後只有文件與品質閘門；site/ 與 functions/ 與 d29ee26 相同）
+- 部署環境與編號：Production 分支 main，bf89d676-f030-4614-ad8d-787802809b33，https://bf89d676.bible-timemap.pages.dev（正式別名 https://bible-timemap.pages.dev）。回滾目標為部署前的正式站 cde2e50f-a1cd-4aa9-82ef-439116b77a24（主站 2.4.0），未回滾
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.20.0：通過（實際看到 `const VERSION = '0.20.0 試作'`，內容與 repo 的 site/scene.js 一致；部署網址 https://bf89d676.bible-timemap.pages.dev/scene.js 相同）
+  - (2) /app.js 內含 2.5.0：通過（實際看到 `const VERSION = '2.5.0'`，內容與 repo 的 site/app.js 一致；部署網址相同。剛部署完一次未加快取參數的讀取仍是 `const VERSION = '2.4.0'`，隨後再讀未加快取參數與加快取參數的 /app.js 都是 2.5.0）
+  - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/arena 都回 200：通過（正式站皆 HTTP 200；/boot.js 11570 bytes、/offline.json 13253 bytes、/arena-more.js 30596 bytes、/rules/people.js 40087 bytes、/people/moses.glb 671084 bytes、/arena 1147 bytes，內容皆與 repo 的 site/ 對應檔一致。/arena.html 回 308 轉到 /arena，屬任務所說的正常轉址）
+  - (4) 首頁 200 且頁面版本是 v2.5.0：通過（HTTP 200，`<div id="ver">` 內為 v2.5.0，首頁內容與 repo 的 site/index.html 一致）
+  - (5) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET 與 PUT /api/scene/save 皆回 HTTP 401，`{"error":"unauthorized"}`；/api/auth/me 顯示 providers.google 與 providers.line 皆為 true；/api/auth/google/start 與 /api/auth/line/start 皆 302，分別轉到 accounts.google.com 與 access.line.me；auth-admin.js 仍有「使用 Google 帳號登入」「使用 LINE 帳號登入」，內容與 repo 一致）
+- 沒做的事與原因：沒有改環境變數與綁定。沒有回滾，因為首頁與登入檢查都通過。以 git archive 取出 8dd5275 完整樹到 /tmp，site/ 共 301 個檔案且含 index.html，functions/ 共 6 個檔案在部署目錄根旁，未用 rsync；從該目錄根執行 npx wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## HUB-1228-01 部署正式站 isaiah-hub
