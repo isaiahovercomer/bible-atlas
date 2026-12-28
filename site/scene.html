@@ -142,7 +142,16 @@ body,button{font-family:var(--kai);-webkit-text-stroke:.3px currentColor}#vp p,#
 #labels .talk em{font-style:normal;color:#c8dbe7;font-size:19px}#labels .talk{padding:6px 24px}
 #card details summary{cursor:pointer;color:#434d53;font-size:17px;padding:6px 0}
 #moment{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;width:min(94vw,520px);box-sizing:border-box;text-align:center;color:#e9f0f5;padding:12px 16px 14px;background:var(--dark);border:1px solid var(--gold);box-shadow:inset 0 0 0 2px rgba(19,21,22,.9),inset 0 0 0 3px rgba(147,165,176,.4),0 6px 24px rgba(0,0,0,.45);border-radius:4px;animation:mom .35s ease-out}
-#moment[hidden]{display:none}@keyframes mom{from{opacity:0;transform:translate(-50%,14px)}}
+#moment[hidden]{display:none}
+#tint{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .7s;mix-blend-mode:multiply}
+#road{position:fixed;inset:0;z-index:14;pointer-events:none;box-shadow:inset 0 0 130px 20px rgba(8,6,8,.55)}#road[hidden]{display:none}#road::before,#road::after{content:"";position:absolute;left:0;right:0;height:7vh;background:#0b0a0c}#road::before{top:0}#road::after{bottom:0}
+#road .tg{position:absolute;left:50%;top:calc(7vh + 10px);transform:translateX(-50%);white-space:nowrap;font-size:13px;letter-spacing:.06em;color:#e8c9b8;background:rgba(20,12,12,.62);border:1px solid rgba(214,140,110,.4);border-radius:14px;padding:3px 13px}
+#road .sk{position:absolute;right:12px;top:calc(7vh + 44px);pointer-events:auto;min-height:44px;padding:4px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(18,18,22,.6);color:#f1ece6;font:16px var(--sans)}#road.cut .sk{opacity:.4}
+#road .bk{position:absolute;inset:0;z-index:2;background:#0a090b;opacity:0;transition:opacity .5s;display:grid;place-items:center;padding:0 12vw;text-align:center}#road .bk.on{opacity:1}#road .bk span{font-family:var(--kai);font-size:clamp(26px,8vw,44px);line-height:1.6;letter-spacing:.12em;color:#e6ddd4}
+body.lost #hud,body.lost #vp,body.lost #stick,body.lost #hint,body.lost #prompt,body.lost #ver{visibility:hidden!important}
+#moment.cr{border-color:#c0603c;box-shadow:0 0 0 2px rgba(192,96,60,.35),0 10px 40px rgba(0,0,0,.5);z-index:15;bottom:calc(9vh + 14px + env(safe-area-inset-bottom))}#moment.cr small{color:#e58a62;font-weight:700}#moment.cr>i{background:#d2603a;height:4px}
+#moment .gg{display:block;height:16px;margin:4px 0 12px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden}#moment .gg u{display:block;height:100%;width:0;background:linear-gradient(90deg,#d2603a,#f0b060);border-radius:9px}#moment .mash{min-height:72px!important;font-size:22px!important;touch-action:manipulation;user-select:none;-webkit-user-select:none}#moment .gg{position:relative}#moment .gg s{position:absolute;top:-3px;bottom:-3px;border:2px solid #ffe9b8;border-radius:5px;background:rgba(255,233,184,.18);text-decoration:none}#card .ord ol{margin:4px 0 8px;padding-left:1.6em;font-size:18px;line-height:1.7}#card .ord .no{color:#a23a1c}#cap.over{z-index:19}#moment .st2{display:block;height:34px}
+#card .fate{text-align:center}#card .fate h2{font-family:var(--kai);font-size:clamp(28px,8.4vw,40px);line-height:1.35;color:#8d3218;margin:14px 0 6px;letter-spacing:.06em}#card .fate p{text-align:left}#card .fate .why{display:block;text-align:left;margin:10px 0 0;padding-top:9px;border-top:1px solid rgba(99,117,128,.4)}#card .fate .cnt{margin:10px 0 2px;font-size:15px;color:#59646b}#card .fate .v{text-align:left}@keyframes mom{from{opacity:0;transform:translate(-50%,14px)}}
 #moment small{color:var(--gold);letter-spacing:.12em;font-size:13px}#moment p{margin:2px 0 10px;font-size:18px;line-height:1.5}
 #moment div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#moment button{flex:1 1 40%;min-height:48px;font-size:17px;padding:6px 12px;color:#2b3033;background:linear-gradient(180deg,#f5f8fa,#c6d3dc);border:1px solid #637580;border-radius:4px;box-shadow:inset 0 0 0 2px #e8eef2,inset 0 0 0 3px rgba(99,117,128,.4)}
 #moment i{position:absolute;left:8px;right:8px;bottom:5px;height:2px;background:var(--gold2);transform-origin:center}
@@ -197,6 +206,7 @@ body.fighting #go2,body.fighting #hint{display:none}body.fighting #prompt{top:ca
 <div id="social" hidden></div>
 <div id="salt"></div>
 <div id="fade"></div>
+<div id="tint"></div><div id="road" hidden></div>
 <div id="card" hidden></div>
 <div id="load" hidden></div><script data-page="scene" src="boot.js"></script>
 <div id="ver"></div>

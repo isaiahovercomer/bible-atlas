@@ -91,6 +91,18 @@ EXTRA_EVENTS = [
  (-1897, '神給亞伯蘭改名叫亞伯拉罕，立約的記號', 'God names Abram Abraham, and gives the sign of the covenant', None, ['Gen.17.1', 'Gen.17.5', 'Gen.17.15'], 'event'),
  (-1897, '耶和華在幔利橡樹那裏向亞伯拉罕顯現', 'Jehovah appears to Abraham by the oaks of Mamre', 'Hebron', ['Gen.18.1', 'Gen.18.10', 'Gen.18.14'], 'event'),
  (-1897, '亞伯拉罕為所多瑪代求', 'Abraham pleads for Sodom', 'Hebron', ['Gen.18.22', 'Gen.18.23', 'Gen.18.32'], 'event'),
+ (-1871, '亞伯拉罕在摩利亞地的山上獻以撒', 'Abraham offers Isaac on a mountain in the land of Moriah', 'Moriah', ['Gen.22.1', 'Gen.22.2', 'Gen.22.13'], 'event'),
+ (-1859, '撒拉去世，亞伯拉罕買下麥比拉洞', 'Sarah dies, and Abraham buys the cave of Machpelah', 'Hebron', ['Gen.23.1', 'Gen.23.2', 'Gen.23.19'], 'event'),
+ (-1815, '以掃把長子的名分賣給雅各', 'Esau sells his birthright to Jacob', 'Beer - sheba', ['Gen.25.29', 'Gen.25.33', 'Gen.25.34'], 'event'),
+ (-1804, '以撒在基拉耳谷和別是巴挖井', 'Isaac digs wells in the valley of Gerar and at Beersheba', 'Gerar', ['Gen.26.12', 'Gen.26.18', 'Gen.26.25'], 'event'),
+ (-1759, '雅各得了以撒的祝福', 'Jacob receives the blessing of Isaac', 'Beer - sheba', ['Gen.27.1', 'Gen.27.27', 'Gen.27.41'], 'event'),
+ (-1759, '雅各在伯特利夢見梯子', 'Jacob dreams of a ladder at Bethel', 'Bethel', ['Gen.28.10', 'Gen.28.12', 'Gen.28.19'], 'event'),
+ (-1759, '雅各到了哈蘭拉班的家', 'Jacob comes to the house of Laban at Haran', 'Haran', ['Gen.29.1', 'Gen.29.10', 'Gen.29.20'], 'event'),
+ (-1745, '雅各牧養拉班的羊群，有點的、有斑的歸他', 'Jacob tends Laban’s flock; the speckled and spotted are his', 'Haran', ['Gen.30.25', 'Gen.30.32', 'Gen.30.43'], 'event'),
+ (-1739, '雅各離開拉班，在迦累得立約', 'Jacob leaves Laban, and they make a covenant at Galeed', 'Gilead', ['Gen.31.17', 'Gen.31.44', 'Gen.31.47'], 'event'),
+ (-1739, '雅各在毘努伊勒改名叫以色列', 'At Peniel Jacob is named Israel', 'Penuel', ['Gen.32.22', 'Gen.32.24', 'Gen.32.28'], 'event'),
+ (-1739, '雅各與以掃相見', 'Jacob and Esau meet', 'Succoth', ['Gen.33.1', 'Gen.33.4', 'Gen.33.18'], 'event'),
+ (-1706, '雅各全家下到埃及', 'Jacob and all his house go down into Egypt', 'Goshen', ['Gen.46.1', 'Gen.46.5', 'Gen.47.11'], 'event'),
 ]
 
 # Recovery Version book introductions (bibleread.online, fetched 2026-12-24).

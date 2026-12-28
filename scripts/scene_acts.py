@@ -8,13 +8,14 @@ def save(i, d):
     enrich(i, d)      # 經文進行中的「這一刻」和隱藏的結局：scripts/scene_moments.py
     f = d.get('flow', []); r = sum(len(b.get('opts', [])) for b in f if b['t'] == 'choose') + sum(len(b.get('guardOpts', [])) for b in f); mm = sum(len(m['opts']) + 1 for b in f + [d.get('beats', {}).get('say', {})] for m in b.get('moments', {}).values())
     if 'beats' in d: r = len(d['animals']) + sum(not p.get('ok') for p in d['beats']['pick']['parts'])
-    r += mm; d['roads'] = r; ENDS[i] = {'ends': len(d['finale']['opts']) + len(d['finale'].get('hidden', [])) if 'finale' in d else 0, 'roads': r}
-    open(R + i + '.json', 'w', encoding='utf8').write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
+    n = put_roads(i, d); r += mm; d['roads'] = r; ENDS[i] = {'ends': len(d['finale']['opts']) + len(d['finale'].get('hidden', [])) if 'finale' in d else 0, 'roads': r, 'lost': n}
+    open(R + i + '.json', 'w', encoding='utf8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n')
 T = lambda z, e: {'zh': z, 'en': e}
 def end(z, e, title, say, play, **k): return {**T(z, e), 'title': T(*title), 'say': T(*say), 'play': play, **k}
 cam = lambda **k: {'cam': k}
 g2 = load('gen2'); AN = {a['f']: {k: v for k, v in a.items() if k not in ('at',)} for a in g2['animals']}
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_moments.py'), encoding='utf8').read())
+NS = {'T': T, '__file__': os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_roads.py')}; exec(open(NS['__file__'], encoding='utf8').read(), NS); put_roads = NS['put_roads']      # 選錯以後的歧路
 def live(f, x, z): return {**AN[f], 'at': [x, z]}
 
 # ---------------------------------------------------------------- gen1
@@ -169,8 +170,11 @@ d['finale'] = {'ask': T('他們離開了園子。末了，你看着甚麼？', '
     end('他們身上的衣服', 'The clothes they wear', ('皮子的衣服', 'The coats of skin'), ('風很冷。他們身上穿着神給他們作的皮衣。', 'The wind is cold. They are wearing the coats of skin that God made for them.'), [ct, {'fade': 1}, {'put': {'adam': [24, 14, 3.6], 'woman': [25.1, 14.3, 3.6]}}, {'world': {'lum': .6, 'sun': .4}}, cam(**{'from': [21, 1.6, 9.6], 'to': [22.8, 1.35, 11.6], 'at': [24.6, 1, 14.2], 's': 9}), {'fade': 0}, {'snd': 'gust'}, {'fx': 'leaves', 'at': [22, 2, 13], 'n': 24, 'r': 3, 'rep': 3, 'ev': 1200}, {'par': [[{'turn': 'adam', 'at': 'woman'}], [{'turn': 'woman', 'at': 'adam'}]]}, {'do': 'adam', 'a': 'Interact'}, {'par': [[{'do': 'adam', 'a': 'Sitting_Idle', 'loop': 1}], [{'do': 'woman', 'a': 'Sitting_Idle', 'loop': 1}]]}, {'w': 2200}])], 'undo': [{'world': {'lum': 1, 'sun': 1}}]}
 save('gen3', d)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_new.py'), encoding='utf8').read())      # 第 5 關以後的劇本
+NL = {**NS, 'NEW': NEW, 'AN_': AN}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_late.py'), encoding='utf8').read(), NL)      # 第 20–40 關
+for _i, _d in NL['LATE'].items(): HIDDEN[_i] = _d['finale']['hidden']; save(_i, _d)
 ix = json.load(open(R + 'index.json', encoding='utf8')); ix = [q for q in ix if q['id'] not in [n['id'] for n in NEW]] + NEW
 # 首頁地圖上的圖釘：緯度、經度；第三個是 1 的，經文沒有說明地點或位置不詳，只是約略標示
 AT = {**{k: [34.9, 42.5, 1] for k in ('gen1', 'gen2a', 'gen2', 'gen3', 'gen4', 'gen6')}, 'gen7': [39.7, 44.3, 1], 'gen8': [39.7, 44.3, 1], 'gen11': [32.54, 44.42], 'gen12': [36.86, 39.03], 'gen12b': [29.85, 31.25, 1], 'gen13': [31.92, 35.24], 'gen14': [33.25, 35.65], 'gen15': [31.54, 35.10], 'gen16': [30.7, 34.45, 1], 'gen17': [31.54, 35.10], 'gen18': [31.54, 35.10], 'gen18b': [31.54, 35.10], 'gen19': [31.03, 35.50, 1]}
+AT.update(NL['LATE_AT'])
 for i, q in enumerate(ix): q.update(ENDS[q['id']]); q['at'] = AT[q['id']]; q['n'] = i + 1
 open(R + 'index.json', 'w', encoding='utf8').write('[\n  ' + ',\n  '.join(json.dumps(q, ensure_ascii=False) for q in ix) + '\n]\n'); print('ok', ENDS)

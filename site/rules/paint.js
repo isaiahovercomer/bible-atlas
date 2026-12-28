@@ -107,7 +107,17 @@ lydia queen 6a2a8a f0d8b0 d8a8d8 - d8b8e0 4a2a1c 1
 aquila mamre 8a5a3a d8c698 4a2e1c - - 5a4030 1
 priscilla wifes 5a8a7a ece4c8 30504a - - 4a2e1e 1
 apollos egypt 4a6a9a f0e0a8 2a3c5a - - - 1
-titus soldier 6a7a8a d8d0b4 3a444e - - 4a3220 1`;
+titus soldier 6a7a8a d8d0b4 3a444e - - 4a3220 1
+joseph17 youth c8584a e8c860 3a5a8a e0a848 - 2a1a10 1
+josephs shem 9a8a70 c8bca0 5a4a38 - - 2a1a10 1
+potiphar egypt e6dcc0 a03a2a 3a2a5a - - - .97
+baker egypt efe6d0 b0a080 8a7a5a - - - 1
+butler egypt d8cce0 7a3a6a 7a3a6a - - - .96
+ephron eliezer 8a5a34 dcc088 4a2a1a 74481f - 5a4a38 .97
+heth herder 6a5a48 b8a27a 3a2f24 - - 4a3a2a .95
+abimelech chedor 3f5a6a d0b060 7a2f22 34495a - 2a1c12 .97
+bilhah wifen 7a8a6a dcd2ac 4a5a3a - d8d0b4 3a2416 .97
+zilpah daughter 8a6a7a dcccc0 5a3a4a - e0d4cc 3a2416 .97`;
 const BARE = 'rahab abigail lydia judah naaman joseph'.split(' ');                     // 身形有冠，這幾位不戴
 const soft = c => { const n = parseInt(c.slice(1), 16), q = [n >> 16, n >> 8 & 255, n & 255], g = q[0] * .3 + q[1] * .59 + q[2] * .11; return '#' + q.map((v, i) => Math.round(v * .76 + (g * .8 + [150, 132, 104][i] * .2) * .24).toString(16).padStart(2, '0')).join(''); };        // 古時的染料沒有那麼鮮
 export const LOOK = Object.fromEntries(RAW.split('\n').map(l => { const [id, body, robe, trim, sash, stripe, head, hair, tone] = l.split(' '), h = v => v === '-' ? null : soft('#' + v); return [id, { body, robe: h(robe), trim: h(trim), sash: h(sash), stripe: h(stripe), head: h(head), hair: h(hair), tone: +tone }]; }));
