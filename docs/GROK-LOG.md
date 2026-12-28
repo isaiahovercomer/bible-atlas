@@ -1,11 +1,16 @@
 ## BTM-1228-16 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-28T06:19:50Z
-- 結束時間：進行中
-- 部署的提交：尚未部署
-- 部署環境與編號：Production，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：無
+- 結束時間：2026-12-28T06:21:20Z
+- 部署的提交：1a1bad3（部署時 main 為 56743bc，只多了文件紀錄；site/ 與 functions/ 與 1a1bad3 相同）
+- 部署環境與編號：Production，bbec3981-90f7-43da-bf77-1be73ef9cfbe，https://bbec3981.bible-timemap.pages.dev（正式站 https://bible-timemap.pages.dev）。回滾目標為部署前的正式站 bf89d676-f030-4614-ad8d-787802809b33（主站 2.5.0），未回滾
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.20.1：通過（HTTP 200，實際看到 `const VERSION = '0.20.1 試作'`，內容與 repo 的 site/scene.js 一致）
+  - (2) /app.js 內含 2.6.1：通過（HTTP 200，實際看到 `const VERSION = '2.6.1'`，內容與 repo 的 site/app.js 一致）
+  - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/arena 都回 200：通過（六項皆 HTTP 200，位元組數分別為 11578、13253、30596、40087、671084、1147，且與 repo 對應檔案一致。/arena.html 回 HTTP 308，Location: /arena，任務已說明此轉址正常）
+  - (4) 首頁 200 且頁面版本是 v2.6.1：通過（首頁 HTTP 200，實際看到 v2.6.1，內容與 repo 的 site/index.html 一致）
+  - (5) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET 與 PUT /api/scene/save 皆 HTTP 401，內容 `{"error":"unauthorized"}`。/api/config 回 `{"db":true,"google":true,"line":true}`。/api/auth/me 回 authenticated false，providers google 與 line 皆 true。/api/auth/line/start 回 HTTP 302 轉到 access.line.me，/api/auth/google/start 回 HTTP 302 轉到 accounts.google.com。scene.js 仍有「LINE 登入」「Google 登入」，auth-admin.js 仍有「使用 Google 帳號登入」「使用 LINE 帳號登入」）
+- 沒做的事與原因：沒有改環境變數與綁定，也沒有回滾。以 git archive 取出 56743bc 完整樹到 /tmp，site/ 共 301 個檔案，含 index.html，functions/ 共 6 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。npx 未直接使用，改用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-1228-15 部署預覽站（不要動正式站）
