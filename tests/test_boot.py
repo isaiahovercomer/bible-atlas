@@ -10,7 +10,7 @@ class Boot(unittest.TestCase):
     def setUpClass(c):
         c.sv = http.server.ThreadingHTTPServer(('localhost', 8799), H); threading.Thread(target=c.sv.serve_forever, daemon=True).start(); c.p = sync_playwright().start(); c.b = c.p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     @classmethod
-    def tearDownClass(c): c.b.close(); c.p.stop(); c.sv.shutdown()
+    def tearDownClass(c): c.b.close(); c.p.stop(); c.sv.shutdown(); c.sv.server_close()
 
     def go(self, q='', user=None, loc='zh-TW', w=360, h=640, slow=None):
         g = self.b.new_context(viewport={'width': w, 'height': h}, locale=loc).new_page(); self.er = []; g.on('pageerror', lambda e: self.er.append(str(e))); g.route('**/api/auth/me', lambda r: r.fulfill(json={'authenticated': bool(user), 'user': user, 'providers': {'line': True, 'google': True}}))

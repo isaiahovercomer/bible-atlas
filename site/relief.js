@@ -29,9 +29,14 @@
     return p;
   }
   // The same tile as a picture in the Terrarium encoding, for the 3D map.
+  // A tile that fails would stay a pale patch on the globe: ask again, then enlarge the one above it; only with no connection at all is the land left flat.
+  async function height(z, x, y) {
+    for (let i = 0; i < 3; i++) { try { return await elevation(z, x, y); } catch (e) { if (navigator.onLine === false) break; await new Promise(f => setTimeout(f, 500 * (i + 1) ** 2)); } }
+    if (!z) return new Float32Array(N * N); const p = await height(z - 1, x >> 1, y >> 1), e = new Float32Array(N * N), ox = (x & 1) * N / 2, oy = (y & 1) * N / 2;
+    for (let j = 0, i = 0; j < N; j++) for (let q = 0; q < N; q++, i++) e[i] = p[(oy + (j >> 1)) * N + ox + (q >> 1)]; return e;
+  }
   async function encoded(z, x, y) {
-    // elevation server out of reach: flat land, so that the globe still opens
-    const e = await elevation(z, x, y).catch(() => new Float32Array(N * N)), c = document.createElement('canvas'); c.width = c.height = N;
+    const e = await height(z, x, y), c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data;
     for (let i = 0; i < e.length; i++) { const v = e[i] + 32768; d[i * 4] = v >> 8; d[i * 4 + 1] = v & 255; d[i * 4 + 2] = (v % 1) * 256; d[i * 4 + 3] = 255; }
     g.putImageData(im, 0, 0);

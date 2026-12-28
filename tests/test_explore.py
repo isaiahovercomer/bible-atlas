@@ -24,6 +24,7 @@ class Explore(unittest.TestCase):
     def page(self, q='', locale='zh-TW', w=390, h=800):
         g = self.b.new_context(locale=locale, viewport={'width': w, 'height': h}, ignore_https_errors=True).new_page()
         self.er = []; g.on('pageerror', lambda e: self.er.append(str(e)))
+        g.add_init_script("if(!localStorage['ba.view'])localStorage['ba.view']='2'")
         g.goto(self.u + q); g.wait_for_function('window.BA'); g.wait_for_timeout(700)
         return g
 
@@ -40,16 +41,16 @@ class Explore(unittest.TestCase):
         g.click('[data-t=x]'); self.assertTrue(g.is_hidden('#tour'))
 
     def test_dragging_time_ends_tour(self):
-        g = self.page('?t=exodus.3'); g.wait_for_selector('#tour h2'); g.click('#next'); g.wait_for_timeout(200)
+        g = self.page('?t=exodus.3'); g.wait_for_selector('#tour h2'); g.evaluate("document.querySelector('#next').click()"); g.wait_for_timeout(200)
         self.assertTrue(g.is_hidden('#tour')); self.assertTrue(g.is_visible('#card'))
 
     def test_passage(self):
         g = self.page()
         for q, want in (('創12', '創世記 12 章'), ('徒13:4', '使徒行傳 13 章'), ('詩篇23', '詩篇 23 篇'), ('撒上 17', '撒母耳記上 17 章')):
-            g.fill('#q', q); g.locator('#results button').first.click(); g.wait_for_function(f"document.querySelector('#card h2')?.textContent==={want!r}")
+            g.click('#btn-find'); g.fill('#q', q); g.locator('#results button').first.click(); g.wait_for_function(f"document.querySelector('#card h2')?.textContent==={want!r}")
         n = g.evaluate("BA.S.hot.length"); self.assertGreater(n, 5)
         g.locator('#card [data-ch]').last.click(); g.wait_for_function("document.querySelector('#card h2').textContent.includes('18')")
-        g.click('#btn-list'); g.click('.tab[data-tab=books]'); g.wait_for_selector('.chg button'); self.assertEqual(g.locator('.chg button').count(), 31)
+        g.click('#btn-menu'); g.click('#btn-list'); g.click('.tab[data-tab=books]'); g.wait_for_selector('.chg button'); self.assertEqual(g.locator('.chg button').count(), 31)
 
     def test_pins(self):
         """地圖上的立體圖釘：十八關都標到，點了列出場景，可以進入，也可以開探索；圖層可關"""
@@ -57,7 +58,7 @@ class Explore(unittest.TestCase):
         g.locator('.pinw').last.dispatch_event('click'); g.wait_for_selector('.pinpop a'); self.assertIn('scene.html?s=gen', g.locator('.pinpop a').first.get_attribute('href'))
         self.assertEqual(g.evaluate("Promise.all([...document.querySelectorAll('.pinpop img')].map(i=>fetch(i.src).then(r=>r.ok))).then(a=>a.every(Boolean))"), True)
         g.click('.allsc'); g.wait_for_selector('#explore .cards.pics button'); self.assertEqual(g.locator('#explore .cards.pics button').count(), n); g.click('#explore [data-a=close]')
-        g.click('#btn-layers'); g.click('#layers [data-k=pin]'); self.assertEqual(g.locator('.pinw').count(), 0)
+        g.click('#btn-menu'); g.click('#btn-layers'); g.click('#layers [data-k=pin]'); self.assertEqual(g.locator('.pinw').count(), 0)
 
     def test_history(self):
         g = self.page(); g.evaluate("BA.openPlace(BA.PL.get('a15257a'),false)"); g.click('[data-hist]'); g.wait_for_selector('.hist button')
@@ -92,7 +93,7 @@ class Explore(unittest.TestCase):
         """名稱沿革：伯特利原名路斯；用今名「安曼」搜得到拉巴"""
         g = self.page('?p=a64f355&y=-1921'); g.wait_for_selector('.nh')
         g.click('.nh summary'); self.assertIn('路斯', g.inner_text('.nh'))
-        g.fill('#q', '安曼'); self.assertIn('拉巴', g.locator('#results button').first.inner_text())
+        g.click('#btn-find'); g.fill('#q', '安曼'); self.assertIn('拉巴', g.locator('#results button').first.inner_text())
 
     def test_photos(self):
         """照片資料：每張有作者、授權、出處、中英說明，縮圖檔存在"""
@@ -122,13 +123,13 @@ class Explore(unittest.TestCase):
         g.goto(self.u + '?c=Gen.12'); g.wait_for_function("document.querySelector('#card h2')?.textContent==='創世記 12 章'")
 
     def test_globe(self):
-        g = self.page('?y=-1000'); g.click('#btn-3d'); g.wait_for_function('BA.globe&&BA.globe.on', timeout=60000); g.wait_for_timeout(3500)
+        g = self.page('?y=-1000'); g.click('#btn-menu'); g.click('#btn-3d'); g.wait_for_function('BA.globe&&BA.globe.on', timeout=60000); g.wait_for_timeout(3500)
         self.assertEqual(g.inner_text('#btn-3d'), '平面')
         n = "BA.globe.map.querySourceFeatures('pol').length"
         self.assertGreater(g.evaluate(n), 0)
         g.click('#next'); g.wait_for_timeout(1500); g.evaluate("BA.openPlace(BA.PL.get('a15257a'),true)"); g.wait_for_selector('#globe .maplibregl-popup h3')
-        g.click('#btn-lang'); g.wait_for_timeout(500); self.assertEqual(g.inner_text('#btn-3d'), 'Flat')
-        g.click('#btn-3d'); g.wait_for_timeout(500); self.assertTrue(g.is_hidden('#globe')); self.assertGreater(g.locator('.leaflet-realm-pane path').count(), 0)
+        g.click('#btn-menu'); g.click('#btn-lang'); g.wait_for_timeout(500); self.assertEqual(g.text_content('#btn-3d'), 'Flat')
+        g.click('#btn-menu'); g.click('#btn-3d'); g.wait_for_timeout(500); self.assertTrue(g.is_hidden('#globe')); self.assertGreater(g.locator('.leaflet-realm-pane path').count(), 0)
 
     def test_globe_opens_without_elevation_server(self):
         g = self.b.new_context(locale='zh-TW', viewport={'width': 390, 'height': 800}).new_page(); self.er = []

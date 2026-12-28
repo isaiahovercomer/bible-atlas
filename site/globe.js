@@ -50,7 +50,7 @@ window.BAGlobe = async function (A) {
   map.addControl(new M.NavigationControl({ visualizePitch: true }), 'bottom-right');
   map.addControl(new M.AttributionControl({ compact: true }), 'bottom-left');
   map.touchPitch.enable();
-  const at0 = box.querySelector('.maplibregl-ctrl-attrib'); if (at0) { at0.removeAttribute('open'); at0.classList.remove('maplibregl-compact-show'); }
+  const fold = () => { const a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.removeAttribute('open'); a.classList.remove('maplibregl-compact-show'); } }; fold(); map.once('idle', fold);
   await new Promise((ok, no) => { map.once('style.load', ok); setTimeout(() => no(new Error('globe timeout')), 25000); });
   map.on('error', () => {});       // a missing elevation tile must not disturb the page
   const vis = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
@@ -71,7 +71,9 @@ window.BAGlobe = async function (A) {
       popup: (lat, lon, html, w = 280) => { G.cam.close(); popup = new M.Popup({ maxWidth: w + 'px', focusAfterOpen: false, offset: /pinpop/.test(html) ? 50 : 6 }).setLngLat([lon, lat]).setHTML(html).addTo(map); },
       close: () => { if (popup) popup.remove(); popup = null; }
     },
-    show(lat, lon, z) { G.on = true; box.hidden = false; box.style.visibility = ''; map.resize(); map.jumpTo({ center: [lon, lat], zoom: Math.min(z - 1, 1.6), pitch: 0, bearing: 0 }); map.flyTo({ center: [lon, lat], zoom: Math.min(z - 1, 5.2), pitch: z > 5 ? 35 : 0, duration: 2200 }); },
+    show(lat, lon, z) { G.on = true; box.hidden = false; box.style.visibility = ''; map.resize(); setTimeout(fold, 60); map.jumpTo({ center: [lon, lat], zoom: Math.min(z - 1, 1.6), pitch: 0, bearing: 0 }); map.flyTo({ center: [lon, lat], zoom: Math.min(z - 1, 5.2), pitch: z > 5 ? 35 : 0, duration: 2200 }); },
+    // the first sight: from far off down to the lands of the Bible, once the opening screen has gone
+    intro(wait) { const wide = box.clientWidth > 760, to = { center: [37.5, 32.2], zoom: wide ? 4.3 : 3.6, pitch: wide ? 46 : 38, bearing: 0, offset: [-A.sideW() / 2, -(A.footH() - A.headH()) / 2] }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) return map.easeTo({ ...to, duration: 0 }); map.stop(); map.jumpTo({ center: [30, 26], zoom: 1.4, pitch: 0 }); const go = () => map.flyTo({ ...to, duration: 2800 }); if (wait) addEventListener('boot-closed', go, { once: true }); else go(); },
     hide() { G.on = false; G.cam.close(); box.hidden = true; const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() + 1 }; },
     resize() { if (G.on) map.resize(); },
     // dragging the time bar asks for many redraws: do one per frame
@@ -109,6 +111,7 @@ window.BAGlobe = async function (A) {
   let pins = [];
   G.pins = l => { pins.forEach(m => m.remove()); pins = l.map(g => { const e = document.createElement('button'); e.className = 'pinw'; e.innerHTML = g.html; e.setAttribute('aria-label', g.label); e.onclick = v => { v.stopPropagation(); g.open(); }; return new M.Marker({ element: e, anchor: 'bottom', offset: [0, 3] }).setLngLat([g.lon, g.lat]).addTo(map); }); };
   map.on('zoomend', () => { if (G.on) A.drawPins(); });
+  map.on('dragstart', e => { if (e.originalEvent) A.tuck(); });
   for (const id of ['hot', 'pts', 'route']) { map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; }); }
   return G;
 };

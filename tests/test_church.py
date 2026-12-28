@@ -26,10 +26,12 @@ class ChurchTest(unittest.TestCase):
         pg = ctx.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.add_init_script("localStorage['ba.view']='2'")
         pg.goto(self.base + query)
         pg.wait_for_function(READY, timeout=20000)
         self.addCleanup(ctx.close)
         self.addCleanup(lambda: self.assertEqual(errs, []))
+        pg.evaluate("document.querySelector('#panel').hidden&&document.querySelector('#btn-list').click()")
         return pg
 
     def test_church_history_era_lists_events_and_seven_periods(self):

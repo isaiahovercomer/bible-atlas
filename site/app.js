@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.5.0';
+const VERSION = '2.6.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -33,7 +33,7 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 
 // ---------- i18n ----------
 const T = {
-  zh: { title: '聖經之旅', title_s: '聖經之旅', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
+  zh: { title: '聖經之旅', title_s: '聖經之旅', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', clean: '只看地圖', unclean: '顯示畫面', a_menu: '選單', a_find: '搜尋', a_grip: '展開或收合', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
     all: '全部', l_pin: '走進現場的圖釘', pin_h: '走進現場', pin_q: '經文沒有說明確切的地點，這裏約略標示。', pin_all: '看全部場景與導覽 ›', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', fab_d: '走進現場・導覽・遊戲', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', nhist: '名稱沿革', nh_b: '聖經裏的別名', nh_h: '歷代名稱', nh_m: '今名或今地', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
@@ -42,7 +42,7 @@ const T = {
     tree: '系譜圖', tree_all: '聖經系譜（從亞當起）', kin: '配偶', husb: '馬利亞的丈夫', treehint: '點 ▸ 展開下一代；點人名看他的生平；點上面先祖的名字，從那一位看起。', family: '家族', father: '父', mother: '母', spouse: '配偶', children: '子女', src: '出處', period: '召會的七個時期（啟示錄二至三章）',
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
-  en: { title: 'The Bible Journey', title_s: 'The Bible Journey', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
+  en: { title: 'The Bible Journey', title_s: 'The Bible Journey', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', clean: 'Map only', unclean: 'Show controls', a_menu: 'Menu', a_find: 'Search', a_grip: 'Expand or collapse', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
     all: 'All', l_pin: 'Pins of the 3D scenes', pin_h: 'Walk into the scene', pin_q: 'The Scripture does not give the exact place; it is marked here only roughly.', pin_all: 'All scenes and tours ›', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', fab_d: 'Scenes, tours and games', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', nhist: 'Names through the ages', nh_b: 'Other names in the Bible', nh_h: 'Names in later sources', nh_m: 'Today', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
@@ -128,10 +128,10 @@ const routeHtml = r => `<h3>${esc(nm(r))}</h3><div class="meta">${fmtY(r.y)} · 
 // height of the guided-tour card, which the camera keeps clear of
 const wide = () => innerWidth >= 761;
 // the map fills the page: the bars that float over its top and foot, and the open list beside it, are kept clear too
-const headH = () => $('#top').getBoundingClientRect().bottom, footH = () => innerHeight - $('#tl').getBoundingClientRect().top, sideW = () => wide() && !$('#panel').hidden ? 354 : 0;
+const headH = () => $('#top').getBoundingClientRect().bottom, footH = () => document.body.classList.contains('clean') || (S.tour && !wide()) ? 8 : innerHeight - $('#tl').getBoundingClientRect().top, sideW = () => wide() && !$('#panel').hidden ? 354 : 0;
 const padB = () => S.tour ? Math.min($('#tour').offsetHeight + 14, $('main').clientHeight * .6) : 0;
 // a popup keeps clear of the event card: below it on a phone, beside it on a wider screen
-const padCard = () => { const c = $('#card'); const h = headH() + 8; return c.hidden || !c.offsetHeight ? [8, h] : innerWidth < 760 ? [8, c.classList.contains('min') ? c.offsetTop + c.offsetHeight + 6 : h + 52] : [c.offsetLeft + c.offsetWidth + 10, h]; };
+const padCard = () => { const c = $('#card'); const h = headH() + 8; return !wide() || c.hidden || !c.offsetHeight ? [8, h] : [c.offsetLeft + c.offsetWidth + 10, h]; };
 const cam2 = {
   zoom: () => map.getZoom(),
   // drop: how far below the middle the place should come to rest, to leave room for a popup above it
@@ -141,7 +141,7 @@ const cam2 = {
   popup: (lat, lon, html, w = 280, wait) => L.popup({ autoPan: !wait, maxWidth: w, autoPanPaddingTopLeft: padCard(), autoPanPaddingBottomRight: [wide() ? 76 + sideW() : 8, footH() + 8], maxHeight: Math.max(150, Math.min(350, (map.getSize().y - headH() - footH()) * .62)), offset: [0, -2] }).setLatLng([lat, lon]).setContent(html).openOn(map),
   close: () => map.closePopup()
 };
-let cam = cam2, globe = null;      // globe: the 3D view (globe.js), loaded when it is first opened
+let sheetN = 1, cam = cam2, globe = null;      // globe: the 3D view (globe.js), loaded when it is first opened
 function polityLayer(p) {
   if (!polLayer.has(p)) {
     const tribe = p.k === 'tribe', prov = p.k === 'prov';
@@ -157,8 +157,8 @@ function eventsHere(p) {
   const l = EVENTS.filter(v => v.p.includes(p.id));
   return l.length ? `<div class="refs here"><b>${esc(t('here'))}${esc(t('paren')(t('nev')(l.length)))}</b><div class="hl">${l.map(v => `<button class="lk" data-ev="${v.id}">${fmtY(v.y)}${t('gap')}${esc(nm(v))}</button>`).join('')}</div></div>` : '';
 }
-$('main').addEventListener('click', e => {
-  const b = e.target.closest('.lk[data-ev], [data-hist], [data-share]'); if (!b) return;
+document.addEventListener('click', e => {                     // the card may be in the map or in the drawer
+  const b = e.target.closest('.lk[data-ev], [data-hist], [data-share]'); if (!b || !b.closest('main, #card')) return;
   e.stopPropagation();
   if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); cam.close(); setYear(ev.y, { event: ev, fly: true }); }
   else if (b.dataset.hist) withPlay(x => x.history(PL.get(b.dataset.hist)));
@@ -202,7 +202,7 @@ function placePopup(p) {
   ${phHtml(p)}${nhHtml(p)}${eventsHere(p)}<div class="refs"><b>${esc(t('refs'))}</b>${t('gap')}${refs}${more}</div>${placeTools(p)}`;
 }
 function openPlace(p, fly) {
-  if (innerWidth < 760) $('#card').classList.add('min');      // on a phone the card would cover the popup: keep its title only
+  tuck();                                                     // on a phone the drawer makes room for the popup
   if (fly) cam.point(p.y, p.x, Math.max(cam.zoom(), 8), .8, (innerHeight - headH() - footH()) * .3);
   cam.popup(p.y, p.x, placePopup(p), 290, !!fly);
   if (fly && cam === cam2) map.once('moveend', () => { const o = map._popup; if (o && map.hasLayer(o)) { o.options.autoPan = true; o._adjustPan(); } });
@@ -365,7 +365,7 @@ function flyHot() {
 function render(full) {
   const e = ERAS[curEra()];
   $('#year').textContent = fmtY(S.year);
-  $('#eraname').textContent = nm(e) + (S.ev ? (lang === 'zh' ? '　·　' : ' · ') + nm(S.ev) : '');
+  $('#eraname').innerHTML = `<span class="er">${esc(nm(e))}</span>${S.ev ? `<span class="ev"><i>${lang === 'zh' ? '　·　' : ' · '}</i>${esc(nm(S.ev))}</span>` : ''}`;
   $('#cursor').style.left = (yearToFrac(S.year) * 100) + '%';
   document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', S.zoomEra != null || +s.dataset.i === curEra()));
   drawRealms(); drawRoutes(); drawHot(); refreshLabels(); renderCard();
@@ -390,14 +390,16 @@ const pinHtml = g => `<span class="pin${g.c}"><svg viewBox="0 0 44 58" aria-hidd
 const pinPop = g => { const d = sceneDone(); return `<div class="pinpop"><h3>${esc(t('pin_h'))}</h3>${g.q ? `<div class="meta">${esc(t('pin_q'))}</div>` : ''}<div class="pl">${g.l.map(o => `<a href="${sceneUrl(o)}"><img src="scenes/thumb/${esc(o.id)}.webp" alt="" width="84" height="52" loading="lazy"><span><b>${esc(nm(o))}</b><small>${o.n}．${esc(lang === 'zh' ? o.rz : o.re)}${d[o.id] ? '　✓' : ''}</small></span></a>`).join('')}</div><button class="allsc" data-explore="1">${esc(t('pin_all'))}</button></div>`; };
 function drawPins() {
   gPin.clearLayers(); const on = S.layers.pin ? pinGroups() : [];
-  if (globe && globe.on) { globe.pins(on.map(g => ({ lat: g.lat, lon: g.lon, html: pinHtml(g), label: g.a, open: () => cam.popup(g.lat, g.lon, pinPop(g), 300) }))); return; }
+  if (globe && globe.on) { globe.pins(on.map(g => ({ lat: g.lat, lon: g.lon, html: pinHtml(g), label: g.a, open: () => { closeMenus(); tuck(); cam.popup(g.lat, g.lon, pinPop(g), 300); } }))); return; }
   if (globe) globe.pins([]);
-  for (const g of on) L.marker([g.lat, g.lon], { icon: L.divIcon({ className: 'pinw', html: pinHtml(g), iconSize: [44, 58], iconAnchor: [22, 55], popupAnchor: [0, -46] }), title: g.a, alt: g.a, riseOnHover: true, zIndexOffset: 500 }).on('click', () => { closeMenus(); if (innerWidth < 760) $('#card').classList.add('min'); cam.popup(g.lat, g.lon, pinPop(g), 300); }).addTo(gPin);
+  for (const g of on) L.marker([g.lat, g.lon], { icon: L.divIcon({ className: 'pinw', html: pinHtml(g), iconSize: [44, 58], iconAnchor: [22, 55], popupAnchor: [0, -46] }), title: g.a, alt: g.a, riseOnHover: true, zIndexOffset: 500 }).on('click', () => { closeMenus(); tuck(); cam.popup(g.lat, g.lon, pinPop(g), 300); }).addTo(gPin);
 }
 map.on('zoomend', drawPins);
 document.addEventListener('click', e => { if (e.target.closest('[data-explore]')) { cam.close(); $('#btn-play').click(); } });
+let cardKey = '';
 function renderCard() {
-  const c = $('#card'); c.classList.toggle('min', innerWidth < 760 && !S.chap);      // on a phone it opens small, so that the map is seen; a tap opens it
+  const c = $('#card'), k = S.chap ? 'c' + JSON.stringify(S.chap) : S.route ? 'r' + S.route.id : ''; c.classList.toggle('esc', !!k);      // on a phone the card lives in the drawer (see `sheet`)
+  if (k !== cardKey) { cardKey = k; if (k && !wide()) sheet(S.chap ? 2 : 1); }
   c.scrollTop = 0;
   document.body.classList.toggle('touring', !!S.tour);
   if (S.tour) { c.hidden = true; return; }
@@ -414,7 +416,7 @@ function renderCard() {
     ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools">${SCENES.filter(o => o.ev === ev.id).map(o => `<a class="scenebtn" href="scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}">${esc(lang === 'zh' ? '走進現場 ›' : 'Walk into the scene ›')}<small>${esc(lang === 'zh' ? o.rz : o.re)}</small></a>`).join('')}<button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button></div>`;
 }
 $('#card').addEventListener('click', e => {
-  if ($('#card').classList.contains('min') && !e.target.closest('.x, .scenebtn')) { $('#card').classList.remove('min'); cam.close(); return; }
+  if (!wide() && sheetN < 2 && !e.target.closest('button, a')) { sheet(2, true); cam.close(); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('x')) { S.ev = null; S.route = null; S.chap = S.hot = null; render(); }
   else if (b.dataset.cv) { const ev = EVENTS.find(v => v.id == b.dataset.cv); setYear(ev.y, { event: ev, fly: true }); }
@@ -537,11 +539,11 @@ $('#pbody').addEventListener('click', e => {
   else if (b.dataset.bk !== undefined) { S.book = b.dataset.bk || null; if (S.book === WHERE) { const l = [...new Set(BOOKS.map(wPl).filter(Boolean))]; setYear(64, { event: null, hot: l.map(p => p.id) }); cam.bounds([[Math.min(...l.map(p => p.y)), Math.min(...l.map(p => p.x))], [Math.max(...l.map(p => p.y)), Math.max(...l.map(p => p.x))]], { pad: 40 }); } renderPanel(); $('#pbody').scrollTop = 0; }
   else if (b.dataset.tree) showTree(b.dataset.tree);
   else if (b.dataset.pe) showPerson(PE.get(b.dataset.pe));
-  else if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); setYear(ev.y, { event: ev, fly: true }); }
-  else if (b.dataset.rt) showRoute(ROUTES.find(r => r.id === b.dataset.rt));
+  else if (b.dataset.ev) { const ev = EVENTS.find(v => v.id == b.dataset.ev); if (!wide()) togglePanel(false); setYear(ev.y, { event: ev, fly: true }); }
+  else if (b.dataset.rt) { if (!wide()) togglePanel(false); showRoute(ROUTES.find(r => r.id === b.dataset.rt)); }
 });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { S.tab = b.dataset.tab; renderPanel(); if (S.tab === 'books' || S.person) $('#pbody').scrollTop = 0; } });
-function togglePanel(on) { const p = $('#panel'); p.hidden = on === undefined ? !p.hidden : !on; $('#btn-list').setAttribute('aria-pressed', String(!p.hidden)); if (!p.hidden) renderPanel(); setTimeout(() => { map.invalidateSize(); if (globe) globe.resize(); drawTicks(); }, 60); }
+function togglePanel(on) { closeMenus(); const p = $('#panel'); p.hidden = on === undefined ? !p.hidden : !on; $('#btn-list').setAttribute('aria-pressed', String(!p.hidden)); if (!p.hidden) renderPanel(); setTimeout(() => { map.invalidateSize(); if (globe) globe.resize(); drawTicks(); }, 60); }
 $('#btn-list').onclick = () => togglePanel();
 $('#panel-x').onclick = () => togglePanel(false);
 
@@ -596,6 +598,7 @@ const script = src => new Promise((ok, no) => { const s = document.createElement
 let toastT = 0;
 function toast(m) { const d = $('#toast'); d.textContent = m; d.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { d.hidden = true; }, 2600); }
 let globeP = null;
+const name3 = () => { const b = $('#btn-3d'), on = globe && globe.on; b.textContent = on ? t('flat') : '3D'; b.dataset.l = on ? t('to2d') : t('to3d'); b.setAttribute('aria-label', b.dataset.l); };
 async function setView(three) {
   const b = $('#btn-3d');
   if (three === !!(globe && globe.on)) return;
@@ -610,12 +613,12 @@ async function setView(three) {
     const c = globe.hide(); cam = cam2; document.body.classList.remove('v3');
     map.invalidateSize(); map.setView([c.lat, c.lon], clamp(Math.round(c.zoom * 2) / 2, 2, 11), { animate: false }); render();
   }
-  showRelief(); drawPins(); b.textContent = globe && globe.on ? t('flat') : '3D'; b.setAttribute('aria-label', globe && globe.on ? t('to2d') : t('to3d'));
+  showRelief(); drawPins(); name3();
 }
 // the floating bars change height with the language and the width of the screen: whatever is set between them follows
 const fitBars = () => { const r = document.documentElement.style; r.setProperty('--top', Math.round(headH()) + 'px'); r.setProperty('--bot', Math.round(footH()) + 'px'); };
 if (window.ResizeObserver) { const ro = new ResizeObserver(fitBars); ro.observe($('#top')); ro.observe($('#tl')); } addEventListener('resize', fitBars); fitBars();
-$('#btn-3d').onclick = () => setView(!(globe && globe.on));
+$('#btn-3d').onclick = () => { closeMenus(); const to = !(globe && globe.on); try { localStorage.setItem('ba.view', to ? '3' : '2'); } catch (e) {} setView(to); };
 let playP = null;
 function withPlay(fn) { (playP || (playP = script('play.js').then(() => window.BAPlay(API)))).then(fn).catch(e => { playP = null; console.error(e); toast(t('g_fail')); }); }
 $('#btn-play').onclick = () => withPlay(x => x.menu()); if (qs.get('play') === '1') setTimeout(() => $('#btn-play').click(), 900);
@@ -634,9 +637,27 @@ $('#layers').addEventListener('change', e => {
   if (k === 'modern') S.layers.modern ? gModern.addTo(map) : gModern.remove();
   render();
 });
-$('#btn-layers').onclick = () => { const l = $('#layers'); l.hidden = !l.hidden; $('#btn-layers').setAttribute('aria-expanded', String(!l.hidden)); };
-const closeMenus = () => { $('#layers').hidden = true; $('#btn-layers').setAttribute('aria-expanded', 'false'); $('#results').hidden = true; };
+$('#btn-layers').onclick = () => { const l = $('#layers'), on = l.hidden; closeMenus(); l.hidden = !on; $('#btn-layers').setAttribute('aria-expanded', String(!l.hidden)); };
+const closeMenus = () => { $('#layers').hidden = true; $('#btn-layers').setAttribute('aria-expanded', 'false'); $('#results').hidden = true; menu(false); find(false); };
 map.on('click', closeMenus);
+// ---------- the space of the page: a menu and a search that fold away, and a drawer at the foot with three heights ----------
+function menu(on) { document.body.classList.toggle('menu', on); $('#btn-menu').setAttribute('aria-expanded', String(on)); }
+function find(on) { document.body.classList.toggle('find', on); $('#btn-find').setAttribute('aria-expanded', String(on)); if (on) $('#q').focus(); }
+$('#btn-menu').onclick = () => { const on = !document.body.classList.contains('menu'); closeMenus(); menu(on); };
+$('#btn-find').onclick = () => { const on = !document.body.classList.contains('find'); closeMenus(); find(on); };
+$('#menu').addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#btn-layers')) setTimeout(() => menu(false), 0); });
+// 0 只留一行；1 事件和時間軸；2 全部。寬的畫面只有 0 和 2
+function sheet(n, mine) { if (wide() && n === 1) n = 2; sheetN = Math.max(0, Math.min(2, n)); document.body.dataset.sheet = sheetN; $('#grip').setAttribute('aria-expanded', String(sheetN > 0)); if (mine) try { localStorage.setItem('ba.sheet' + (wide() ? 'w' : ''), sheetN); } catch (e) {} fitBars(); if (sheetN) requestAnimationFrame(() => { drawTicks(); showChip(); }); }
+const tuck = () => { if (!wide() && sheetN) sheet(0); };
+const clean = on => { closeMenus(); document.body.classList.toggle('clean', on); $('#btn-back').hidden = !on; fitBars(); };
+$('#btn-clean').onclick = () => clean(true); $('#btn-back').onclick = () => clean(false);
+map.on('dragstart', tuck);
+{ let y0 = null, was = 0; const up = e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; was = Date.now(); const w = wide(); if (d < -22) sheet(w ? 2 : sheetN + 1, true); else if (d > 22) sheet(w ? 0 : sheetN - 1, true); else sheet(w ? (sheetN ? 0 : 2) : sheetN === 0 ? 1 : sheetN === 1 ? 2 : 1, true); };
+  for (const el of [$('#grip'), $('#now')]) { el.addEventListener('pointerdown', e => { if (el.id === 'now' && (wide() || e.target.closest('button, select'))) return; y0 = e.clientY; try { el.setPointerCapture(e.pointerId); } catch (x) {} }); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { y0 = null; }); }
+  $('#grip').onclick = () => { if (Date.now() - was > 400) { y0 = 0; up({ clientY: 0 }); } }; }      // 鍵盤也能用
+let docked = null;
+function dock() { const p = !wide(); if (p === docked) return; docked = p; if (p) { $('#now').after($('#card')); $('#btn-lang').before($('#btn-3d')); } else { $('main').append($('#card')); $('main').insertBefore($('#btn-3d'), $('#btn-play')); menu(false); find(false); } let n = null; try { n = localStorage.getItem('ba.sheet' + (p ? '' : 'w')); } catch (e) {} sheet(p && innerHeight < 480 ? 0 : n === null ? (p ? 1 : 2) : p ? Math.min(1, +n) : +n); }
+addEventListener('resize', dock);
 
 // ---------- search ----------
 const idx = [];
@@ -656,7 +677,7 @@ function search(q) {
 $('#q').addEventListener('input', e => search(e.target.value));
 $('#q').addEventListener('focus', e => search(e.target.value));
 $('#results').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const x = $('#results')._hit[+b.dataset.i]; $('#results').hidden = true; const o = x.o;
+  const b = e.target.closest('button'); if (!b) return; const x = $('#results')._hit[+b.dataset.i]; closeMenus(); const o = x.o;
   if (x.k === 'book') openChapter(o.ch.b, o.ch.c);
   else if (x.k === 'place') { if (o.y0 != null && !(o.e & eraMask())) setYear(o.y0, {}); openPlace(o, true); }
   else if (x.k === 'event') setYear(o.y, { event: o, fly: true });
@@ -709,6 +730,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.6.0</b>　${zh ? '一打開就是 3D 地球，地圖也空出來了：選單和搜尋收在上面兩個按鈕裏；事件和時間軸合成下面一個抽屜，往上拉看全部，往下收只剩一行，拖動地圖時自動收起。選單裏的「只看地圖」可以把其他東西都藏起來。' : 'The globe is now what you see first, and the map has room: the menu and the search fold into two buttons, and the event and the timeline share one drawer at the foot. Pull it up for everything, down for a single line; it folds by itself as you move the map. “Map only” in the menu hides the rest.'}</p>
   <p><b>v2.5.0</b>　${zh ? '網站改名「聖經之旅」，副標題「恢復本聖經實境探索」；網址不變。打開網站先看到主畫面，寫明正在載入甚麼、到了幾成，並可以在這裏登入。走進現場和擂台也一樣有進度。' : 'The site is now called The Bible Journey; the address is unchanged. An opening screen shows what is loading and how far it has come, and you can sign in there. The scenes and the arena show their progress too.'}</p>
   <p><b>v2.4.0</b>　${zh ? '「人物與擂台」全面擴充：認識的人從亞當到保羅共一百二十七位，各有自己的招式、屬性和專屬裝備，招式都附經節，一點就看恢復本。新的「歷代之路」一站一位，先讀經文猜是誰。你自己有六種職業和技能可以培養；家人、同工組在一起有羈絆；裝備增到八個部位、七階；另有十二寶石、差遣、每星期的上行的路、簽到和成就，隊伍最多四對四。「探索」裏多了「離線包」：存好以後，沒有網路也能玩、能過關，連上網再同步。' : 'People and Arena has grown: one hundred and twenty-seven people from Adam to Paul, each with his own skills, attributes and gear, every skill with a verse you can tap to read. On the new Road you read a verse at each stop and tell who it is. You can follow one of six callings and train its skills; families and fellow workers form bonds; gear now has eight places and seven tiers; and there are the twelve stones, errands, a weekly climb, daily sign-in and achievements, with up to four on a side. Explore now offers an offline pack: once saved, everything can be played without a connection and synced later.'}</p>
   <p><b>v2.3.0</b>　${zh ? '第十九關「所多瑪」：傍晚接待兩位客人，天明以前逃往瑣珥，路上不可回頭。從該隱與亞伯起，場景裏的人物全換成細緻的新模型，各有各的長相和衣服。圖鑑裏每個人都有了自己的故事，跟他熟了就能聽；登入後，隊伍和穿戴也跟着帳號。' : 'Scene 19, Sodom: receive two visitors at evening and flee to Zoar before the day is up, without looking back. From Cain and Abel on, the people in the scenes have new, finer figures with their own faces and clothes. Everyone in People now has stories to tell once you know him, and your team and gear follow your account.'}</p>
@@ -784,13 +806,13 @@ function applyLang() {
   const bl = $('#btn-lang');
   bl.innerHTML = `<span lang="zh-Hant"${lang === 'zh' ? ' class="on"' : ''}>中</span> / <span lang="en"${lang === 'en' ? ' class="on"' : ''}>EN</span>`;
   bl.setAttribute('aria-label', t('a_lang'));
-  for (const [s, k] of [['#map', 'a_map'], ['#panel-x', 'a_close'], ['#prev', 'a_prev'], ['#next', 'a_next'], ['#speed', 'a_speed'], ['.leaflet-control-zoom-in', 'a_zin'], ['.leaflet-control-zoom-out', 'a_zout']]) {
+  for (const [s, k] of [['#map', 'a_map'], ['#panel-x', 'a_close'], ['#prev', 'a_prev'], ['#next', 'a_next'], ['#speed', 'a_speed'], ['.leaflet-control-zoom-in', 'a_zin'], ['.leaflet-control-zoom-out', 'a_zout'], ['#btn-menu', 'a_menu'], ['#btn-find', 'a_find'], ['#btn-clean', 'clean'], ['#grip', 'a_grip']]) {
     const el = $(s); if (!el) continue;
-    el.setAttribute('aria-label', t(k)); if (el.title) el.title = t(k);
+    el.setAttribute('aria-label', t(k)); if (k === 'clean') el.title = t(k); if (el.title) el.title = t(k);
   }
   $('#play').setAttribute('aria-label', t(S.playing ? 'a_pause' : 'a_play'));
   polLayer.clear();
-  $('#btn-3d').textContent = globe && globe.on ? t('flat') : '3D'; $('#btn-3d').setAttribute('aria-label', globe && globe.on ? t('to2d') : t('to3d'));
+  name3();
   if (S.tour) withPlay(x => x.redraw());
   buildLayers(); buildTimeline(); render(true); drawPins();
 }
@@ -802,7 +824,7 @@ $('#btn-lang').onclick = () => {
 };
 
 // ---------- boot ----------
-if (innerWidth >= 900) $('#panel').hidden = false;
+dock();                                    // the list starts folded: the map has the room
 $('#btn-list').setAttribute('aria-pressed', String(!$('#panel').hidden));
 map.invalidateSize();
 applyLang();
@@ -825,16 +847,25 @@ if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.host
   if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
 }
 const API = window.BA = {
-  hash, drawPins, padB, headH, footH, sideW, S, core, pol, base, load, EVENTS, ROUTES, ERAS, BOOKS, PLACES, PL, PE, RT, IL, VERSION, map, script, toast, setYear, setView, openPlace, openChapter, showTree, showPerson, showRoute, play, clamp,
+  hash, drawPins, padB, headH, footH, sideW, S, core, pol, base, load, EVENTS, ROUTES, ERAS, BOOKS, PLACES, PL, PE, RT, IL, VERSION, map, script, toast, setYear, setView, openPlace, openChapter, showTree, showPerson, showRoute, play, clamp, tuck, sheet,
   esc, nm, t, fmtY, refLink, refLabel, chapLabel, placePopup, photo, phCredit, phReady, polHtml, routeHtml, hotIds, eraIdx, evEra, eraMask, closeMenus,
   get lang() { return lang; }, get cam() { return cam; }, get globe() { return globe; }, get pols() { return activePol; }, get regs() { return activeReg; }, get routes() { return activeRoutes; }
 };
 showRelief();
-if (BT) { BT.tick('map'); BT.home(window.BA_AUTH || null); }
+// The globe is what one sees first. The flat map is for those who chose it, for phones without WebGL, and when there is no connection.
+const asked = qs.get('v'), pref = (() => { try { return localStorage.getItem('ba.view'); } catch (e) { return null; } })(), can3 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
+const want3 = can3 && (asked === '3' || (asked !== '2' && pref !== '2' && navigator.onLine !== false && (navigator.deviceMemory || 4) > 2));
+const ready3 = (async () => {
+  if (!want3) return; if (BT) BT.plan([['globe', '3D 地球', 'the globe', 1]]);
+  await Promise.race([setView(true), new Promise(f => setTimeout(f, 14000))]); if (BT) BT.tick('globe');
+  if (globe && globe.on && !['y', 'p', 'e', 'r', 'c', 't', 'w'].some(k => qs.get(k))) { globe.intro(BT && BT.open); if (BT && BT.open) { BT.say(lang === 'zh' ? '正在鋪設地形' : 'Laying out the land'); await Promise.race([new Promise(f => globe.map.once('idle', f)), new Promise(f => setTimeout(f, 5000))]); BT.say(null); } }
+})();
+if (BT) BT.tick('map');
+ready3.then(() => { if (BT) BT.home(window.BA_AUTH || null); });
 // a shared link opens at the same event, place, person, route, passage, tour step or view
 (async () => {
   const g = k => qs.get(k), by = (m, k) => m.get(g(k));
-  if (g('v') === '3') await setView(true);
+  await ready3;
   if (g('t')) { const [id, n] = g('t').split('.'); withPlay(x => x.tour(id, (+n || 1) - 1, false)); }
   else if (g('g')) withPlay(x => x.game(g('g')));
   else if (g('c')) { const [b, c] = g('c').split('.'); openChapter(b, +c); }

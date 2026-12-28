@@ -29,7 +29,7 @@
   const close = () => { over = true; clearInterval(timer); paint(); el.classList.add('off'); setTimeout(() => el.remove(), 700); dispatchEvent(new Event('boot-closed')); };
   const API = window.BOOT = {
     el, zh, get open() { return !el.classList.contains('off') && el.isConnected; },
-    plan(l) { rest = 0; steps = steps.concat(l.map(s => [...s, 0])); paint(); }, tick(k, n = 1) { const s = steps.find(q => q[0] === k); if (s) s[4] += n; last = performance.now(); creep = 0; if (!bad && !over) { no.textContent = ''; if (bt.firstChild && !label) bt.innerHTML = ''; } paint(); }, say(t) { label = t; last = performance.now(); no.textContent = ''; paint(); },
+    plan(l) { rest = 0; steps = steps.concat(l.map(s => [...s, 0])); paint(); }, tick(k, n = 1) { const s = steps.find(q => q[0] === k); if (s) s[4] += n; last = performance.now(); creep = 0; if (!bad && !over) { no.textContent = ''; if (bt.firstChild && !label) bt.innerHTML = ''; } paint(); }, say(t) { label = t || null; last = performance.now(); no.textContent = ''; paint(); },
     fail(t) { if (over) return; bad = true; tx.textContent = t || T('載入沒有成功', 'It did not load'); no.textContent = navigator.onLine === false ? T('現在沒有網路。連上網，再重新整理。', 'You are offline. Connect, then reload.') : T('請檢查網路，再重新整理。', 'Check the connection, then reload.'); again(); },
     done: close,
     // 首頁：載好以後。已登入或選過「直接開始」的人自動進去；連結指到某一處的也直接進去
