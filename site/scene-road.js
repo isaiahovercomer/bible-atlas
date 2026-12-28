@@ -40,8 +40,8 @@ export function makeRoads(c) {
   function clear(use = []) { ST.halt(); ACT.adam.hid = !use.includes('adam'); for (const k in ACT) { const o = ACT[k]; if (made[k] !== o) { o.g.visible = false; if (o.an) { o.g.rotation.x = o.g.rotation.z = 0; o.bow = 0; o.an.hold = false; if (!o.an.neo) for (const q of o.g.children) if (q.isSprite) q.visible = false; if (use.includes(k) || !c.neo) { for (const n in o.an.act) o.an.act[n].stop(); o.an.cur = null; o.an.play('Idle', 0); } } } } for (const k in made) { const o = made[k]; o.g.visible = false; o.g.rotation.set(0, 0, 0); o.bow = 0; o.down = 0; if (o.an) { for (const n in o.an.act) o.an.act[n].stop(); o.an.cur = null; o.an.play('Idle', 0); } ST.hold(o, null); } for (const b of beasts) { b.g.visible = false; b.to = null; b.roam = 0; if (b.lab) b.lab.el.style.visibility = 'hidden'; } pillar.visible = false; $('#dusk').style.opacity = 0; ST.flock.set('off'); ST.clearRocks(); }
   // the crisis: choose under pressure, strain with all one's might, or hold still
   function crisis(q, n) {
-    if (c.auto()) return ST.waitFor(1200).then(() => Math.max(0, q.n0 ?? 0));
-    const el = $('#moment'), ms = (q.s || 9) * 1000, kind = q.kind || 'pick'; el.classList.add('cr'); let a = null, taps = 0;
+    if (c.auto()) return ST.waitFor(900).then(() => Math.max(0, q.n0 ?? 0));
+    c.stop(); const el = $('#moment'), ms = (q.s || 9) * 1000, kind = q.kind || 'pick'; el.classList.add('cr'); let a = null, taps = 0;
     el.innerHTML = `<small>${esc(kind === 'pick' ? T('危急', 'Peril') : kind === 'tap' ? T('用力', 'Strain') : T('忍住', 'Hold still'))}</small><p>${esc(L(q.ask))}</p>` + (kind === 'pick' ? `<div>${q.opts.map((o, i) => `<button data-m="${i}">${esc(L(o))}</button>`).join('')}</div>` : kind === 'tap' ? `<b class="gg"><u></u></b><div><button class="mash" data-m="t">${esc(L(q.btn))}</button></div>` : '<b class="st2"></b>') + '<i></i>';
     el.hidden = false; if (navigator.vibrate) navigator.vibrate([60, 60, 60]); const bar = el.querySelector('i'), g = el.querySelector('.gg u'); let left = ms, t = performance.now(), hold = 0, lastBeat = 0; const need = q.need || 16;
     const moved = () => { if (left < ms - 700) a = 0; }; if (kind === 'still') addEventListener('pointerdown', moved, true); if (kind === 'tap') el.querySelector('.mash').addEventListener('pointerdown', e => { e.preventDefault(); taps++; hold += 1; ST.snd('thud', .25); if (navigator.vibrate) navigator.vibrate(12); }); else el.onclick = e => { const b = e.target.closest('[data-m]'); if (b) a = +b.dataset.m; };
@@ -50,9 +50,9 @@ export function makeRoads(c) {
   const key = (id, k) => `${SC.id}.f.${id}.${k}`, all = () => Object.keys(S.seen).filter(k => k.startsWith(`${SC.id}.f.`)).length;
   async function lost(o, id, no, force) {
     const r = o.road, sh = q => shift(q, r.o[0], r.o[1]), s = snap(); s.keep = W.to; W.to = { ...W.to }; s.shadow = {}; for (const k in r.cast) if (ACT[k] && ACT[k] !== made[k]) s.shadow[k] = ACT[k]; on = true; let n = 0;
-    document.body.classList.add('lost'); c.wide(true); box.hidden = false; box.innerHTML = `<div class="tg">${esc(UI.imagine)}</div><button class="sk" hidden>${esc(T('跳過 ›', 'Skip ›'))}</button><div class="bk"></div>`; const sk = box.querySelector('.sk'); sk.onclick = () => { ST.speed(14); box.classList.add('cut'); };
-    const black = async t => { const b = box.querySelector('.bk'); b.innerHTML = `<span>${esc(t)}</span>`; b.classList.add('on'); await ST.waitFor(500); }; c.black.f = black;
-    await black(L(r.title)); const ready = cast(r.cast || {}).catch(e => { console.error(e); return 'x'; }); await Promise.all([ready, ST.waitFor(1500)]); const bad = await ready === 'x';
+    document.body.classList.add('lost'); c.wide(true); box.hidden = false; box.innerHTML = `<div class="tg">${esc(UI.imagine)}</div><button class="sk" hidden>${esc(T('整段跳過 ›', 'Skip all ›'))}</button><div class="bk"></div>`; const sk = box.querySelector('.sk'); sk.onclick = () => { ST.speed(14); box.classList.add('cut'); };
+    const black = async t => { const b = box.querySelector('.bk'); b.innerHTML = `<span>${esc(t)}</span>`; b.classList.add('on'); await ST.waitFor(420); }; c.black.f = black;
+    await black(L(r.title)); const ready = cast(r.cast || {}).catch(e => { console.error(e); return 'x'; }); await Promise.all([ready, ST.waitFor(1300)]); const bad = await ready === 'x';
     let again = null;
     for (;;) {
       if (again !== null) await cast(r.cast || {});

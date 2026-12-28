@@ -5,6 +5,7 @@ import { makeArt } from './scene-art.js';
 import { makeStage } from './scene-act.js';
 import { makeProps, makeThing } from './scene-props.js';
 import { makeRoads } from './scene-road.js';
+import { makeClock } from './scene-time.js';
 import { bodyOf, dressUp } from './rules/paint.js';
 import { MeshoptDecoder } from 'three/addons/meshopt_decoder.module.js';
 import { isNew, castOf, BONE } from './cast.js';
@@ -20,9 +21,9 @@ const zh = lang === 'zh';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const L = o => o ? o[lang] : '';
-let SPD = clamp0(+qs.get('spd') || 1);          // tests run the scenes faster
+const SPD = clamp0(+qs.get('spd') || 1);          // tests run the scenes faster
 function clamp0(v) { return Math.max(.5, Math.min(12, v)); }
-const wait = ms => new Promise(r => setTimeout(r, ms / SPD));
+const TIME = makeClock({ spd: SPD, cut: () => started && (!P.free || !!P.lock) }), wait = TIME.wait;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI = zh ? { well: '作得好', hold: '按住，到了記號就放開', map: '‹ 地圖', fp: '第一人稱', top: '頭頂視角', story: '只看故事', start: '開始', retry: '重新選擇', hint: '看提示', next: '繼續', imagine: '想像支線 · 聖經不是這樣記載', bible: '經文', scene: '場景為想像還原', again: '再走一次', read: '讀這一章', free: '自由走走', free_d: '點一個人，可以和他相處', fin: '回到結束', arena: '人物與擂台', trial: '試煉', on: '開', off: '關', trial_d: '走動的時候，會有黑影和野獸來攔阻（想像）。點一下可以開或關。', tr_h: '有甚麼來攔阻你', tr_p: '從這一關起，走動的時候會有黑影和野獸跑出來。右下的大按鈕是出手，旁邊是閃開；紅圈亮滿以前走開，就打不到你。出手和閃開都會用體力，停一下就回來。', tr_v: '對手不是人。「我們並不是與血肉之人摔跤」（弗6:12）「抵擋魔鬼，魔鬼就必離開你們逃跑了」（雅4:7）', tr_s: '這些是想像，經文沒有這樣記載。不想打，隨時可以按「繞過去」。', tr_go: '好，站住', tr_ask: '站住，抵擋牠們', tomap: '回首頁', nextL: '下一關', suggest: '建議', loading: '載入中…', fail: '載入失敗，請檢查網路後重新整理。', typ: '豫表', named: n => `已起名 ${n}`, nolink: '（經文暫時取不到，請點「讀這一章」）',
   bag: '背包', sound: '聲音', warning: '經上的警告', close: '關閉', level: '等級', xp: '經驗', items: '物品', seen: '見聞', puzzle: '拼圖', levels: '關卡圖鑑', pieces: (a, b) => `創世記 ${a}/${b} 片`, local: '記錄存在這個裝置上。', acct: '登入後記錄跟着帳號，換手機也在。', login: 'LINE 登入', glogin: 'Google 登入', go: n => `➤ 帶我去（${n} 公尺）`, logout: '登出', signed: n => `已登入：${n}`, loginFail: '登入沒有成功，請再試一次。', got: n => `${n} 放進背包`, found: n => `發現：${n}`, piece: '得到一片拼圖', where: '在河邊', later: '以後的關卡會用到', reward: '這一關的收穫', firstTry: '一次選對', noHint: '沒看提示', done: '完成關卡', ending: '這一趟的結局', endings: '結局', other: '看別的結局', unseen: '還沒有走到', roads: '走過的路', newEnd: n => `新的結局：${n}`, went: '這一趟', now: '這一刻', unasked: '故事還沒有停在這裏……', hidden: '隱藏的結局', text: '這一段經文' }
@@ -328,22 +329,29 @@ function drawLabels() {
 // the Scripture panel shows for a few seconds, then folds up into a small pill; tap it to open it again
 const vp = $('#vp'); let vpT = 0;
 const vpFold = (min, later) => { clearTimeout(vpT); if (later) vpT = setTimeout(() => vp.classList.add('min'), later); else vp.classList.toggle('min', min); };
-vp.addEventListener('click', e => { if (e.target.closest('.vh')) { const open = vp.classList.contains('min'); vpFold(!open); if (open) vpFold(true, 9000); } });
+vp.addEventListener('click', e => { if (e.target.closest('.vh')) { const open = vp.classList.contains('min'); vpFold(!open); if (open) vpFold(true, 9000); } else if (e.target.closest('.vb') && (!P.free || P.lock)) TIME.next(); });
+// 快進 plays the passage faster, 略過 goes straight to the next place where there is something to do
+const pace = document.createElement('div'); pace.id = 'pace'; pace.innerHTML = `<button data-p="fast" aria-pressed="false">${zh ? '快進' : 'Faster'} <b>▸▸</b></button><button data-p="skip">${zh ? '略過' : 'Skip'} <b>▸|</b></button>`; document.body.append(pace);
+pace.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; e.stopPropagation(); if (b.dataset.p === 'fast') { TIME.setFast(!TIME.fast); try { localStorage.setItem('ba.scene.fast', TIME.fast ? '1' : '0'); } catch (x) {} } else TIME.skip(); };
+TIME.on(() => { pace.querySelector('[data-p=fast]').setAttribute('aria-pressed', TIME.fast); document.body.classList.toggle('skip', TIME.lv === 2); });
+try { TIME.setFast(localStorage.getItem('ba.scene.fast') === '1'); } catch (e) {}
+function paceAt() { const box = !vp.hidden && !document.body.classList.contains('lost') && vp.querySelector('.vx') || document.body; if (pace.parentNode !== box) box.append(pace); pace.classList.toggle('on', started && (!P.free || !!P.lock) && !cardOpen && $('#moment').hidden); }
 async function verses(ns, hold = 4200) {
-  await verseReady; if (!ns.length) { vp.hidden = true; return; }
-  vp.innerHTML = `<button class="vh"><span class="tag">${esc(UI.bible)}</span><b>${esc(refOf(ns[0]))}${ns.length > 1 ? '–' + String(ns[ns.length - 1]).split(':').pop() : ''}</b><i>▴</i></button><div class="vb">` + ns.map(n => `<p class="new"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || UI.nolink)}</p>`).join('') + '</div>';
+  TIME.step(); await verseReady; if (!ns.length) { vp.hidden = true; return; }
+  vp.innerHTML = `<div class="vr"><button class="vh"><span class="tag">${esc(UI.bible)}</span><b>${esc(refOf(ns[0]))}${ns.length > 1 ? '–' + String(ns[ns.length - 1]).split(':').pop() : ''}</b><i>▴</i></button><span class="vx"></span></div><div class="vb">` + ns.map(n => `<p class="new"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || UI.nolink)}</p>`).join('') + '</div>';
   vp.hidden = false; vpFold(false); vpFold(true, hold + (ns.length - 1) * 1500); ding([523, 784], .04);
 }
+const readMs = n => clamp(1500 + (VERSES[n] || '').length * (zh ? 72 : 33), 3000, 9000) * (AUTO ? .5 : 1);
 const prompt = (t, btn) => { $('#prompt').innerHTML = t ? esc(t) + (btn ? `<button>${esc(btn)}</button>` : '') : ''; return $('#prompt button'); };
 const hint = t => { if ($('#hint').textContent !== (t || '')) $('#hint').textContent = t || ''; };
-const cap = async (t, ms = 2600) => { const el = $('#cap'); el.textContent = t; el.classList.add('on'); await wait(ms); el.classList.remove('on'); await wait(500); };
+const cap = async (t, ms = 2600) => { const el = $('#cap'); el.textContent = t; el.classList.add('on'); await wait(ms); el.classList.remove('on'); await wait(260); };
 const dusk = on => { $('#dusk').style.opacity = on ? .62 : 0; };
 // the tap that opened a card must not also press a button under the finger, so buttons wait a moment
 let cardOpen = 0;
-function card(html) { const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; cardOpen++; const t0 = performance.now(); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; cardOpen--; res(b.dataset.a); } }; }); }
+function card(html) { TIME.stop(); const c = $('#card'); c.innerHTML = `<div class="c">${html}</div>`; c.hidden = false; cardOpen++; const t0 = performance.now(); return new Promise(res => { c.onclick = e => { const b = e.target.closest('[data-a]'); if (b && performance.now() - t0 > 380) { c.hidden = true; cardOpen--; res(b.dataset.a); } }; }); }
 const srcLine = s => s ? `<small><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(L(s))}</a></small>` : '';
 const vBlock = n => `<div class="v"><sup>${esc(refOf(n))}</sup>${esc(VERSES[n] || '')}</div>`;
-const fade = async on => { $('#fade').style.opacity = on ? 1 : 0; await wait(1450); };
+const fade = async on => { $('#fade').style.opacity = on ? 1 : 0; await wait(860); };
 let AUTO = qs.get('auto') === '1';
 function hud() {
   $('#hud').innerHTML = `<a href="index.html?y=${SC.year}${zh ? '' : '&l=en'}">${esc(UI.map)}</a><button data-h="view">${esc(P.mode === 'fp' ? UI.top : UI.fp)}</button><button data-h="auto" aria-pressed="${AUTO}">${esc(UI.story)}</button><button data-h="bag">${esc(UI.bag)}</button><button data-h="snd" aria-pressed="${!muted}">${esc(UI.sound)}</button>`;
@@ -413,7 +421,7 @@ function stepBeasts(dt, t) {
 }
 const allHome = () => beasts.every(b => !b.to);
 
-const BLACK = {}, ST = makeStage({ black: BLACK, dress: (id, g) => { if (NEO) dressUp(THREE, id, g); }, setSpd: v => { SPD = v; }, DECK, thing: makeThing, flags: RUN.flags, scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick: (() => { tick = []; return tick; })(), wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, SPD, LOW: tier === 'low', onlooker: !!SC.onlooker, isMuted: () => muted, started: () => started, px: () => renderer.getPixelRatio() * innerHeight / 760, audio: () => { if (!started) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } } });
+const BLACK = {}, ST = makeStage({ black: BLACK, dress: (id, g) => { if (NEO) dressUp(THREE, id, g); }, setSpd: v => TIME.boost(v), now: TIME.now, rate: () => TIME.rate, DECK, thing: makeThing, flags: RUN.flags, scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick: (() => { tick = []; return tick; })(), wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, LOW: tier === 'low', onlooker: !!SC.onlooker, isMuted: () => muted, started: () => started, px: () => renderer.getPixelRatio() * innerHeight / 760, audio: () => { if (!started) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } } });
 for (const k in ACT) if (ACT[k].an) { ACT[k].an.mixer.update(.01); ACT[k].g.updateMatrixWorld(true); ST.hair(ACT[k], k === 'woman' || k === 'bride' || ACT[k].a.sex === 'f'); ACT[k].an.mixer.update(.7); ACT[k].g.updateMatrixWorld(true); ST.wear(ACT[k], ACT[k].a.wear || 'veil', ACT[k].a.cloth); }
 if (ACT.serpent) ST.serpent(ACT.serpent);
 
@@ -463,7 +471,7 @@ async function explore() {
 // ---------- frame loop ----------
 const clock = new THREE.Clock(); let T = 0, frames = 0, since = performance.now(), step = 0, exT = 0;
 function frame() {
-  const dt = Math.min(clock.getDelta(), .06) * SPD; T += dt; let moving = false;
+  if (P.free && !P.lock) TIME.stop(); TIME.tick(); const dt = Math.min(clock.getDelta(), .06) * TIME.rate; T += dt; let moving = false;
   if (P.free && !P.lock && !cardOpen) {
     let f = -joy[1], s = joy[0];
     if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1; if (keys.has('KeyD')) s += 1; if (keys.has('KeyA')) s -= 1;
@@ -488,7 +496,7 @@ function frame() {
   for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; if (o.step) o.step(dt, T); }
   for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
-  ST.step(dt, T); FIGHT.pose(); renderer.render(scene, camera); drawLabels();
+  paceAt(); ST.step(dt, T); FIGHT.pose(); renderer.render(scene, camera); drawLabels();
   // step the quality down when the phone cannot keep up: first sharpness and shadows, then the grass
   frames++; const now = performance.now();
   if (now - since > 3000) {
@@ -623,6 +631,7 @@ async function beatBuilt(g2) {
 // how the walk ends: after the last verse the one who has looked on chooses where to stay, and each choice closes the scene in its own way
 // a choice within the verses: the scene stays in view, and it passes by if one lets it (which is also a choice)
 async function moment(m, n) {
+  TIME.stop();
   const el = $('#moment'), ms = m.ms || 12000; vpFold(true); RUN.moments++; let a = null;
   el.innerHTML = `<small>${esc(UI.now)}</small><p>${esc(L(m.ask))}</p><div>${m.opts.map((o, i) => `<button data-m="${i}">${esc(L(o))}</button>`).join('')}</div><i></i>`; el.hidden = false; ding([523, 784], .04); const bar = el.querySelector('i'), key = i => `m${n}.${i < 0 ? 'x' : i}`;
   if (AUTO) { await wait(1500); a = m.opts.findIndex((o, i) => !S.seen[`${SC.id}.r.${key(i)}`]); } else { el.onclick = e => { const q = e.target.closest('[data-m]'); if (q) a = +q.dataset.m; }; let left = ms, t = performance.now(); await until(() => { const d = performance.now() - t; t = performance.now(); if (!cardOpen && !document.hidden) left -= d * SPD; bar.style.transform = `scaleX(${Math.max(0, left / ms)})`; if (a === null && left <= 0) a = -1; return a !== null; }); }
@@ -639,7 +648,7 @@ async function finale(b, again) {
 const endBlock = () => { if (!SC.finale) return ''; const all = SC.finale.opts.concat(SC.finale.hidden || []), nOpen = SC.finale.opts.length, o = all[RUN.end], went = [...new Set(RUN.went)];
   return `<div class="fin"><small>${esc(RUN.end >= nOpen ? UI.hidden : UI.ending)}</small><b>${esc(L(o.title))}</b><p>${esc(L(RUN.say))}</p>${went.length ? `<p class="went">${esc(UI.went)}：${went.map(esc).join(zh ? '；' : '; ')}</p>` : ''}<ul>${all.map((q, j) => j >= nOpen && !S.seen[`${SC.id}.end.${j}`] ? `<li class="hid">◇ ${zh ? '隱藏：' : 'Hidden: '}${esc(L(q.riddle))}</li>` : S.seen[`${SC.id}.end.${j}`] ? `<li class="on">◆ ${esc(L(q.title))}</li>` : `<li>◇ ${esc(UI.unseen)}</li>`).join('')}</ul>${SC.roads ? `<small>${esc(UI.roads)} ${countSeen(SC.id, 'r')}/${SC.roads}${SC.lost ? `　${zh ? '歧路' : 'Lost roads'} ${countSeen(SC.id, 'f')}/${SC.lost}` : ''}</small>` : ''}</div>`; };
 async function beatSay(vs = B.say.v) {
-  for (const n of vs) { await verses([n], 60000); if (n === 24) ST.play([{ cam: { to: [1.6, 2.3, 10.5], at: 'bride', s: 7 } }, { par: [[{ go: 'adam', to: [-.45, 1], sp: 1.1 }], [{ go: 'bride', to: [.45, 1], sp: 1.1 }]] }]); await wait(n === 23 ? 6500 : 5200); if (B.say.moments && B.say.moments[n]) await moment(B.say.moments[n], n); }
+  for (const n of vs) { await verses([n], 60000); if (n === 24) ST.play([{ cam: { to: [1.6, 2.3, 10.5], at: 'bride', s: 7 } }, { par: [[{ go: 'adam', to: [-.45, 1], sp: 1.1 }], [{ go: 'bride', to: [.45, 1], sp: 1.1 }]] }]); await wait(n === 23 ? 6000 : readMs(n)); if (B.say.moments && B.say.moments[n]) await moment(B.say.moments[n], n); }
   await wait(1000);
   if (SC.finale) await finale(SC.finale);
   // what this scene gave: experience, and a piece of the book's picture
@@ -667,13 +676,13 @@ async function guard(o, b) {
 
 // the lost roads: what a wrong choice would have come to (scene-road.js)
 BLACK.f0 = async t => { await fade(true); const c = $('#cap'); c.classList.add('over'); await cap(t, 1500); c.classList.remove('over'); }; BLACK.off0 = () => fade(false); BLACK.f = BLACK.f0; BLACK.off = BLACK.off0;
-let hintNow = null; const ROADS = makeRoads({ wide: on => { WIDE = on ? 11 : 0; resize(); }, SC, S, ST: Object.assign(ST, { waitFor: ms => wait(ms), until2: until }), ACT, P, W, LAYER, PROPS, scene, ART, ground, folk, FOLKS, loader, load, animated, L, esc, UI, zh, gain, card, save, beasts, pillar, vBlock, ding, black: BLACK, setWorld, bodyOf, dressUp, neo: NEO, useMan, auto: () => AUTO, total: () => SC.lost || 0, hint: async () => { RUN.hints++; if (hintNow) await card(`<p>${esc(hintNow)}</p><div class="tools"><button class="go" data-a="retry">${esc(UI.retry)}</button></div>`); } });
+let hintNow = null; const ROADS = makeRoads({ wide: on => { WIDE = on ? 11 : 0; resize(); }, SC, S, ST: Object.assign(ST, { waitFor: ms => wait(ms), until2: until }), ACT, P, W, LAYER, PROPS, scene, ART, ground, folk, FOLKS, loader, load, animated, L, esc, UI, zh, gain, card, save, beasts, pillar, vBlock, ding, black: BLACK, setWorld, bodyOf, dressUp, neo: NEO, useMan, stop: () => TIME.stop(), auto: () => AUTO, total: () => SC.lost || 0, hint: async () => { RUN.hints++; if (hintNow) await card(`<p>${esc(hintNow)}</p><div class="tools"><button class="go" data-a="retry">${esc(UI.retry)}</button></div>`); } });
 { const go = ROADS.lost; ROADS.lost = (o, id, no, force, b) => { hintNow = b && b.hint ? L(b.hint) : ''; return go(o, id, no, force); }; }
 
 // ---------- beats any scene can use (a scene's script lists them in `flow`) ----------
 const FLOW = {
   // the scene opens in the dark; the verse is read, then the eyes open
-  async wake(b) { P.free = false; await fade(true); await verses(b.v, 7000); if (!AUTO && b.cap) await cap(L(b.cap), 2600); else await wait(2500); await fade(false); P.free = true; },
+  async wake(b) { P.free = false; await fade(true); await verses(b.v, 7000); if (!AUTO && b.cap) await cap(L(b.cap), 2600); else await wait(1800); await fade(false); P.free = true; },
   // go to a place (the arrow shows the way); the verse appears on arriving
   async goto(b) {
     const sp = b.spot ? SC.spots.find(q => q.k === b.spot) : b, x = sp.river ? riverX(b.z ?? 10) - 9.5 : sp.x, z = sp.river ? (b.z ?? 10) : sp.z, r = b.r || 4.5;
@@ -681,7 +690,7 @@ const FLOW = {
     if (b.pre) { P.free = false; await ST.play(b.pre); await ST.release(); P.free = true; } const near = () => Math.hypot(P.x - x, P.z - z) < r;
     await until(() => AUTO || near()); if (!near()) { P.free = false; await walkTo(x, z, r * .6); P.free = true; }
     GOAL = null; prompt(''); pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y);
-    if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 3200 : 1600); }
+    if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 2200 : 900); }
   },
   // running for one's life with the city behind: whoever turns to look back has to begin again (only a way to feel Gen. 19:17)
   async flee(b) {
@@ -703,39 +712,39 @@ const FLOW = {
       else if (!o.road) await imagined(L(o.no || b.no), L(b.hint));
       if (before) ROADS.back(before); else if (o.undo || b.undo) await ST.play(o.undo || b.undo);
     }
-    if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 3500 : 1800); }
+    if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 2400 : 1100); }
     if (b.post) await ST.play(b.post); if (!b.keep) { await ST.release(); pillar.visible = false; } P.free = true;
   },
   // something to do with a tap: call up a leap from the water, or see what a creature does
   async touch(b) {
     vpFold(true); if (b.pre) await ST.play(b.pre); let n = 0, busy = 0, done = false; const faced = new Set(), QN = zh ? ['北', '東', '南', '西'] : ['North', 'East', 'South', 'West']; if (b.what === 'look' || b.what === 'sky') { await ST.release(); if (b.what === 'sky') P.pitch = .62; } const show = () => { const q = prompt(b.what === 'sky' ? `${L(b.ask)}　${n}` : `${L(b.ask)}　${Math.min(n, b.n)}/${b.n}`, UI.next); if (q) q.onclick = () => { done = true; }; }; show(); const pf = P.free; P.free = !P.cine;
-    const act = async (x, y) => {
+    TIME.stop(); const act = async (x, y) => {
       if (b.what === 'look') return; if (b.what === 'sky') { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)), camera); if (ray.ray.direction.y < .08) return; n++; show(); ding([660 + (n % 8) * 70], .035); for (let i = 0; i < 1 + n; i++) { const s = glow(i ? 3.4 + Math.random() * 3 : 9, i ? .8 : 1); s.position.copy(camera.position).addScaledVector(ray.ray.direction.clone().add(new THREE.Vector3((Math.random() - .5) * (i ? .8 : 0), Math.random() * (i ? .5 : 0), (Math.random() - .5) * (i ? .8 : 0))).normalize(), 260); scene.add(s); } return; }
       if (b.what === 'thing') { const q = hit(x, y, b.k.map(k => ACT[k]).filter(o => o.g.visible && !o.told)); if (!q || busy) return; busy = 1; n++; show(); if (b.told) q.told = 1; ding([784], .05); if (b.each) await ST.play(b.each[q.k] || b.each.any || []); busy = 0; } else if (b.what === 'board') { const q = hit(x, y, beasts.filter(q => q.g.visible && !q.inn)); if (!q) return; const pr = beasts.filter(o => o.a.f === q.a.f && !o.inn); n++; show(); ding([659, 784], .05); toast(L(q.a)); ST.board(pr.map(o => o.a.id), b); } else if (b.what === 'water') { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)), camera); const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.05), new THREE.Vector3()); if (!p || p.distanceTo(camera.position) > 60) return; p.x = clamp(p.x, riverX(p.z) - 3.4, riverX(p.z) + 3.4); n++; show(); ST.leap(p, [.7, 1.1, 2.6][n % 3], Math.random() < .5 ? 1 : -1, [0x9fc4d6, 0xe0a060, 0x6f8894][n % 3]); }
       else { const q = hit(x, y, beasts.filter(q => q.g.visible)); if (!q || busy) return; busy = 1; n++; show(); toast(L(q.a)); await ST.answer(q); busy = 0; }
     };
     tapHandler = act; let nx = 0; await until(() => { if (b.what === 'look') { if (AUTO) P.yaw -= .012 * SPD; const q = Math.round(((-P.yaw / (Math.PI / 2)) % 4 + 4) % 4) % 4; if (!faced.has(q)) { faced.add(q); n++; show(); toast(QN[q]); ding([523 + q * 90], .05); } } else if (AUTO && T > nx && n < b.n) { nx = T + 1.4; if (b.what === 'water') act(innerWidth * (.35 + n * .15), innerHeight * .55); else if (b.what === 'sky') act(innerWidth * (.2 + (n * .37) % .6), innerHeight * (.2 + (n * .23) % .3)); else if (b.what === 'thing' && b.each) { if (!busy) { const k = b.k.find(k => !ACT[k].told) || b.k[0]; busy = 1; n++; if (b.told) ACT[k].told = 1; ST.play(b.each[k] || b.each.any || []).then(() => { busy = 0; }); } } else if (b.what === 'board') { const q = beasts.find(o => !o.inn); n++; if (q) ST.board(beasts.filter(o => o.a.f === q.a.f).map(o => o.a.id), b); } else n++; } return (done || n >= b.n) && !(b.what === 'thing' && busy); });
-    tapHandler = null; prompt(''); await wait(b.what === 'water' ? 2600 : 1500); if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = pf; P.free = true;
+    tapHandler = null; prompt(''); await wait(b.what === 'water' ? 2200 : 900); if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = pf; P.free = true;
   },
   // a thing to be done under strain (press the button hard, or hold still); how it goes is remembered, and the passage goes on either way
-  async press(b) { vpFold(true); P.free = false; if (b.pre) await ST.play(b.pre); const n = AUTO ? 1 : await ROADS.crisis(b.q); RUN.acted++; road(`${SC.flow.indexOf(b)}.${n}`); const r = n ? b.win : b.lose; if (r.flag) RUN.flags[r.flag] = 1; if (r.echo) RUN.went.push(L(r.echo)); await ST.play(r.play); if (n) gain(8, UI.well, [659, 880]); if (b.v) { await verses(b.v, 7000); await wait(AUTO ? 3000 : 1600); } if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = true; },
+  async press(b) { vpFold(true); P.free = false; if (b.pre) await ST.play(b.pre); const n = AUTO ? 1 : await ROADS.crisis(b.q); RUN.acted++; road(`${SC.flow.indexOf(b)}.${n}`); const r = n ? b.win : b.lose; if (r.flag) RUN.flags[r.flag] = 1; if (r.echo) RUN.went.push(L(r.echo)); await ST.play(r.play); if (n) gain(8, UI.well, [659, 880]); if (b.v) { await verses(b.v, 7000); await wait(AUTO ? 2200 : 1000); } if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = true; },
   // put things in the order the passage gives
   async order(b) {
-    await verseReady; P.free = false; vpFold(true); if (b.pre) await ST.play(b.pre); const n = b.items.length; let got = 0, bad = 0; const mix = b.items.map((q, i) => [Math.sin((i + 1) * 12.9898 + (b.seed || 3)) * 43758 % 1, i]).sort((p, q) => p[0] - q[0]).map(q => q[1]); if (mix.every((v, i) => v === i)) mix.reverse();
+    await verseReady; P.free = false; vpFold(true); if (b.pre) await ST.play(b.pre); TIME.stop(); const n = b.items.length; let got = 0, bad = 0; const mix = b.items.map((q, i) => [Math.sin((i + 1) * 12.9898 + (b.seed || 3)) * 43758 % 1, i]).sort((p, q) => p[0] - q[0]).map(q => q[1]); if (mix.every((v, i) => v === i)) mix.reverse();
     if (AUTO) { for (const q of b.items) if (q.play) await ST.play(q.play); } else await new Promise(res => {
       const c = $('#card'), draw = no => { c.innerHTML = `<div class="c ord"><h2>${esc(L(b.ask))}</h2><ol>${b.items.slice(0, got).map(q => `<li>${esc(L(q))}</li>`).join('')}</ol>${no ? `<p class="no">${esc(no)}</p>` : ''}<div class="tools col">${mix.filter(i => i >= got).map(i => `<button data-o="${i}">${esc(L(b.items[i]))}</button>`).join('')}</div></div>`; };
       draw(''); c.hidden = false; cardOpen++; const t0 = performance.now(); c.onclick = async e => { const q = e.target.closest('[data-o]'); if (!q || performance.now() - t0 < 380) return; const i = +q.dataset.o; if (i === got) { got++; ding([523 + got * 60, 659 + got * 60], .05); if (b.items[i].play) { c.hidden = true; await ST.play(b.items[i].play); c.hidden = false; } if (got >= n) { c.hidden = true; cardOpen--; res(); } else draw(''); } else { bad++; RUN.wrong++; got = 0; ding([220, 196], .07); if (navigator.vibrate) navigator.vibrate(60); draw(bad > 1 ? L(b.hint) : L(b.no)); } };
     });
-    if (!bad) { gain(12, UI.well, [659, 784, 988]); if (b.flag) RUN.flags[b.flag] = 1; } if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 3000 : 1800); } if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = true;
+    if (!bad) { gain(12, UI.well, [659, 784, 988]); if (b.flag) RUN.flags[b.flag] = 1; } if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 2200 : 1100); } if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = true;
   },
   // pour, weigh or pull by holding the button down, and let go at the mark
   async gauge(b) {
-    await verseReady; P.free = false; vpFold(true); if (b.pre) await ST.play(b.pre); let bad = 0;
+    await verseReady; P.free = false; vpFold(true); if (b.pre) await ST.play(b.pre); TIME.stop(); let bad = 0;
     for (;;) {
       let v = 0; if (AUTO) v = b.at; else { const el = $('#moment'), tol = b.tol || 6; el.classList.add('cr', 'gau'); el.innerHTML = `<small>${esc(UI.hold)}</small><p>${esc(L(b.ask))}</p><b class="gg"><u></u><s style="left:${b.at - tol}%;width:${tol * 2}%"></s></b><div><button class="mash">${esc(L(b.btn))}</button></div>`; el.hidden = false; const m = el.querySelector('.mash'), g = el.querySelector('.gg u'); let on = 0, done = 0, t = performance.now(), k = 0; m.addEventListener('pointerdown', e => { e.preventDefault(); on = 1; try { m.setPointerCapture(e.pointerId); } catch (x) {} }); const off = () => { if (on) done = 1; }; m.addEventListener('pointerup', off); m.addEventListener('pointercancel', off); await until(() => { const d = (performance.now() - t) / 1000; t = performance.now(); if (on && !done) { v = Math.min(100, v + d * (b.rate || 26)); g.style.width = v + '%'; if (T > k) { k = T + .22; ST.snd('crunch', .22); } if (v >= 100) done = 1; } return done; }); el.hidden = true; el.classList.remove('cr', 'gau'); if (Math.abs(v - b.at) <= tol) v = b.at; }
       if (v === b.at) break; bad++; RUN.wrong++; ding([220, 196], .07); await ST.play(v < b.at ? b.under : b.over);
     }
-    if (b.good) await ST.play(b.good); if (!bad) gain(12, UI.well, [659, 784, 988]); if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 3000 : 1800); } if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = true;
+    if (b.good) await ST.play(b.good); if (!bad) gain(12, UI.well, [659, 784, 988]); if (b.v) { await verses(b.v, 8000); await wait(AUTO ? 2200 : 1100); } if (b.post) await ST.play(b.post); if (!b.keep) await ST.release(); P.free = true;
   },
   async play(b) { P.free = false; await ST.play(b.do); if (!b.keep) await ST.release(); P.free = true; },
   // carry things from where they lie to where the work goes on; the work grows with every load
@@ -747,7 +756,7 @@ const FLOW = {
       await ST.play([{ cam: { to: [x + sx * 4 + Math.sin(e) * 1.5, 1.8, z + sz * 4 + Math.cos(e) * 1.5], at: 'adam', s: 1.2 } }, { do: 'adam', a: 'PickUp_Table', s: 1.1 }, { hold: 'adam', it: b.it }, { snd: b.snd || 'rustle' }, { par: [[{ go: 'adam', to: b.drop, sp: 3 }], [{ w: 500 }, { cam: { to: b.eye || [dx + sx * 5, 2.4, dz + sz * 5], at: b.see || b.drop, s: 3 } }]] }, { do: 'adam', a: 'Interact', s: 1 }, { hold: 'adam', it: null }, { snd: 'thud', v: .5 }, ...(b.each[n] || [])]);
       n++; ding([659, 784], .05); await ST.release(); P.free = true;
     }
-    prompt(''); if (b.xp) gain(b.xp, L(b.done), [659, 880, 1047]); if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 2600 : 1600); } await wait(700);
+    prompt(''); if (b.xp) gain(b.xp, L(b.done), [659, 880, 1047]); if (b.v) { await verses(b.v, 6000); await wait(AUTO ? 2000 : 900); } await wait(700);
   },
   // work to do with the hands: go to each marked place in turn
   async tend(b) {
@@ -772,7 +781,7 @@ const FLOW = {
     if (b.pre) await ST.play(b.pre);
     if (b.look) await turnTo(b.look[0], b.look[1], 1300);
     if (b.light) { if (!b.pre) { pillar.position.set(P.x - Math.sin(P.yaw) * 7, 0, P.z - Math.cos(P.yaw) * 7); pillar.visible = true; } ding([392, 523, 659], .06); }
-    for (const n of b.v) { await verses([n], 60000); await Promise.all([wait(clamp(1800 + (VERSES[n] || '').length * (zh ? 80 : 38), 4000, 11000) * (AUTO ? .45 : 1)), ST.play(b.acts && b.acts[n])]); if (b.moments && b.moments[n]) await moment(b.moments[n], n); }
+    for (const n of b.v) { await verses([n], 60000); await Promise.all([wait(readMs(n)), ST.play(b.acts && b.acts[n])]); if (b.moments && b.moments[n]) await moment(b.moments[n], n); }
     if (b.item && !S.items[b.item.k]) { S.items[b.item.k] = 1; gain(10, UI.got(L(b.item)), [784, 988, 1319]); }
     if (!b.keep) { await ST.release(); pillar.visible = false; pillar.position.set(HOME.x, 0, HOME.y); } P.free = true;
   },
