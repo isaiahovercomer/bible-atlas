@@ -15,7 +15,7 @@ def sh(q):
         elif k in ('put', 'bput', 'bgo'): r[k] = {me(a): [round(p[0] + O[0], 3), round(p[1] + O[1], 3), *p[2:]] for a, p in v.items()}
         elif k == 'near': r[k] = [me(v[0]), *v[1:]]
         elif k in ('show', 'hide', 'fall') and isinstance(v, (list, str)): r[k] = [me(x) for x in v] if isinstance(v, list) else me(v)
-        elif k in ('go', 'do', 'turn', 'hold', 'lie', 'bow', 'talk', 'slide', 'wear') and isinstance(v, str): r[k] = me(v); 
+        elif k in ('go', 'do', 'turn', 'hold', 'lie', 'bow', 'talk', 'slide', 'wear', 'dress') and isinstance(v, str): r[k] = me(v); 
         elif k in MV and isinstance(v, str): r[k] = me(v)
         else: r[k] = sh(v)
     return r

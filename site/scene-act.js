@@ -170,6 +170,7 @@ export function makeStage(c) {
     if (q.show) for (const k of list(q.show)) ACT[k].g.visible = true; if (q.hide) for (const k of list(q.hide)) ACT[k].g.visible = false;
     if (q.put && !P.lock) lockHere(); if (q.put) for (const k in q.put) { const [x, z, r] = q.put[k], g = ACT[k].g; g.position.set(x, ground(x, z) + deck(x, z), z); if (r != null) g.rotation.y = r; }
     if (q.lie) { const o = ACT[q.lie]; o.g.rotation.x = q.off ? 0 : -Math.PI / 2; o.g.position.y = ground(o.g.position.x, o.g.position.z) + (q.off ? 0 : .17) + deck(o.g.position.x, o.g.position.z); o.an.play('Idle', .1); }
+    if (q.dress) c.dress(q.as, ACT[q.dress].g);
     if (q.wear !== undefined) for (const k of list(q.wear)) wear(ACT[k], q.it, q.c || ACT[k].a.cloth); if (q.bow) ACT[q.bow].bow = q.k ?? 1; if (q.slide) { const g = ACT[q.slide].g, p0 = g.position.clone(), p1 = pt(q.to); const j = over(q.s || 4, k => { g.position.lerpVectors(p0, p1, ease(k)); }); if (!q.nb) await j; } if (q.hold) hold(ACT[q.hold], q.it, q.c && +q.c);
     if (q.fx) { const p = pt(q.at, q.h || 0); FX[q.fx](p, q.n, q.r); if (q.rep) for (let i = 1; i < q.rep; i++) wait(i * (q.ev || 500)).then(() => FX[q.fx](pt(q.at, q.h || 0), q.n, q.r)); }
     if (q.snd) snd(q.snd, q.v); if (q.shake) { shakeT = q.shake; shakeA = q.amp || .06; } if (q.thorns) thorns(q.thorns, q.n, q.r);
