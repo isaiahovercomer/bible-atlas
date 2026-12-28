@@ -49,7 +49,7 @@ export function makeRoads(c) {
   }
   const key = (id, k) => `${SC.id}.f.${id}.${k}`, all = () => Object.keys(S.seen).filter(k => k.startsWith(`${SC.id}.f.`)).length;
   async function lost(o, id, no, force) {
-    const r = o.road, sh = q => shift(q, r.o[0], r.o[1]), s = snap(); s.keep = W.to; W.to = { ...W.to }; s.shadow = {}; for (const k in r.cast) if (ACT[k] && ACT[k] !== made[k]) s.shadow[k] = ACT[k]; on = true; let n = 0;
+    const r = o.road, sh = q => shift(q, r.o[0], r.o[1]), s = snap(); s.keep = W.to; W.to = { ...W.to }; s.shadow = {}; for (const k in r.cast) if (ACT[k] && ACT[k] !== made[k]) s.shadow[k] = ACT[k]; on = true; let n = 0; c.mood('dread', id.length + r.o[0] + 5);
     document.body.classList.add('lost'); c.wide(true); box.hidden = false; box.innerHTML = `<div class="tg">${esc(UI.imagine)}</div><button class="sk" hidden>${esc(T('整段跳過 ›', 'Skip all ›'))}</button><div class="bk"></div>`; const sk = box.querySelector('.sk'); sk.onclick = () => { ST.speed(14); box.classList.add('cut'); };
     const black = async t => { const b = box.querySelector('.bk'); b.innerHTML = `<span>${esc(t)}</span>`; b.classList.add('on'); await ST.waitFor(420); }; c.black.f = black;
     await black(L(r.title)); const ready = cast(r.cast || {}).catch(e => { console.error(e); return 'x'; }); await Promise.all([ready, ST.waitFor(1300)]); const bad = await ready === 'x';
@@ -60,13 +60,13 @@ export function makeRoads(c) {
         if (S.seen[key(id, 0)] || S.seen[key(id, 1)]) sk.hidden = false; const un = box.querySelector('.bk'); if (r.act[0] && !r.act[0].black) un.classList.remove('on'); c.black.off = () => un.classList.remove('on');
         if (again === null) await ST.play(sh(r.act)); else { ST.speed(10); await ST.play(sh(r.act)); if (!box.classList.contains('cut')) ST.speed(0); }
         if (r.q) { if (box.classList.contains('cut')) n = S.seen[key(id, 0)] && !S.seen[key(id, 1)] ? 1 : 0; else if (force != null) n = force; else n = again !== null ? again : await crisis({ ...r.q, n0: S.seen[key(id, 0)] ? 1 : 0 }); }
-        const f0 = r.fates[n] || r.fates[0]; await ST.play(sh(f0.play)); ST.speed(0); }
+        const f0 = r.fates[n] || r.fates[0], cut = box.classList.contains('cut'); await ST.play(sh(f0.play)); if (!cut && force == null) { c.mood('sorrow', n + 11); if (c.auto()) await ST.waitFor(600); else await c.tell(L(f0.say)); } ST.speed(0); }
       const f = r.fates[n] || r.fates[0], first = !S.seen[key(id, n)]; S.seen[key(id, n)] = 1; box.classList.remove('cut'); sk.hidden = true; if (force == null) ST.snd('toll', .9); ding([196, 185, 147], .07);
       if (first && force == null) gain(12, T('走進一條歧路', 'A lost road found'), [220, 196, 165]); else save(); if (force != null) break;
       const other = r.fates.length > 1 && !S.seen[key(id, 1 - n)], b = c.auto() ? 'x' : await card(`<div class="fate"><span class="tag">${esc(UI.imagine)}</span><h2>${esc(L(f.title))}</h2><p>${esc(L(f.say))}</p>${o.warn ? vBlock(o.warn) : ''}${no ? `<small class="why">${esc(no)}</small>` : ''}<div class="cnt">${esc(T('這一關的歧路', 'Lost roads in this scene'))}　${all()}/${c.total()}</div><div class="tools col">${other ? `<button data-a="o">${esc(T('那時若不這樣作，會怎樣？', 'And if you had done otherwise then?'))}</button>` : ''}</div><div class="tools"><button data-a="hint">${esc(UI.hint)}</button><button class="go" data-a="x">${esc(T('回到那一刻', 'Back to that moment'))}</button></div></div>`);
       if (b === 'o') { again = 1 - n; n = again; await black(''); continue; } if (b === 'hint') await c.hint(); break;
     }
-    await black(''); c.black.f = c.black.f0; c.black.off = c.black.off0; back(s); box.classList.remove('cut'); on = false; await ST.waitFor(250); box.querySelector('.bk').classList.remove('on'); document.body.classList.remove('lost'); c.wide(false); ST.waitFor(700).then(() => { if (!on) box.hidden = true; });
+    await black(''); c.black.f = c.black.f0; c.black.off = c.black.off0; back(s); c.calm(); box.classList.remove('cut'); on = false; await ST.waitFor(250); box.querySelector('.bk').classList.remove('on'); document.body.classList.remove('lost'); c.wide(false); ST.waitFor(700).then(() => { if (!on) box.hidden = true; });
   }
-  return { armAll, snap() { const s = snap(); s.keep = W.to; W.to = { ...W.to }; s.shadow = {}; return s; }, back, lost, crisis, get on() { return on; }, made };
+  return { armAll, ready: armAll, snap() { const s = snap(); s.keep = W.to; W.to = { ...W.to }; s.shadow = {}; return s; }, back, lost, crisis, get on() { return on; }, made };
 }

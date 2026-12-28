@@ -6,9 +6,11 @@ import { makeStage } from './scene-act.js';
 import { makeProps, makeThing } from './scene-props.js';
 import { makeRoads } from './scene-road.js';
 import { makeClock } from './scene-time.js';
-import { bodyOf, dressUp } from './rules/paint.js';
+import { makePost } from './scene-post.js';
+import { makeScore } from './scene-score.js';
+import { bodyOf, dressUp, AIR } from './rules/paint.js';
 import { MeshoptDecoder } from 'three/addons/meshopt_decoder.module.js';
-import { isNew, castOf, BONE } from './cast.js';
+import { isNew, isEden, castOf, BONE } from './cast.js';
 import { makeSocial } from './scene-people.js';
 import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -109,8 +111,8 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xd3e2e4, .0045);
 const LAYER = { trees: [], eden: [], river: [], grass: [], deep: [], hills: [], sun: [], moon: [], stars: [], fish: [] };      // parts of the world a scene's beats can show or hide (`world`)
 const camera = new THREE.PerspectiveCamera(68, 1, .1, 900);
-let WIDE = 0; function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 72 + WIDE : 62; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+let WIDE = 0; function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 72 + WIDE : 62 + Math.min(0, WIDE); camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize(); const POST = makePost({ renderer, scene, camera, tier: qs.get('post') === '0' ? 'low' : tier });
 
 const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 21), THREE.MathUtils.degToRad(148));
 const hemi = new THREE.HemisphereLight(0xcfe0f5, 0x77803f, 1.05); scene.add(hemi);
@@ -142,7 +144,7 @@ const load = (f, h) => loader.loadAsync(`${ASSET}${f}.glb`).then(g => {
   const w = fit(g.scene, h); w.userData.clips = g.animations; return w;
 });
 const asOf = k => ((k === 'hero' ? SC.hero : (SC.actors || []).find(a => a.k === k)) || {}).as || castOf(SC.id, k);      // an actor may name whom he is (`as`)
-let ANIMALS, MAN; const NEO = isNew(SC.id), FOLKS = {}, PPL = [...new Set(NEO ? ['hero', ...(SC.actors || []).filter(a => a.kind === 'person').map(a => a.k)].map(k => bodyOf(asOf(k))) : [])];
+let ANIMALS, MAN; const NEO = isNew(SC.id), FOLKS = {}, EDEN = isEden(SC.id), PPL = [...new Set(NEO ? ['hero', ...(EDEN ? ['bride'] : []), ...(SC.actors || []).filter(a => a.kind === 'person').map(a => a.k)].map(k => bodyOf(asOf(k))) : [])];
 { const n = SC.animals.length + 1 + PPL.length, add = loader.loadAsync.bind(loader); let k = 0; loader.loadAsync = u => add(u).then(g => { if (BT) { k++; BT.tick('m', 3 / n); BT.say(k < n ? T_(`正在載入人物和動物的模型（${k}／${n}）`, `Loading the people and creatures (${k}/${n})`) : T_('正在鋪設山和天空', 'Laying out the hills and sky')); } return g; }); }
 try {
   [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(NEO ? 'people/scene.glb' : `${ASSET}People.glb`), ...PPL.map(id => loader.loadAsync(`people/${id}.glb`).then(g => { g.scene.traverse(m => { if (m.isMesh && /skin/i.test(m.material.name) && !m.material.userData.lit) { m.material.userData.lit = 1; m.material.color.multiplyScalar(1); } }); FOLKS[id] = g; }))]);
@@ -251,11 +253,11 @@ function person(mat) {
 let hip0 = 0, BODYMAN = NEO ? MAN : null; const useMan = m => { BODYMAN = m; m.scene.traverse(n => { if (n.name === 'Hips') hip0 = n.position.y || 1; }); }; if (NEO) useMan(MAN);
 function folk(id) {
   const o = skinClone(FOLKS[id].scene), bones = {}, w = new THREE.Group(); o.traverse(m => { if (m.isMesh) { m.castShadow = !!Q.shadow; m.receiveShadow = false; m.frustumCulled = false; m.material.envMapIntensity = .8; } if (m.isBone) bones[m.name] = m; }); w.add(o); w.userData.h = 1.74;
-  const r = (bones.Hips.position.y || hip0) / hip0, clips = BODYMAN.animations.map(c => { const q = c.clone(); for (const t of q.tracks) if (t.name === 'Hips.position') t.values = t.values.map(v => v * r); return q; }), a = animated(o, clips); a.root = w; a.neo = id; a.ratio = r; a.bone = re => { for (const k in BONE) if (re.test(k) || re.test(k.replace('.', ''))) return bones[BONE[k]] || null; return null; }; a.play('Idle'); return a;
+  const r = (bones.Hips.position.y || hip0) / hip0, clips = BODYMAN.animations.map(c => { const q = c.clone(); for (const t of q.tracks) if (t.name === 'Hips.position') t.values = t.values.map(v => v * r); return q; }), a = animated(o, clips); a.root = w; a.eye = n => bones[n]; a.neo = id; a.ratio = r; a.bone = re => { for (const k in BONE) if (re.test(k) || re.test(k.replace('.', ''))) return bones[BONE[k]] || null; return null; }; a.play('Idle'); return a;
 }
 const skin = c => new THREE.MeshStandardMaterial({ color: c, roughness: .62, envMapIntensity: .9 });
 const adamA = NEO ? folk(bodyOf(asOf('hero'))) : person(skin(SC.hero && SC.hero.color ? +SC.hero.color : 0xb98a64)), adam = adamA.root; adam.visible = false; scene.add(adam);
-const womanA = NEO ? folk(bodyOf(asOf('hero'))) : person(skin(0xcfa283)), woman = womanA.root; if (NEO) { dressUp(THREE, asOf('hero'), adam); } woman.scale.setScalar(.94); const halo = glow(4.6, .8, 1.1), halo2 = glow(2.4, .55, 1.2); halo.position.y = 1.1; halo2.position.y = 1.2; woman.add(halo, halo2, ART.contact(1.1, 1.1)); woman.visible = false; scene.add(woman);
+const womanA = NEO ? folk(bodyOf(asOf(EDEN ? 'bride' : 'hero'))) : person(skin(0xcfa283)), woman = womanA.root; if (NEO) { dressUp(THREE, asOf('hero'), adam, EDEN && { wear: 'veil' }); if (EDEN) dressUp(THREE, 'eve', woman, { wear: 'veil' }); } woman.scale.setScalar(.94); const halo = glow(4.6, .8, 1.1), halo2 = glow(2.4, .55, 1.2); halo.position.y = 1.1; halo2.position.y = 1.2; woman.add(halo, halo2, ART.contact(1.1, 1.1)); woman.visible = false; scene.add(woman);
 adam.add(ART.contact(1.1, 1.1));
 
 // ---------- other figures and things a scene's script can place (`actors`), shown and moved by its beats ----------
@@ -264,7 +266,7 @@ const DECK = { f: null };          // a raised way (the ramp and door of the ark
 const ACT = { adam: { k: 'adam', a: SC.hero || {}, g: adam, an: adamA }, bride: { k: 'bride', a: {}, g: woman, an: womanA } };
 for (const a of SC.actors || []) {
   let g, an = null, spin = null, pr = null;
-  if (a.kind === 'person') { an = NEO ? folk(bodyOf(asOf(a.k))) : person(skin(a.color ? +a.color : 0xb98a64)); g = an.root; if (NEO) dressUp(THREE, asOf(a.k), g); g.add(ART.contact(1.1, 1.1)); if (a.s && (!NEO || a.s < .8)) g.scale.setScalar(a.s); }
+  if (a.kind === 'person') { an = NEO ? folk(bodyOf(asOf(a.k))) : person(skin(a.color ? +a.color : 0xb98a64)); g = an.root; if (NEO) dressUp(THREE, asOf(a.k), g, EDEN && { wear: 'veil' }); g.add(ART.contact(1.1, 1.1)); if (a.s && (!NEO || a.s < .8)) g.scale.setScalar(a.s); }
   else if (a.kind === 'serpent') {
     // coiled about a trunk: a tube wound upward, with a head
     const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60, ang = -t * Math.PI * 6 + 3.6; pts.push(new THREE.Vector3(Math.cos(ang) * (.95 - t * .28), .1 + t * 2.3, Math.sin(ang) * (.95 - t * .28))); }
@@ -421,7 +423,8 @@ function stepBeasts(dt, t) {
 }
 const allHome = () => beasts.every(b => !b.to);
 
-const BLACK = {}, ST = makeStage({ black: BLACK, dress: (id, g) => { if (NEO) dressUp(THREE, id, g); }, setSpd: v => TIME.boost(v), now: TIME.now, rate: () => TIME.rate, DECK, thing: makeThing, flags: RUN.flags, scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick: (() => { tick = []; return tick; })(), wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, LOW: tier === 'low', onlooker: !!SC.onlooker, isMuted: () => muted, started: () => started, px: () => renderer.getPixelRatio() * innerHeight / 760, audio: () => { if (!started) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } } });
+const BLACK = {}, ST = makeStage({ black: BLACK, dress: (id, g) => { if (NEO) dressUp(THREE, id, g); }, outfit: (o, it) => { if (EDEN && it) dressUp(THREE, o.k === 'adam' || o.k === 'man' ? 'adam' : 'eve', o.g, { wear: it }); }, setSpd: v => TIME.boost(v), now: TIME.now, rate: () => TIME.rate, DECK, thing: makeThing, flags: RUN.flags, scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick: (() => { tick = []; return tick; })(), wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, LOW: tier === 'low', onlooker: !!SC.onlooker, isMuted: () => muted, started: () => started, px: () => renderer.getPixelRatio() * innerHeight / 760, audio: () => { if (!started) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } } });
+const SCORE = makeScore({ audio: () => started ? (ding([], 0), actx) : null, isMuted: () => muted, rate: () => TIME.rate });
 for (const k in ACT) if (ACT[k].an) { ACT[k].an.mixer.update(.01); ACT[k].g.updateMatrixWorld(true); ST.hair(ACT[k], k === 'woman' || k === 'bride' || ACT[k].a.sex === 'f'); ACT[k].an.mixer.update(.7); ACT[k].g.updateMatrixWorld(true); ST.wear(ACT[k], ACT[k].a.wear || 'veil', ACT[k].a.cloth); }
 if (ACT.serpent) ST.serpent(ACT.serpent);
 
@@ -490,19 +493,19 @@ function frame() {
   else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + W.lift + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
   else if (P.mode === 'chase') { const s = Math.sin(P.yaw), k = Math.cos(P.yaw), cx = P.x + s * 5 + k * .5, cz = P.z + k * 5 - s * .5; v3.set(cx, Math.max(gy + 2.7, ground(cx, cz) + 1.2), cz); camera.position.lerp(v3, P.snap ? 1 : Math.min(1, dt * 9)); P.snap = 0; camera.lookAt(P.x - s * 2.6, gy + .9, P.z - k * 2.6); }
   else { camera.position.set(P.x + Math.sin(P.yaw) * 6.5, gy + 7.2, P.z + Math.cos(P.yaw) * 6.5); camera.lookAt(P.x, gy + 1.1, P.z); }
-  adam.visible = P.mode === 'chase' || ((!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker); if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }
+  adam.visible = P.mode === 'chase' || ((!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker); if (adam.visible && Math.hypot(camera.position.x - adam.position.x, camera.position.z - adam.position.z) < .5 && Math.abs(camera.position.y - adam.position.y - 1.55) < .7) adam.visible = false;      // 鏡頭還在他眼睛裏的時候不畫他 if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }
   if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, P.aim != null ? P.aim : moving && P.face != null ? P.face : P.yaw + Math.PI, (P.aim != null ? 26 : 10) * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
   if (!adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' && !P.cine ? 1.6 : 1));
   for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; if (o.step) o.step(dt, T); }
   for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
-  paceAt(); ST.step(dt, T); FIGHT.pose(); renderer.render(scene, camera); drawLabels();
+  AIR.uT.value = T; { const l = W.lum, s = W.sun, h = hemi.color, c = sun.color; AIR.uFill.value = [h.r * .5 * l + .03, h.g * .47 * l + .03, h.b * .46 * l + .04]; AIR.uRim.value = [c.r * (.35 + .5 * s) * l + .05, c.g * (.35 + .5 * s) * l + .06, c.b * (.35 + .5 * s) * l + .09]; } SCORE.step(); paceAt(); ST.step(dt, T); FIGHT.pose(); POST.render({ focus: P.lock && P.cine ? camera.position.distanceTo(P.lock.at) : 0, warm: W.sun * .5, dread: document.body.classList.contains('lost') ? .55 : 0 }); drawLabels();
   // step the quality down when the phone cannot keep up: first sharpness and shadows, then the grass
   frames++; const now = performance.now();
   if (now - since > 3000) {
     const fps = frames * 1000 / (now - since); frames = 0; since = now;
-    if (fps < 24 && T > 4 && step < 3 && document.visibilityState === 'visible') {
-      step++;
+    if (fps < 24 && !qs.get('q') && T > 4 && step < 3 && document.visibilityState === 'visible') {
+      step++; if (step === 1 && POST.on && tier !== 'high') POST.off();
       if (step === 1) { renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.25)); renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
       else if (step === 2) { renderer.setPixelRatio(1); if (grass) grass.count = Math.floor(grass.count / 2); }
       else if (grass) grass.count = Math.floor(grass.count / 3);
@@ -638,12 +641,23 @@ async function moment(m, n) {
   el.hidden = true; road(key(a)); const o = a < 0 ? m.idle : m.opts[a]; if (a >= 0) { RUN.acted++; RUN.went.push(L(o)); ding([659, 988], .05); } if (!o) return; if (o.flag) RUN.flags[o.flag] = 1; if (o.play) await ST.play(o.play);
 }
 // how the walk ends (2): some endings are not offered. They come of themselves to one who has done certain things on the way
+// the close of the main line: three or four shots after the last verse, the Scripture's own words over them, and only then the question
+async function climax(b) {
+  if (!b.climax) return; vp.hidden = true; P.free = false; TIME.stop(); document.body.classList.add('epic'); WIDE = innerWidth < innerHeight ? -20 : -14; resize(); SCORE.set(b.mood || 'hope', SC.piece.i + 3); if (NEO) await ROADS.ready(); await ST.play(b.climax); await fade(true); SCORE.set('calm', SC.piece.i + 1); document.body.classList.remove('epic'); WIDE = 0; resize(); $('#cap').classList.remove('qt'); if (b.undo) await ST.play(b.undo); fade(false);
+}
 async function finale(b, again) {
+  if (!again) await climax(b);
   const all = b.opts.concat(b.hidden || []); RUN.flags.still = RUN.moments > 0 && !RUN.acted; RUN.flags.erred = RUN.wrong >= 3;
   const key = i => `${SC.id}.end.${i}`; P.free = false; vpFold(true);
   let i = again ? -1 : all.findIndex((o, j) => j >= b.opts.length && !S.seen[key(j)] && o.need.every(k => RUN.flags[k])); const own = i >= 0; if (own) { await cap(UI.unasked, 2400); } else { if (b.pre) await ST.play(b.pre); if (AUTO) i = Math.max(0, b.opts.findIndex((o, j) => !S.seen[key(j)])); else i = +await card(`<span class="tag">${esc(UI.imagine)}</span><h2>${esc(L(b.ask))}</h2><div class="tools col">${all.map((o, j) => j >= b.opts.length && !S.seen[key(j)] ? '' : `<button data-a="${j}">${esc(L(o))}${S.seen[key(j)] ? '　✓' : ''}</button>`).join('')}</div>`); }
-  const o = all[i]; RUN.end = i; vp.hidden = true; if (o.play) await ST.play(o.play); RUN.say = Object.keys(o.sayIf || {}).filter(k => RUN.flags[k]).map(k => o.sayIf[k])[0] || o.say; if (!AUTO) await cap(L(RUN.say), 4200); else await wait(2600);
+  const o = all[i]; RUN.end = i; vp.hidden = true; if (o.play) await ST.play(o.play); RUN.say = Object.keys(o.sayIf || {}).filter(k => RUN.flags[k]).map(k => o.sayIf[k])[0] || o.say; await tell(L(RUN.say));
   const first = !S.seen[key(i)]; S.seen[key(i)] = 1; if (first) gain(own ? 30 : 15, (own ? UI.hidden + '：' + L(o.title) : UI.newEnd(L(o.title))), [523, 659, 784, 1047]); else save(); await wait(900);
+}
+// what became of it is told line by line over the picture, while the camera draws slowly back
+async function tell(t) {
+  const ls = (zh ? t.split(/(?<=[。！？])(?![」』）])/) : t.split(/(?<=[.!?])\s+(?=[A-Z“])/)).map(q => q.trim()).filter(Boolean), out = []; for (const q of ls) { if (out.length && (out[out.length - 1] + q).length < (zh ? 26 : 70)) out[out.length - 1] += (zh ? '' : ' ') + q; else out.push(q); }
+  if (P.lock) { const d = P.lock.pos.clone().sub(P.lock.at), n = out.length * 3.2 + 2; ST.camTo(P.lock.at.clone().add(d.multiplyScalar(1.42)).add(new THREE.Vector3(0, .9, 0)), n); }
+  for (const q of out) await cap(q, AUTO ? 900 : clamp(1300 + q.length * (zh ? 105 : 48), 2200, 5600));
 }
 const endBlock = () => { if (!SC.finale) return ''; const all = SC.finale.opts.concat(SC.finale.hidden || []), nOpen = SC.finale.opts.length, o = all[RUN.end], went = [...new Set(RUN.went)];
   return `<div class="fin"><small>${esc(RUN.end >= nOpen ? UI.hidden : UI.ending)}</small><b>${esc(L(o.title))}</b><p>${esc(L(RUN.say))}</p>${went.length ? `<p class="went">${esc(UI.went)}：${went.map(esc).join(zh ? '；' : '; ')}</p>` : ''}<ul>${all.map((q, j) => j >= nOpen && !S.seen[`${SC.id}.end.${j}`] ? `<li class="hid">◇ ${zh ? '隱藏：' : 'Hidden: '}${esc(L(q.riddle))}</li>` : S.seen[`${SC.id}.end.${j}`] ? `<li class="on">◆ ${esc(L(q.title))}</li>` : `<li>◇ ${esc(UI.unseen)}</li>`).join('')}</ul>${SC.roads ? `<small>${esc(UI.roads)} ${countSeen(SC.id, 'r')}/${SC.roads}${SC.lost ? `　${zh ? '歧路' : 'Lost roads'} ${countSeen(SC.id, 'f')}/${SC.lost}` : ''}</small>` : ''}</div>`; };
@@ -676,7 +690,7 @@ async function guard(o, b) {
 
 // the lost roads: what a wrong choice would have come to (scene-road.js)
 BLACK.f0 = async t => { await fade(true); const c = $('#cap'); c.classList.add('over'); await cap(t, 1500); c.classList.remove('over'); }; BLACK.off0 = () => fade(false); BLACK.f = BLACK.f0; BLACK.off = BLACK.off0;
-let hintNow = null; const ROADS = makeRoads({ wide: on => { WIDE = on ? 11 : 0; resize(); }, SC, S, ST: Object.assign(ST, { waitFor: ms => wait(ms), until2: until }), ACT, P, W, LAYER, PROPS, scene, ART, ground, folk, FOLKS, loader, load, animated, L, esc, UI, zh, gain, card, save, beasts, pillar, vBlock, ding, black: BLACK, setWorld, bodyOf, dressUp, neo: NEO, useMan, stop: () => TIME.stop(), auto: () => AUTO, total: () => SC.lost || 0, hint: async () => { RUN.hints++; if (hintNow) await card(`<p>${esc(hintNow)}</p><div class="tools"><button class="go" data-a="retry">${esc(UI.retry)}</button></div>`); } });
+let hintNow = null; const ROADS = makeRoads({ wide: on => { WIDE = on ? 11 : 0; resize(); }, SC, S, ST: Object.assign(ST, { waitFor: ms => wait(ms), until2: until }), ACT, P, W, LAYER, PROPS, scene, ART, ground, folk, FOLKS, loader, load, animated, L, esc, UI, zh, gain, card, save, beasts, pillar, vBlock, ding, black: BLACK, setWorld, bodyOf, dressUp, neo: NEO, useMan, stop: () => TIME.stop(), auto: () => AUTO, total: () => SC.lost || 0, tell, mood: (m, k) => SCORE.set(m, k), calm: () => SCORE.set('calm', SC.piece.i + 1), hint: async () => { RUN.hints++; if (hintNow) await card(`<p>${esc(hintNow)}</p><div class="tools"><button class="go" data-a="retry">${esc(UI.retry)}</button></div>`); } });
 { const go = ROADS.lost; ROADS.lost = (o, id, no, force, b) => { hintNow = b && b.hint ? L(b.hint) : ''; return go(o, id, no, force); }; }
 
 // ---------- beats any scene can use (a scene's script lists them in `flow`) ----------
@@ -800,6 +814,7 @@ function stage(b) {
 }
 
 async function run(from = 0) {
+  SCORE.set('calm', SC.piece.i + 1);
   hud(); P.free = true;
   if (SC.flow) { setWorld(SC.world, true); for (const b of SC.flow.slice(0, from)) stage(b); if (from > 0) Object.assign(W, W.to); if (SC.start) { P.x = SC.start[0]; P.z = SC.start[1]; } if (from <= 0) await intro(); for (let i = from; i < SC.flow.length; i++) { const b = SC.flow[i]; await trial(i); stage(b); await FLOW[b.t](b); } return; }
   if (from <= 0) await intro();
@@ -812,6 +827,6 @@ async function run(from = 0) {
 ART.bakeSky();
 renderer.setAnimationLoop(frame);
 $('#load').remove(); if (BT) { BT.tick('w'); BT.say(T_('正在載入經文', 'Loading the verses')); await Promise.race([Promise.all([verseReady, cfgReady]), new Promise(f => setTimeout(f, 9000))]); BT.done(); }
-window.SCENE = { ROADS, SC, ST, ACT, P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
+window.SCENE = { ready: () => NEO && ROADS.ready(), lens: v => { WIDE = v; resize(); }, ROADS, SC, ST, ACT, P, beasts, items, tier, S, RUN, get acct() { return ACCT; }, get cfg() { return CFG; }, get goal() { return GOAL; }, guide, world: W, layers: LAYER, cam: camera, get step() { return step; }, get auto() { return AUTO; }, set auto(v) { AUTO = v; }, renderer };
 if (SC.birds) ST.flock.set('circle', SC.birds); if (SC.moves) await ROADS.armAll();
 run(+qs.get('b') || 0).catch(e => { console.error(e); });

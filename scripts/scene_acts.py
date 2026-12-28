@@ -172,6 +172,12 @@ save('gen3', d)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_new.py'), encoding='utf8').read())      # 第 5 關以後的劇本
 NL = {**NS, 'NEW': NEW, 'AN_': AN}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_late.py'), encoding='utf8').read(), NL)      # 第 20–40 關
 for _i, _d in NL['LATE'].items(): HIDDEN[_i] = _d['finale']['hidden']; save(_i, _d)
+# 主結局（climax.py）
+_c = {}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'climax.py'), encoding='utf8').read(), _c)
+for _i, _x in _c['CX'].items():
+    _d = json.load(open(R + _i + '.json', encoding='utf8'))
+    if _d.get('finale'): _d['finale'].update(climax=NL['sh'](_x['play']), mood=_x['mood']); json.dump(_d, open(R + _i + '.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    else: print('no finale', _i)
 ix = json.load(open(R + 'index.json', encoding='utf8')); ix = [q for q in ix if q['id'] not in [n['id'] for n in NEW]] + NEW
 # 首頁地圖上的圖釘：緯度、經度；第三個是 1 的，經文沒有說明地點或位置不詳，只是約略標示
 AT = {**{k: [34.9, 42.5, 1] for k in ('gen1', 'gen2a', 'gen2', 'gen3', 'gen4', 'gen6')}, 'gen7': [39.7, 44.3, 1], 'gen8': [39.7, 44.3, 1], 'gen11': [32.54, 44.42], 'gen12': [36.86, 39.03], 'gen12b': [29.85, 31.25, 1], 'gen13': [31.92, 35.24], 'gen14': [33.25, 35.65], 'gen15': [31.54, 35.10], 'gen16': [30.7, 34.45, 1], 'gen17': [31.54, 35.10], 'gen18': [31.54, 35.10], 'gen18b': [31.54, 35.10], 'gen19': [31.03, 35.50, 1]}

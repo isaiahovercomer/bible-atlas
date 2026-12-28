@@ -1,6 +1,7 @@
 /* 走進現場的「演出」：把劇本裏的動作指令（cue）演出來——鏡頭、走位、人物動作、衣物道具、粒子、鳥羣、水流、環境聲。
    指令寫在 scenes/<id>.json 的 play／acts 裏，寫法見 docs/SCENES.md 第十五節；分鏡見 docs/STORYBOARD.md。 */
 import * as THREE from 'three';
+import { makeLife } from './scene-life.js';
 
 export function makeStage(c) {
   const { scene, camera, P, W, ART, ACT, beasts, ground, riverX, tick, wait, cap, setWorld, dusk, fade, glow, treeOf, pillar, label, unlabel, L, LOW, isMuted, audio, now, rate } = c;
@@ -14,29 +15,37 @@ export function makeStage(c) {
     if (Array.isArray(p)) return p.length === 2 ? V(p[0], ground(p[0], p[1]) + h, p[1]) : V(p[0], ground(p[0], p[2]) + p[1], p[2]);
     if (p.startsWith('f:')) { const b = beast(p.slice(2)); return b ? b.g.position.clone().setY(b.g.position.y + (b.g.userData.h || 1) * .6) : V(0, 1, 0); }
     if (p.startsWith('tree:')) { const t = treeOf[p.slice(5)]; return t.position.clone().setY(t.position.y + 4.2); }
-    const o = ACT[p]; return o.g.position.clone().setY(o.g.position.y + (h || 1.25));
+    const o = ACT[p]; if (h === 'face' && o.an && o.an.neo && (o.hb = o.hb || o.an.bone(/DEF-?head$/i))) { const q = o.hb.getWorldPosition(V(0, 0, 0)); q.y += .04 * (o.g.scale.y || 1); return q; } return o.g.position.clone().setY(o.g.position.y + (h > 0 ? h : 1.25));
   }
 
   // ---------- camera ----------
   function lockHere() { if (!P.lock) { const d = V(0, 0, -1).applyQuaternion(camera.quaternion); P.lock = { pos: camera.position.clone(), at: camera.position.clone().addScaledVector(d, 6) }; const a = ACT.adam; if (a && !c.onlooker) { a.g.position.set(P.x, ground(P.x, P.z), P.z); a.g.rotation.set(0, P.yaw + Math.PI, 0); a.an.play('Idle', .1); } } P.cine = true; }
-  let shot = null;
+  let shot = null; const life = makeLife({ ACT, P, camera, ground });
   function cam(q) {
-    if (!q) return release(); if (q.near) { const [k, r, a, h] = q.near, g = k.startsWith('f:') ? beast(k.slice(2)).g : ACT[k].g, t = g.rotation.y + a; q = { ...q, to: [g.position.x + Math.sin(t) * r, h ?? 1.6, g.position.z + Math.cos(t) * r], at: q.at || k }; if (q.cut) { q.from = q.to; q.s = .05; } } lockHere(); stop(shot); const S = P.lock, p0 = q.from ? pt(q.from) : S.pos.clone(), a0 = q.fa ? pt(q.fa) : S.at.clone(), p1 = q.to ? pt(q.to) : p0.clone(), live = typeof q.at === 'string', t0 = now(), s = (q.s ?? 3) * 1000; if (q.abs) { p0.y = q.from ? q.from[1] : p0.y; p1.y = q.to ? q.to[1] : p1.y; }
-    const a1 = q.at ? pt(q.at) : a0; if (q.abs && q.at && !live) a1.y = q.at[1]; if (q.abs && q.fa) a0.y = q.fa[1]; if (q.from && !q.fa) a0.copy(a1);
-    shot = run(() => { const k = ease(Math.min(1, (now() - t0) / s)); S.pos.lerpVectors(p0, p1, k); const e = live ? pt(q.at) : a1; S.at.lerpVectors(a0, e, k); if (q.orbit) { const r = k * q.orbit, d = S.pos.clone().sub(S.at).applyAxisAngle(V(0, 1, 0), r); S.pos.copy(S.at).add(d); } });
+    if (!q) return release(); if (q.near) { const [k, r, a, h] = q.near, g = k.startsWith('f:') ? beast(k.slice(2)).g : ACT[k].g, t = g.rotation.y + a; q = { ...q, to: [g.position.x + Math.sin(t) * r, h ?? 1.6, g.position.z + Math.cos(t) * r], at: q.at || k, fc: !q.at && r < 2 }; if (q.cut) { q.from = q.to; q.s = .05; } } lockHere(); stop(shot); const S = P.lock, p0 = q.from ? pt(q.from) : S.pos.clone(), a0 = q.fa ? pt(q.fa) : S.at.clone(), p1 = q.to ? pt(q.to) : p0.clone(), live = typeof q.at === 'string', t0 = now(), s = (q.s ?? 3) * 1000; if (q.abs) { p0.y = q.from ? q.from[1] : p0.y; p1.y = q.to ? q.to[1] : p1.y; }
+    const a1 = q.at ? pt(q.at, q.fc ? 'face' : 0) : a0, eye = q.fc ? a1.clone() : null; if (q.abs && q.at && !live) a1.y = q.at[1]; if (q.abs && q.fa) a0.y = q.fa[1]; if (q.from && !q.fa) a0.copy(a1);
+    life.shot(); shot = run(dt => { if ((now() - t0) / s >= 1) life.rest(dt); const k = ease(Math.min(1, (now() - t0) / s)); S.pos.lerpVectors(p0, p1, k); const e = q.fc ? eye.lerp(pt(q.at, 'face'), .06) : live ? pt(q.at) : a1; S.at.lerpVectors(a0, e, k); if (q.orbit) { const r = k * q.orbit, d = S.pos.clone().sub(S.at).applyAxisAngle(V(0, 1, 0), r); S.pos.copy(S.at).add(d); } });
   }
+  // draw the camera from where it is to another place, keeping what it looks at
+  const camTo = (to, s) => cam({ to: [to.x, Math.max(.4, to.y), to.z], abs: 1, at: [P.lock.at.x, P.lock.at.y, P.lock.at.z], s });
   async function release() {
     if (!P.cine) return; stop(shot); shot = null; const a = ACT.adam; if (a && !c.onlooker) { P.x = a.g.position.x; P.z = a.g.position.z; P.yaw = a.g.rotation.y + Math.PI; P.pitch = -.03; a.an.hold = false; a.g.rotation.x = 0; }
     const p0 = P.lock.pos.clone(), a0 = P.lock.at.clone(), y = ground(P.x, P.z) + 1.66 + W.lift, p1 = V(P.x, y, P.z), a1 = p1.clone().add(V(-Math.sin(P.yaw) * 6, Math.sin(P.pitch) * 6, -Math.cos(P.yaw) * 6)); await over(.9, k => { k = ease(k); P.lock.pos.lerpVectors(p0, p1, k); P.lock.at.lerpVectors(a0, a1, k); }); P.lock = null; P.cine = false;
   }
 
   // ---------- figures ----------
-  const face = (o, x, z, s = .45) => { const g = o.g, a0 = g.rotation.y; let d = (Math.atan2(x - g.position.x, z - g.position.z) - a0 + Math.PI) % (2 * Math.PI) - Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return over(s, k => { g.rotation.y = a0 + d * ease(k); }); };
+  const face = (o, x, z, s = .45) => { const g = o.g, a0 = g.rotation.y; let d = (Math.atan2(x - g.position.x, z - g.position.z) - a0 + Math.PI) % (2 * Math.PI) - Math.PI; if (d < -Math.PI) d += 2 * Math.PI; const st = o.an && o.an.neo && o.an.cur === 'Idle' && Math.abs(d) > .8; if (st) { o.an.play('Walk', .2); o.an.act.Walk.timeScale = .8; } return over(Math.max(s, Math.abs(d) * .34), k => { g.rotation.y = a0 + d * ease(k); }).then(() => { if (st && o.an.cur === 'Walk') { o.an.act.Walk.timeScale = 1; o.an.play('Idle', .3); } }); };
+  const NAT = { Walk: 1.4, Jog_Fwd: 3.5, Walk_Formal: 1.3, Crouch_Fwd: 1, _walk: 1.4, _run: 4 };
   async function go(o, to, q) {
-    const g = o.g, v = q.sp || (q.run ? 3.6 : 1.45), n = q.a || (q.run ? 'Jog_Fwd' : 'Walk'); o.an.play(n, .2); let last = now(); const id = o.walk = (o.walk || 0) + 1;      // a new walk, or being set down elsewhere, ends the one before
-    await new Promise(res => { const f = run(() => { if (o.walk !== id) { stop(f); return res(); } const t = now(), dt = Math.min(.4 * Math.max(1, rate()), (t - last) / 1000); last = t; const dx = to[0] - g.position.x, dz = to[1] - g.position.z, d = Math.hypot(dx, dz); if (d < .06) { stop(f); return res(); } const s = Math.min(d, v * dt), a = Math.atan2(dx, dz); let r = (a - g.rotation.y + Math.PI) % (2 * Math.PI) - Math.PI; if (r < -Math.PI) r += 2 * Math.PI; g.rotation.y += r * Math.min(1, 9 * dt); g.position.x += dx / d * s; g.position.z += dz / d * s; g.position.y = ground(g.position.x, g.position.z) + deck(g.position.x, g.position.z); }); }); if (o.walk === id) o.an.play(q.end || 'Idle', .25);
+    const g = o.g, v = q.sp || (q.run ? 3.6 : 1.45), n = q.a || (q.run || v > 2.6 ? 'Jog_Fwd' : 'Walk'), act = o.an.act[n], k = o.wild ? 0 : (NAT[n] || 0) * (g.scale.y || 1); o.an.play(n, .28); let last = now(), sp = q.flow ? v : v * .25; const id = o.walk = (o.walk || 0) + 1;      // a new walk, or being set down elsewhere, ends the one before
+    await new Promise(res => { const f = run(() => { if (o.walk !== id) { stop(f); return res(); } const t = now(), dt = Math.min(.4 * Math.max(1, rate()), (t - last) / 1000); last = t; const dx = to[0] - g.position.x, dz = to[1] - g.position.z, d = Math.hypot(dx, dz); if (d < .06) { stop(f); return res(); }
+      const a = Math.atan2(dx, dz); let r = (a - g.rotation.y + Math.PI) % (2 * Math.PI) - Math.PI; if (r < -Math.PI) r += 2 * Math.PI; const top = Math.min(v * (Math.abs(r) > .9 ? .35 : 1), q.flow ? 99 : .35 + Math.sqrt(2 * v * 2.4 * d)); sp += clamp(top - sp, -v * 6 * dt, v * 3.2 * dt); const s = Math.min(d, sp * dt); if (act && k) act.timeScale = clamp(sp / k, .55, 1.75);
+      g.rotation.y += r * Math.min(1, 7.5 * dt); g.position.x += dx / d * s; g.position.z += dz / d * s; g.position.y = ground(g.position.x, g.position.z) + deck(g.position.x, g.position.z); }); }); if (act && o.walk === id) act.timeScale = 1; if (o.walk === id) o.an.play(q.end || 'Idle', .34);
   }
-  async function doClip(o, n, q) { const a = o.an.act[n]; if (!a) return; o.an.cur = null; for (const k in o.an.act) if (k !== n) o.an.act[k].fadeOut(.25); a.reset().setLoop(q.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity).fadeIn(.25).play(); a.clampWhenFinished = true; if (q.loop) { o.an.cur = n; return; } await wait((q.s || a.getClip().duration) * 1000); if (!q.stay) { a.fadeOut(.3); o.an.act.Idle.reset().fadeIn(.3).play(); o.an.cur = 'Idle'; } }
+  async function doClip(o, n, q) {
+    const a = o.an.act[n]; if (!a) return; const id = o.clip = (o.clip || 0) + 1; o.an.cur = null; for (const k in o.an.act) if (k !== n) o.an.act[k].fadeOut(.32); a.reset().setLoop(q.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity).fadeIn(.32).play(); a.clampWhenFinished = true; if (q.loop) { o.an.cur = n; if (/Sitting|Crouch|_cry/.test(n)) a.time = rnd() * a.getClip().duration * .4; return; }
+    const ms = (q.s || a.getClip().duration) * 1000; if (q.stay) return wait(ms); await wait(Math.max(ms * .6, ms - 240)); if (o.clip !== id || o.an.cur) return; a.fadeOut(.38); o.an.act.Idle.reset().fadeIn(.38).play(); o.an.cur = 'Idle'; await wait(120);      // 收尾和站立疊在一起，不會停一下才動
+  }
 
   // things worn or held. They are built standing upright and then handed to the bone, so they follow the body
   const stuck = {}, leafShape = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(.05, .02, .12, .02, .1, .09); s.bezierCurveTo(.15, .1, .13, .17, .07, .17); s.bezierCurveTo(.06, .24, .02, .25, 0, .29); s.bezierCurveTo(-.02, .25, -.06, .24, -.07, .17); s.bezierCurveTo(-.13, .17, -.15, .1, -.1, .09); s.bezierCurveTo(-.12, .02, -.05, .02, 0, 0); return new THREE.ShapeGeometry(s, 3); })();
@@ -61,7 +70,7 @@ export function makeStage(c) {
     else { const p = []; for (let i = 0; i <= 9; i++) { const t = i / 9; p.push(new THREE.Vector2(.158 + t * .085 + (i % 2) * .006, .08 - t * .52)); } const m = new THREE.Mesh(new THREE.LatheGeometry(p, 18), mat(0x7a5534, { roughness: 1 })); m.scale.z = .86; g.add(m); for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, f = new THREE.Mesh(new THREE.ConeGeometry(.035, .1, 4), mat(0x6a4526)); f.position.set(Math.sin(a) * .238, -.46, Math.cos(a) * .205); f.rotation.x = Math.PI; g.add(f); } }
     return g;
   }
-  function wear(o, it, col = 0xb09a78) { if (o.an.neo) return; col = +col;
+  function wear(o, it, col = 0xb09a78) { if (o.an.neo) return c.outfit(o, it); col = +col;
     drop(o, 'wear'); if (!it) return; const now = o.an.cur, was = o.g.rotation.x; attach(o, /DEF-?hips$/i, () => skirt(it, col), 'wear'); void now; void was;
     if (it === 'apron' && o.k === 'woman') { const old = stuck[o.k].wear; stuck[o.k].wear = []; attach(o, /DEF-?spine.?002$/i, () => { const g = new THREE.Group(), cs = [0x4d6b2a, 0x5f7a30, 0x6d8238]; for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) { const a = (i + r * .5) / 14 * 6.283, m = new THREE.Mesh(leafShape, mat(cs[(i + r) % 3])); m.position.set(Math.sin(a) * .165, .17 - r * .09, Math.cos(a) * .135); m.rotation.set(Math.PI - .1, a, 0, 'YXZ'); m.scale.setScalar(.75); g.add(m); } return g; }, 'wear'); stuck[o.k].wear = stuck[o.k].wear.concat(old); }
     if (it === 'robe') { const old = stuck[o.k].wear; stuck[o.k].wear = []; attach(o, /DEF-?spine.?002$/i, () => { const g = new THREE.Group(), p = [[.075, .305], [.168, .262], [.2, .13], [.182, -.12], [.168, -.27]].map(q => new THREE.Vector2(...q)), m = new THREE.Mesh(new THREE.LatheGeometry(p, 20), weave(col)); m.scale.z = .8; g.add(m); return g; }, 'wear'); for (const s of ['L', 'R']) attach(o, new RegExp(`DEF-?upper.?arm.?${s}$`, 'i'), () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.LatheGeometry([[.02, .1], [.075, .08], [.095, 0], [.096, -.12], [.108, -.25]].map(q => new THREE.Vector2(...q)), 12), weave(col)); m.rotation.z = s === 'L' ? .16 : -.16; m.position.y = -.01; g.add(m); return g; }, 'sl' + s); stuck[o.k].wear = stuck[o.k].wear.concat(old, stuck[o.k].slL || [], stuck[o.k].slR || []); stuck[o.k].slL = stuck[o.k].slR = []; }
@@ -185,10 +194,11 @@ export function makeStage(c) {
     if (q.leap) { const p = pt(q.leap); const j = leap(p, q.size, q.dir, q.c && +q.c); if (!q.nb) await j; }
     if (q.serpent === 'down') await serp.down(q.to); if (q.serpent === 'off') serp.off();
     if (q.streams) await flow(q.streams, q.ok, q.names && q.names.map(L)); if (q.streams === 0) clearStreams();
+    if (q.embrace) for (const k of q.embrace) { const o = ACT[k], a = o.an.act._push; if (!a) continue; for (const n in o.an.act) if (n !== '_push') o.an.act[n].fadeOut(.6); a.reset().fadeIn(.6).play(); a.time = q.at0 ?? 1.1; a.paused = true; o.an.cur = '_push'; o.clip = (o.clip || 0) + 1; }
     if (q.turn) { const o = ACT[q.turn], p = pt(q.at), j = face(o, p.x, p.z, q.s); if (!q.nb) await j; }
     if (q.go) { const j = go(ACT[q.go], typeof q.to === 'string' ? (p => [p.x, p.z])(pt(q.to)) : q.to, q); if (!q.nb) await j; }
     if (q.do) { const j = doClip(ACT[q.do], q.a, q); if (!q.nb && !q.loop) await j; }
-    if (q.fade != null) await fade(!!q.fade); if (q.cap) { const j = cap(L(q.cap), q.ms || 2400); if (!q.nb) await j; }
+    if (q.fade != null) await fade(!!q.fade); if (q.cap) { document.querySelector('#cap').classList.toggle('qt', !!q.qt); const j = cap(L(q.cap), q.ms || 2400); if (!q.nb) await j; }
     if (q.board) { const j = board(q.board, q); if (!q.nb) await j; } if (q.leave) { const j = leave(q.leave, q); if (!q.nb) await j; } if (q.talk) { const j = speak(q.talk, q.text, q.ms); if (!q.nb) await j; }
     if (q.tint !== undefined) tint(q.tint, q.op); if (q.birdsAt) flock.set('circle', q.birdsAt); if (q.rocks) { const j = rockfall(q); if (!q.nb) await j; } if (q.bolt) { const j = bolt(q); if (!q.nb) await j; } if (q.fall) { const j = Promise.all(list(q.fall).map((k, i) => wait(i * (q.gap || 260)).then(() => fall({ ...q, fall: k })))); if (!q.nb) await j; }
     if (q.black !== undefined && c.black) { if (q.black) { await c.black.f(L(q.black)); await wait(q.ms || 1900); } else if (c.black.off) c.black.off(); }
@@ -216,12 +226,13 @@ export function makeStage(c) {
   async function board(ids, q = {}) { const bs = ids === 'all' ? beasts.filter(b => b.g.visible && !b.inn) : ids.map(beast).filter(b => b && !b.inn), f = q.foot || doorway.foot, d = q.door || doorway.door; await Promise.all(bs.map(async (b, i) => { b.inn = 1; b.roam = 0; b.face = null; b.hop = 0; if (b.a.fly) b.low = 0; const z = (i % 2 ? .75 : -.75); await wait(Math.floor(i / 2) * (q.gap || 1500)); b.run = false; b.to = new THREE.Vector2(f[0] + 1.5, f[1] + z); await until(() => !b.to); b.to = new THREE.Vector2(d[0], d[1] + z); await until(() => !b.to); b.g.visible = false; })); }
   async function leave(ids, q = {}) { const bs = ids === 'all' ? beasts : ids.map(beast), f = doorway.foot, d = doorway.door; await Promise.all(bs.map(async (b, i) => { const z = (i % 2 ? .75 : -.75); b.g.visible = false; b.to = null; b.roam = 0; b.inn = 0; await wait(Math.floor(i / 2) * (q.gap || 1300)); b.g.position.set(d[0], 0, d[1] + z); b.g.rotation.y = 1.57; b.g.visible = true; b.to = new THREE.Vector2(f[0] + 1.5, f[1] + z); await until(() => !b.to); const a = (i / bs.length - .5) * 2.6 + 1.57, r = 9 + (i % 4) * 4; b.home.set(f[0] + Math.sin(a) * r, f[1] + Math.cos(a) * r); b.to = b.home.clone(); await until(() => !b.to); b.roam = 1; b.next = 0; })); }
   // words over a figure's head
-  function speak(k, t, ms = 2600) { const o = ACT[k], l = label(o.g, 2.05, `<em>${L(t)}</em>`); l.cine = true; l.far = 60; l.el.classList.add('talk'); return wait(ms).then(() => unlabel(l)); }
+  function speak(k, t, ms = 2600) { const o = ACT[k], l = label(o.g, 2.05, `<em>${L(t)}</em>`); l.cine = true; l.far = 60; l.el.classList.add('talk'); life.says(k, ms); const tk = o.an && o.an.neo && o.an.cur === 'Idle'; if (tk) o.an.play(o.an.act._talk_gestures && rnd() < .5 ? '_talk_gestures' : 'Idle_Talking', .35); return wait(ms).then(() => { unlabel(l); if (tk && /alk/.test(o.an.cur || '')) o.an.play('Idle', .4); }); }
   async function play(cues) { for (const q of cues || []) await one(q); }
   function step(dt, t) {
     solid.step(dt); light.step(dt); flock.step(dt, t); flies.step(dt, t); if (serp.step) serp.step(dt, t); stepSound(t);
     for (const k in ACT) { const o = ACT[k]; if (o.bow == null || !o.an || !o.g.visible) continue; o.bk = (o.bk || 0) + (o.bow - (o.bk || 0)) * Math.min(1, dt * 2.5); o.hb = o.hb || o.an.bone(/DEF-?head$/i); o.nb = o.nb || o.an.bone(/DEF-?neck$/i); if (o.bk > .01) { if (o.nb) o.nb.rotateX(o.bk * .45); if (o.hb) o.hb.rotateX(o.bk * .5); } }
+    life.step(dt);
     if (shakeT > 0) { shakeT -= dt; const a = shakeA * Math.min(1, shakeT); camera.position.x += (rnd() - .5) * a; camera.position.y += (rnd() - .5) * a; }
   }
-  return { tint, clearRocks, halt() { stop(shot); shot = null; shakeT = 0; }, speed(v) { c.setSpd(v); }, board, speak, play, step, cam, release, FX, snd, leap, hair, wear, hold, flock, serpent, SHOW, answer, until, over, face, go, doClip, lockHere, beast, pt };
+  return { tint, clearRocks, camTo, halt() { stop(shot); shot = null; shakeT = 0; }, speed(v) { c.setSpd(v); }, board, speak, play, step, cam, release, FX, snd, leap, hair, wear, hold, flock, serpent, SHOW, answer, until, over, face, go, doClip, lockHere, beast, pt };
 }

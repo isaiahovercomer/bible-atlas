@@ -21,7 +21,7 @@ export function robe(root, l) {
     p.setXYZ(i, v.x, v.y, v.z); const sm = w.reduce((a, b) => a + b[1], 0) || 1; w.forEach((q, k) => { J2[i * 4 + k] = Math.max(0, q[0]); Q2[i * 4 + k] = q[1] / sm; });
   }
   G.setAttribute('skinIndex', new THREE.BufferAttribute(J2, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(Q2, 4)); for (const k of ['uv1', 'tangent', 'color']) G.deleteAttribute(k);
-  const isCape = i => uv.getX(i) > .505 && uv.getY(i) > .64, isRope = i => uv.getX(i) < .475 && (uv.getY(i) < .066 || uv.getY(i) < .17 && uv.getX(i) < .2); cull(G, a => !(l.belt === 'none' && isRope(a)) && !(isCape(a) && uv.getY(a) > .83)); G.computeVertexNormals(); weldNormals(G);
+  const isCape = i => uv.getX(i) > .505 && uv.getY(i) > .64, isRope = i => uv.getX(i) < .475 && (uv.getY(i) < .066 || uv.getY(i) < .17 && uv.getX(i) < .2); cull(G, a => !(uv.getX(a) > .775 && uv.getY(a) > .385 && uv.getY(a) < .64) && !(l.belt === 'none' && isRope(a)) && !(isCape(a) && uv.getY(a) > .83)); G.computeVertexNormals(); weldNormals(G);
   const M = m.material = new THREE.MeshStandardMaterial({ roughness: .92, side: THREE.DoubleSide, name: 'Cloth' }); M.userData.look = l; m.name = 'robe'; if (hat && l.hood !== undefined) { hat.material = M; hat.name = 'hood'; for (const k of ['uv1', 'tangent', 'color']) hat.geometry.deleteAttribute(k); }
   return { hem: to, top, hip, foot };
 }
@@ -69,12 +69,15 @@ export function cloth(root, l) {
     for (let n = 0; n < P.length; n++) { if (l.band !== 0 && s > 30) cinch(P[n]); hit(P[n], O[n]); } 
   }
   { const q = host.geometry.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i), t = S(y, skinTop - .06, skinTop - .02); if (t > 0) q.setXYZ(i, q.getX(i) * (1 - .09 * t), y - .012 * t, cz + (q.getZ(i) - cz) * (1 - .09 * t)); } }      // 布底下的頭頂收一點，低頭時才不會露出來
+  { const H = find(root, 'Hair'); if (H) { H.geometry = H.geometry.clone(); const q = H.geometry.attributes.position; for (let i = 0; i < q.count; i++) { const z = q.getZ(i), t = 1 - S(z, zf - .1, zf - .03); q.setXYZ(i, q.getX(i) * (1 - .1 * t), q.getY(i) - .012 * t, z + (z < cz ? .022 : .01) * t); } } }      // 頭巾底下的頭髮壓平一點
   const g = new THREE.BufferGeometry(), pos = [], uv = [], idx = [], ji = [], jw = [], iH = ix('Head'), iN = ix('Neck'), iS = ix('Spine2'); for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const q = P[at2(i, j)]; pos.push(q.x, q.y, q.z); uv.push(i / N, j / M); const h = S(q.y, nk.y - .02, hd.y + .06), s = 1 - S(q.y, nk.y - .16, nk.y + .03); ji.push(iH, iN, iS, 0); const wn = Math.max(0, 1 - h - s); jw.push(h, wn, 1 - h - wn, 0); if (i < N && j < M) { const a = at2(i, j), b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, b, c, b, d, c); } }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(ji, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(jw, 4)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ name: 'Headcloth', roughness: .92, side: THREE.DoubleSide })); m.name = 'headcloth'; m.bind(host.skeleton, host.bindMatrix); host.parent.add(m);
   if (l.band !== 0) { // 纏在額上的繩圈，貼着布
     const sm = [...brS].map((v, i) => { const a = i / 48 * 6.28318; return V(cx + Math.sin(a) * (v + .005), by(a) - .004, cz + Math.cos(a) * (v + .005)); }), cv = new THREE.CatmullRomCurve3(sm, true); const metal = l.bandMetal ? { metalness: .85, roughness: .32 } : { roughness: .85 }; for (const dy of l.bandMetal ? [0] : [0, .011]) hang(root, new THREE.Mesh(new THREE.TubeGeometry(cv, 60, l.bandMetal ? .0068 : .006, 7, true).translate(0, dy, 0), new THREE.MeshStandardMaterial({ name: 'Band', color: l.band ?? 0x2a1c12, ...metal })), iH); }
 }
+// 披在背後的長髮離衣服遠一點，彎腰時纔不會陷進袍子裏
+export function hairOut(root) { const H = find(root, 'Hair'); if (!H) return; const { at } = rig(H), nk = at('Neck'); H.geometry = H.geometry.clone(); const q = H.geometry.attributes.position; for (let i = 0; i < q.count; i++) { const t = S(nk.y + .04 - q.getY(i), 0, .16); if (t > 0) { q.setZ(i, q.getZ(i) + (q.getZ(i) < nk.z + .03 ? -.03 : .014) * t); q.setX(i, q.getX(i) * (1 + .08 * t)); } } }
 // 硬的東西（冠、圈）整個掛在頭骨上
 function hang(root, m, bone) { const host = find(root, 'Skin'), g = m.geometry, n = g.attributes.position.count, s = new THREE.SkinnedMesh(g, m.material); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4).map((_, i) => i % 4 ? 0 : bone), 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4).map((_, i) => i % 4 ? 0 : 1), 4)); s.name = m.material.name.toLowerCase(); s.bind(host.skeleton, host.bindMatrix); host.parent.add(s); return s; }
 export function crown(root, l) {

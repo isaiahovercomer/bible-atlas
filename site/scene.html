@@ -192,6 +192,10 @@ body.fighting #go2,body.fighting #hint{display:none}body.fighting #prompt{top:ca
 body>#pace{position:fixed;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:19}body.lost>#pace{bottom:calc(7vh + 12px)}
 #vp .vr{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(99,117,128,.4)}#vp .vr .vh{flex:1;min-width:0;width:auto;border-bottom:0!important}#vp .vx{flex:none}body:not(.cine) #vp .vx{display:none}body.cine #vp .vb{cursor:pointer}
 body.skip::after{content:"";position:fixed;inset:0;z-index:17;background:#0b0a0c;animation:skp .35s both}@keyframes skp{from{opacity:0}to{opacity:.94}}body.skip #fade{transition:none}body.skip #pace{display:none}body.skip #cap,body.skip #toast{visibility:hidden}
+#vp .vh b{white-space:nowrap}@media(max-width:420px){body.cine #vp .tag{display:none}#pace button{padding:3px 11px}}
+/* 主結局：上下黑邊，經文用大字 */
+body::before{content:"";position:fixed;inset:0;z-index:13;pointer-events:none;border:0 solid #0b0a0c;border-width:0;transition:border-width .9s}body.epic::before{border-width:9vh 0}body.epic #stick,body.epic #hud,body.epic #vp,body.epic #ver{visibility:hidden}
+body.epic #cap{bottom:calc(11vh + env(safe-area-inset-bottom))}#cap.qt{color:#f6e6bf;font-size:25px;letter-spacing:.08em;text-shadow:0 0 22px rgba(255,214,140,.35),0 2px 10px #000}@media(max-width:700px){#cap.qt{font-size:22px}}body.lost #cap{z-index:16;bottom:calc(13vh + env(safe-area-inset-bottom))}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>

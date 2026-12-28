@@ -149,24 +149,35 @@ function headCanvas(l, N = 256) {
 }
 const texOf = new Map();
 function tex(THREE, key, make) { if (texOf.has(key)) return texOf.get(key); const r = make(), k = r.k || r, t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = 4; if (r.draw && !shade.ok) redo.push(() => { r.draw(); t.needsUpdate = true; }); texOf.set(key, t); return t; }
-// 皮膚：光會透一點，明暗交界帶一點紅；毛孔用貼圖自己的明暗起伏
-function flesh(m) {
-  m.bumpMap = m.map; m.bumpScale = 1.1; m.roughness = .52; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
-#if NUM_DIR_LIGHTS > 0
-{ float w = dot(normal, directionalLights[0].direction); vec3 wrap = pow(clamp((w + vec3(.42,.20,.12)) / (1. + vec3(.42,.20,.12)), 0., 1.), vec3(1.5)) - clamp(w, 0., 1.); reflectedLight.directDiffuse += max(wrap, 0.) * directionalLights[0].color * diffuseColor.rgb * vec3(.34,.20,.16); }
-#endif`); }; m.customProgramCacheKey = () => 'flesh';
+// 人身上共用的光和風：補光、輪廓光（跟着場景的天色），衣襬和頭巾隨風輕輕動
+export const AIR = { uT: { value: 0 }, uWind: { value: 1 }, uFill: { value: [.1, .11, .13] }, uRim: { value: [.5, .42, .3] } };
+const KIND = { Skin: 1, 'Skin details': 1, Cloth: 2, Headcloth: 3, Hair: 4, Beard: 4 };
+function alive(m) {
+  const k = KIND[m.name]; if (!k) return; if (k === 1) { m.bumpMap = m.map; m.bumpScale = 1.1; m.roughness = .52; }
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, AIR); if (k === 2 || k === 3) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT, uWind;').replace('#include <skinning_vertex>', `#include <skinning_vertex>
+{ float w = ${k === 3 ? 'uv.y*uv.y*1.7' : 'step(uv.x,.53)*smoothstep(.55,.86,uv.y)+step(.51,uv.x)*step(.385,uv.y)*step(uv.y,.64)*smoothstep(.6,.76,uv.x)*.6'}; vec3 q = transformed; float a = uT*1.9 + q.y*6. + q.x*4., b = uT*1.3 - q.y*3. + q.z*5.; transformed += vec3(sin(a)+.6*sin(b*1.7), .25*sin(b), cos(b)+.5*sin(a*1.6)) * .0085 * w * uWind; }`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFill, uRim;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+{ float nv = clamp(dot(normal, geometryViewDir), 0., 1.); vec3 upV = normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); reflectedLight.indirectDiffuse += diffuseColor.rgb * uFill * (.35 + .65*nv); float rim = pow(1.-nv, ${k === 1 ? '3.' : '2.6'}); reflectedLight.directSpecular += uRim * rim * (.35 + .65*clamp(dot(normal, upV)*.5+.5, 0., 1.)) * ${k === 1 ? 'vec3(.42,.32,.26)' : k === 4 ? '.32' : '(.06 + .4*diffuseColor.rgb)'};
+${k === 1 ? `#if NUM_DIR_LIGHTS > 0
+float w = dot(normal, directionalLights[0].direction); vec3 wrap = pow(clamp((w + vec3(.42,.20,.12)) / (1. + vec3(.42,.20,.12)), 0., 1.), vec3(1.5)) - clamp(w, 0., 1.); reflectedLight.directDiffuse += max(wrap, 0.) * directionalLights[0].color * diffuseColor.rgb * vec3(.34,.20,.16);
+#endif` : ''}
+}`);
+  }; m.customProgramCacheKey = () => 'alive' + k;
 }
 // 換上這個人的衣服；沒有列在上面的，照模型自己帶的樣子
+// 創世記二、三章：先是一層光（只為了畫得端莊），再是無花果樹葉，再是神作的皮衣
+const WEAR = { veil: { robe: '#e6dcc6', trim: '#efe2c0', sash: '#e8d8b0', cape: null, belt: 'none', light: 1 }, apron: { robe: '#4f6a30', trim: '#3d5526', sash: '#5a4426', cape: null, panels: ['#4d6b2a', '#5f7a30', '#6d8238', '#46602a', '#58702c'] } };
 export function dressUp(THREE, id, root, opt = {}) {
   shared(THREE); const l = LOOK[id] || {}, own = new Map(), N = opt.size || (typeof innerWidth !== 'undefined' && (opt.low || new URLSearchParams(location.search).get('q') === 'low') ? 512 : 1024); let base = null; root.traverse(o => { if (o.isMesh && o.material.name === 'Cloth' && o.material.userData.look) base = o.material.userData.look; }); if (!base) return;
-  const w = { ...base }; for (const k of ['robe', 'trim', 'sash', 'stripe', 'cape', 'rich', 'hc', 'hs', 'ht', 'hood']) if (/^#/.test(w[k])) w[k] = dye(w[k]); for (const k of ['robe', 'trim', 'sash', 'stripe']) if (l[k]) w[k] = l[k]; if (l.robe) { if (!l.stripe) w.stripe = null; w.rich = l.trim && base.rich ? l.sash : null; w.cape = base.cape ? l.stripe || mix(l.robe, '#241a12', .3) : null; w.hood = l.head || w.cape; } if (l.head) { w.hc = l.head; w.hs = base.hs ? mix(l.head, l.robe || '#806040', .45) : null; w.ht = l.trim; } if (id === 'joseph17') w.stripe = '#c9a24c', w.panels = ['#a8473c', '#c9a24c', '#3f6284', '#7d8a4c', '#d9cba6', '#6f4668', '#b5713a'];
+  const w = { ...base, ...(WEAR[opt.wear] || {}) }; for (const k of ['robe', 'trim', 'sash', 'stripe', 'cape', 'rich', 'hc', 'hs', 'ht', 'hood']) if (/^#/.test(w[k])) w[k] = dye(w[k]); for (const k of ['robe', 'trim', 'sash', 'stripe']) if (l[k]) w[k] = l[k]; if (l.robe) { if (!l.stripe) w.stripe = null; w.rich = l.trim && base.rich ? l.sash : null; w.cape = base.cape ? l.stripe || mix(l.robe, '#241a12', .3) : null; w.hood = l.head || w.cape; } if (l.head) { w.hc = l.head; w.hs = base.hs ? mix(l.head, l.robe || '#806040', .45) : null; w.ht = l.trim; } if (id === 'joseph17') w.stripe = '#c9a24c', w.panels = ['#a8473c', '#c9a24c', '#3f6284', '#7d8a4c', '#d9cba6', '#6f4668', '#b5713a'];
   root.traverse(o => {
-    if (!o.isMesh) return; const m = o.material, n = m.name; if (n === 'Crown' && BARE.includes(id)) { o.visible = false; return; } let c = own.get(m.uuid); if (!c) {
+    if (!o.isMesh) return; const m = o.material, n = m.name; if (n === 'Crown' && BARE.includes(id)) { o.visible = false; return; } let c = own.get(m.uuid); if (!c) { if (opt.wear && m.userData.tuned && n !== 'Cloth') return;
       c = m.clone(); own.set(m.uuid, c);
-      if (n === 'Cloth') { c.map = tex(THREE, `r${N}${JSON.stringify([w.robe, w.trim, w.sash, w.stripe, w.cape, w.hood, w.rich, w.belt, w.panels])}`, () => robeCanvas(w, N)); c.color.setScalar(1 / K); c.normalMap = shadeN; c.normalScale = new THREE.Vector2(1, 1); c.roughness = .94; }
+      if (n === 'Cloth') { c.map = tex(THREE, `r${N}${JSON.stringify([w.robe, w.trim, w.sash, w.stripe, w.cape, w.hood, w.rich, w.belt, w.panels])}`, () => robeCanvas(w, N)); c.color.setScalar(1 / K); c.normalMap = shadeN; c.normalScale = new THREE.Vector2(1, 1); c.roughness = .94; if (w.light) { c.emissive = new THREE.Color('#fff1cf'); c.emissiveIntensity = .16; } else if (c.emissiveIntensity) c.emissive = new THREE.Color(0); }
       else if (n === 'Headcloth') { c.map = tex(THREE, `h${JSON.stringify([w.hc, w.hs, w.ht, w.trim])}`, () => headCanvas(w)); c.color.setScalar(1); }
-      else if (/^(Hair|Beard|Eyebrows)$/.test(n) && l.hair) c.color.set(l.hair); else if (/^Skin/.test(n)) { if (l.tone && l.tone !== 1) c.color.multiplyScalar(l.tone); if (!opt.plain) flesh(c); } else if (n === 'Band' && l.sash && c.metalness < .5) c.color.set(l.sash);
-    } o.material = c;
+      else if (/^(Hair|Beard|Eyebrows)$/.test(n) && l.hair) c.color.set(l.hair); else if (/^Skin/.test(n)) { if (l.tone && l.tone !== 1) c.color.multiplyScalar(l.tone); } else if (n === 'Band' && l.sash && c.metalness < .5) c.color.set(l.sash); alive(c);
+      c.userData.tuned = 1; } o.material = c;
   });
 }
 const dye = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), g = c[0] * .3 + c[1] * .59 + c[2] * .11; return '#' + c.map((v, i) => Math.round((v * .58 + g * .3 + [150, 128, 98][i] * .12) * .93).toString(16).padStart(2, '0')).join(''); };
