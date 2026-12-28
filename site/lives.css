@@ -1,0 +1,42 @@
+/* 倪柝聲、李常受的軌跡：大地圖（#lives、地圖上的記號）和專屬頁（body.lvpage）共用 */
+:root{--nee:#0b6a66;--lee:#9a2f6c;--gold2:#ffd24a;--goldd:#7a4d00}
+.lvw0{background:none;border:0;padding:0;overflow:visible!important;cursor:pointer;font-family:inherit}
+.lvm{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;border-radius:22px;padding:3px;background:#fff;box-shadow:0 2px 10px rgba(24,34,42,.38);transition:none}
+.maplibregl-marker .lvm,.maplibregl-marker .lvb{position:static;transform:none}
+.lvm::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.lvm i{font:700 16px/30px var(--serif,"Noto Serif TC",serif);width:30px;height:30px;border-radius:50%;color:#fff;text-align:center;flex:none}
+.lvm i.nee{background:var(--nee)}.lvm i.lee{background:var(--lee)}
+.lvm em{font:600 14px/1.2 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:0 9px 0 6px;color:#22292e}
+.lvm.nee em{color:var(--nee)}.lvm.lee em{color:var(--lee)}
+.leaflet-marker-icon.nee .lvm{transform:translate(-72%,-2px)}.leaflet-marker-icon.lee .lvm{transform:translate(-28%,-2px)}
+.leaflet-marker-icon.nee .lvm::after{left:72%}.leaflet-marker-icon.lee .lvm::after{left:28%}
+.lvm.both{background:var(--gold2);padding:4px;box-shadow:0 0 0 3px #fff,0 3px 14px rgba(120,70,0,.55)}.lvm.both::after{border-top-color:var(--gold2);bottom:-9px}
+.lvm.both i{width:34px;height:34px;line-height:34px;font-size:18px;box-shadow:0 0 0 2px #fff}.lvm.both i+i{margin-left:-5px}.lvm.both em{font-size:16px;font-weight:700;color:#3a2500}
+.lvm.both::before{content:'';position:absolute;inset:-3px;border-radius:26px;border:3px solid var(--gold2);animation:lvp 2s ease-out infinite;pointer-events:none}@keyframes lvp{to{inset:-16px;opacity:0;border-radius:40px}}
+.lvb{position:absolute;left:0;top:7px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 7px;border-radius:8px;color:#fff;font:700 14px/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(24,34,42,.35)}.lvb svg{width:17px;height:17px}.lvb.nee{background:var(--nee)}.lvb.lee{background:var(--lee)}.lvb.mix{background:#3c474f}
+.lvw0:focus-visible{outline:3px solid #1b5e9b;outline-offset:3px;border-radius:20px}
+/* 一本書或一次特會 */
+.lvk{padding:14px 0 14px 12px;border-left:4px solid var(--lee);border-bottom:1px solid #dfe6ea;margin:0;font-size:15px;line-height:1.55;color:#2b3135}.lvk.nee{border-left-color:var(--nee)}
+.lvk .wh{display:flex;gap:10px;align-items:baseline;font-size:14px;color:#53606a}.lvk .wh b{color:var(--lee)}.lvk.nee .wh b{color:var(--nee)}
+.lvk h3{font:700 17.5px/1.4 "BTM Ming","Noto Serif TC","Songti TC",Georgia,serif;margin:2px 0 0;color:#20262a}.lvk .en{font-size:14px;color:#53606a}.lvk p{margin:5px 0 0;font-size:14.5px}
+.lvk .mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.lvk .lvp{border:1px solid #c5d0d6;background:#fff;border-radius:16px;padding:4px 12px;min-height:32px;font-size:14px;color:#2b3135}
+.lvk .lg{font-size:13.5px;border-radius:6px;padding:4px 8px;line-height:1.3}.lg.yes{background:#2f4a3a;color:#fff}.lg.guess{border:1px dashed #7d8b94;color:#46535c}.lg.no,.lvk .no{color:#5f6b73;font-size:13.5px}
+.lvk details{margin-top:8px}.lvk summary{cursor:pointer;font-size:14.5px;font-weight:600;padding:6px 0;color:#8a3d1f}.lvk ul{margin:2px 0;padding:0;list-style:none}.lvk li{padding:5px 0;border-top:1px dotted #cfd8dd;font-size:14.5px}.lvk li i{font-style:normal;color:#53606a;font-size:13.5px;display:inline-block;min-width:78px;margin-right:4px}.lvk li small{display:block;color:#5f6b73;font-size:13px}.lvk .tm{color:#5f6b73;font-size:13px}
+.lvk .sr{font-size:13px;color:#5f6b73;margin-top:8px}.lvk .sr a,.lvpop a.ref{color:#3e484e}
+.lvpop{max-height:300px;overflow:auto;font-size:15px}.lvpop h3{font-size:18px;margin:2px 0}.lvpop h3+.meta{font-size:14px}.lvpop .lvk h3{margin:2px 0 0}.lvpop h3.nee{color:var(--nee)}.lvpop h3.lee{color:var(--lee)}.lvpop .refs+h3{margin-top:14px;padding-top:12px;border-top:1px solid #dfe6ea}.lvd{margin:6px 0;line-height:1.6}
+a.lva{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:#fff3cf;color:#4d3100;border:1px solid #e0b64c;text-decoration:none;font-size:14.5px;font-weight:600}
+/* 大地圖上面的一條：這一年十二個月，兩個人在哪裏 */
+#lives{position:absolute;z-index:880;left:384px;right:80px;max-width:520px;top:calc(var(--top) + 10px);background:rgba(251,253,254,.95);border:1px solid #fff;border-radius:16px;box-shadow:0 1px 2px rgba(38,52,62,.06),0 10px 30px rgba(38,52,62,.16);padding:8px 10px 4px;color:#2b3135}
+#lives[hidden],body.clean #lives,body.touring #lives{display:none}
+#lives .gd{display:grid;grid-template-columns:56px repeat(12,1fr);grid-template-rows:26px 26px;row-gap:4px;position:relative;cursor:pointer;touch-action:manipulation}#lives.fold .gd{display:none}
+#lives .n{font-size:14px;line-height:26px;grid-column:1}#lives .n.nee{color:var(--nee)}#lives .n.lee{color:var(--lee)}
+#lives .s{position:relative;z-index:1;margin:0 1px;border-radius:5px;color:#fff;font-size:13px;line-height:26px;height:26px;padding:0 5px;overflow:hidden;white-space:nowrap;text-align:center;min-width:0}
+#lives .s.nee{background:var(--nee)}#lives .s.lee{background:var(--lee)}#lives .s.g{background:repeating-linear-gradient(115deg,#8b979f 0 6px,#79868e 6px 12px)}#lives .s.z{background:#e3e9ec}
+#lives .au{grid-row:1/3;background:var(--gold2);margin:-4px 0;box-shadow:inset 0 2px #b97b00,inset 0 -2px #b97b00}#lives .au.a{border-radius:8px 0 0 8px;margin-left:-2px;box-shadow:inset 2px 2px #b97b00,inset 0 -2px #b97b00}#lives .au.b{border-radius:0 8px 8px 0;margin-right:-2px;box-shadow:inset -2px 2px #b97b00,inset 0 -2px #b97b00}#lives .au.a.b{border-radius:8px;box-shadow:inset 0 0 0 2px #b97b00}
+#lives .cur{grid-row:1/3;z-index:2;border:2.5px solid #15191c;border-radius:7px;margin:-6px -1px;box-shadow:0 0 0 1.5px #fff;pointer-events:none}
+#lives .ln{display:flex;align-items:center;gap:6px}#lives .say{flex:1;min-width:0;font-size:15px;line-height:1.35;padding:4px 0;cursor:pointer}#lives .say span{margin-left:10px;white-space:nowrap}#lives .say .nee{color:var(--nee)}#lives .say .lee{color:var(--lee)}#lives.tog .say{font-weight:600;color:var(--goldd);font-size:16px}
+#lives .fd{width:40px;height:44px;margin-right:-6px;border:0;background:none;color:#53606a;flex:none}#lives .fd svg{width:22px;height:22px}
+#lives .ln a{flex:none;color:#8a3d1f;text-decoration:none;font-weight:600;font-size:14.5px;line-height:44px;padding:0 2px 0 6px}#lives .s.t{font-size:12px;padding:0;letter-spacing:-.4px}
+@media(min-width:761px){body:has(#panel:not([hidden])) #lives{right:434px}}@media(min-width:761px) and (max-width:1120px){body:has(#panel:not([hidden])) #lives{display:none}}
+@media(max-width:760px){#lives{left:8px;right:8px;max-width:none;top:calc(var(--top) + 6px);padding:8px 10px 2px}main:has(#panel:not([hidden])) #lives{display:none}}
+@media(prefers-reduced-motion:reduce){.lvm.both::before{animation:none}}

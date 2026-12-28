@@ -32,7 +32,7 @@
 `node scripts/arena_sim.mjs --set`：每個對手每一級各打幾百場，把 `TUNE` 寫回 heroes.js。自動出手贏的比例目標：90、82、74、66、58%；自己按得準約 85–100%。加人物或改招式以後要重跑。
 
 ## 做人物
-`scripts/people/looks.json` 寫長相和衣服，`robe.js` 把短衣改成長袍、加頭巾和冠，`bake.py` 烘成 glb，`thumbs.py` 拍頭像。準備：npm 的 ara3d 0.34（MIT）、ara3d-data 1.4（MakeHuman，CC0）、three 0.180、@gltf-transform/cli，連結成 /tmp/ara/w 下的 ara、data、three、out（指到 site/people）。動作部分來自 CMU 動作庫（mocap.cs.cmu.edu，可用在作品裏，不可單獨轉賣）。
+`scripts/people/looks.json` 寫長相和衣服，`dress.js` 做長袍、頭巾和冠（見 PEOPLE.md），`bake.py` 烘成 glb，`thumbs.py` 拍頭像。準備：npm 的 ara3d 0.34（MIT）、ara3d-data 1.4（MakeHuman，CC0）、three 0.180、@gltf-transform/cli，連結成 /tmp/ara/w 下的 ara、data、three、out（指到 site/people）。動作部分來自 CMU 動作庫（mocap.cs.cmu.edu，可用在作品裏，不可單獨轉賣）。
 
 ## 故事
 `site/stories.js`：好感到了就能聽，每段兩個選項，得物品和好感。魔王沒有好感，看安慰過幾次；他們不會變成隊友，也不替他們翻案。全是想像，不引經文、不替神說話。那蛇和麥基洗德沒有故事。

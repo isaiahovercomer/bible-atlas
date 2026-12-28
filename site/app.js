@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.7.0';
+const VERSION = '2.8.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -34,7 +34,7 @@ const Y_MIN = ERAS[0].y0, Y_MAX = ERAS[ERAS.length - 1].y1;
 // ---------- i18n ----------
 const T = {
   zh: { title: '聖經之旅', title_s: '聖經之旅', search: '搜尋地名、人物、事件', list: '列表', layers: '圖層', about: '關於', clean: '只看地圖', unclean: '顯示畫面', a_menu: '選單', a_find: '搜尋', a_grip: '展開或收合', tab_events: '事件', tab_routes: '路線', tab_books: '書卷', tab_people: '人物', era_people: '這個時期的人物', back_people: '‹ 這個時期的人物', life: '生平事件', rel_routes: '相關路線', nopeople: '這個時期還沒有人物資料。', whatsnew: '新功能',
-    all: '全部', l_pin: '走進現場的圖釘', pin_h: '走進現場', pin_q: '經文沒有說明確切的地點，這裏約略標示。', pin_all: '看全部場景與導覽 ›', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', fab_d: '走進現場・導覽・遊戲', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', nhist: '名稱沿革', nh_b: '聖經裏的別名', nh_h: '歷代名稱', nh_m: '今名或今地', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
+    all: '全部', l_lives: '倪柝聲、李常受的軌跡', lives: '倪柝聲與李常受', l_pin: '走進現場的圖釘', pin_h: '走進現場', pin_q: '經文沒有說明確切的地點，這裏約略標示。', pin_all: '看全部場景與導覽 ›', l_realm: '列國疆域', l_tribe: '十二支派與新約分封', l_prov: '羅馬行省', provnote: '界線為約略；依第二世紀初的資料，按新約時代調整', towns: '依約書亞記的城邑清單推算，界線為約略', l_region: '地區名稱', l_place: '地名', l_route: '行程路線', l_river: '河流湖泊', l_relief: '地形', hist: '歷代歸屬', share: '分享', explore: '探索', fab_d: '走進現場・導覽・遊戲', flat: '平面', to3d: '切換成 3D 地球', to2d: '切換成平面地圖', g_load: '載入中…', g_fail: '載入失敗，請檢查網路後再試一次。', readch: '讀這一章', noplace: '這一章沒有地名', back_books: '‹ 全部書卷', pickch: '選一章，看經文提到的地方（灰色的章沒有地名）', pickbook: '點書卷，從經文看地圖', seechap: '看這章的地方', l_road: '羅馬大道', para: '平行與引用經文', here: '這裏發生的事', nhist: '名稱沿革', nh_b: '聖經裏的別名', nh_h: '歷代名稱', nh_m: '今名或今地', photoby: '照片', pd: '公有領域', attr: '註明出處即可使用', chnow: '這時期所記的經文章', l_modern: '現代國界', l_allpl: '顯示所有時期的地名',
     place: '地名', person: '人物', event: '事件', route: '路線', book: '書卷', refs: '經文出處', modern: '今名', conf: ['位置不確定', '位置可能', '位置很可能', '位置確定'],
     type: { s: '城鎮', r: '地區', m: '山', w: '水', v: '谷', i: '海島', c: '安營處', n: '曠野／自然區' }, sketch: '示意範圍，並非精確邊界', until: '至',
     written: '著時', covers: '所記時期', wplace: '著地', wherebk: '新約各卷寫於何處', where_d: '依聖經恢復本各卷介言；點地名可以在地圖上看', perhaps: '，不確定', onmap: '在地圖上看', noroute: '這個時期還沒有路線資料。', noevent: '這個時期的內容還在整理中。',
@@ -43,7 +43,7 @@ const T = {
     sep: '、', colon: '：', gap: '　', paren: s => `（${s}）`, nev: n => `${n} 事件`, nverses: n => `${n} 節`, nrefs: n => `${n} 處`,
     a_lang: '中 / EN：切換語言', a_map: '地圖', a_close: '關閉', a_prev: '上一個事件', a_next: '下一個事件', a_play: '播放', a_pause: '暫停', a_speed: '播放速度', a_zin: '放大', a_zout: '縮小' },
   en: { title: 'The Bible Journey', title_s: 'The Bible Journey', search: 'Search places, people, events', list: 'List', layers: 'Layers', about: 'About', clean: 'Map only', unclean: 'Show controls', a_menu: 'Menu', a_find: 'Search', a_grip: 'Expand or collapse', tab_events: 'Events', tab_routes: 'Routes', tab_books: 'Books', tab_people: 'People', era_people: 'People of this period', back_people: '‹ People of this period', life: 'Life events', rel_routes: 'Related routes', nopeople: 'No people for this period yet.', whatsnew: "What's new",
-    all: 'All', l_pin: 'Pins of the 3D scenes', pin_h: 'Walk into the scene', pin_q: 'The Scripture does not give the exact place; it is marked here only roughly.', pin_all: 'All scenes and tours ›', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', fab_d: 'Scenes, tours and games', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', nhist: 'Names through the ages', nh_b: 'Other names in the Bible', nh_h: 'Names in later sources', nh_m: 'Today', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
+    all: 'All', l_lives: 'Watchman Nee and Witness Lee', lives: 'Nee & Lee', l_pin: 'Pins of the 3D scenes', pin_h: 'Walk into the scene', pin_q: 'The Scripture does not give the exact place; it is marked here only roughly.', pin_all: 'All scenes and tours ›', l_realm: 'Kingdoms & empires', l_tribe: 'Tribes & NT districts', l_prov: 'Roman provinces', provnote: 'Approximate borders, from early second-century data adjusted to New Testament times', towns: 'Derived from the town lists in Joshua; borders are approximate', l_region: 'Region names', l_place: 'Places', l_route: 'Journeys', l_river: 'Rivers & lakes', l_relief: 'Relief', hist: 'Who ruled here', share: 'Share', explore: 'Explore', fab_d: 'Scenes, tours and games', flat: 'Flat', to3d: 'Switch to the 3D globe', to2d: 'Switch to the flat map', g_load: 'Loading…', g_fail: 'Could not load. Check the connection and try again.', readch: 'Read this chapter', noplace: 'No places named in this chapter', back_books: '‹ All books', pickch: 'Pick a chapter to see its places (grey: none named)', pickbook: 'Tap a book to open the map from a passage', seechap: 'Places in this chapter', l_road: 'Roman roads', para: 'Parallels and quotations', here: 'Events here', nhist: 'Names through the ages', nh_b: 'Other names in the Bible', nh_h: 'Names in later sources', nh_m: 'Today', photoby: 'Photo', pd: 'public domain', attr: 'free with attribution', chnow: 'Chapters recording this time', l_modern: 'Modern borders', l_allpl: 'Show places of every period',
     place: 'Place', person: 'Person', event: 'Event', route: 'Route', book: 'Book', refs: 'References', modern: 'Modern name', conf: ['location uncertain', 'location possible', 'location likely', 'location certain'],
     type: { s: 'Settlement', r: 'Region', m: 'Mountain', w: 'Water', v: 'Valley', i: 'Island', c: 'Campsite', n: 'Natural area' }, sketch: 'Schematic extent, not a surveyed border', until: 'to',
     written: 'Written', covers: 'Period covered', wplace: 'Place', wherebk: 'Where the New Testament books were written', where_d: 'From the book introductions of the Recovery Version; tap a place to see it on the map', perhaps: ', uncertain', onmap: 'Show on the map', noroute: 'No routes for this period yet.', noevent: 'Content for this period is still being prepared.',
@@ -70,7 +70,7 @@ const refLink = osis => { const [b, c] = osis.split('.'); return `<a class="ref"
 
 const hash = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 // ---------- state ----------
-const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, prov: true, tribe: true, region: true, place: true, route: true, river: true, relief: !(navigator.connection && navigator.connection.saveData), road: false, modern: false, allpl: false, pin: true }, hot: null, rts: null, chap: null, book: null, tour: null, tab: 'events', ev: null, route: null, person: null, playing: null };
+const S = { year: +qs.get('y') || -1921, zoomEra: null, layers: { realm: true, prov: true, tribe: true, region: true, place: true, route: true, river: true, relief: !(navigator.connection && navigator.connection.saveData), road: false, modern: false, allpl: false, pin: true, lives: true }, hot: null, rts: null, chap: null, book: null, tour: null, tab: 'events', ev: null, route: null, person: null, playing: null };
 if (S.year === 0 || S.year < Y_MIN || S.year > Y_MAX) S.year = -1921;
 const eraIdx = y => { for (let i = 0; i < ERAS.length; i++) if (y < ERAS[i].y1) return i; return ERAS.length - 1; };
 const evEra = v => v.er != null ? v.er : eraIdx(v.y);
@@ -128,7 +128,7 @@ const routeHtml = r => `<h3>${esc(nm(r))}</h3><div class="meta">${fmtY(r.y)} · 
 // height of the guided-tour card, which the camera keeps clear of
 const wide = () => innerWidth >= 761;
 // the map fills the page: the bars that float over its top and foot, and the open list beside it, are kept clear too
-const headH = () => $('#top').getBoundingClientRect().bottom, footH = () => document.body.classList.contains('clean') || (S.tour && !wide()) ? 8 : innerHeight - $('#tl').getBoundingClientRect().top, sideW = () => wide() && !$('#panel').hidden ? 354 : 0;
+const topH = () => $('#top').getBoundingClientRect().bottom, headH = () => { const l = $('#lives'); return !l || l.hidden || !l.offsetHeight ? topH() : l.getBoundingClientRect().bottom; }, footH = () => document.body.classList.contains('clean') || (S.tour && !wide()) ? 8 : innerHeight - $('#tl').getBoundingClientRect().top, sideW = () => wide() && !$('#panel').hidden ? 354 : 0;
 const padB = () => S.tour ? Math.min($('#tour').offsetHeight + 14, $('main').clientHeight * .6) : 0;
 // a popup keeps clear of the event card: below it on a phone, beside it on a wider screen
 const padCard = () => { const c = $('#card'); const h = headH() + 8; return !wide() || c.hidden || !c.offsetHeight ? [8, h] : [c.offsetLeft + c.offsetWidth + 10, h]; };
@@ -319,6 +319,9 @@ function fracToYear(f) {
   y = Math.round(y);
   return y === 0 ? 1 : clamp(y, Y_MIN, Y_MAX);
 }
+// 倪柝聲、李常受的軌跡（lives.js）：時間軸走到一九〇〇年以後才載入
+let lives = null, livesP = null;
+function livesOn() { if (!livesP) livesP = script('lives.js').then(() => { lives = window.BALives(API); lives.draw(); }).catch(() => { livesP = null; }); }
 function buildTimeline() {
   const chips = $('#chips');
   chips.innerHTML = `<button class="chip${S.zoomEra == null ? ' on' : ''}" data-i="-1" style="${S.zoomEra == null ? 'background:#34393d' : ''}">${esc(t('all'))}</button>` + ERAS.map((e, i) => `<button class="chip${S.zoomEra === i ? ' on' : ''}" data-i="${i}" style="${S.zoomEra === i ? 'background:' + e.col : 'border-left:4px solid ' + e.col}">${esc(nm(e))}</button>`).join('');
@@ -337,6 +340,7 @@ function drawTicks() {
   const e = S.zoomEra != null ? ERAS[S.zoomEra] : null;
   c.fillStyle = 'rgba(255,255,255,.85)';
   for (const ev of EVENTS) { if (e && (ev.y < e.y0 || ev.y > e.y1)) continue; const x = yearToFrac(ev.y) * r.width; const minor = ev.k === 'birth' || ev.k === 'death'; c.fillRect(Math.round(x), minor ? r.height - 6 : r.height - 12, 1, minor ? 6 : 12); }
+  if (lives && S.layers.lives) lives.band(c, y => yearToFrac(y) * r.width, r.width);
 }
 function evIndexAt(y) { let lo = 0, hi = EVENTS.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (EVENTS[m].y <= y) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
 
@@ -368,7 +372,7 @@ function render(full) {
   $('#eraname').innerHTML = `<span class="er">${esc(nm(e))}</span>${S.ev ? `<span class="ev"><i>${lang === 'zh' ? '　·　' : ' · '}</i>${esc(nm(S.ev))}</span>` : ''}`;
   $('#cursor').style.left = (yearToFrac(S.year) * 100) + '%';
   document.querySelectorAll('.seg').forEach(s => s.classList.toggle('on', S.zoomEra != null || +s.dataset.i === curEra()));
-  drawRealms(); drawRoutes(); drawHot(); refreshLabels(); renderCard();
+  drawRealms(); drawRoutes(); drawHot(); refreshLabels(); renderCard(); if (lives) lives.draw(); else if (S.year >= 1900 && S.year <= 1997) livesOn();
   if (globe && globe.on) globe.draw();
   if (full || S.tab === 'books') renderPanel(); else markPanel();
   if (full) showChip();
@@ -397,6 +401,7 @@ function drawPins() {
 map.on('zoomend', drawPins);
 document.addEventListener('click', e => { if (e.target.closest('[data-explore]')) { cam.close(); $('#btn-play').click(); } });
 let cardKey = '';
+const livesUrl = (y, w) => `lives.html?${y ? `y=${y}` : 'y=1932&m=6'}${!w || w.includes('hp-nee') === w.includes('hp-lee') ? '' : w.includes('hp-nee') ? '&w=nee' : '&w=lee'}${lang === 'zh' ? '' : '&l=en'}`;
 function renderCard() {
   const c = $('#card'), k = S.chap ? 'c' + JSON.stringify(S.chap) : S.route ? 'r' + S.route.id : ''; c.classList.toggle('esc', !!k);      // on a phone the card lives in the drawer (see `sheet`)
   if (k !== cardKey) { cardKey = k; if (k && !wide()) sheet(S.chap ? 2 : 1); }
@@ -413,7 +418,7 @@ function renderCard() {
   c.hidden = false;
   const srcs = srcLinks(ev.src);
   c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${ev.x ? '' : esc(t('approx'))}${fmtY(ev.y)}</div>${ev.k === 'period' ? `<div class="tag">${esc(t('period'))}</div>` : ''}<h2>${esc(nm(ev))}</h2>
-    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools">${SCENES.filter(o => o.ev === ev.id).map(o => `<a class="scenebtn" href="scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}">${esc(lang === 'zh' ? '走進現場 ›' : 'Walk into the scene ›')}<small>${esc(lang === 'zh' ? o.rz : o.re)}</small></a>`).join('')}<button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button></div>`;
+    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools">${SCENES.filter(o => o.ev === ev.id).map(o => `<a class="scenebtn" href="scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}">${esc(lang === 'zh' ? '走進現場 ›' : 'Walk into the scene ›')}<small>${esc(lang === 'zh' ? o.rz : o.re)}</small></a>`).join('')}${ev.w.some(id => id === 'hp-nee' || id === 'hp-lee') ? `<a class="lva" href="${livesUrl(ev.y, ev.w)}">${esc(lang === 'zh' ? '看生平軌跡 ›' : 'See the journey ›')}</a>` : ''}<button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button></div>`;
 }
 $('#card').addEventListener('click', e => {
   if (!wide() && sheetN < 2 && !e.target.closest('button, a')) { sheet(2, true); cam.close(); return; }
@@ -499,7 +504,7 @@ function renderPanel() {
       const life = (p.b != null ? `${t('born')} ${fmtY(p.b)}${t('gap')}` : '') + (p.d != null ? `${t('died')} ${fmtY(p.d)}` : '');
       const evs = EVENTS.filter(v => v.w.includes(p.id));
       const rts = p.h ? [] : ROUTES.filter(r => (p.zh && r.zh.includes(p.zh)) || r.en.includes(p.en));
-      h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>${t('gap')}<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}${p.h ? `<span class="sub note">${esc(lang === 'zh' ? p.nt : p.nte)}</span><span class="sub">${esc(t('src'))}${t('colon')}${srcLinks(p.src)}</span>` : `<span class="sub">${p.r.map(refLink).join(t('sep'))}${esc(t('paren')(t('nverses')(p.n)))}</span>`}<div class="tools"><button data-share="w" data-id="${esc(p.id)}">${esc(t('share'))}</button></div></div>`;
+      h = `<button class="row back" data-back="1">${esc(t('back_people'))}</button><div class="ph person"><b>${esc(nm(p))}</b>${t('gap')}<small>${esc(lang === 'zh' ? p.en : p.zh || '')}</small>${life ? `<span class="sub">${life}</span>` : ''}${p.h ? `<span class="sub note">${esc(lang === 'zh' ? p.nt : p.nte)}</span><span class="sub">${esc(t('src'))}${t('colon')}${srcLinks(p.src)}</span>` : `<span class="sub">${p.r.map(refLink).join(t('sep'))}${esc(t('paren')(t('nverses')(p.n)))}</span>`}<div class="tools">${p.id === 'hp-nee' || p.id === 'hp-lee' ? `<a class="lva" href="${livesUrl(0, [p.id])}">${esc(lang === 'zh' ? '看生平軌跡 ›' : 'See the journey ›')}</a>` : ''}<button data-share="w" data-id="${esc(p.id)}">${esc(t('share'))}</button></div></div>`;
       const rel = (lab, arr) => arr.length ? `<div class="fam"><span>${esc(lab)}</span><div>${arr.map(q => `<button class="chipbtn pe" data-pe="${esc(q.id)}">${esc(nm(q))}</button>`).join('')}</div></div>` : '';
       const kids = (KIDS.get(p.id) || []).slice().sort((x, y) => (x.b == null) - (y.b == null) || (x.b || 0) - (y.b || 0));
       const fam = rel(t(p.id === JESUS ? 'husb' : 'father'), [PE.get(p.f)].filter(Boolean)) + rel(t('mother'), [PE.get(p.mo)].filter(Boolean)) + rel(t('spouse'), (p.sp || []).map(id => PE.get(id)).filter(Boolean)) + rel(t('children'), kids);
@@ -616,7 +621,7 @@ async function setView(three) {
   showRelief(); drawPins(); name3();
 }
 // the floating bars change height with the language and the width of the screen: whatever is set between them follows
-const fitBars = () => { const r = document.documentElement.style; r.setProperty('--top', Math.round(headH()) + 'px'); r.setProperty('--bot', Math.round(footH()) + 'px'); };
+const fitBars = () => { const r = document.documentElement.style; r.setProperty('--top', Math.round(topH()) + 'px'); r.setProperty('--bot', Math.round(footH()) + 'px'); };
 if (window.ResizeObserver) { const ro = new ResizeObserver(fitBars); ro.observe($('#top')); ro.observe($('#tl')); } addEventListener('resize', fitBars); fitBars();
 $('#btn-3d').onclick = () => { closeMenus(); const to = !(globe && globe.on); try { localStorage.setItem('ba.view', to ? '3' : '2'); } catch (e) {} setView(to); };
 let playP = null;
@@ -626,7 +631,7 @@ function endTour() { S.tour = null; $('#tour').hidden = true; withPlay(x => x.to
 
 // ---------- layers ----------
 function buildLayers() {
-  $('#layers').innerHTML = ['pin', 'realm', 'prov', 'tribe', 'region', 'place', 'route', 'river', 'relief', 'road', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
+  $('#layers').innerHTML = ['pin', 'lives', 'realm', 'prov', 'tribe', 'region', 'place', 'route', 'river', 'relief', 'road', 'modern', 'allpl'].map(k => `<label><input type="checkbox" data-k="${k}"${S.layers[k] ? ' checked' : ''}> ${esc(t('l_' + k))}</label>`).join('');
 }
 $('#layers').addEventListener('change', e => {
   const k = e.target.dataset.k; S.layers[k] = e.target.checked;
@@ -634,6 +639,7 @@ $('#layers').addEventListener('change', e => {
   if (k === 'road') showRoads();
   if (k === 'relief') showRelief();
   if (k === 'pin') drawPins();
+  if (k === 'lives') drawTicks();
   if (k === 'modern') S.layers.modern ? gModern.addTo(map) : gModern.remove();
   render();
 });
@@ -730,6 +736,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.8.0</b>　${zh ? '新的「倪柝聲與李常受的軌跡」：時間軸走到主今日的恢復，地圖上就看見兩個人各在哪裏；同在一處的月分是金色的。另有專屬的一頁，可以一起看，也可以分開看，兩百多項信息著作都寫明哪一年、在哪裏、用甚麼語言，並附出處。「走進現場」也全面翻新：可以「快進」和「略過」，人物是新的細緻模型，會呼吸、會轉頭看人；四十關各有自己的收場戲，配上音樂和電影鏡頭。' : 'New: the journeys of Watchman Nee and Witness Lee. In the years of the Lord’s recovery the map shows where each of them was, with their months together in gold. Their own page shows them together or one at a time, with more than two hundred messages and books: the year, the place, the language and the source. The scenes are renewed too: you can speed up or skip, the people have new, finer models that breathe and look at one another, and each of the forty levels ends with its own closing act, with music and film-like cameras.'}</p>
   <p><b>v2.7.0</b>　${zh ? '「走進現場」走完了創世記：新增二十一關，從以撒出生、摩利亞山、伯特利的梯子、雅各摔跤，到約瑟被賣、解夢、和哥哥們相認，共四十關、四十片拼圖。選錯的路也改寫了：每一條「歧路」都有自己的一段戲，有危急的一刻要你動手或決定，再走到兩種不同的下場；看過了就回到那一刻，照經文重走。另有推石頭、忍住不動、排次序、量五分之一等新的玩法。' : '“Walk into the scene” now goes through the whole of Genesis: twenty-one new scenes, from the birth of Isaac, Moriah, the ladder at Bethel and the wrestling at Peniel to Joseph sold, the dreams, and “I am Joseph”. That makes forty scenes and forty puzzle pieces. Wrong turns are now stories of their own: each lost road has a moment of crisis in which you must act or decide, and two different ends; then you come back to that moment and go the way the verses go. There are new things to do as well: roll a stone, hold still, put things in order, measure out a fifth.'}</p>
   <p><b>v2.6.0</b>　${zh ? '一打開就是 3D 地球，地圖也空出來了：選單和搜尋收在上面兩個按鈕裏；事件和時間軸合成下面一個抽屜，往上拉看全部，往下收只剩一行，拖動地圖時自動收起。選單裏的「只看地圖」可以把其他東西都藏起來。' : 'The globe is now what you see first, and the map has room: the menu and the search fold into two buttons, and the event and the timeline share one drawer at the foot. Pull it up for everything, down for a single line; it folds by itself as you move the map. “Map only” in the menu hides the rest.'}</p>
   <p><b>v2.5.0</b>　${zh ? '網站改名「聖經之旅」，副標題「恢復本聖經實境探索」；網址不變。打開網站先看到主畫面，寫明正在載入甚麼、到了幾成，並可以在這裏登入。走進現場和擂台也一樣有進度。' : 'The site is now called The Bible Journey; the address is unchanged. An opening screen shows what is loading and how far it has come, and you can sign in there. The scenes and the arena show their progress too.'}</p>
@@ -787,7 +794,7 @@ function buildAbout() {
   <tr><td>${zh ? '召會歷史' : 'Church history'}</td><td>${zh ? '倪柝聲、李常受職事書報（各則事件所附出處）' : 'Ministry books of Watchman Nee and Witness Lee (linked from each event)'} © Living Stream Ministry／${zh ? '臺灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr>
   <tr><td>${zh ? '平行與引用經文' : 'Parallel passages'}</td><td>UBS Parallel Passages © United Bible Societies</td><td>CC BY-SA 4.0</td></tr>
   <tr><td>${zh ? '地形' : 'Relief'}</td><td><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>（Mapzen；SRTM、GMTED2010、ETOPO1 ${zh ? '等' : 'and others'}）</td><td>${zh ? '開放資料' : 'open data'}</td></tr>
-  <tr><td>${zh ? '走進現場' : 'Walk-in scenes'}</td><td>${zh ? '動物、人形與樹木模型' : 'Animals, figures and trees'} Quaternius、Kenney；Three.js。${zh ? '場景是想像還原，只為陪襯經文；神不以任何形像出現' : 'The scenes are imagined, only to set off the text; God is never given a form'}</td><td>CC0；MIT</td></tr>
+  <tr><td>${zh ? '走進現場' : 'Walk-in scenes'}</td><td>${zh ? '動物、人形與樹木模型' : 'Animals, figures and trees'} Quaternius、Kenney；${zh ? '人物' : 'people'} MakeHuman Community、ara3d；Three.js。${zh ? '場景是想像還原，只為陪襯經文；神不以任何形像出現' : 'The scenes are imagined, only to set off the text; God is never given a form'}</td><td>CC0；MIT</td></tr>
   <tr><td>${zh ? '地圖程式' : 'Map software'}</td><td>Leaflet 1.9.4；MapLibre GL JS 5.24；${zh ? '字形' : 'glyphs'} Noto Sans</td><td>BSD-2；BSD-3；OFL</td></tr>
   <tr><td>${zh ? '羅馬行省' : 'Roman provinces'}</td><td>Digital Atlas of the Roman Empire (DARE), Johan Åhlfeldt; <a href="https://github.com/klokantech/roman-empire" target="_blank" rel="noopener">klokantech/roman-empire</a></td><td>CC BY</td></tr>
   <tr><td>${zh ? '羅馬大道' : 'Roman roads'}</td><td>Ancient World Mapping Center (AWMC geodata)</td><td>ODbL 1.0</td></tr>
@@ -795,6 +802,7 @@ function buildAbout() {
   <tr><td>${zh ? '譯名、各卷年代' : 'Names, book dates'}</td><td>${zh ? '聖經恢復本' : 'Holy Bible Recovery Version'} © Living Stream Ministry／${zh ? '台灣福音書房' : 'Taiwan Gospel Book Room'}</td><td>—</td></tr></table>
   <p>${zh ? '功能設計參考開源專案「江山時序」（DeanChensj/jiangshan-map）；本站程式為另行撰寫。' : 'Feature design inspired by the open-source Jiangshan Atlas (DeanChensj/jiangshan-map); this site is written separately.'}</p></div>`;
 }
+$('#btn-lives').onclick = () => { location.href = livesUrl(S.year >= 1903 && S.year <= 1997 ? S.year : 0); };
 $('#btn-about').onclick = () => { buildAbout(); $('#about').showModal(); };
 $('#about').addEventListener('click', e => { if (e.target.classList.contains('close') || e.target === $('#about')) $('#about').close(); });
 
@@ -849,6 +857,7 @@ if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.host
   if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
 }
 const API = window.BA = {
+  fit: () => fitBars(), ticks: () => drawTicks(), get lives() { return lives; },
   hash, drawPins, padB, headH, footH, sideW, S, core, pol, base, load, EVENTS, ROUTES, ERAS, BOOKS, PLACES, PL, PE, RT, IL, VERSION, map, script, toast, setYear, setView, openPlace, openChapter, showTree, showPerson, showRoute, play, clamp, tuck, sheet,
   esc, nm, t, fmtY, refLink, refLabel, chapLabel, placePopup, photo, phCredit, phReady, polHtml, routeHtml, hotIds, eraIdx, evEra, eraMask, closeMenus,
   get lang() { return lang; }, get cam() { return cam; }, get globe() { return globe; }, get pols() { return activePol; }, get regs() { return activeReg; }, get routes() { return activeRoutes; }

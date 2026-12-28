@@ -16,7 +16,7 @@ import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.21.0 試作';
+const VERSION = '0.22.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -493,7 +493,7 @@ function frame() {
   else if (P.mode === 'fp') { camera.position.set(P.x, gy + 1.66 + W.lift + (walking ? Math.sin(T * 7) * .025 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); }
   else if (P.mode === 'chase') { const s = Math.sin(P.yaw), k = Math.cos(P.yaw), cx = P.x + s * 5 + k * .5, cz = P.z + k * 5 - s * .5; v3.set(cx, Math.max(gy + 2.7, ground(cx, cz) + 1.2), cz); camera.position.lerp(v3, P.snap ? 1 : Math.min(1, dt * 9)); P.snap = 0; camera.lookAt(P.x - s * 2.6, gy + .9, P.z - k * 2.6); }
   else { camera.position.set(P.x + Math.sin(P.yaw) * 6.5, gy + 7.2, P.z + Math.cos(P.yaw) * 6.5); camera.lookAt(P.x, gy + 1.1, P.z); }
-  adam.visible = P.mode === 'chase' || ((!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker); if (adam.visible && Math.hypot(camera.position.x - adam.position.x, camera.position.z - adam.position.z) < .5 && Math.abs(camera.position.y - adam.position.y - 1.55) < .7) adam.visible = false;      // 鏡頭還在他眼睛裏的時候不畫他 if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }
+  adam.visible = P.mode === 'chase' || ((!!P.lock || P.mode === 'top') && !ACT.adam.hid && !SC.onlooker); if (adam.visible && Math.hypot(camera.position.x - adam.position.x, camera.position.z - adam.position.z) < .5 && Math.abs(camera.position.y - adam.position.y - 1.55) < .7) adam.visible = false; if (cineOn !== !!P.lock) { cineOn = !!P.lock; document.body.classList.toggle('cine', cineOn); }      // 鏡頭還在他眼睛裏的時候不畫他
   if (!P.lock) { adam.position.set(P.x, gy, P.z); adam.rotation.set(0, lerpAng(adam.rotation.y, P.aim != null ? P.aim : moving && P.face != null ? P.face : P.yaw + Math.PI, (P.aim != null ? 26 : 10) * dt), 0); if (!adamA.hold) adamA.play(walking ? 'Walk' : 'Idle', .2); }
   if (!adamA.hold) adamA.mixer.update(dt * (adamA.cur === 'Walk' && !P.cine ? 1.6 : 1));
   for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; if (o.step) o.step(dt, T); }

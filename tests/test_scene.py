@@ -172,7 +172,7 @@ class Scene(unittest.TestCase):
         self.assertIn('隨意喫', g.inner_text('#vp'))
         g.goto('http://localhost:8791/scene.html?s=gen3&q=low&spd=4&b=17'); g.wait_for_function('window.SCENE', timeout=90000)       # 往園子走：被發火焰的劍擋住，演出來
         g.wait_for_selector('#card .tools.col button', timeout=90000); g.wait_for_timeout(450); g.locator('#card button', has_text='往園子走').click()
-        g.wait_for_function("document.querySelector('#cap').textContent.includes('路過不去了')", timeout=90000); self.assertTrue(g.evaluate("document.body.classList.contains('cine')"))
+        g.evaluate("()=>{const f=()=>{if(document.querySelector('#cap').textContent.includes('路過不去了')&&document.body.classList.contains('cine'))window.SWORD=1;else requestAnimationFrame(f)};f()}"); g.wait_for_function("window.SWORD", timeout=90000)
         g.goto('http://localhost:8791/scene.html?s=gen3&q=low&spd=4&auto=1'); g.wait_for_function('window.SCENE', timeout=90000); g.wait_for_selector('#card h1'); g.wait_for_timeout(450); g.click('#card [data-a=go]')
         g.wait_for_function("document.querySelector('#vp').textContent.includes('你在那裏')", timeout=400000)
         g.wait_for_function("document.querySelector('#card h1')?.textContent.includes('創3:1–24')", timeout=500000)
