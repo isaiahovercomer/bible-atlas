@@ -123,15 +123,51 @@ const BARE = 'rahab abigail lydia judah naaman joseph'.split(' ');              
 const soft = c => { const n = parseInt(c.slice(1), 16), q = [n >> 16, n >> 8 & 255, n & 255], g = q[0] * .3 + q[1] * .59 + q[2] * .11; return '#' + q.map((v, i) => Math.round(v * .76 + (g * .8 + [150, 132, 104][i] * .2) * .24).toString(16).padStart(2, '0')).join(''); };        // 古時的染料沒有那麼鮮
 export const LOOK = Object.fromEntries(RAW.split('\n').map(l => { const [id, body, robe, trim, sash, stripe, head, hair, tone] = l.split(' '), h = v => v === '-' ? null : soft('#' + v); return [id, { body, robe: h(robe), trim: h(trim), sash: h(sash), stripe: h(stripe), head: h(head), hair: h(hair), tone: +tone }]; }));
 export const bodyOf = id => (LOOK[id] || { body: id }).body;
-// 和 scripts/people/robe.js 的布一樣：左半是身體（由下往上是高度），右半是袖子
-function cloth(THREE, l) {
-  const N = 256, k = document.createElement('canvas'); k.width = k.height = N; const g = k.getContext('2d'); g.fillStyle = l.robe; g.fillRect(0, 0, N, N);
-  if (l.stripe) for (let x = 0; x < N; x += 16) { g.fillStyle = l.stripe; g.globalAlpha = .75; g.fillRect(x, 0, 4.5, N); g.globalAlpha = .4; g.fillRect(x + 7, 0, 1.5, N); g.globalAlpha = 1; }
-  const H = N / 2, band = (x, a, b, c) => { g.fillStyle = c; g.fillRect(x, N - b * N, H, (b - a) * N); }; band(0, .012, .035, l.trim); band(0, .045, .052, l.trim); band(H, .02, .1, l.trim); band(0, .585, .655, l.sash); g.globalAlpha = .3; for (let i = 0; i < 4; i++) band(0, .594 + i * .016, .598 + i * .016, '#000'); g.globalAlpha = 1;
-  const d = g.getImageData(0, 0, N, N), q = d.data; for (let i = 0; i < q.length; i += 4) { const x = i / 4 % N, y = i / 4 / N | 0, n = ((x + y) % 3 === 0 ? -8 : 4) + (Math.random() - .5) * 14 + Math.sin(x * 1.7 + Math.sin(y * .1) * 2) * 3; q[i] += n; q[i + 1] += n; q[i + 2] += n; } g.putImageData(d, 0, 0);
-  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; return t;
+// 布：明暗和布紋大家共用（cloth.webp、cloth_n.webp），顏色、條紋、鑲邊各人不同，在這裏畫。貼圖的分區見 docs/PEOPLE.md
+const K = .68; let shade = null, shadeN = null; const redo = [];
+function shared(THREE) {
+  if (shade) return; shade = new Image(); shade.src = 'people/cloth.webp'; shade.onload = () => { shade.ok = 1; redo.splice(0).forEach(f => f()); };
+  shadeN = new THREE.TextureLoader().load('people/cloth_n.webp'); shadeN.wrapS = shadeN.wrapT = THREE.RepeatWrapping; shadeN.flipY = false; shadeN.anisotropy = 4;
 }
-export function dressUp(THREE, id, root) {
-  const l = LOOK[id]; if (!l || !l.robe && !l.hair && l.tone === 1) return; const own = new Map();
-  root.traverse(o => { if (!o.isMesh) return; const m = o.material, n = m.name; if (!n && m.metalness > .5 && BARE.includes(id)) { o.visible = false; return; } let c = own.get(m); if (!c) { c = m.clone(); own.set(m, c); if (n === 'Cloth' && l.robe) { c.map = cloth(THREE, l); c.needsUpdate = true; } else if ((n === 'Hair' || n === 'Beard') && l.hair) c.color.set(l.hair); else if (n === 'Skin' && l.tone !== 1) c.color.multiplyScalar(l.tone); else if (!n && m.vertexColors && l.head) { c.color.set(l.head); c.vertexColors = false; } else if (!n && !m.vertexColors && l.head && l.trim && m.metalness < .5) c.color.set(l.sash); } o.material = c; });
+export function robeCanvas(l, N = 1024) {
+  const k = document.createElement('canvas'); k.width = k.height = N; const g = k.getContext('2d'), R = (col, x, y, w, h, a = 1) => { if (!col) return; g.globalAlpha = a; g.fillStyle = col; g.fillRect(x * N, y * N, w * N, h * N); g.globalAlpha = 1; };
+  const { robe, sash, trim } = l, cape = l.cape || robe, hood = l.hood || cape, own = !!l.cape;
+  const draw = () => {
+    g.globalCompositeOperation = 'source-over'; R(robe, 0, 0, 1, 1);
+    if (l.stripe) { for (let x = 0; x < .53; x += .0405) { R(l.stripe, x, .2, .012, .8, .85); R(l.stripe, x + .017, .2, .003, .8, .6); } for (let y = .39; y < .64; y += .036) { R(l.stripe, .51, y, .49, .0105, .85); R(l.stripe, .51, y + .015, .49, .003, .6); } }
+    if (l.panels) { const P = l.panels; for (let y = .24, i = 0; y < .87; y += .05, i++) for (let x = 0, j = 0; x < .53; x += .05, j++) R(P[(i * 3 + j * 2) % P.length], x, y, .051, .051, .94); for (let x = .51, j = 0; x < .8; x += .04, j++) for (let y = .39, i = 0; y < .64; y += .05, i++) R(P[(i * 2 + j) % P.length], x, y, .041, .051, .94); }
+    R(trim, 0, .812, .53, .034); R(robe, 0, .826, .53, .003, .8); R(trim, 0, .797, .53, .005); if (l.rich) for (let x = 0; x < .53; x += .018) R(l.rich, x, .819, .008, .016); R(trim, .712, .385, .045, .255); R(trim, .695, .385, .006, .255);      // 下襬、袖口
+    R(cape, .505, .64, .495, .36); R(hood, .475, 0, .525, .385); if (!own && l.stripe) for (let x = .51; x < 1; x += .034) R(l.stripe, x, .64, .01, .36, .8); if (own) { R(trim, .505, .645, .495, .02); R(trim, .505, .672, .495, .004); } R(trim, .505, .806, .495, .014);
+    if (l.belt !== 'rope') { R(sash, 0, .425, .53, .05); for (let i = 0; i < 6; i++) R(i % 2 ? '#fff' : '#000', 0, .428 + i * .008, .53, .002, .28); } R(sash, 0, 0, .475, .066); R(sash, 0, .1, .2, .1);
+    if (shade.ok) { g.globalCompositeOperation = 'multiply'; g.drawImage(shade, 0, 0, N, N); g.globalCompositeOperation = 'source-over'; } else R('#000', 0, 0, 1, 1, 1 - K);
+  }; draw(); return { k, draw };
 }
+function headCanvas(l, N = 256) {
+  const k = document.createElement('canvas'); k.width = k.height = N; const g = k.getContext('2d'), R = (c, x, y, w, h, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect(x * N, y * N, w * N, h * N); g.globalAlpha = 1; };
+  R(l.hc, 0, 0, 1, 1); if (l.hs) for (let i = 0; i < 12; i++) R(l.hs, i / 12, 0, .028, 1, .8); const t = l.ht || l.trim; R(t, 0, 0, .03, 1); R(t, .97, 0, .03, 1); R(t, 0, .96, 1, .04); R(t, 0, 0, 1, .014); R(t, .045, 0, .006, 1); R(t, .949, 0, .006, 1); R(t, 0, .945, 1, .006);
+  const d = g.getImageData(0, 0, N, N), q = d.data; for (let i = 0; i < q.length; i += 4) { const x = i / 4 % N, y = i / 4 / N | 0, n = ((x + y) % 2 ? 5 : -5) + (Math.random() - .5) * 12; q[i] += n; q[i + 1] += n; q[i + 2] += n; } g.putImageData(d, 0, 0); return k;
+}
+const texOf = new Map();
+function tex(THREE, key, make) { if (texOf.has(key)) return texOf.get(key); const r = make(), k = r.k || r, t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = 4; if (r.draw && !shade.ok) redo.push(() => { r.draw(); t.needsUpdate = true; }); texOf.set(key, t); return t; }
+// 皮膚：光會透一點，明暗交界帶一點紅；毛孔用貼圖自己的明暗起伏
+function flesh(m) {
+  m.bumpMap = m.map; m.bumpScale = 1.1; m.roughness = .52; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+#if NUM_DIR_LIGHTS > 0
+{ float w = dot(normal, directionalLights[0].direction); vec3 wrap = pow(clamp((w + vec3(.42,.20,.12)) / (1. + vec3(.42,.20,.12)), 0., 1.), vec3(1.5)) - clamp(w, 0., 1.); reflectedLight.directDiffuse += max(wrap, 0.) * directionalLights[0].color * diffuseColor.rgb * vec3(.34,.20,.16); }
+#endif`); }; m.customProgramCacheKey = () => 'flesh';
+}
+// 換上這個人的衣服；沒有列在上面的，照模型自己帶的樣子
+export function dressUp(THREE, id, root, opt = {}) {
+  shared(THREE); const l = LOOK[id] || {}, own = new Map(), N = opt.size || (typeof innerWidth !== 'undefined' && (opt.low || new URLSearchParams(location.search).get('q') === 'low') ? 512 : 1024); let base = null; root.traverse(o => { if (o.isMesh && o.material.name === 'Cloth' && o.material.userData.look) base = o.material.userData.look; }); if (!base) return;
+  const w = { ...base }; for (const k of ['robe', 'trim', 'sash', 'stripe', 'cape', 'rich', 'hc', 'hs', 'ht', 'hood']) if (/^#/.test(w[k])) w[k] = dye(w[k]); for (const k of ['robe', 'trim', 'sash', 'stripe']) if (l[k]) w[k] = l[k]; if (l.robe) { if (!l.stripe) w.stripe = null; w.rich = l.trim && base.rich ? l.sash : null; w.cape = base.cape ? l.stripe || mix(l.robe, '#241a12', .3) : null; w.hood = l.head || w.cape; } if (l.head) { w.hc = l.head; w.hs = base.hs ? mix(l.head, l.robe || '#806040', .45) : null; w.ht = l.trim; } if (id === 'joseph17') w.stripe = '#c9a24c', w.panels = ['#a8473c', '#c9a24c', '#3f6284', '#7d8a4c', '#d9cba6', '#6f4668', '#b5713a'];
+  root.traverse(o => {
+    if (!o.isMesh) return; const m = o.material, n = m.name; if (n === 'Crown' && BARE.includes(id)) { o.visible = false; return; } let c = own.get(m.uuid); if (!c) {
+      c = m.clone(); own.set(m.uuid, c);
+      if (n === 'Cloth') { c.map = tex(THREE, `r${N}${JSON.stringify([w.robe, w.trim, w.sash, w.stripe, w.cape, w.hood, w.rich, w.belt, w.panels])}`, () => robeCanvas(w, N)); c.color.setScalar(1 / K); c.normalMap = shadeN; c.normalScale = new THREE.Vector2(1, 1); c.roughness = .94; }
+      else if (n === 'Headcloth') { c.map = tex(THREE, `h${JSON.stringify([w.hc, w.hs, w.ht, w.trim])}`, () => headCanvas(w)); c.color.setScalar(1); }
+      else if (/^(Hair|Beard|Eyebrows)$/.test(n) && l.hair) c.color.set(l.hair); else if (/^Skin/.test(n)) { if (l.tone && l.tone !== 1) c.color.multiplyScalar(l.tone); if (!opt.plain) flesh(c); } else if (n === 'Band' && l.sash && c.metalness < .5) c.color.set(l.sash);
+    } o.material = c;
+  });
+}
+const dye = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), g = c[0] * .3 + c[1] * .59 + c[2] * .11; return '#' + c.map((v, i) => Math.round((v * .58 + g * .3 + [150, 128, 98][i] * .12) * .93).toString(16).padStart(2, '0')).join(''); };
+const mix = (a, b, k) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };

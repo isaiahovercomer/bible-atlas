@@ -10,7 +10,7 @@ export function shift(q, ox, oz) {
 export function makeRoads(c) {
   const { SC, S, ST, ACT, P, W, LAYER, PROPS, scene, ART, ground, folk, FOLKS, loader, load, animated, L, esc, UI, zh, gain, card, save, beasts, pillar, vBlock, ding, tick } = c, $ = s => document.querySelector(s), T = (a, b) => zh ? a : b;
   const box = $('#road'); let moves = null, on = false; const made = {}, wolves = {}; window.__roads = made;
-  const gl = id => FOLKS[id] ? Promise.resolve() : loader.loadAsync(`people/${id}.glb`).then(g => { g.scene.traverse(m => { if (m.isMesh && /skin/i.test(m.material.name) && !m.material.userData.lit) { m.material.userData.lit = 1; m.material.color.multiplyScalar(1.28); } }); FOLKS[id] = g; });
+  const gl = id => FOLKS[id] ? Promise.resolve() : loader.loadAsync(`people/${id}.glb`).then(g => { g.scene.traverse(m => { if (m.isMesh && /skin/i.test(m.material.name) && !m.material.userData.lit) { m.material.userData.lit = 1; m.material.color.multiplyScalar(1); } }); FOLKS[id] = g; });
   const body = id => c.bodyOf(id);
   const getMoves = () => moves || (moves = Promise.all([loader.loadAsync('people/moves.glb'), c.neo ? null : loader.loadAsync('people/scene.glb')]).then(([m, s]) => { if (s) c.useMan(s); return m.animations; }));
   const arm = (an, mv) => { if (an.neo) for (const m of mv) an.act['_' + m.name] = an.mixer.clipAction(m); };

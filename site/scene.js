@@ -145,7 +145,7 @@ const asOf = k => ((k === 'hero' ? SC.hero : (SC.actors || []).find(a => a.k ===
 let ANIMALS, MAN; const NEO = isNew(SC.id), FOLKS = {}, PPL = [...new Set(NEO ? ['hero', ...(SC.actors || []).filter(a => a.kind === 'person').map(a => a.k)].map(k => bodyOf(asOf(k))) : [])];
 { const n = SC.animals.length + 1 + PPL.length, add = loader.loadAsync.bind(loader); let k = 0; loader.loadAsync = u => add(u).then(g => { if (BT) { k++; BT.tick('m', 3 / n); BT.say(k < n ? T_(`正在載入人物和動物的模型（${k}／${n}）`, `Loading the people and creatures (${k}/${n})`) : T_('正在鋪設山和天空', 'Laying out the hills and sky')); } return g; }); }
 try {
-  [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(NEO ? 'people/scene.glb' : `${ASSET}People.glb`), ...PPL.map(id => loader.loadAsync(`people/${id}.glb`).then(g => { g.scene.traverse(m => { if (m.isMesh && /skin/i.test(m.material.name) && !m.material.userData.lit) { m.material.userData.lit = 1; m.material.color.multiplyScalar(1.28); } }); FOLKS[id] = g; }))]);
+  [ANIMALS, MAN] = await Promise.all([Promise.all(SC.animals.map(a => load(a.f, a.h))), loader.loadAsync(NEO ? 'people/scene.glb' : `${ASSET}People.glb`), ...PPL.map(id => loader.loadAsync(`people/${id}.glb`).then(g => { g.scene.traverse(m => { if (m.isMesh && /skin/i.test(m.material.name) && !m.material.userData.lit) { m.material.userData.lit = 1; m.material.color.multiplyScalar(1); } }); FOLKS[id] = g; }))]);
 } catch (e) { if (BT) BT.fail(UI.fail); throw e; }
 const treeOf = {};
 {

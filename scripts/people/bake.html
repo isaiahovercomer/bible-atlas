@@ -2,9 +2,13 @@
 <script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/","three/examples/jsm/":"./three/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three'; import {createCharacter} from './ara/index.js'; import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-import {robe,headwear} from './robe.js';
-const base={eyes:'brown',caucasian:.72,african:.28,asian:0,shoes:'sandals',outfit:'wdg_mycenaean_tunic',outfitPattern:'solid',detail:'low',weight:.5,muscle:.5,gender:1,faceShapes:false,teeth:'none',tongue:false,faceBones:true};
-window.bake=async(p,look,clips)=>{const c=await createCharacter({...base,...p},{assetsUrl:new URL('./data/',location.href).href,animations:clips||['idle']});const s=c.scene;if(look){robe(s,look);headwear(s,look)}
+import * as D from './dress.js';
+const base={eyes:'brown',caucasian:.72,african:.28,asian:0,shoes:'sandals',outfit:'monk_robe',outfitPattern:'as-made',detail:'medium',weight:.5,muscle:.5,gender:1,faceShapes:false,teeth:'none',tongue:false,faceBones:true};
+// 每一種東西的貼圖留多大
+const SIZE={Eyes:256,Eyebrows:256,Eyelashes:128,Hair:512,Beard:256,'Sandal soles':64,'Sandal straps':128};
+function shrink(s){const done=new Set();s.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=SIZE[m.name];if(m.normalMap&&m.name!=='Cloth')m.normalMap=null;m.roughnessMap=m.metalnessMap=m.aoMap=null;if(!n||!m.map||done.has(m.map))return;done.add(m.map);const im=m.map.image;if(im.width<=n)return;const k=document.createElement('canvas');k.width=n;k.height=Math.round(n*im.height/im.width);const c=k.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,0,0,k.width,k.height);const t=m.map.clone();t.image=k;t.needsUpdate=true;m.map=t})}
+window.bake=async(p,look,clips)=>{const o={assetsUrl:new URL('./data/',location.href).href,animations:clips||['idle']},c=await createCharacter({...base,...p},o);const s=c.scene;
+ if(look){const R0=D.robe(s,look);D.skin(s,look,R0);if(look.beard){const d=await createCharacter({...base,...p,hat:look.beardFrom||'beard_sigmund'},o);D.beard(s,d.scene,look)}if(look.head==='cloth')D.cloth(s,look);if(look.head==='crown'||look.head==='band')D.crown(s,look);shrink(s)}
  if(clips){for(const id of clips){const a=c.clip(id);if(a)a.name=id;else console.log('no',id)}const kill=[];s.traverse(o=>{if(o.isMesh)kill.push(o)});kill.forEach(o=>o.removeFromParent())}
  const buf=await new GLTFExporter().parseAsync(s,{binary:true,animations:clips?c.animations:[],onlyVisible:false});let b='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(b)};
 window.ok=1;
