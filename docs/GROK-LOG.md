@@ -9,13 +9,19 @@
 - 需要站長處理的事：無
 
 ## HUB-1228-01 部署正式站 isaiah-hub
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-28T00:16:37Z
-- 結束時間：進行中
-- 部署的提交：尚未部署
-- 部署環境與編號：尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
+- 結束時間：2026-12-28T00:17:40Z
+- 部署的提交：e3b6959（main，符合「e3b6959 或更新」）
+- 部署環境與編號：Production 分支 main，afba03a6-c7f3-4829-81db-e62602a70caa，https://afba03a6.isaiah-hub.pages.dev（正式別名 https://isaiah-hub.pages.dev）。回滾目標為部署前的正式站 817b743e-053d-4b25-b26d-5efe34934fe6（來源 4fd3642），未回滾
+- 檢查結果：
+  - https://isaiah-hub.pages.dev/links.json 的 version 是 2026.12.28.1：通過（實際看到 site.version 為 2026.12.28.1）
+  - https://isaiah-hub.pages.dev/links.json 含「聖經之旅」：通過（實際看到含「聖經之旅」）
+  - https://isaiah-hub.pages.dev/ 回 200：通過（HTTP 200）
+  - https://isaiah-hub.pages.dev/toolbox/ 回 200：通過（HTTP 200）
+  - https://isaiah-hub.pages.dev/attendance-helper/ 回 200：通過（HTTP 200）
+  - /toolbox/ 頁尾是 v2026.12.28.1：通過（實際看到頁尾「台中全時間服事百寶箱 v2026.12.28.1（2026/12/28）」）
+- 沒做的事與原因：無。在 repo 根目錄執行 bash scripts/deploy-cloudflare.sh（專案 isaiah-hub，--branch main）。腳本以 tar 準備上傳目錄，未用 rsync；部署前核對暫存目錄非空，共 235 個檔案，含 index.html。沒有改環境變數與其他專案。檢查皆通過，所以沒有回滾。
 - 需要站長處理的事：無
 
 ## BTM-1228-12 部署預覽站（不要動正式站）
