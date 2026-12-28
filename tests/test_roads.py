@@ -3,7 +3,7 @@ import json, os, unittest
 from tests.test_scene import Scene, ROOT
 IDS = [q['id'] for q in json.load(open(os.path.join(ROOT, 'site/scenes/index.json'), encoding='utf8'))]; ONLY = os.environ.get('ROADS', '').split()
 JS = """async i => { document.querySelector('#card').style.display='none'; const d=SCENE.SC, bad=[]; let n=0; const all=[]; for (const [a,b] of [...(d.flow||[]),(d.beats||{}).pick||{}].entries()) for (const [j,o] of (b.opts||b.parts||[]).entries()) if (o.road) all.push([a+'.'+j,o]);
-  const st = () => JSON.stringify([Object.entries(SCENE.ACT).map(([k,o])=>[k,o.g.visible&&k!=='adam',o.g.position.toArray().map(v=>+v.toFixed(2))]), SCENE.beasts.map(b=>b.g.visible), SCENE.P.x, SCENE.P.z, SCENE.world.to.lum, SCENE.world.to.deep]);
+  const st = () => JSON.stringify([Object.entries(SCENE.ACT).sort((p,q)=>p[0]<q[0]?-1:1).map(([k,o])=>[k,o.g.visible&&k!=='adam',o.g.position.toArray().map(v=>+v.toFixed(2))]), SCENE.beasts.map(b=>b.g.visible), SCENE.P.x, SCENE.P.z, SCENE.world.to.lum, SCENE.world.to.deep]);
   SCENE.P.lock = { pos: SCENE.cam.position.clone(), at: SCENE.cam.position.clone().setY(0) }; for (const b of SCENE.beasts) { b.roam=0; b.to=null; } await new Promise(r=>setTimeout(r,300));
   for (const [id,o] of all) for (let f=0; f<o.road.fates.length; f++) { const s0=st(), e0=(window.ERRS||[]).length; try { await SCENE.ROADS.lost(o,id,'x',f); n++; } catch(e) { bad.push(id+' '+o.zh+' '+f+': '+e.stack.slice(0,200)); } if (st()!==s0) bad.push(id+' '+o.zh+' '+f+' 沒有還原 '+s0.slice(0,300)+' / '+st().slice(0,300)); }
   return [n, bad]; }"""
