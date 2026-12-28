@@ -381,6 +381,11 @@ const beasts = SC.animals.map((a, i) => {
   const g = ANIMALS[i]; scene.add(g);
   const ang = THREE.MathUtils.degToRad(-25 + i * 7.1), R = i % 2 ? 9.6 : 6.6;      // narrow enough to be seen at once on an upright phone
   const b = { a, g, i, name: null, home: new THREE.Vector2(HOME.x + R * Math.sin(ang), HOME.y - R * Math.cos(ang)), to: null, run: false, lab: null, face: null, ph: i * 1.7, mood: 0, idle: 'Idle', an: a.static ? null : animated(g.children[0], g.userData.clips) };
+  if (a.spots) g.traverse(m => {      // speckled and spotted: dark patches over the coat, a different pattern on each
+    if (!m.isMesh) return; const q = m.geometry = m.geometry.clone(), p = q.attributes.position, c = new Float32Array(p.count * 3); q.computeBoundingBox(); const z = 9 / (q.boundingBox.max.distanceTo(q.boundingBox.min) || 1), o = i * 2.3;
+    for (let j = 0; j < p.count; j++) { const X = p.getX(j) * z + o, Y = p.getY(j) * z, Z = p.getZ(j) * z, v = Math.sin(X * 2.1 + Y) + Math.sin(Y * 2.7 - Z * 1.3) + Math.sin(Z * 2.4 + X * .8), d = v > .7 ? .22 : 1; c[j * 3] = d; c[j * 3 + 1] = d * .86; c[j * 3 + 2] = d * .74; }
+    q.setAttribute('color', new THREE.BufferAttribute(c, 3)); m.material = [].concat(m.material).map(k => { k = k.clone(); k.vertexColors = true; return k; }); if (m.material.length === 1) m.material = m.material[0];
+  });
   if (!a.fly) g.add(ART.contact(a.h * 1.1, a.h * 1.7));
   g.position.set(HOME.x + 30 * Math.sin(ang * 1.3), 0, HOME.y - 30 * Math.cos(ang * 1.3)); g.visible = false; if (b.an) b.an.play('Idle'); if (a.at) { b.home.set(a.at[0], a.at[1]); g.position.set(a.at[0], 0, a.at[1]); g.rotation.y = i * 2; b.roam = 1; b.next = 2 + i * 2; g.visible = !SC.world || SC.world.animals !== 0; } return b;
 });
