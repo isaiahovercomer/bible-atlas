@@ -171,6 +171,15 @@ for e in core['events']:
     W.append({'w': who[0], 'y': e['y'], 'm': m, 'd': d, 'zh': zt, 'en': et.strip(), 'p': ps, 'l': l, 'ls': sure, 'n': n.group(1) if n else '', 'ne': ne.group(1) if ne else '', 's': ['c:' + k for k in e['src']], 'k': 'w' if re.search('出版|創辦|寫', e['zh']) and '釋放' not in e['zh'] else 'b'})
 def add(w, y, m, zh, en, p, l, src, msgs=None, n='', ne='', ls=0, d=None, k='b'): W.append({'w': w, 'y': y, 'm': m, 'd': d, 'zh': zh, 'en': en, 'p': [pl(x) for x in p], 'l': l, 'ls': ls, 'n': n, 'ne': ne, 's': src.split(','), 'k': k, **({'g': [list(q) for q in msgs]} if msgs else {})})
 def M(t): return [[x.strip() for x in l.split('|')] for l in t.strip().split('\n')]      # 日期 | 中文（暫譯） | 英文
+# 查得到中文版原篇題的（英文篇題 → 日期、中文版篇題、哪一頁）。沒有列在這裏的是暫譯，畫面上逐篇註明
+L = 'https://logos-rhema.com/Nee/Nee%s.html'; J = 'https://ministrydigest.twgbr.org/8026-%s.html'
+OFF = {'Salvation of the Soul (1)': (None, '魂的得救（一）', L % '0370'), 'Salvation of the Soul (3)': (None, '魂的得救（三）', L % '0372'), 'Redeeming the Time': (None, '贖回光陰', L % '0375'),
+ 'Deliverance from Sin and from the Law': (None, '脫離罪與脫離律法', J % '0406/webpg/2-2-1'), 'The Conditions for Receiving the Outpouring of the Holy Spirit': ('1935-11-18', '得聖靈澆灌的條件與注意事項', L % '0779'), 'The Works of the Holy Spirit and the Benefit of the Outpouring of the Holy Spirit': (None, '聖靈的工作與得聖靈澆灌的益處', L % '0781'), 'The Holy Spirit and the Law': ('1935-11-20', '聖靈與律法', J % '0406/webpg/2-2-2'),
+ 'The Flesh and the Work of God': (None, '肉體與神的工作', J % '0605/webpg/3-4-1'), 'The Cross of Christ': (None, '基督的十字架', L % '0815'), 'The Nature of the Overcoming Life': (None, '得勝生命的性質', L % '0818'),
+ 'God’s Love, Mercy, Grace, and Righteousness': (None, '神的愛、憐憫、恩典與公義', J % '0606/webpg/2-3-2'), 'Reckoning': ('1937-08-06', '「算」', L % '0835'), 'God’s Way of Accomplishing His Purpose (1)': ('1937-08-08', '神如何成功祂的目的（一）', L % '0838'), 'The Mind of Christ Jesus (1)': ('1938-04-03', '基督耶穌的心（一）', J % '0204/webpg/2-4-1'), 'The Mind of Christ Jesus (2)': ('1938-04-04', '基督耶穌的心（二）', J % '0204/webpg/2-4-2'),
+ 'The Body of Christ': (None, '基督的身體', L % '0859'), 'The Ministry in the Body': (None, '身體的職事', J % '0807/webpg/1-6-4'), 'The Warfare of Life': (None, '生命的爭戰', J % '1005/webpg/2-2-1'), 'The Symptoms of Obsession and Causes for Obsession': (None, '著迷的現象與原因', L % '0881'),
+ 'God’s Work of Recovery (1)': ('1948-04-12', '神恢復的工作', J % '0203/webpg/1-2-2'), 'God’s Work of Recovery (2)': ('1948-04-12', '神恢復的工作（續）', J % '0203/webpg/1-2-3'), 'The Absoluteness of the Truth and the Relationship between the Body and Its Members': ('1948-04-17', '真理的絕對，身體與肢體的關係', J % '0508/webpg/2-1-3'), 'Money and Occupations': ('1948-04-19', '錢財與職業', J % '0706/webpg/2-4-2'), 'The Desolation of the Church and the Advance of the Church': ('1948-04-19', '教會的荒涼與進步', J % '0601/webpg/2-5-2'), 'Voluntary Poverty and Submission to Authority': ('1948-04-28', '自願貧窮，順服權柄', L % '1144'),
+ **{f'The Breaking of the Outer Man and the Use of the Spirit ({i})': (None, f'外面之人的破碎與靈的使用（{c}）', J % f'0802/webpg/2-5-{i + 2}') for i, c in ((1, '一'), (2, '二'), (3, '三'), (4, '四'))}, 'The Principle of Authority': (None, '權柄的原則', J % '0901/webpg/3-4-1')}
 add('nee', 1930, 6, '講經記錄（單篇）', 'Notes on Scriptural Messages (single messages)', ['shanghai'], 'zh', 'v17', M('''1930-06-06|逾越節（一）|The Passover (1)
 1930-06-20|逾越節（二）|The Passover (2)
 1930-07-04|魂的得救（一）|Salvation of the Soul (1)
@@ -207,12 +216,14 @@ add('nee', 1936, 10, '廈門特會', 'Conference in Amoy', ['xiamen', 'gulangyu'
 1936-10-15|在家庭中作頭|On Assuming Headship in the Family
 1936-10-15|洗腳（二）|Foot-washing (2)
 1936-10-16|認識基督並祂復活的大能|Knowing Christ and the Power of His Resurrection
+1936-10-17|肉體|The Flesh and the Work of God
 1936-10-17|談話（二）|Talks (2)'''), '十月十三日起；所列為查得日期的各篇', 'From October 13; the messages whose dates have been found')
 add('nee', 1936, 10, '倪柝聲弟兄三次公開的見證', 'Watchman Nee’s Testimony', ['gulangyu'], 'zh', 'test3', M('''1936-10-18|第一次見證：得救與蒙召|The First Testimony: Salvation and Calling
 1936-10-20|第二次見證|The Second Testimony
 1936-10-20|第三次見證|The Third Testimony'''), '十月十八、二十日，同工聚會', 'October 18 and 20, co-workers’ meeting', d=18)
 add('nee', 1936, 12, '福州特會', 'Conference in Foochow', ['fuzhou'], 'zh', 'v42', M('''1936-12-12|談話（一）|Talks (1)
 1936-12-16|基督的十字架|The Cross of Christ
+1936-12-19|得勝|The Nature of the Overcoming Life
 1936-12-23|談話（二）|Talks (2)
 1936-12-23|談話（三）|Talks (3)'''), '所列為查得日期的各篇', 'The messages whose dates have been found')
 add('nee', 1937, 4, '廣州的信息', 'Messages in Canton', ['guangzhou'], 'zh', 'v43', M('''1937-04|耶穌基督的啟示|The Revelation of Jesus Christ
@@ -226,11 +237,13 @@ add('nee', 1937, 8, '新加坡特會', 'Conference in Singapore', ['singapore'],
 1937-08|算|Reckoning
 1937-08|活的信心|A Living Faith
 1937-08|山上的啟示|The Revelation on the Mountain
-1937-08|神達成祂目的的路（一）（二）|God’s Way of Accomplishing His Purpose (1), (2)
+1937-08|神達成祂目的的路（一）|God’s Way of Accomplishing His Purpose (1)
+1937-08|神如何成功祂的目的（二）|God’s Way of Accomplishing His Purpose (2)
 1937-08|得勝的生命|The Overcoming Life
 1937-08|得勝的路|The Way to Overcome'''))
 add('nee', 1938, 4, '檳城的信息', 'Messages in Penang', ['penang'], 'zh', 'v43', M('''1938-04|神是光|God Is Light
-1938-04|基督耶穌的心思（一）（二）|The Mind of Christ Jesus (1), (2)
+1938-04|一|The Mind of Christ Jesus (1)
+1938-04|二|The Mind of Christ Jesus (2)
 1938-04|學十字架的功課|Learning the Lesson of the Cross
 1938-04|五種赦免|Five Kinds of Forgiveness'''))
 add('nee', 1939, 4, 'Concerning Our Missions（《工作的再思》英文本）', 'Concerning Our Missions (later The Normal Christian Church Life)', ['london'], 'en', 'v30', None, '倪柝聲親自負責繙譯和編輯；序言寫於倫敦', 'Watchman Nee was himself responsible for the translation and editing; the preface is dated from London', 1, k='w')
@@ -245,11 +258,18 @@ add('nee', 1939, 8, '基督奧祕的特會', 'Conference on the Mystery of Chris
 1939-08|身體的原則|The Principle of the Body
 1939-08|身體裏的豐富|The Riches in the Body
 1939-08|身體裏的職事|The Ministry in the Body'''), '八月，李常受也在場', 'August; Witness Lee also attended')
+add('nee', 1939, None, '一九三九年上海的信息', 'Shanghai Messages of 1939', ['shanghai'], 'zh', 'v44', M('''1939|供應生命的職事|A Ministry That Supplies Life
+1939|基督徒生活的能力|The Power of the Christian Life
+1939|基督徒生活的原則|The Principles of the Christian Life
+1939|在主裏軟弱|Being Weak in the Lord
+1939|不愛自己的魂生命|Loving Not Our Own Life
+1939|神的光與自我剖析|God’s Light and Self-analysis
+1939|爭戰|The Warfare of Life'''))
 add('nee', 1940, None, '一九四〇年上海的信息', 'Shanghai Messages of 1940', ['shanghai'], 'zh', 'v44', M('''1940|對召會的攻擊|The Attack on the Church
 1940|意志與生命的律|The Will and the Law of Life
 1940|豫嘗來世的權能|A Foretaste of the Powers of the Age to Come
-1940|執迷與光|Obsession and Light
-1940|著鬼、執迷與神的光|Possession, Obsession, and the Light of God
+1940|著迷與光|Obsession and Light
+1940|著鬼、著迷與神的光|Possession, Obsession, and the Light of God
 1940|執迷的現象與原因|The Symptoms of Obsession and Causes for Obsession
 1940|在神話語上正當的人|A Proper Person in God’s Word
 1940|神兩個堅固的根基|God’s Two Firm Foundations
@@ -260,7 +280,9 @@ add('nee', 1947, 9, '福州的談話', 'Talks in Foochow', ['fuzhou'], 'zh', 'v5
 add('nee', 1948, 4, '恢復職事的上海特會', 'Messages in Shanghai (the resumption of his ministry)', ['shanghai'], 'zh', 'v57', M('''1948-04|今日事奉的路及其要點|The Way of Our Service Today and Its Crucial Points
 1948-04|身體的恢復與職事的權柄|The Recovery of the Body and the Authority of the Ministry
 1948-04|召會的路|The Way of the Church
-1948-04|神恢復的工作（一）（二）|God’s Work of Recovery (1), (2)
+1948-04|一|God’s Work of Recovery (1)
+1948-04|二|God’s Work of Recovery (2)
+1948-04|三|Voluntary Poverty and Submission to Authority
 1948-04|全體事奉與權柄的恢復|The Whole Body Serving and the Recovery of Authority
 1948-04|身體的帶領與全體事奉|The Leading of the Body and the Whole Body Serving
 1948-04|瓦器裏的寶貝與耶路撒冷的原則|The Treasure in the Earthen Vessel and the Principle of Jerusalem
@@ -269,8 +291,12 @@ add('nee', 1948, 4, '恢復職事的上海特會', 'Messages in Shanghai (the re
 1948-05|錢財與職業|Money and Occupations
 1948-05|召會的荒涼與召會的往前|The Desolation of the Church and the Advance of the Church
 1948-05|對付瑪門與事奉神|Dealing with Mammon and Serving God
-1948-05|全體的事奉|The Service of the Whole Body'''), '四月至五月；目錄只記月分，沒有逐篇日期', 'April to May; the contents give the months, not each date')
-add('nee', 1948, 6, '鼓嶺訓練記錄（第一期）', 'Miscellaneous Records of the Kuling Training (first term)', ['guling', 'fuzhou'], 'zh', 'v59,v60', M('''1948-06-02|瑪門（福州海關巷）|Mammon (Customs Lane, Foochow)
+1948-05|全體的事奉|The Service of the Whole Body'''), '四月至五月；有日期的是查到講時的，其餘目錄只記月分', 'April to May; dated where the record gives the day, otherwise only the month')
+add('nee', 1948, 6, '鼓嶺訓練記錄（第一期）', 'Miscellaneous Records of the Kuling Training (first term)', ['guling', 'fuzhou'], 'zh', 'v59,v60', M('''1948-05-25|靈|The Breaking of the Outer Man and the Use of the Spirit (1)
+1948-05-26|靈|The Breaking of the Outer Man and the Use of the Spirit (2)
+1948-05-27|靈|The Breaking of the Outer Man and the Use of the Spirit (3)
+1948-05-28|靈|The Breaking of the Outer Man and the Use of the Spirit (4)
+1948-06-02|瑪門（福州海關巷）|Mammon (Customs Lane, Foochow)
 1948-06-19|權柄的原則|The Principle of Authority
 1948-06-21|舊約中背叛的例子|Examples of Rebellion in the Old Testament
 1948-06-29|關於順服與權柄的問題|Questions concerning Submission and Authority
@@ -280,6 +306,13 @@ add('nee', 1948, 6, '鼓嶺訓練記錄（第一期）', 'Miscellaneous Records 
 add('lee', 1974, 4, '創世記生命讀經', 'Life-study of Genesis', ['anaheim'], 'en', 'gen1', M('''1974-04-06|創世記概要與中心思想|Genesis—the General Sketch and Central Thought'''), '第一篇於四月六日，此後每週末逐卷往前', 'Message 1 on April 6, then every weekend, book after book', d=6)
 add('lee', 1979, 2, 'Basic Lessons on Life', 'Basic Lessons on Life', ['anaheim'], 'en', 'bll', None, '二月至十一月，對南加州的長老和同工', 'February to November, to the elders and co-workers in Southern California')
 add('lee', 1979, 2, 'Basic Lessons on Service', 'Basic Lessons on Service', ['anaheim'], 'en', 'bls', None, '二月至十二月，對南加州的長老和同工', 'February to December, to the elders and co-workers in Southern California')
+hit = set()
+for q in W:
+    for g in q.get('g', []):
+        if g[2] in OFF: hit.add(g[2]); d, z, u = OFF[g[2]]; g[0] = d or g[0]; g[1] = z; g.append(u)
+    if 'g' in q: q['g'].sort(key=lambda g: g[0] if len(g[0]) > 7 else g[0] + '-99')
+assert hit == set(OFF), set(OFF) - hit
+print('中文版篇題', len(hit), '篇；暫譯', sum(len(g) < 4 for q in W for g in q.get('g', [])))
 for q in W:
     if q['zh'] == '正常的基督徒生活': q.update(l='en', ls=1, n='一九三八至一九三九年在歐洲；先用英文出版，再譯成中文', ne='1938–1939 in Europe; published first in English, then translated into Chinese', s=q['s'] + ['s27'])
     if q['zh'] in ('聖潔沒有瑕疵',) and not q['en']: q['en'] = 'The Glorious Church'
