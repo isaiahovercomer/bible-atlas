@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.8.1';
+const VERSION = '2.9.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -165,7 +165,7 @@ document.addEventListener('click', e => {                     // the card may be
   else withPlay(x => x.share(b.dataset.share, b.dataset.id));
 }, true);
 const inBox = p => p.x > -13 && p.x < 82 && p.y > 2 && p.y < 54;
-const placeTools = p => `<div class="tools">${inBox(p) ? `<button data-hist="${esc(p.id)}">${esc(t('hist'))}</button>` : ''}<button data-share="p" data-id="${esc(p.id)}">${esc(t('share'))}</button></div>`;
+const placeTools = p => `<div class="tools">${bridge ? bridge.link(bridge.iso(p.id)) : ''}${inBox(p) ? `<button data-hist="${esc(p.id)}">${esc(t('hist'))}</button>` : ''}<button data-share="p" data-id="${esc(p.id)}">${esc(t('share'))}</button></div>`;
 // ---------- photographs of the sites (photos.json is read once the map is up; the pictures come from the open repository through a CDN) ----------
 let PHOTO = null;
 const PH = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/bible-atlas@main/photos/';
@@ -340,6 +340,7 @@ function drawTicks() {
   const e = S.zoomEra != null ? ERAS[S.zoomEra] : null;
   c.fillStyle = 'rgba(255,255,255,.85)';
   for (const ev of EVENTS) { if (e && (ev.y < e.y0 || ev.y > e.y1)) continue; const x = yearToFrac(ev.y) * r.width; const minor = ev.k === 'birth' || ev.k === 'death'; c.fillRect(Math.round(x), minor ? r.height - 6 : r.height - 12, 1, minor ? 6 : 12); }
+  if (!e || e.y1 >= 2026) { c.fillStyle = '#ffd24a'; c.fillRect(r.width - 6, 0, 6, r.height); }      // 最後一站：神聖歷史的延續
   if (lives && S.layers.lives) lives.band(c, y => yearToFrac(y) * r.width, r.width);
 }
 function evIndexAt(y) { let lo = 0, hi = EVENTS.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (EVENTS[m].y <= y) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
@@ -358,6 +359,7 @@ function setYear(y, o = {}) {
   try { const u = new URL(location.href); u.searchParams.set('y', y); langParam(u); history.replaceState(null, '', u); } catch (e) {}
 }
 function flyHot() {
+  if (S.ev && S.ev.go) return cam.bounds([[-42, -160], [62, 170]]);
   const rt = (S.rts || (S.ev && S.ev.rt) || []).map(id => RT.get(id)).filter(Boolean);
   const ps = hotIds().map(id => PL.get(id)).filter(Boolean), p = ps[0];
   if (rt.length && !S.hot) {
@@ -391,7 +393,7 @@ function pinGroups() {
   return out;
 }
 const pinHtml = g => `<span class="pin${g.c}"><svg viewBox="0 0 44 58" aria-hidden="true"><use href="#pin-g"/></svg><b>${g.t}</b></span>`;
-const pinPop = g => { const d = sceneDone(); return `<div class="pinpop"><h3>${esc(t('pin_h'))}</h3>${g.q ? `<div class="meta">${esc(t('pin_q'))}</div>` : ''}<div class="pl">${g.l.map(o => `<a href="${sceneUrl(o)}"><img src="scenes/thumb/${esc(o.id)}.webp" alt="" width="84" height="52" loading="lazy"><span><b>${esc(nm(o))}</b><small>${o.n}．${esc(lang === 'zh' ? o.rz : o.re)}${d[o.id] ? '　✓' : ''}</small></span></a>`).join('')}</div><button class="allsc" data-explore="1">${esc(t('pin_all'))}</button></div>`; };
+const pinPop = g => { const d = sceneDone(); return `<div class="pinpop"><h3>${esc(t('pin_h'))}</h3>${g.q ? `<div class="meta">${esc(t('pin_q'))}</div>` : ''}<div class="pl">${g.l.map(o => `<a href="${sceneUrl(o)}"><img src="scenes/thumb/${esc(o.id)}.webp" alt="" width="84" height="52" loading="lazy"><span><b>${esc(nm(o))}</b><small>${o.n}．${esc(lang === 'zh' ? o.rz : o.re)}${d[o.id] ? '　✓' : ''}</small></span></a>`).join('')}</div>${bridge && !g.q ? bridge.link(bridge.near(g.lat, g.lon)) : ''}<button class="allsc" data-explore="1">${esc(t('pin_all'))}</button></div>`; };
 function drawPins() {
   gPin.clearLayers(); const on = S.layers.pin ? pinGroups() : [];
   if (globe && globe.on) { globe.pins(on.map(g => ({ lat: g.lat, lon: g.lon, html: pinHtml(g), label: g.a, open: () => { closeMenus(); tuck(); cam.popup(g.lat, g.lon, pinPop(g), 300); } }))); return; }
@@ -402,6 +404,7 @@ map.on('zoomend', drawPins);
 document.addEventListener('click', e => { if (e.target.closest('[data-explore]')) { cam.close(); $('#btn-play').click(); } });
 let cardKey = '';
 const livesUrl = (y, w) => `lives.html?${y ? `y=${y}` : 'y=1932&m=6'}${!w || w.includes('hp-nee') === w.includes('hp-lee') ? '' : w.includes('hp-nee') ? '&w=nee' : '&w=lee'}${lang === 'zh' ? '' : '&l=en'}`;
+let bridge = null;                                             // the sister site (bridge.js)
 function renderCard() {
   const c = $('#card'), k = S.chap ? 'c' + JSON.stringify(S.chap) : S.route ? 'r' + S.route.id : ''; c.classList.toggle('esc', !!k);      // on a phone the card lives in the drawer (see `sheet`)
   if (k !== cardKey) { cardKey = k; if (k && !wide()) sheet(S.chap ? 2 : 1); }
@@ -412,13 +415,14 @@ function renderCard() {
   if (S.route) { const r = S.route; c.hidden = false; c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${fmtY(r.y)} · ${esc(t('route'))}</div><h2>${esc(nm(r))}</h2><div class="meta">${refLink(r.r)}</div><div class="tools"><button data-share="r" data-id="${esc(r.id)}">${esc(t('share'))}</button></div>`; return; }
   const ev = S.ev;
   if (!ev) { c.hidden = true; return; }
+  if (ev.go && bridge) { c.hidden = false; c.innerHTML = bridge.endCard(); return; }
   const who = ev.w.map(id => PE.get(id)).filter(Boolean).map(p => `<button class="chipbtn pe" data-pe="${esc(p.id)}">${esc(nm(p))}</button>`).join('');
   const where = ev.p.map(id => PL.get(id)).filter(Boolean).map(p => `<button class="chipbtn" data-pl="${p.id}">${esc(nm(p))}</button>`).join('');
   const rts = (ev.rt || []).map(id => RT.get(id)).filter(Boolean).map(r => `<button class="chipbtn" data-rt="${r.id}">↝ ${esc(nm(r))}</button>`).join('');
   c.hidden = false;
   const srcs = srcLinks(ev.src);
   c.innerHTML = `<button class="x" aria-label="${esc(t('a_close'))}">×</button><div class="yr">${ev.x ? '' : esc(t('approx'))}${fmtY(ev.y)}</div>${ev.k === 'period' ? `<div class="tag">${esc(t('period'))}</div>` : ''}<h2>${esc(nm(ev))}</h2>
-    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools">${SCENES.filter(o => o.ev === ev.id).map(o => `<a class="scenebtn" href="scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}">${esc(lang === 'zh' ? '走進現場 ›' : 'Walk into the scene ›')}<small>${esc(lang === 'zh' ? o.rz : o.re)}</small></a>`).join('')}${ev.w.some(id => id === 'hp-nee' || id === 'hp-lee') ? `<a class="lva" href="${livesUrl(ev.y, ev.w)}">${esc(lang === 'zh' ? '看生平軌跡 ›' : 'See the journey ›')}</a>` : ''}<button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button></div>`;
+    ${ev.r.length ? `<div class="meta">${ev.r.map(refLink).join(t('sep'))}</div>` : ''}${ev.pp ? `<div class="meta src">${esc(t('para'))}${t('colon')}${ev.pp.map(refLink).join(t('sep'))}</div>` : ''}${srcs ? `<div class="meta src">${esc(t('src'))}${t('colon')}${srcs}</div>` : ''}${who ? `<div>${who}</div>` : ''}${where || rts ? `<div>${where}${rts}</div>` : ''}<div class="tools">${SCENES.filter(o => o.ev === ev.id).map(o => `<a class="scenebtn" href="scene.html?s=${esc(o.id)}${lang === 'zh' ? '' : '&l=en'}">${esc(lang === 'zh' ? '走進現場 ›' : 'Walk into the scene ›')}<small>${esc(lang === 'zh' ? o.rz : o.re)}</small></a>`).join('')}${ev.w.some(id => id === 'hp-nee' || id === 'hp-lee') ? `<a class="lva" href="${livesUrl(ev.y, ev.w)}">${esc(lang === 'zh' ? '看生平軌跡 ›' : 'See the journey ›')}</a>` : ''}<button data-share="e" data-id="${ev.id}">${esc(t('share'))}</button>${bridge ? bridge.onward(ev) + bridge.link(bridge.evIso(ev)) : ''}</div>`;
 }
 $('#card').addEventListener('click', e => {
   if (!wide() && sheetN < 2 && !e.target.closest('button, a')) { sheet(2, true); cam.close(); return; }
@@ -736,6 +740,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.9.0</b>　${zh ? '和姊妹網站「主恢復全球開展代禱地圖」接通了：選單裏可以直接過去；看以色列、羅馬、希臘、土耳其、埃及等地時，一按就看那裏今日的開展與代禱；時間軸最後多了一站「神聖歷史的延續」。地圖也有了夜間的顏色。' : 'Now joined with our sister site, the worldwide map of the Lord’s recovery: go there from the menu, or from a place in Israel, Rome, Greece, Turkey or Egypt to see the spread and the prayer there today. The timeline has a last stop, “The divine history goes on”, and the map has night colours.'}</p>
   <p><b>v2.8.0</b>　${zh ? '新的「倪柝聲與李常受的軌跡」：時間軸走到主今日的恢復，地圖上就看見兩個人各在哪裏；同在一處的月分是金色的。另有專屬的一頁，可以一起看，也可以分開看，兩百多項信息著作都寫明哪一年、在哪裏、用甚麼語言，並附出處。「走進現場」也全面翻新：可以「快進」和「略過」，人物是新的細緻模型，會呼吸、會轉頭看人；四十關各有自己的收場戲，配上音樂和電影鏡頭。每一頁都有相機按鈕，一按就截圖，可以存下來或分享。' : 'New: the journeys of Watchman Nee and Witness Lee. In the years of the Lord’s recovery the map shows where each of them was, with their months together in gold. Their own page shows them together or one at a time, with more than two hundred messages and books: the year, the place, the language and the source. The scenes are renewed too: you can speed up or skip, the people have new, finer models that breathe and look at one another, and each of the forty levels ends with its own closing act, with music and film-like cameras. Every page has a camera button: one tap takes a picture to save or share.'}</p>
   <p><b>v2.7.0</b>　${zh ? '「走進現場」走完了創世記：新增二十一關，從以撒出生、摩利亞山、伯特利的梯子、雅各摔跤，到約瑟被賣、解夢、和哥哥們相認，共四十關、四十片拼圖。選錯的路也改寫了：每一條「歧路」都有自己的一段戲，有危急的一刻要你動手或決定，再走到兩種不同的下場；看過了就回到那一刻，照經文重走。另有推石頭、忍住不動、排次序、量五分之一等新的玩法。' : '“Walk into the scene” now goes through the whole of Genesis: twenty-one new scenes, from the birth of Isaac, Moriah, the ladder at Bethel and the wrestling at Peniel to Joseph sold, the dreams, and “I am Joseph”. That makes forty scenes and forty puzzle pieces. Wrong turns are now stories of their own: each lost road has a moment of crisis in which you must act or decide, and two different ends; then you come back to that moment and go the way the verses go. There are new things to do as well: roll a stone, hold still, put things in order, measure out a fifth.'}</p>
   <p><b>v2.6.0</b>　${zh ? '一打開就是 3D 地球，地圖也空出來了：選單和搜尋收在上面兩個按鈕裏；事件和時間軸合成下面一個抽屜，往上拉看全部，往下收只剩一行，拖動地圖時自動收起。選單裏的「只看地圖」可以把其他東西都藏起來。' : 'The globe is now what you see first, and the map has room: the menu and the search fold into two buttons, and the event and the timeline share one drawer at the foot. Pull it up for everything, down for a single line; it folds by itself as you move the map. “Map only” in the menu hides the rest.'}</p>
@@ -824,7 +829,7 @@ function applyLang() {
   polLayer.clear();
   name3();
   if (S.tour) withPlay(x => x.redraw());
-  buildLayers(); buildTimeline(); render(true); drawPins();
+  if (bridge) bridge.paint(); buildLayers(); buildTimeline(); render(true); drawPins();
 }
 $('#btn-lang').onclick = () => {
   lang = lang === 'zh' ? 'en' : 'zh';
@@ -857,7 +862,7 @@ if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.host
   if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
 }
 const API = window.BA = {
-  fit: () => fitBars(), ticks: () => drawTicks(), get lives() { return lives; },
+  card: () => renderCard(), get ready3() { return ready3; }, fit: () => fitBars(), ticks: () => drawTicks(), get lives() { return lives; },
   hash, drawPins, padB, headH, footH, sideW, S, core, pol, base, load, EVENTS, ROUTES, ERAS, BOOKS, PLACES, PL, PE, RT, IL, VERSION, map, script, toast, setYear, setView, openPlace, openChapter, showTree, showPerson, showRoute, play, clamp, tuck, sheet,
   esc, nm, t, fmtY, refLink, refLabel, chapLabel, placePopup, photo, phCredit, phReady, polHtml, routeHtml, hotIds, eraIdx, evEra, eraMask, closeMenus,
   get lang() { return lang; }, get cam() { return cam; }, get globe() { return globe; }, get pols() { return activePol; }, get regs() { return activeReg; }, get routes() { return activeRoutes; }
@@ -870,8 +875,9 @@ const want3 = can3 && (asked === '3' || (asked !== '2' && pref !== '2' && naviga
 const ready3 = (async () => {
   if (!want3) return; if (BT) BT.plan([['globe', '3D 地球', 'the globe', 1]]);
   await Promise.race([setView(true), new Promise(f => setTimeout(f, 14000))]); if (BT) BT.tick('globe');
-  if (globe && globe.on && !['y', 'p', 'e', 'r', 'c', 't', 'w'].some(k => qs.get(k))) { globe.intro(BT && BT.open); if (BT && BT.open) { BT.say(lang === 'zh' ? '正在鋪設地形' : 'Laying out the land'); await Promise.race([new Promise(f => globe.map.once('idle', f)), new Promise(f => setTimeout(f, 5000))]); BT.say(null); } }
+  if (globe && globe.on && !['y', 'p', 'e', 'r', 'c', 't', 'w', 'country'].some(k => qs.get(k))) { globe.intro(BT && BT.open); if (BT && BT.open) { BT.say(lang === 'zh' ? '正在鋪設地形' : 'Laying out the land'); await Promise.race([new Promise(f => globe.map.once('idle', f)), new Promise(f => setTimeout(f, 5000))]); BT.say(null); } }
 })();
+if (window.BABridge) { bridge = window.BABridge(API); API.bridge = bridge; if (S.ev) renderCard(); }
 if (BT) BT.tick('map');
 ready3.then(() => { if (BT) BT.home(window.BA_AUTH || null); });
 // a shared link opens at the same event, place, person, route, passage, tour step or view

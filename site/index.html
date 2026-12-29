@@ -7,6 +7,7 @@
 <meta name="claude:search" content="聖經之旅是一張可以拖動時間軸的互動歷史地圖，涵蓋聖經所記載的歷史與地理，從創世記到使徒時代。拖動下方的時間軸或逐一播放事件，地圖就顯示那個年代的列國疆域、十二支派、地名與人物行程路線，例如出埃及的路線和保羅的行程。灰藍與赭色的立體地形地圖，霧面白卡片浮在上面，右側有事件、路線、書卷列表，可切換中文與英文。Bible history and geography timeline atlas, interactive historical map.">
 <meta name="description" content="恢復本聖經實境探索：拖動時間軸，看聖經的歷史在地圖上展開；走進創世記的 3D 現場，認識從亞當到保羅的人物。年代依聖經恢復本各卷介言。">
 <meta name="theme-color" content="#dfe6ea">
+<script>(function(){var t=null;try{t=(new URLSearchParams(location.search).get("theme")||"").toLowerCase();t=t==="dark"?"night":t==="light"?"day":t;if(t==="night"||t==="day")localStorage.setItem("ba.theme",t);else t=localStorage.getItem("ba.theme")}catch(e){}if(t==="night")document.documentElement.dataset.theme="night"})()</script>
 <meta property="og:title" content="聖經之旅｜恢復本聖經實境探索">
 <meta property="og:description" content="恢復本聖經實境探索：拖動時間軸，看聖經的歷史在地圖上展開；走進創世記的 3D 現場，認識從亞當到保羅的人物。">
 <meta property="og:type" content="website">
@@ -84,7 +85,7 @@
   </div>
   <div id="chips"></div>
   <div id="bar"><div id="segs"></div><canvas id="ticks"></canvas><div id="cursor"></div></div>
-  <div id="ver"><span id="range"></span><span>v2.8.1</span></div>
+  <div id="ver"><span id="range"></span><span>v2.9.0</span></div>
 </footer>
 <dialog id="about"></dialog>
 <dialog id="tree"></dialog>
@@ -95,6 +96,7 @@
 <!--DATA-->
 <!--INLINE:offline.js--><script defer src="offline.js"></script><!--/INLINE-->
 <!--INLINE:shot.js--><script defer src="shot.js"></script><!--/INLINE-->
+<!--INLINE:bridge.js--><script defer src="bridge.js"></script><!--/INLINE-->
 <!--INLINE:app.js--><script defer src="app.js"></script><!--/INLINE-->
 <!--INLINE:auth-admin.js--><script defer src="auth-admin.js"></script><!--/INLINE-->
 </body>

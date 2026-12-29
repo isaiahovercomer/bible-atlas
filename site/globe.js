@@ -54,9 +54,17 @@ window.BAGlobe = async function (A) {
   await new Promise((ok, no) => { map.once('style.load', ok); setTimeout(() => no(new Error('globe timeout')), 25000); });
   map.on('error', () => {});       // a missing elevation tile must not disturb the page
   const vis = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  const SKY = map.getStyle().sky;
   let popup = null, roads = null, prevPol = '', raf = 0;
+  // 夜間的顏色（bridge.js 切換）
+  const DAY = new Map(), night = () => document.documentElement.dataset.theme === 'night', put = (id, k, v) => { if (!map.getLayer(id)) return; const n = id + '|' + k; if (!DAY.has(n)) DAY.set(n, map.getPaintProperty(id, k)); map.setPaintProperty(id, k, night() ? v : DAY.get(n)); };
+  function theme() {
+    put('sea', 'background-color', '#122833'); put('land', 'fill-color', '#39434a'); put('tint', 'color-relief-opacity', .26); put('relief', 'hillshade-shadow-color', '#0b1216'); put('relief', 'hillshade-highlight-color', '#8aa0ac'); put('relief', 'hillshade-accent-color', '#1b262c'); put('lakes', 'fill-color', '#122833'); put('rivers', 'line-color', '#4c7f97'); put('coast', 'line-color', '#7f98a5'); put('modern', 'line-color', '#97a3aa');
+    for (const id of ['polT', 'ptsT', 'hotT']) { put(id, 'text-halo-color', 'rgba(10,17,21,.92)'); put(id, 'text-color', id === 'polT' ? '#c9d8e0' : id === 'hotT' ? '#ffc79f' : '#edf2f4'); }
+    map.setSky(night() ? { 'sky-color': '#0d161c', 'horizon-color': '#22323c', 'fog-color': '#1a272f', 'fog-ground-blend': .8, 'sky-horizon-blend': .6, 'horizon-fog-blend': .5, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .5, 4, .3, 6, 0] } : SKY);
+  }
   const G = {
-    on: false,
+    theme, on: false,
     cam: {
       zoom: () => map.getZoom() + 1,
       point: (lat, lon, z, dur = .8, drop = 0) => map.flyTo({ center: [lon, lat], offset: [-A.sideW() / 2, drop - (A.padB() + A.footH() - A.headH()) / 2], zoom: z - 1, pitch: z >= 7 ? 48 : z >= 5 ? 30 : 0, duration: Math.max(1100, dur * 1700) }),
@@ -100,6 +108,7 @@ window.BAGlobe = async function (A) {
     },
     map
   };
+  if (night()) theme();
   const at = (e, ids) => map.queryRenderedFeatures([[e.point.x - 7, e.point.y - 7], [e.point.x + 7, e.point.y + 7]], { layers: ids })[0];
   map.on('click', e => {
     A.closeMenus();
