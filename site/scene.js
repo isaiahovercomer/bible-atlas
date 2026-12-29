@@ -16,7 +16,7 @@ import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.22.0 試作';
+const VERSION = '0.23.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -59,7 +59,7 @@ const SAVE = 'ba.scene.v1', blank = () => ({ xp: 0, items: {}, seen: {}, done: {
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) { return blank(); } })();
 delete S.pieces; if (S.done[SC.id]) Object.assign(S.done[SC.id], { b: SC.book, i: SC.piece.i });
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} sync(); };
-let LEVELS = []; fetch('scenes/index.json').then(r => r.json()).then(d => { LEVELS = d; }).catch(() => {});
+let LEVELS = []; fetch('scenes/index.json').then(r => r.json()).then(d => { LEVELS = d; d.forEach(o => { if (S.done[o.id]) S.done[o.id].i = o.n - 1; }); }).catch(() => {});
 const piecesOf = b => Object.values(S.done).filter(d => d.b === b).map(d => d.i);
 const levelOf = xp => Math.floor(Math.sqrt(xp / 50)) + 1, xpAt = lv => (lv - 1) ** 2 * 50;
 const RUN = { wrong: 0, hints: 0, xp: 0, flags: {}, went: [], end: -1, moments: 0, acted: 0 };

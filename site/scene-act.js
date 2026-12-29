@@ -137,7 +137,8 @@ export function makeStage(c) {
   }
 
   // ---------- thorns coming up out of the ground ----------
-  function thorns(at, n = 14, r = 1.8) { const p = pt(at), M = mat(0x5a4a2c); for (let i = 0; i < n; i++) { const a = i * 2.4, q = .5 + r * Math.sqrt(i / n), x = p.x + Math.cos(a) * q, z = p.z + Math.sin(a) * q, g = new THREE.Group(); const cv = new THREE.CatmullRomCurve3([V(0, 0, 0), V(.08, .22, .04), V(-.05, .42, .1), V(.14, .62, .02)]); g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 8, .014, 4), M)); for (let k = 0; k < 9; k++) { const c1 = cv.getPoint(k / 9), t = new THREE.Mesh(new THREE.ConeGeometry(.01, .09, 4), M); t.position.copy(c1); t.rotation.set(rnd() * 6, rnd() * 6, 1.3); g.add(t); } g.position.set(x, ground(x, z), z); g.rotation.y = rnd() * 6.283; g.scale.setScalar(.01); scene.add(g); const s1 = .8 + rnd() * .8; wait(i * 170).then(() => { FX.dust(g.position, 5, .15); over(1.4, k => g.scale.setScalar(Math.max(.01, s1 * ease(k)))); }); } }
+  const brambles = [];
+  function thorns(at, n = 14, r = 1.8) { const p = pt(at), M = mat(0x5a4a2c); for (let i = 0; i < n; i++) { const a = i * 2.4, q = .5 + r * Math.sqrt(i / n), x = p.x + Math.cos(a) * q, z = p.z + Math.sin(a) * q, g = new THREE.Group(); const cv = new THREE.CatmullRomCurve3([V(0, 0, 0), V(.08, .22, .04), V(-.05, .42, .1), V(.14, .62, .02)]); g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 8, .014, 4), M)); for (let k = 0; k < 9; k++) { const c1 = cv.getPoint(k / 9), t = new THREE.Mesh(new THREE.ConeGeometry(.01, .09, 4), M); t.position.copy(c1); t.rotation.set(rnd() * 6, rnd() * 6, 1.3); g.add(t); } g.position.set(x, ground(x, z), z); g.rotation.y = rnd() * 6.283; g.scale.setScalar(.01); scene.add(g); brambles.push(g); const s1 = .8 + rnd() * .8; wait(i * 170).then(() => { FX.dust(g.position, 5, .15); over(1.4, k => g.scale.setScalar(Math.max(.01, s1 * ease(k)))); }); } }
 
   // ---------- serpent: coiled with its head moving, or on its belly over the dust ----------
   const serp = { o: null, crawl: null };
@@ -234,5 +235,5 @@ export function makeStage(c) {
     life.step(dt);
     if (shakeT > 0) { shakeT -= dt; const a = shakeA * Math.min(1, shakeT); camera.position.x += (rnd() - .5) * a; camera.position.y += (rnd() - .5) * a; }
   }
-  return { tint, clearRocks, camTo, halt() { stop(shot); shot = null; shakeT = 0; }, speed(v) { c.setSpd(v); }, board, speak, play, step, cam, release, FX, snd, leap, hair, wear, hold, flock, serpent, SHOW, answer, until, over, face, go, doClip, lockHere, beast, pt };
+  return { brambles, tint, clearRocks, camTo, halt() { stop(shot); shot = null; shakeT = 0; }, speed(v) { c.setSpd(v); }, board, speak, play, step, cam, release, FX, snd, leap, hair, wear, hold, flock, serpent, SHOW, answer, until, over, face, go, doClip, lockHere, beast, pt };
 }

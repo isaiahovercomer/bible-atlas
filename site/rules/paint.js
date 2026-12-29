@@ -6,6 +6,9 @@ abram abram - - - - - - 1
 isaac elder 8fa07a e6dcc0 5c6b48 7c8d68 - 4a3829 1
 rebekah maiden b8642e f0e0b8 7a3418 - f4e6cc - 1
 jacob abram 7a6a8a d8c8a8 4c3e5c 685878 e2dac8 6b5b4b 1
+jacobo abram 7a6a8a d8c8a8 4c3e5c 685878 e2dac8 d8d4cc 1
+isaaco noah 8fa07a e6dcc0 5c6b48 7c8d68 - - 1
+adamo noah 7c6a4c b8a888 4e3e2a 6a5a40 - - .96
 rachel wifes c65a5a f2dcb0 7a2a30 - - 2a1810 1
 leah maiden 6a7a5a dcd6b8 3f4c34 - d8d4bc 5a4030 .98
 esau locks 9a3f1e 4a2412 33180c - - 8a3a18 .92

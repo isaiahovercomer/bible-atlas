@@ -28,12 +28,12 @@ export function makeRoads(c) {
   }
   function snap() {
     const s = { hid: ACT.adam.hid, P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch, mode: P.mode, cine: P.cine, free: P.free, lock: P.lock && { pos: P.lock.pos.clone(), at: P.lock.at.clone() } }, W: { ...W, to: { ...W.to } }, lay: {}, act: {}, be: beasts.map(b => [b.g.visible, b.g.position.clone(), b.roam, b.to, b.lab && b.lab.el.style.visibility]), pil: [pillar.visible, pillar.position.clone()], birds: ST.flock.mode, dusk: $('#dusk').style.opacity };
-    for (const k in LAYER) s.lay[k] = LAYER[k].map(o => o.visible); for (const k in ACT) { const o = ACT[k]; if (made[k] === o) continue; s.act[k] = [o.g.visible, o.g.position.clone(), o.g.rotation.clone(), o.bow, o.an && o.an.cur, o.an && o.an.hold, o.an && !o.an.neo ? o.g.children.filter(q => q.isSprite).map(q => [q, q.visible]) : []]; } return s;
+    s.br = ST.brambles.length; for (const k in LAYER) s.lay[k] = LAYER[k].map(o => o.visible); for (const k in ACT) { const o = ACT[k]; if (made[k] === o) continue; s.act[k] = [o.g.visible, o.g.position.clone(), o.g.rotation.clone(), o.bow, o.an && o.an.cur, o.an && o.an.hold, o.an && !o.an.neo ? o.g.children.filter(q => q.isSprite).map(q => [q, q.visible]) : []]; } return s;
   }
   function back(s) {
     ST.halt(); ST.tint(0); ACT.adam.hid = s.hid; for (const k in made) { made[k].g.visible = false; if (ACT[k] === made[k]) delete ACT[k]; } for (const k in s.shadow) ACT[k] = s.shadow[k];
     for (const k in s.act) { const o = ACT[k], [v, p, r, b, cur, hd, sp] = s.act[k]; if (o.an) o.an.hold = hd; for (const [q, v] of sp || []) q.visible = v; o.g.visible = v; o.g.position.copy(p); o.g.rotation.copy(r); o.bow = b; if (o.an && cur && o.an.cur !== cur) o.an.play(cur, .05); }
-    for (const k in LAYER) LAYER[k].forEach((o, i) => { o.visible = s.lay[k][i]; }); const to = s.W.to; Object.assign(W, s.W); W.to = Object.assign(s.keep, to); beasts.forEach((b, i) => { const q = s.be[i]; b.g.visible = q[0]; b.g.position.copy(q[1]); b.roam = q[2]; b.to = q[3]; if (b.lab) b.lab.el.style.visibility = q[4] || ''; });
+    ST.brambles.splice(s.br).forEach(g => g.removeFromParent()); for (const k in LAYER) LAYER[k].forEach((o, i) => { o.visible = s.lay[k][i]; }); const to = s.W.to; Object.assign(W, s.W); W.to = Object.assign(s.keep, to); beasts.forEach((b, i) => { const q = s.be[i]; b.g.visible = q[0]; b.g.position.copy(q[1]); b.roam = q[2]; b.to = q[3]; if (b.lab) b.lab.el.style.visibility = q[4] || ''; });
     pillar.visible = s.pil[0]; pillar.position.copy(s.pil[1]); ST.flock.set(s.birds); $('#dusk').style.opacity = s.dusk; Object.assign(P, s.P); ST.clearRocks();
   }
   // strip the stage: everyone of the scene steps aside, and the road brings its own

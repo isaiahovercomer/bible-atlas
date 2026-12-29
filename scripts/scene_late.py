@@ -65,6 +65,6 @@ def LV(i, n, title, ch, v0, v1, dz, year, ev, at, place, intro, flow, fin, hidde
     LATE[i] = d; LATE_AT[i] = list(at); NEW.append({'id': i, 'ev': ev, 'zh': title[0], 'en': title[1], 'rz': zr, 're': er, 'dz': dz[0], 'de': dz[1]})
 def BEAST(kind, n, x, z, i, **k): return {**AN_[kind], 'id': i, 'at': [x + O[0], z + O[1]], **k}
 CLR = [NOW(lum=1, sun=1, moon=0, stars=0, clouds=.6, fog=.0045), TINT(0)]
-for _n in ('late_1', 'late_2', 'late_3', 'late_4'):
+for _n in ('late_1', 'late_2', 'late_3', 'late_4', 'late_5', 'late_6'):
     _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), _n + '.py')
     if os.path.exists(_p): exec(open(_p, encoding='utf8').read())

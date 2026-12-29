@@ -44,7 +44,7 @@ class Scene(unittest.TestCase):
         g.wait_for_function('SCENE.S.items.gold===1', timeout=90000)
         self.assertIn('金子', g.inner_text('#toast')); self.assertIn('創2:11', g.inner_text('#vp'))
         g.click('#hud [data-h=bag]'); g.wait_for_selector('#card .bag svg'); g.wait_for_timeout(450)       # 背包
-        t = g.inner_text('#card'); self.assertIn('背包', t); self.assertNotIn('揹', g.inner_text('body')); self.assertIn('金子', t); self.assertIn('創世記 0/40', t)
+        t = g.inner_text('#card'); self.assertIn('背包', t); self.assertNotIn('揹', g.inner_text('body')); self.assertIn('金子', t); self.assertIn('創世記 0/50', t)
         self.assertTrue(g.evaluate("document.fonts.check('20px \"BTM Kai\"','背包為')&&[...document.fonts].filter(f=>f.status==='loaded').length>=2"))   # 典雅的字型有載入
         self.assertEqual(g.locator('#card .lv a').count(), len(json.load(open(os.path.join(ROOT, 'site/scenes/index.json'), encoding='utf8')))); self.assertEqual(g.locator('#card .lv a.on').count(), 0)   # 關卡圖鑑：還沒走過的是灰的
         self.assertEqual(g.locator('#card svg #pzc rect').count(), 0); g.click('#card [data-a=x], #card [data-a=retry]')
