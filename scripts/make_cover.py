@@ -18,7 +18,7 @@ def fbm(x, z, o):
 def H(x, z, o=6):                                   # 近處是緩坡和沙，遠處才起山；中間留一條谷
     m = np.clip((z - 30) / 120, 0, 1); m = m * m * (3 - 2 * m); v = np.clip(np.abs(x - 14 - np.sin(z * .012) * 34) / (46 + z * .16), 0, 1); v = v * v
     return fbm(x * .035, z * .035, min(o, 5)) * 5 + np.sin(x * .55 + fbm(x * .1, z * .1, 2) * 9 + z * .28) * .05 * (z < 90) + m * (ridge(x * .0085 + 4.4, z * .0085 + 1.2, o) * (18 + 62 * v) - 6)
-def render(W, Hh, hor, fov, name):
+def render(W, Hh, hor, fov, name, down=1):         # down：算大一點再縮小，山邊才沒有鋸齒
     W, Hh = int(W / K), int(Hh / K); px = (np.arange(W) + .5 - W / 2) / Hh * fov; py = (hor - (np.arange(Hh) + .5) / Hh) * fov; X, Y = np.meshgrid(px, py); X, Y = X.astype(f32), Y.astype(f32); L = np.sqrt(X * X + Y * Y + 1); dx, dy, dz = X / L, Y / L, 1 / L
     cy = float(H(np.array([0.]), np.array([0.]))[0]) + 7.5; t = np.full(X.shape, 6, f32); hit = np.zeros(X.shape, bool); pt = t.copy(); live = dy < .33
     for i in range(900):                             # 往前走，走過頭再折半
@@ -69,6 +69,6 @@ def render(W, Hh, hor, fov, name):
     D.polygon([P(-.40, 0), P(-.33, .75), P(-.31, 1.32), P(-.16, 1.52), P(.15, 1.52), P(.29, 1.30), P(.30, .75), P(.42, 0)], fill=man); D.polygon([P(-.22, 1.86), P(-.06, 1.98), P(.10, 1.92), P(.15, 1.74), P(.10, 1.5), P(-.30, 1.18), P(-.30, 1.5)], fill=man); D.polygon([P(.08, 1.86), P(.21, 1.80), P(.12, 1.62)], fill=man); D.line([P(.62, 0), P(.55, 1.72)], fill=man, width=max(2, int(.055 * unit / az_ * SS))); D.line([P(.22, 1.30), P(.58, 1.12)], fill=man, width=max(2, int(.13 * unit / az_ * SS))); D.line([P(.30, .1), P(.27, 1.28), P(.20, 1.5)], fill=(226, 140, 74, 210), width=max(1, int(.045 * unit / az_ * SS)))
     ov = np.asarray(im.resize((W, Hh), Image.LANCZOS)).astype(f32) / 255; img = np.clip(img, 0, None); img = 1 - np.exp(-img * 1.42); img = np.clip(img, 0, 1) ** (1 / 1.78)
     img = img * (1 - ov[..., 3:]) + ov[..., :3] * ov[..., 3:]; gl = np.asarray(glow.filter(ImageFilter.GaussianBlur(34 * s1))).astype(f32) / 255; g2 = np.asarray(glow.filter(ImageFilter.GaussianBlur(9 * s1))).astype(f32) / 255; add = c(1.0, .56, .22) * (gl * .42 + g2 * .10)[..., None]; img = 1 - (1 - img) * (1 - np.clip(add, 0, 1))
-    img += (rng.random(img.shape[:2]).astype(f32)[..., None] - .5) * .012; out = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); out.save(f'{R}/site/icons/{name}.webp' if K == 1 else f'/tmp/{name}.png', **({'quality': 90, 'method': 6} if K == 1 else {})); print(name, out.size)
-TENT = (4.5, 38.); render(1080, 1920, .44, 1.10, 'cover-p')
-TENT = (12.5, 42.); render(2200, 1300, .60, .86, 'cover-w')
+    img += (rng.random(img.shape[:2]).astype(f32)[..., None] - .5) * .012; out = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); out = out.resize((round(out.width / down), round(out.height / down)), Image.LANCZOS) if down > 1 else out; out.save(f'{R}/site/icons/{name}.webp' if K == 1 else f'/tmp/{name}.png', **({'quality': 90, 'method': 6} if K == 1 else {})); print(name, out.size)
+TENT = (4.5, 38.); render(1620, 2880, .44, 1.10, 'cover-p', 1.5)
+TENT = (1.2, 40.); render(3300, 1950, .47, 1.02, 'cover-w', 1.5)
