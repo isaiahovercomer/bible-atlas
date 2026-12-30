@@ -23,8 +23,17 @@ class Lives(Base):
         for b in g.locator('#mode button, #ctl button:visible, #tabs button').all(): q = b.bounding_box(); self.assertGreaterEqual(q['height'], 44); self.assertLessEqual(q['x'] + q['width'], 360)
         g.click('#mode .nee'); self.assertEqual(g.locator('.lvm').count(), 1); self.assertEqual(g.locator('#say button span').count(), 1); g.click('#mode .lee'); self.assertEqual(g.locator('#say button span.lee').count(), 1); g.click('#tg'); self.assertEqual(g.evaluate('LV.mode'), 'both'); self.assertIn('兩人同在', g.inner_text('#say'))
         b = g.locator('#line').bounding_box(); t = g.evaluate('LV.t'); g.mouse.move(300, b['y'] + 60); g.mouse.down(); g.mouse.move(100, b['y'] + 60, steps=8); g.wait_for_timeout(120); g.mouse.up(); self.assertGreater(g.evaluate('LV.t'), t + 2)
-        g.click('#tabs [data-k=works]'); g.locator('.lvk', has_text='生命的認識').first.wait_for(); g.locator('.lvk h3', has_text='《生命的認識》').first.click(); g.wait_for_timeout(300); self.assertTrue(g.is_hidden('#sheet')); self.assertIn('1953', g.inner_text('#tt'))
+        g.click('#tabs [data-k=works]'); g.locator('.lvk', has_text='生命的認識').first.wait_for(); g.locator('.lvk', has_text='《生命的認識》').first.locator('time').first.click(); g.wait_for_timeout(300); self.assertTrue(g.is_hidden('#sheet')); self.assertIn('1953', g.inner_text('#tt'))
         g.click('#tabs [data-k=works]'); g.select_option('#flt select', 'en'); self.assertEqual(g.locator('.lvk .lg').count(), sum(q['l'] == 'en' for q in D['works'])); g.click('#tabs [data-k=both]'); self.assertEqual(g.locator('.st.bo').count(), len(D['both'])); g.locator('.st.bo').last.click(); self.assertIn('香港', g.inner_text('#say .tg')); self.assertEqual(self.er, [])
+
+    def test_books(self):
+        B = json.load(open('site/data/books.json')); self.assertGreater(len(B['books']), 1200); ids = {q['id'] for q in B['books']}
+        for g in {q['g'] for q in B['books']}: self.assertLessEqual({q['id'] for q in B['books'] if q['g'] == g}, set(json.load(open(f'site/data/bk/{g}.json'))))
+        for w in D['works']: self.assertLessEqual(set(w.get('b', [])), ids, w['zh'])
+        g = self.go('books.html#/w/lee/1971'); g.wait_for_selector('.yr[open] .row'); g.locator('.row', has_text='召會生活的專特').first.click(); g.wait_for_selector('.toc li i'); self.assertIn('1971 年 8 月 10 日', g.inner_text('.fact')); self.assertTrue(g.get_attribute('.read', 'href').startswith('https://www.ministrybooks.org/'))
+        for b in g.locator('#bar > *').all(): self.assertGreaterEqual(b.bounding_box()['height'], 44)
+        self.assertFalse(g.evaluate('document.documentElement.scrollWidth>innerWidth')); g.click('#bar [data-f="1"]'); g.click('#bar a:last-child'); g.wait_for_timeout(400); g.goto('http://localhost:8799/books.html#/w/lee'); g.fill('.find input', '亞克朗'); g.click('.find button'); g.wait_for_selector('.near .row'); self.assertEqual(self.er, [])
+        g = self.go('lives.html?y=1971&m=8&w=lee&tab=works'); g.wait_for_selector('.lvk a.bk'); self.assertIn('books.html', g.get_attribute('.lvk a.bk', 'href'))
 
     def over(self, g, a, b): return g.evaluate("([a,b])=>{const p=document.querySelector(a).getBoundingClientRect(),q=document.querySelector(b).getBoundingClientRect();return Math.max(0,Math.min(p.right,q.right)-Math.max(p.left,q.left))*Math.max(0,Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top))}", [a, b])
 

@@ -520,3 +520,15 @@ body.clean #top,body.clean #tl,body.clean #btn-play,body.clean #card,body.clean 
 [data-theme=night] .lvpop .lvk,[data-theme=night] .lvpop .lvk h3{color:inherit}[data-theme=night] .lvpop .lvk .lvp{background:#27333b;color:#e9eff2;border-color:#36454e}[data-theme=night] .lvpop h3.nee,[data-theme=night] .lvk.nee .wh b{color:#5fd0c4!important}[data-theme=night] .lvpop h3.lee,[data-theme=night] .lvk .wh b{color:#f19acb!important}[data-theme=night] .lvk :is(.wh,.en,.no,.sr,li small,li i,.lg.guess){color:#a9b8c1!important}
 [data-theme=night] #btn-shot{background:#27333b;color:#e9eff2;border-color:rgba(255,255,255,.16)}@media(max-width:760px){[data-theme=night] #searchbox,[data-theme=night] #panel{background:#1a2329}[data-theme=night] #top nav>a.tb{background:rgba(95,190,165,.16)}}
 [data-theme=night] .row.on{background:#31404a}[data-theme=night] #toast{background:#dfe7eb;color:#1a2329}
+
+/* ---------- 2.12.0 美術：地圖保持明亮，按下去會動的東西用夜色和燈色，和封面、現場同一套。設計見 docs/ART.md ---------- */
+@font-face{font-family:"BTM Kai";src:url(fonts/scene-kai.woff2) format("woff2");font-display:swap}
+:root{--accent:#8a5210;--dark:#1b2946;--r:8px;--ink:#1d2740;--ink2:#515c70;--gold:#8a5210;--night:#16223c;--lamp:#f0c676;--kai:"BTM Kai","Noto Serif TC","Songti TC",Georgia,serif}
+#title{font-family:var(--kai);font-weight:700}#title::before{background:var(--lamp);box-shadow:0 0 0 4px rgba(240,198,118,.35)}
+#btn-play,#btn-play:hover{background:linear-gradient(180deg,#22335a,#111b31);border-radius:8px;color:#fff6e2;box-shadow:inset 0 0 0 1px rgba(240,198,118,.65),0 14px 34px rgba(14,22,42,.45)}#btn-play::after{border-radius:8px;border-color:var(--lamp)}#btn-play .ic{border-radius:6px;background:var(--lamp);color:#2b1a08}#btn-play .nd{fill:#2b1a08}#btn-play b{font-family:var(--kai)}
+.scenebtn,.allsc,.tools .go,#tour .tc .go,#share .tools .go,[data-theme=night] .scenebtn,[data-theme=night] .allsc,[data-theme=night] :is(.tools,#tour .tc) .go{background:var(--night)!important;border-color:var(--night)!important;color:#ffe2a6!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px rgba(240,198,118,.5)!important}
+.tb,#top nav .btm-auth-btn{border-radius:6px}
+:root[data-theme=night]{--accent:#f0c676;--gold:#e0b768;--dark:#2d416d;--ink:#f1ebdd;--ink2:#b4bac6;--paper:#16203a;--paper2:#202d4d;--line:#33415f;--glass:rgba(18,28,50,.88);--glass2:rgba(18,28,50,.96)}
+
+.dlg{border-radius:10px}.dlg .close,.jump button,.cards button{border-radius:6px}.hero{border-radius:8px}.hero b,.arena b,.dlg h2,.dlg h3{font-family:var(--kai);font-weight:700}.hero span{background:linear-gradient(180deg,rgba(14,22,40,0) 20%,rgba(14,22,40,.88))}.hero small{color:#ffe2a6;letter-spacing:0}.hero i{background:var(--lamp);color:#2b1a08;border-radius:5px;padding:9px 20px;font-weight:700}
+.arena{border-radius:8px;background:linear-gradient(100deg,#2b3f6b,#16223c);box-shadow:inset 0 0 0 1px rgba(240,198,118,.35)}.arena.books{padding-left:18px;min-height:78px}.arena.lives .fs i{box-shadow:0 0 0 2px var(--lamp)}

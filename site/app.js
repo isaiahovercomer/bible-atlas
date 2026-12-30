@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.11.0';
+const VERSION = '2.12.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -740,6 +740,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.12.0</b>　${zh ? '全站換上新的美術：封面是亞伯拉罕帳棚的星夜，走進去時從帳棚的燈光打開；字體、卡片、按鈕和經文框全部重新設計，每一關開頭看得見那一關的畫面。倪柝聲、李常受的軌跡補齊了：文集書目從兩百多種增加到一千兩百多種，李弟兄一九五〇年以後走過的地方，照每次信息的日期一站一站排出來。新的「書報」頁可以按年分翻閱、搜尋書名和篇題；軌跡上的書名點開，就看得到時間、地點、篇題，並連到官方線上閱讀。' : 'A new look throughout: the cover is a starry night over Abraham’s tent, and you enter through its lamplight. Lettering, cards, buttons, and verse panels are redrawn, and every scene opens with its own picture. The journeys of Watchman Nee and Witness Lee are filled in: more than 1,200 titles, and Brother Lee’s travels after 1950 stop by stop. The new Books page lets you browse by year and search titles and contents, with links to the official online reading.'}</p>
   <p><b>v2.11.0</b>　${zh ? '「走進現場」的畫面更真了：王宮和城門後面看得見整座城，夜裏窗戶亮着燈；日光從樹和屋頂的縫裏射出來；人和東西貼地的地方有柔和的暗影；背着光的衣袍會透光。' : '“Walk into the scene” looks more real: whole cities rise behind the palace and the gates, their windows lit at night; sunlight streams between trees and roofs; people and things are softly shaded where they meet the ground; and robes glow when the light is behind them.'}</p>
   <p><b>v2.10.0</b>　${zh ? '「走進現場」的創世記補齊成五十關、五十片拼圖。新的關卡有與神同行的以諾、挪亞的葡萄園、亞比米勒的夢、利百加的「我去」、以撒和以實瑪利一同安葬父親、法老的夢、便雅憫、荒年、十二個兒子、約瑟的囑咐；每一關都有新的歧路和隱藏的結局。' : 'Genesis in “Walk into the scene” now has fifty scenes and fifty puzzle pieces. New ones include Enoch who walked with God, Noah’s vineyard, Abimelech’s dream, Rebekah’s “I will go,” Isaac and Ishmael burying their father, Pharaoh’s dreams, Benjamin, the years of famine, the twelve sons, and Joseph’s charge, each with its own wrong turnings and hidden endings.'}</p>
   <p><b>v2.9.0</b>　${zh ? '和姊妹網站「主恢復全球開展代禱地圖」接通了：選單裏可以直接過去；看以色列、羅馬、希臘、土耳其、埃及等地時，一按就看那裏今日的開展與代禱；時間軸最後多了一站「神聖歷史的延續」。地圖也有了夜間的顏色。' : 'Now joined with our sister site, the worldwide map of the Lord’s recovery: go there from the menu, or from a place in Israel, Rome, Greece, Turkey or Egypt to see the spread and the prayer there today. The timeline has a last stop, “The divine history goes on”, and the map has night colours.'}</p>

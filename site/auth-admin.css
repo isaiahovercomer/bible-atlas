@@ -235,9 +235,9 @@ dialog.btm-dialog::backdrop {
 }
 
 .btm-oauth-line {
-  background: #06c755;
+  background: linear-gradient(180deg, #079a48, #05823c);
   color: #ffffff;
-  border-color: #05b34c;
+  border-color: #046d32;
 }
 
 .btm-profile-card {

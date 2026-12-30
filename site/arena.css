@@ -60,3 +60,11 @@ details{margin:8px 0}summary{min-height:44px;display:flex;align-items:center;cur
 .box .gr{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.pc .nw{top:auto;bottom:calc(2.9em + 14px)}
 #wait{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:8;width:min(78vw,300px);background:rgba(28,37,43,.86);color:#fff;border-radius:20px;padding:16px 20px;text-align:center;pointer-events:none}#wait span{display:block;font:400 20px/1.4 var(--kai)}#wait b{display:block;font:400 14px/1.5 system-ui;min-height:1.5em}#wait div{height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}#wait i{display:block;height:100%;width:0;background:#ffd9a0;transition:width .25s}
 .shotb.fl{position:fixed;right:10px;top:42%;z-index:30;display:none}body:has(#top[hidden]) .shotb.fl{display:inline-flex}#top .shotb{width:42px!important;height:42px!important;min-height:0!important}
+
+/* ---------- 2.12.0 美術：夜、燈、骨白 ---------- */
+:root{--kai:"BTM Kai","Noto Serif TC","Songti TC",Georgia,serif;--ink:#f4ecdb;--ink2:#c0bfba;--line:rgba(244,236,219,.16);--red:#f0c676;--card:rgba(20,31,54,.94)}
+html,body{background:#0e1628}#veil{background:linear-gradient(180deg,rgba(14,22,40,.42),rgba(14,22,40,.93) 30%)}
+h1,h2,.sk b{font-weight:700}#top a,#top button,#top .sv,#tabs,.pc,.fo,.box,.btn,.ge,#modal>div{border-color:rgba(244,236,219,.18);border-radius:6px;box-shadow:none}#tabs{border-radius:0;border-top-color:rgba(240,198,118,.42)}
+.pc{background:linear-gradient(180deg,#22314f,#131d34)}.btn{background:rgba(244,236,219,.07);color:var(--ink);border-color:rgba(244,236,219,.32);font-family:var(--kai);font-weight:600}.btn.go{background:#f0c676;border-color:#f8dca4;color:#2b1a08}
+.bar{background:rgba(244,236,219,.16);border-radius:3px}.bar i{background:#f0c676;border-radius:3px}.need span{background:rgba(244,236,219,.1);border-radius:4px}.need .ok{background:rgba(159,195,189,.26)}#modal>div{background:#141f36}.talk{color:#1d2740;font-weight:600;border-radius:6px}.ge{border-left-color:var(--c)}
+.pc:not(.on){background:#1a2743}#tabs button{border-radius:5px;font-weight:600}#tabs button[aria-current=true],.chips button[aria-pressed=true]{background:#f0c676;color:#2b1a08;border-color:#f0c676}.chips button{border-radius:5px;border-color:rgba(244,236,219,.28)}#top .shotb{border-radius:6px!important}

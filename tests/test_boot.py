@@ -18,7 +18,7 @@ class Boot(unittest.TestCase):
         g.goto('http://localhost:8799/' + q, wait_until='commit'); return g
 
     def test_first_visit(self):
-        g = self.go(); g.wait_for_selector('#boot .ln', timeout=20000); t = g.inner_text('#boot'); self.assertIn('聖經之旅', t); self.assertIn('恢復本聖經實境探索', t)
+        g = self.go(); g.wait_for_selector('#boot .ln', timeout=20000); t = g.inner_text('#boot'); self.assertEqual(g.get_attribute('#boot .lg', 'aria-label'), '聖經之旅'); self.assertIn('恢復本聖經實境探索', t)
         for b in g.locator('#boot button').all(): self.assertGreaterEqual(b.bounding_box()['height'], 48); self.assertLess(b.bounding_box()['y'] + b.bounding_box()['height'], 640)
         g.click('#boot .go'); g.wait_for_selector('#boot', state='detached'); g.reload(); g.wait_for_selector('#boot', state='detached', timeout=15000); self.assertEqual(self.er, [])      # 第二次自動進去
 

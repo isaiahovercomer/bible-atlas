@@ -103,7 +103,7 @@
     }
     if (tab === 'works') {
       const l = D.works.filter(q => who().includes(q.w) && (!lf || q.l === (lf === 'no' ? '' : lf))); let y = 0;
-      F.innerHTML = `<strong>${T('信息著作', 'Messages and books')}</strong><select aria-label="${T('語言', 'Language')}">${[['', T('各種語言', 'Any language')], ['zh', T('中文', 'Chinese')], ['en', T('英文', 'English')], ['no', T('沒有查明', 'Not found')]].map(([v, s]) => `<option value="${v}"${v === lf ? ' selected' : ''}>${s}</option>`).join('')}</select>${x}<p>${T('依釋放的時間排。實心的語言是書上寫明的；虛線框的「推定」，是照地點和時期推的。', 'In the order they were given. A solid language label is stated in the source; a dashed “inferred” one follows from the place and period.')}</p>`;
+      F.innerHTML = `<strong>${T('信息著作', 'Messages and books')}</strong><select aria-label="${T('語言', 'Language')}">${[['', T('各種語言', 'Any language')], ['zh', T('中文', 'Chinese')], ['en', T('英文', 'English')], ['no', T('沒有查明', 'Not found')]].map(([v, s]) => `<option value="${v}"${v === lf ? ' selected' : ''}>${s}</option>`).join('')}</select>${x}<p>${T('依釋放的時間排。實心的語言是書上寫明的；虛線框的「推定」，是照地點和時期推的。點書名看內容。', 'In the order they were given. A solid language label is stated in the source; a dashed “inferred” one follows from the place and period. Tap a title to open it.')} <a href="books.html${zh ? '' : '?l=en'}">${T('全部書目', 'All titles')}</a></p>`;
       F.querySelector('select').onchange = e => { lf = e.target.value; list(); };
       B.innerHTML = l.map(q => (q.y !== y ? `<h2 class="yy">${y = q.y}</h2>` : '') + X.work(q, zh)).join('') || `<p>${T('沒有。', 'None.')}</p>`;
     } else if (tab === 'stay') {
