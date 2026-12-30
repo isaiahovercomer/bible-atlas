@@ -63,8 +63,20 @@ for k, v in PL.items(): L['places'].setdefault(k, v)
 P = L['places']; miss = {p for q in C['lee'] for p in q['p']} - set(P); print('沒有座標', miss)
 for q in C['lee']: q['p'] = [p for p in q['p'] if p in P]
 
+# 目錄上篇題裏有「說明」二字的，整理時當成說明頁略過了；照來源目錄（107.149.135.93/books）補回。書 | 接在哪一篇後（空的放最前）| 篇題（* 開頭是分段標題）
+for l in '''63201-3|第十六章　聖靈在信徒身上的工作㈡|第十七章　幾句慰問和說明的話
+63201-3|第二十二章　基督家譜的拾遺|第二十三章　幾句說明
+63203-2||原書說明
+66402-3|第八章　使徒行傳的真實意義|*卷二說明
+66402-3|第二十三章　提多書和腓利門書中召會生活的實行|*卷三說明
+66402-3|第三十一章　約翰書信中神聖的交通以及猶大書中為信仰的爭辯|*卷四說明
+66601-12||第一章　祭司體系的意義與說明
+60002-1|第五章　工作中的四個重點|第六章　在遠東之恢復的說明—一九四五年至一九五五年'''.split('\n'):
+    i, a, t = l.split('|'); ch = next(q['ch'] for q in C['lee'] if q['id'] == i); assert t.lstrip('*') not in [c if isinstance(c, str) else c[1] for c in ch], t
+    ch.insert(ch.index(a) + 1 if a else 0, ['', t[1:]] if t[0] == '*' else t)
 # ---------- 書 ----------
-B = []; CH = {}
+B = []; CH = {}; URL = {}                                                     # URL：來源目錄上那一冊的目錄頁
+YC = 'http://107.149.135.93/books/'
 def yr(g): m = re.match(r'(\d{4})(?:-(\d{4}))?', g); return (int(m[1]), int(m[2] or m[1])) if m else None
 def when(a, b, zh):
     if not a: return ''
@@ -77,7 +89,8 @@ for q in C['lee']:
     if len(ds) > 1 and tuple(k or 0 for k in ds[-1]) < tuple(k or 0 for k in ds[0]): ds = ds[:1]
     a = ds[0] if ds else (y[0], None, None) if y and y[0] == y[1] else None; b = ds[-1] if len(ds) > 1 else None
     g = q['g'] if y else {'聖經筆記與詩歌': '1998', '信函與拾遺': '1999'}[q['g']]
-    B.append({'id': q['id'], 'w': 'lee', 'g': g, 'v': q['v'], 'zh': q['zh'], 'en': q['en'], 'a': a, 'b': b, 'p': q['p'], 'l': q.get('lang', ''), 'n': len(q['ch']), **({'q': 1} if q.get('vague') or not ds else {})}); CH.setdefault(g, {})[q['id']] = q['ch']
+    B.append({'id': q['id'], 'w': 'lee', 'g': g, 'v': q['v'], 'zh': q['zh'], 'en': q['en'], 'a': a, 'b': b, 'p': q['p'], 'l': q.get('lang', ''), 'n': sum(isinstance(c, str) for c in q['ch']), **({'q': 1} if q.get('vague') or not ds else {})}); CH.setdefault(g, {})[q['id']] = q['ch']
+    URL[q['id']] = YC + 'menu.php?id=%s&sub=%s' % tuple(q['id'].split('-'))
 # 倪柝聲文集：冊|部分|中文|英文|起年|迄年|地
 NEE = '''1-1|0|靈修指微|The Christian Life and Warfare|1922|1927|
 1-2|*|十字架的道|The Word of the Cross|1923|1927|
@@ -162,7 +175,7 @@ for l in NEE.split('\n'):
         T = C['nee'][vv]; ks = range(len(T)) if pp == '*' else [int(k) for k in pp.split('+')]
         for k in ks: ch += ([['', T[k][0]]] if pp == '*' and T[k][0] else []) + T[k][1]
     s, n = v.split('+')[0].split('-'); i = f'n{s}{int(n):02d}' + ('' if part in '0*' else part[0]); g = SETS[s]; assert i not in CH.setdefault(g, {}), i; assert all(k in P for k in p.split(',') if k), p
-    B.append({'id': i, 'w': 'nee', 'g': g, 'v': int(n) + OFFV[s], 'zh': zh, 'en': en, 'a': (int(a), None, None) if a else None, 'b': (int(b), None, None) if b else None, 'p': [k for k in p.split(',') if k], 'l': '', 'n': sum(isinstance(c, str) for c in ch), **({} if a else {'q': 1})}); CH[g][i] = [c if isinstance(c, str) else c for c in ch]
+    B.append({'id': i, 'w': 'nee', 'g': g, 'v': int(n) + OFFV[s], 'zh': zh, 'en': en, 'a': (int(a), None, None) if a else None, 'b': (int(b), None, None) if b else None, 'p': [k for k in p.split(',') if k], 'l': '', 'n': sum(isinstance(c, str) for c in ch), **({} if a else {'q': 1})}); CH[g][i] = [c if isinstance(c, str) else c for c in ch]; URL[i] = YC + f'menu.php?id=5068{s}&sub={int(n)}'
 
 # 幾本常讀的書，用自己的話寫一句它講甚麼
 NOTE = {k: (a, b) for k, a, b in (l.split('|') for l in '''靈修指微|講信徒怎樣跟隨主：認識十字架，分辨靈與魂，學習屬靈的爭戰。|On following the Lord: knowing the cross, telling spirit from soul, and learning spiritual warfare.
@@ -198,6 +211,29 @@ for w in L['works']:
     c = [q for q in B if q['w'] == w['w'] and (nz(q['zh']) == nz(w['zh']) or (w.get('en') and ne(q['en']) == ne(w['en'])))]; c = [q for q in c if q['a'] and abs(q['a'][0] - w['y']) <= 2] or c; k = [q['id'] for q in c] or [i for i in HAND.get(w['zh'], []) if i in ids]
     if k: w['b'] = k; used |= set(k)
 SRC = lambda g, w: ('N' if w == 'nee' else 'L') + g
+# 原來沒有年分、軌跡上漏掉的書。查得到年分的放進那一年：書 | 起 | 迄 | 約 | 說明 | 英文說明。年月取自來源目錄（各期的日期、標題、或 catalog.json 的 ds）
+DATED = {i: (tuple(map(int, a.split('-'))), tuple(map(int, b.split('-'))) if b else None, int(c), z, e) for i, a, b, c, z, e in (l.split('|') for l in '''n3091|1950-6|1951-4|0|各期 1950 年 6 月至 1951 年 4 月|Issues dated June 1950 to April 1951
+n3101|1951-1|1951-4|0|各期 1951 年 1 月至 4 月|Issues dated January to April 1951
+60104-3|1961||0|標題寫明一九六一年|The title gives 1961
+65002-6|1954||1|約 1954 年：目錄所記年分（和這一冊所記的 1950 至 1951 年不合）|c. 1954: the year recorded in the catalog (outside the 1950–1951 span of this volume)
+65003-4|1954||1|約 1954 年：目錄所記年分（和這一冊所記的 1950 至 1951 年不合）|c. 1954: the year recorded in the catalog (outside the 1950–1951 span of this volume)
+65003-5|1965||1|約 1965 年：目錄所記年分（和這一冊所記的 1950 至 1951 年不合）|c. 1965: the year recorded in the catalog (outside the 1950–1951 span of this volume)'''.split('\n'))}
+# 沒有單一年代的，放在軌跡頁另外的「合輯」區
+KIND = {**{i: '合輯' for i in 'n2031 n216 n217 n218 n2212 63203-2 63203-3 63203-4 63204-1 63204-2 63204-3 60101-1 60102-1 60103-1 60001-2 60001-3 60003-39'.split()}, **{i: '日期沒有查明' for i in 'n115 n116 n120 n2021 n224 n308 66103-2 67342-1 69475-15 60003-40'.split()}}
+BEN = {'60104-3': 'Part Three: Supplement of Eighty-seven Hymns (1961)'}
+SETN = {'1922-1934': ('第一輯', 'set 1'), '1934-1942': ('第二輯', 'set 2'), '1942-1951': ('第三輯', 'set 3')}
+def vol(q):                                                                   # 所在冊次：李常受文集 1932至1949 年 第 3 冊
+    g = {'1998': ('聖經筆記與詩歌', 'Bible Notes and Hymns'), '1999': ('信函與拾遺', 'Letters and Miscellaneous')}.get(q['g'], (q['g'].replace('-', '至') + ' 年', q['g'].replace('-', '–')))
+    if q['w'] == 'nee': s = SETN[q['g']]; return f'倪柝聲文集 {s[0]}（{g[0]}）第 {q["v"]} 冊', f'Collected Works of Watchman Nee, {s[1]} ({g[1]}), vol. {q["v"]}'
+    return f'李常受文集 {g[0]} 第 {q["v"]} 冊', f'Collected Works of Witness Lee, {g[1]}, vol. {q["v"]}'
+for q in B:
+    if q['id'] in BEN and not q['en']: q['en'] = BEN[q['id']]
+    if q['id'] in DATED or q['id'] in KIND:
+        z, e = vol(q); L['src']['Y' + q['id']] = [f'《{z.split(" ", 1)[0]}》{z.split(" ", 1)[1]}目錄（來源目錄）', f'{e}, contents (source catalog)', URL[q['id']]]
+    if q['id'] in DATED:
+        a, b, c, z, e = DATED[q['id']]; assert not q['a'] and q['id'] not in used, q['id']; q['a'] = a + (None,) * (3 - len(a)); q['b'] = b and b + (None,) * (3 - len(b))
+        if c: q['q'] = 1; assert [a[0], None, None] in C['lee'][[k['id'] for k in C['lee']].index(q['id'])]['ds'], q['id']   # 和目錄所記的年分對得上
+        else: q.pop('q', None)
 for q in B:
     k = SRC(q['g'], q['w'])
     if k not in L['src']:
@@ -207,8 +243,12 @@ for q in B:
     a, b = q['a'], q['b']; us = {'taipei', 'hongkong', 'manila', 'taichung', 'kaohsiung', 'baguio', 'singapore'}
     w = {'w': q['w'], 'y': a[0], 'm': a[1], 'd': a[2], 'zh': q['zh'], 'en': q['en'], 'p': q['p'], 'l': q['l'] or ('zh' if q['w'] == 'nee' or a[0] < 1960 or set(q['p']) & us else 'en' if q['p'] else ''), 'ls': 1 if q['l'] else 0, 's': [k], 'k': 'b', 'b': [q['id']]}
     if b and b != a: w['n'], w['ne'] = when(a, b, 1), when(a, b, 0)
+    if q['id'] in DATED: w['n'], w['ne'] = DATED[q['id']][3:]; w['s'].append('Y' + q['id'])
     L['works'].append({k: v for k, v in w.items() if v not in (None, '', []) or k in ('l', 'ls')})
 L['works'].sort(key=lambda q: (q['y'], q.get('m') or 13, q.get('d') or 0))
+placed = {i for w in L['works'] for i in w.get('b', [])}; assert not placed & set(KIND), placed & set(KIND)
+assert {q['id'] for q in B if q['id'] not in placed} == set(KIND), {q['id'] for q in B if q['id'] not in placed} ^ set(KIND)   # 兩套文集的每一種，不是在某一年，就是在合輯區
+L['collections'] = [{'w': q['w'], 'zh': q['zh'], 'en': q['en'], 'b': [q['id']], 's': [SRC(q['g'], q['w']), 'Y' + q['id']], 'kind': KIND[q['id']], 'note': vol(q)[0], 'ne': vol(q)[1]} for q in sorted((q for q in B if q['id'] in KIND), key=lambda q: (q['w'] == 'lee', q['g'], q['v']))]
 EN = {'生命的認識': 'The Knowledge of Life', '召會的三方面之三：召會的組織': 'Three Aspects of the Church, Book 3: The Organization of the Church', '保羅書信中的靈': 'The Spirit in the Epistles'}
 for w in L['works']:
     if not w.get('en'): w['en'] = EN.get(w['zh'], w['zh'])

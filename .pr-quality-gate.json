@@ -54,7 +54,10 @@
       ".pr-quality-gate.json",
       "tools/pr-quality-gate/**"
     ],
-    "allowWords": [],
+    "allowWords": [
+      "什麼是新約",
+      "基督徒的信仰是什麼"
+    ],
     "ignoreMarker": "bookroom-ignore"
   },
   "headers": {

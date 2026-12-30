@@ -13,6 +13,8 @@ class Lives(Base):
         for q in D['works']:
             self.assertTrue(q['zh'] and q['en'] and q['s'], q); self.assertTrue(all(k in D['src'] and len(D['src'][k]) == 3 for k in q['s']), q['zh']); self.assertTrue(all(p in D['places'] for p in q.get('p', []))); self.assertIn(q['l'], ('zh', 'en', '')); self.assertFalse(q['ls'] and not q['l'])
         self.assertGreater(len(D['works']), 200)
+        B = {q['id'] for q in json.load(open('site/data/books.json'))['books']}; self.assertEqual({i for q in D['works'] + D['collections'] for i in q.get('b', [])}, B)      # 兩套文集的每一種：不是在某一年，就是在合輯區
+        for q in D['collections']: self.assertTrue(q['zh'] and q['en'] and q['note'] and q['ne'] and len(q['b']) == 1 and q['s'], q); self.assertIn(q['kind'], ('合輯', '日期沒有查明')); self.assertTrue(all(k in D['src'] and len(D['src'][k]) == 3 for k in q['s']), q['zh'])
         for y, p in ((1932.45, 'yantai'), (1933.8, 'shanghai'), (1934.8, 'hangzhou'), (1948.15, 'fuzhou'), (1950.15, 'hongkong')): self.assertTrue(any(q['a'] <= y < q['b'] and q['p'] == p for q in D['both']), y)
         self.assertFalse(any(q['b'] > 1950.3 for q in D['both']))
 
@@ -34,6 +36,8 @@ class Lives(Base):
         for b in g.locator('#bar > *').all(): self.assertGreaterEqual(b.bounding_box()['height'], 44)
         self.assertFalse(g.evaluate('document.documentElement.scrollWidth>innerWidth')); g.click('#bar [data-f="1"]'); g.click('#bar a:last-child'); g.wait_for_timeout(400); g.goto('http://localhost:8799/books.html#/w/lee'); g.fill('.find input', '亞克朗'); g.click('.find button'); g.wait_for_selector('.near .row'); self.assertEqual(self.er, [])
         g = self.go('lives.html?y=1971&m=8&w=lee&tab=works'); g.wait_for_selector('.lvk a.bk'); self.assertIn('books.html', g.get_attribute('.lvk a.bk', 'href'))
+        n = lambda w: sum(q['w'] == w for q in D['collections']); self.assertEqual(g.locator('.lvc').count(), n('lee')); self.assertEqual(g.locator('.lvc.nee').count(), 0); self.assertIn('合輯與日期沒有查明', g.inner_text('#cols'))
+        c = g.locator('.lvc', has_text='聖經筆記').first; c.scroll_into_view_if_needed(); c.locator('.kd').click(); g.wait_for_timeout(200); self.assertTrue(g.get_attribute('.lvc a.bk', 'href').startswith('books.html#/r/')); g.click('#mode .both'); g.wait_for_timeout(200); self.assertEqual(g.locator('.lvc').count(), len(D['collections'])); self.assertEqual(self.er, [])
 
     def over(self, g, a, b): return g.evaluate("([a,b])=>{const p=document.querySelector(a).getBoundingClientRect(),q=document.querySelector(b).getBoundingClientRect();return Math.max(0,Math.min(p.right,q.right)-Math.max(p.left,q.left))*Math.max(0,Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top))}", [a, b])
 
@@ -56,7 +60,8 @@ class Lives(Base):
         g = self.big('?y=1934', '3', h=720); g.wait_for_selector('.lvm', timeout=30000); g.wait_for_timeout(1500); self.assertGreater(self.shoot(g)[2], 25); self.assertEqual(self.er, [])
 
     def test_page_english(self):
-        g = self.page('?y=1938&m=7&l=en'); s = g.inner_text('body'); self.assertIn('Nee and Lee', s); self.assertIn('London', s); g.click('#tabs [data-k=stay]'); g.wait_for_timeout(200); self.assertFalse(re.search('[\u4e00-\u9fff]', g.inner_text('body').replace('中文', ''))); self.assertEqual(self.er, [])
+        g = self.page('?y=1938&m=7&l=en'); s = g.inner_text('body'); self.assertIn('Nee and Lee', s); self.assertIn('London', s); g.click('#tabs [data-k=stay]'); g.wait_for_timeout(200); self.assertFalse(re.search('[\u4e00-\u9fff]', g.inner_text('body').replace('中文', '')))
+        g.click('#tabs [data-k=works]'); g.wait_for_selector('#cols'); s = g.evaluate("[...document.querySelectorAll('#cols, .lvcn, .lvc')].map(e => e.textContent).join(' ')"); self.assertIn('Collections and undated titles', s); self.assertIn('Hymns', s); self.assertFalse(re.search('[\u4e00-\u9fff]', s)); self.assertEqual(self.er, [])
 
     def big(self, q, view='2', **k):
         g = self.go(q, user={'displayName': '測試'}, slow=lambda g: g.add_init_script(f"localStorage['ba.view']='{view}'"), **k); g.wait_for_selector('#boot', state='detached', timeout=60000); return g
