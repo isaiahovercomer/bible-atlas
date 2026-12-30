@@ -1,12 +1,17 @@
 ## BTM-1230-01 部署預覽站（不要動正式站）
-- 狀態：開始
+- 狀態：失敗
 - 開始時間：2026-12-30T08:17:18Z
-- 結束時間：進行中
-- 部署的提交：尚未部署（main 目前為 96c6455）
-- 部署環境與編號：預定 Preview 分支 scene；尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：進行中
-- 需要站長處理的事：無
+- 結束時間：2026-12-30T08:20:00Z
+- 部署的提交：未部署。任務指定 main 96c6455 或更新；當時 main 為 96c6455，其後 main 只多了本任務的開始紀錄 de1ab77。96c6455 的 site/scene.js 是 `const VERSION = '0.23.0 試作'`，site/app.js 是 `const VERSION = '2.10.2'`，repo 內沒有 0.24.0 或 2.11.0
+- 部署環境與編號：未部署 Preview 分支 scene，也沒有動正式站。當時最新預覽仍是 5d039b1b-6da0-4781-ac56-3662a564d7c6（分支 scene，https://scene.bible-timemap.pages.dev）。當時最新正式部署是 3b80a578-6f2a-4d55-90c3-a2056b933e86（分支 main）
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.24.0：不通過＋實際看到 HTTP 200，`const VERSION = '0.23.0 試作'`
+  - (2) app.js 內含 2.11.0：不通過＋實際看到 https://scene.bible-timemap.pages.dev/app.js HTTP 200，`const VERSION = '2.10.0'`
+  - (3) https://scene.bible-timemap.pages.dev/arena.html 回 200：不通過＋實際看到 HTTP 308，Location: /arena。跟隨轉址後回 HTTP 200，1178 bytes
+  - (4) https://scene.bible-timemap.pages.dev/people/scene.glb 回 200：通過（HTTP 200，content-type model/gltf-binary）
+  - (5) https://scene.bible-timemap.pages.dev/scenes/gen19.json 回 200：通過（HTTP 200，content-type application/json）
+- 沒做的事與原因：沒有執行 `npx wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true`。原因是版本不符：任務要求部署後預覽站 scene.js 內含 0.24.0、app.js 內含 2.11.0，但指定的 main 96c6455 及其後的 main 都沒有這兩個版本，所有遠端分支也找不到 0.24.0 或 2.11.0。若照 96c6455 部署預覽站，預覽站不可能出現這兩個版本，而且會把目前預覽站的 app.js 從 2.10.0 換成 2.10.2。沒有動正式站。正式站 https://bible-timemap.pages.dev/scene.js 是 `const VERSION = '0.23.0 試作'`，app.js 是 `const VERSION = '2.10.2'`。
+- 需要站長處理的事：請確認要部署的提交是否已推上 main。若 0.24.0／2.11.0 還沒推上，請推上後再下一次部署指令。若確定就是要部署 96c6455（場景 0.23.0、主站 2.10.2）到預覽分支 scene，請再明確指示，因為部署後上述版本檢查仍會不通過。
 
 ## BTM-1229-07 部署預覽站（不要動正式站）
 - 狀態：部分完成
