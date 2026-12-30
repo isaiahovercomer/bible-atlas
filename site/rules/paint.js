@@ -164,6 +164,8 @@ function alive(m) {
 { float nv = clamp(dot(normal, geometryViewDir), 0., 1.); vec3 upV = normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); reflectedLight.indirectDiffuse += diffuseColor.rgb * uFill * (.35 + .65*nv); float rim = pow(1.-nv, ${k === 1 ? '3.' : '2.6'}); reflectedLight.directSpecular += uRim * rim * (.35 + .65*clamp(dot(normal, upV)*.5+.5, 0., 1.)) * ${k === 1 ? 'vec3(.42,.32,.26)' : k === 4 ? '.32' : '(.06 + .4*diffuseColor.rgb)'};
 ${k === 1 ? `#if NUM_DIR_LIGHTS > 0
 float w = dot(normal, directionalLights[0].direction); vec3 wrap = pow(clamp((w + vec3(.42,.20,.12)) / (1. + vec3(.42,.20,.12)), 0., 1.), vec3(1.5)) - clamp(w, 0., 1.); reflectedLight.directDiffuse += max(wrap, 0.) * directionalLights[0].color * diffuseColor.rgb * vec3(.34,.20,.16);
+#endif` : k === 2 || k === 3 ? `#if NUM_DIR_LIGHTS > 0
+{ vec3 L = directionalLights[0].direction; float th = pow(clamp(dot(-geometryViewDir, L)*.5+.5, 0., 1.), 3.) * clamp(.35 - dot(normal, L), 0., 1.); reflectedLight.directDiffuse += th * directionalLights[0].color * diffuseColor.rgb * vec3(.40,.31,.22); }
 #endif` : ''}
 }`);
   }; m.customProgramCacheKey = () => 'alive' + k;

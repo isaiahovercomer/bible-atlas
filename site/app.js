@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.10.2';
+const VERSION = '2.11.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -740,6 +740,7 @@ function buildAbout() {
   <p>${zh ? '拖動下方時間軸，或按 ◀ ▶ 逐一看事件；地圖會換成那個年代的列國疆域、地名與行程路線。點地名可看經文出處，點經節會開啟原文聖經。'
     : 'Drag the timeline or step through events; the map shows the kingdoms, places and journeys of that time. Tap a place for its references; a reference opens the interlinear Bible.'}</p>
   <h3>${esc(t('whatsnew'))}</h3>
+  <p><b>v2.11.0</b>　${zh ? '「走進現場」的畫面更真了：王宮和城門後面看得見整座城，夜裏窗戶亮着燈；日光從樹和屋頂的縫裏射出來；人和東西貼地的地方有柔和的暗影；背着光的衣袍會透光。' : '“Walk into the scene” looks more real: whole cities rise behind the palace and the gates, their windows lit at night; sunlight streams between trees and roofs; people and things are softly shaded where they meet the ground; and robes glow when the light is behind them.'}</p>
   <p><b>v2.10.0</b>　${zh ? '「走進現場」的創世記補齊成五十關、五十片拼圖。新的關卡有與神同行的以諾、挪亞的葡萄園、亞比米勒的夢、利百加的「我去」、以撒和以實瑪利一同安葬父親、法老的夢、便雅憫、荒年、十二個兒子、約瑟的囑咐；每一關都有新的歧路和隱藏的結局。' : 'Genesis in “Walk into the scene” now has fifty scenes and fifty puzzle pieces. New ones include Enoch who walked with God, Noah’s vineyard, Abimelech’s dream, Rebekah’s “I will go,” Isaac and Ishmael burying their father, Pharaoh’s dreams, Benjamin, the years of famine, the twelve sons, and Joseph’s charge, each with its own wrong turnings and hidden endings.'}</p>
   <p><b>v2.9.0</b>　${zh ? '和姊妹網站「主恢復全球開展代禱地圖」接通了：選單裏可以直接過去；看以色列、羅馬、希臘、土耳其、埃及等地時，一按就看那裏今日的開展與代禱；時間軸最後多了一站「神聖歷史的延續」。地圖也有了夜間的顏色。' : 'Now joined with our sister site, the worldwide map of the Lord’s recovery: go there from the menu, or from a place in Israel, Rome, Greece, Turkey or Egypt to see the spread and the prayer there today. The timeline has a last stop, “The divine history goes on”, and the map has night colours.'}</p>
   <p><b>v2.8.0</b>　${zh ? '新的「倪柝聲與李常受的軌跡」：時間軸走到主今日的恢復，地圖上就看見兩個人各在哪裏；同在一處的月分是金色的。另有專屬的一頁，可以一起看，也可以分開看，兩百多項信息著作都寫明哪一年、在哪裏、用甚麼語言，並附出處。「走進現場」也全面翻新：可以「快進」和「略過」，人物是新的細緻模型，會呼吸、會轉頭看人；四十關各有自己的收場戲，配上音樂和電影鏡頭。每一頁都有相機按鈕，一按就截圖，可以存下來或分享。' : 'New: the journeys of Watchman Nee and Witness Lee. In the years of the Lord’s recovery the map shows where each of them was, with their months together in gold. Their own page shows them together or one at a time, with more than two hundred messages and books: the year, the place, the language and the source. The scenes are renewed too: you can speed up or skip, the people have new, finer models that breathe and look at one another, and each of the forty levels ends with its own closing act, with music and film-like cameras. Every page has a camera button: one tap takes a picture to save or share.'}</p>

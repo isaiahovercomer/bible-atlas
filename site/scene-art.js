@@ -64,7 +64,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
       float cl(vec2 p){ return texture2D(uN,p).r*.62 + texture2D(uN,p*2.7+.13).g*.26 + texture2D(uN,p*7.1+.4).g*.12; }
       void main(){ vec3 d = normalize(vD); float h = d.y, s = max(dot(d,${SUN}),0.); vec3 hz = airTint(uHaze,d);
         vec3 zen = mix(vec3(.20,.36,.60), vec3(.23,.42,.68), 1.-h) * uLum; vec3 c = mix(hz, zen, pow(smoothstep(-.02,.75,h),.62));
-        c += uSun*uLum*(vec3(1.,.78,.46)*pow(s,9.)*.26 + vec3(1.,.9,.7)*pow(s,90.)*.35);
+        c += uSun*uLum*(vec3(1.,.78,.46)*pow(s,9.)*.17 + vec3(1.,.9,.7)*pow(s,90.)*.35);
         float disc = smoothstep(.99935,.99965,s)*uSun*uLum;
         if(h>.015 && uCloud>.01){ vec2 p = d.xz/(h+.16)*.055 + uT*.0006; float n = cl(p), k = smoothstep(.50,.70,n)*uCloud*smoothstep(.015,.16,h);
           float lit = clamp((n - cl(p + ${SUN}.xz*.012))*5.+.62,0.,1.);
@@ -223,7 +223,7 @@ export function makeArt({ tier, scene, renderer, sunDir, ground, riverX, home })
   const contact = (w, l) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = .05; return m; };
 
   const day = new THREE.Color(0xd9dcd8), warm = new THREE.Color(0xe9d8bd), white = new THREE.Color(0xf4f6ff), gold = new THREE.Color(0xffdca6);
-  return { grain, clear, U, uGrow, dome, buildGround, buildHills, tree, forest, meadow, water, shafts, air, flame, contact, bakeSky,
+  return { HAZE, SUN, grain, clear, U, uGrow, dome, buildGround, buildHills, tree, forest, meadow, water, shafts, air, flame, contact, bakeSky,
     // called every frame with the state of the world: { lum, sun, clouds, green }
     step(dt, t, W, fog, sun, hemi, px, pz) {
       U.t.value = t; U.lum.value = W.lum; U.sun.value = W.sun; U.cloud.value = W.clouds; U.green.value = W.green; uGrow.value = Math.max(.001, W.grow); U.foot.value.set(px, pz); uThru.value = .62 * W.lum * W.sun; dome.position.set(px, 0, pz);

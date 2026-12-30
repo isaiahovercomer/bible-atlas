@@ -16,7 +16,7 @@ import { makeFight, PLAN, GIFT, GEAR } from './scene-fight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSION = '0.23.0 試作';
+const VERSION = '0.24.0 試作';
 const qs = new URLSearchParams(location.search);
 const lang = qs.get('l') === 'en' || (!qs.get('l') && !/^zh/i.test(navigator.language || 'zh')) ? 'en' : 'zh';
 const zh = lang === 'zh';
@@ -112,7 +112,7 @@ scene.fog = new THREE.FogExp2(0xd3e2e4, .0045);
 const LAYER = { trees: [], eden: [], river: [], grass: [], deep: [], hills: [], sun: [], moon: [], stars: [], fish: [] };      // parts of the world a scene's beats can show or hide (`world`)
 const camera = new THREE.PerspectiveCamera(68, 1, .1, 900);
 let WIDE = 0; function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 72 + WIDE : 62 + Math.min(0, WIDE); camera.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize(); const POST = makePost({ renderer, scene, camera, tier: qs.get('post') === '0' ? 'low' : tier });
+addEventListener('resize', resize); resize(); const POST = makePost({ renderer, scene, camera, skip: (qs.get('no') || '').split(','), tier: qs.get('post') === '0' ? 'low' : tier });
 
 const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 21), THREE.MathUtils.degToRad(148));
 const hemi = new THREE.HemisphereLight(0xcfe0f5, 0x77803f, 1.05); scene.add(hemi);
@@ -261,7 +261,7 @@ const womanA = NEO ? folk(bodyOf(asOf(EDEN ? 'bride' : 'hero'))) : person(skin(0
 adam.add(ART.contact(1.1, 1.1));
 
 // ---------- other figures and things a scene's script can place (`actors`), shown and moved by its beats ----------
-const PROPS = makeProps({ ART, ground, glow, W, LOW: tier === 'low', camera, scene, renderer, thing: makeThing, over: (...a) => ST.over(...a), FX: () => ST.FX });
+const PROPS = makeProps({ tier, ART, ground, glow, W, LOW: tier === 'low', camera, scene, renderer, thing: makeThing, over: (...a) => ST.over(...a), FX: () => ST.FX });
 const DECK = { f: null };          // a raised way (the ramp and door of the ark): height above the ground at x, z
 const ACT = { adam: { k: 'adam', a: SC.hero || {}, g: adam, an: adamA }, bride: { k: 'bride', a: {}, g: woman, an: womanA } };
 for (const a of SC.actors || []) {
@@ -499,12 +499,13 @@ function frame() {
   for (const k in ACT) { const o = ACT[k]; if (!o.g.visible) continue; if (o.an) o.an.mixer.update(dt); if (o.spin) o.spin.rotation.y = T * 2.6; if (o.step) o.step(dt, T); }
   for (const o of items) if (!o.got) { o.m.rotation.y = T * .9; o.g.position.y = ground(o.g.position.x, o.g.position.z) + .55 + Math.sin(T * 2 + o.it.z) * .08; }
   sun.target.position.set(P.x, 0, P.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80);
-  AIR.uT.value = T; { const l = W.lum, s = W.sun, h = hemi.color, c = sun.color; AIR.uFill.value = [h.r * .5 * l + .03, h.g * .47 * l + .03, h.b * .46 * l + .04]; AIR.uRim.value = [c.r * (.35 + .5 * s) * l + .05, c.g * (.35 + .5 * s) * l + .06, c.b * (.35 + .5 * s) * l + .09]; } SCORE.step(); paceAt(); ST.step(dt, T); FIGHT.pose(); POST.render({ focus: P.lock && P.cine ? camera.position.distanceTo(P.lock.at) : 0, warm: W.sun * .5, dread: document.body.classList.contains('lost') ? .55 : 0 }); drawLabels();
+  AIR.uT.value = T; { const l = W.lum, s = W.sun, h = hemi.color, c = sun.color; AIR.uFill.value = [h.r * .5 * l + .03, h.g * .47 * l + .03, h.b * .46 * l + .04]; AIR.uRim.value = [c.r * (.35 + .5 * s) * l + .05, c.g * (.35 + .5 * s) * l + .06, c.b * (.35 + .5 * s) * l + .09]; } SCORE.step(); paceAt(); ST.step(dt, T); FIGHT.pose(); POST.render({ focus: P.lock && P.cine ? camera.position.distanceTo(P.lock.at) : 0, sunDir, sun: W.sun * W.lum, warm: W.sun * .5, dread: document.body.classList.contains('lost') ? .55 : 0 }); drawLabels();
   // step the quality down when the phone cannot keep up: first sharpness and shadows, then the grass
   frames++; const now = performance.now();
   if (now - since > 3000) {
     const fps = frames * 1000 / (now - since); frames = 0; since = now;
-    if (fps < 24 && !qs.get('q') && T > 4 && step < 3 && document.visibilityState === 'visible') {
+    if (fps < 26 && !qs.get('q') && T > 4 && POST.rich) POST.lite();
+    else if (fps < 24 && !qs.get('q') && T > 4 && step < 3 && document.visibilityState === 'visible') {
       step++; if (step === 1 && POST.on && tier !== 'high') POST.off();
       if (step === 1) { renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.25)); renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
       else if (step === 2) { renderer.setPixelRatio(1); if (grass) grass.count = Math.floor(grass.count / 2); }
