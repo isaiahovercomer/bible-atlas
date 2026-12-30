@@ -1,6 +1,6 @@
 /* 離線包：把全站（關卡、人物、擂台、經文）存進手機。清單 offline.json 由 scripts/offline_manifest.py 產生。設計見 docs/OFFLINE.md。 */
 (() => {
-  const PACK = 'ba-offline', KEY = 'ba.offline.v1', IL = 'https://isaiahovercomer.github.io/interlinear-bible/data/'; let run = null;
+  const PACK = 'ba-offline', KEY = 'ba.offline.v1', IL = 'https://cdn.jsdelivr.net/gh/isaiahovercomer/interlinear-bible@main/data/'; let run = null;
   const have = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }, put = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
   const list = async () => { const r = await fetch('offline.json', { cache: 'no-store' }); if (!r.ok) throw new Error('manifest'); return r.json(); };
   // 回 {total, need, files}；files 是還缺的或有變的
