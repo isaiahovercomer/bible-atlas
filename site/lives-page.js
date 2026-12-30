@@ -91,9 +91,12 @@
 
   // ---------- 清單 ----------
   const yOf = q => q.y;
+  // 合輯區：跨很多年或查不到日期的書，沒有年份，不上時間軸
+  const KIND = { '合輯': 'Collection', '日期沒有查明': 'Date not found' }, cols = () => (D.collections || []).filter(q => who().includes(q.w));
+  const coll = q => `<article class="lvk lvc ${q.w}"><div class="wh"><b>${esc(X.NAME[zh ? 'zh' : 'en'][q.w])}</b><span class="kd">${esc(zh ? q.kind : KIND[q.kind] || q.kind)}</span></div><h3><a class="bk" href="books.html${zh ? '' : '?l=en'}#/r/${esc(q.b[0])}">${esc(zh ? `《${q.zh}》` : q.en || q.zh)}</a></h3>${zh && q.en ? `<div class="en">${esc(q.en)}</div>` : ''}<p>${esc(zh ? q.note : q.ne)}</p><div class="sr">${T('出處：', 'Source: ')}${X.src(q.s, zh)}</div></article>`;
   function open(k) { tab = k; if (!k) tall = false; $('#sheet').hidden = !k; document.body.classList.toggle('sh', !!k); document.body.classList.toggle('pl', k === 'place'); document.body.classList.toggle('tall', tall); tabs(); if (k) list(); url(); }
   let tall = false; const size = v => { tall = v; document.body.classList.toggle('tall', v); $('#grab').setAttribute('aria-expanded', String(v)); };
-  function tabs() { const n = D.works.filter(q => who().includes(q.w)).length; $('#tabs').innerHTML = [['stay', T('行蹤', 'Places')], ['works', T(`信息著作 ${n}`, `Messages ${n}`)], ['both', T('同在的日子', 'Together')]].map(([k, s]) => `<button data-k="${k}" aria-pressed="${tab === k}">${s}</button>`).join(''); }
+  function tabs() { const n = D.works.filter(q => who().includes(q.w)).length + cols().length; $('#tabs').innerHTML = [['stay', T('行蹤', 'Places')], ['works', T(`信息著作 ${n}`, `Messages ${n}`)], ['both', T('同在的日子', 'Together')]].map(([k, s]) => `<button data-k="${k}" aria-pressed="${tab === k}">${s}</button>`).join(''); }
   function list() {
     const x = `<button class="x" aria-label="${T('收起', 'Close')}">${IC('M6 6l12 12M18 6 6 18')}</button>`, F = $('#flt'), B = $('#list');
     if (tab === 'place') {
@@ -105,7 +108,8 @@
       const l = D.works.filter(q => who().includes(q.w) && (!lf || q.l === (lf === 'no' ? '' : lf))); let y = 0;
       F.innerHTML = `<strong>${T('信息著作', 'Messages and books')}</strong><select aria-label="${T('語言', 'Language')}">${[['', T('各種語言', 'Any language')], ['zh', T('中文', 'Chinese')], ['en', T('英文', 'English')], ['no', T('沒有查明', 'Not found')]].map(([v, s]) => `<option value="${v}"${v === lf ? ' selected' : ''}>${s}</option>`).join('')}</select>${x}<p>${T('依釋放的時間排。實心的語言是書上寫明的；虛線框的「推定」，是照地點和時期推的。點書名看內容。', 'In the order they were given. A solid language label is stated in the source; a dashed “inferred” one follows from the place and period. Tap a title to open it.')} <a href="books.html${zh ? '' : '?l=en'}">${T('全部書目', 'All titles')}</a></p>`;
       F.querySelector('select').onchange = e => { lf = e.target.value; list(); };
-      B.innerHTML = l.map(q => (q.y !== y ? `<h2 class="yy">${y = q.y}</h2>` : '') + X.work(q, zh)).join('') || `<p>${T('沒有。', 'None.')}</p>`;
+      const c = lf === 'zh' || lf === 'en' ? [] : cols();
+      B.innerHTML = (l.map(q => (q.y !== y ? `<h2 class="yy">${y = q.y}</h2>` : '') + X.work(q, zh)).join('') + (c.length ? `<h2 class="yy" id="cols">${T('合輯與日期沒有查明的書報', 'Collections and undated titles')}</h2><p class="lvcn">${T('跨很多年、沒有單一年代的合輯（詩歌、書信、雜錄、筆記等），和目錄上查不到日期的書，不硬放在某一年，列在這裏。', 'Collections spanning many years (hymns, letters, gleanings, notes) and titles whose date is not given in the contents are not forced into a year; they are listed here.')}</p>${c.map(coll).join('')}` : '')) || `<p>${T('沒有。', 'None.')}</p>`;
     } else if (tab === 'stay') {
       const l = who().flatMap(w => D[w].map(q => [w, q])).sort((a, b) => a[1].a - b[1].a); let y = 0;
       F.innerHTML = `<strong>${T('行蹤', 'Where they were')}</strong>${x}<p>${T('月分寫「約」的，是書上只說了前後，按上下文排的。', '“c.” marks months placed from the context, where the source gives only the order.')}</p>`;
@@ -116,11 +120,11 @@
     }
     F.querySelector('.x').onclick = () => open(null); mark(true);
   }
-  function mark(jump) { if (!tab || tab === 'place') return; const B = $('#list'); let on = null; if (tab === 'works') { let best = 9e9; B.querySelectorAll('.lvk').forEach(e => { const q = D.works[+e.dataset.w], d = sel === q.i ? -1 : Math.abs(X.wt(q) - t); e.classList.remove('now'); if (d < best) { best = d; on = e; } }); if (on && sel !== null && best < 0) on.classList.add('now'); } else B.querySelectorAll('.st').forEach(e => { const n = t >= +e.dataset.a && t < +e.dataset.b; e.classList.toggle('now', n); if (n && !on) on = e; }); if (!on && tab !== 'works') on = [...B.querySelectorAll('.st')].find(e => +e.dataset.a >= t); if (on && (jump || wide()) && !hold) B.scrollTop = on.offsetTop - B.offsetTop - 44; }
+  function mark(jump) { if (!tab || tab === 'place') return; const B = $('#list'); let on = null; if (tab === 'works') { let best = 9e9; B.querySelectorAll('.lvk[data-w]').forEach(e => { const q = D.works[+e.dataset.w], d = sel === q.i ? -1 : Math.abs(X.wt(q) - t); e.classList.remove('now'); if (d < best) { best = d; on = e; } }); if (on && sel !== null && best < 0) on.classList.add('now'); } else B.querySelectorAll('.st').forEach(e => { const n = t >= +e.dataset.a && t < +e.dataset.b; e.classList.toggle('now', n); if (n && !on) on = e; }); if (!on && tab !== 'works') on = [...B.querySelectorAll('.st')].find(e => +e.dataset.a >= t); if (on && (jump || wide()) && !hold) B.scrollTop = on.offsetTop - B.offsetTop - 44; }
   let hold = false;
   function pickWork(q, from) { sel = q.i; if (!from) { hold = false; if (tab !== 'works') { lf = ''; open('works'); } } goto(X.wt(q)); mark(!from); if (q.p && q.p[0] && from) { const p = X.pl(q.p[0]); map.flyTo([p.y, near(p.x)], Math.max(4.5, map.getZoom()), { duration: .7 }); } }
   $('#sheet').addEventListener('click', e => {
-    if (e.target.closest('a, summary')) return; hold = true; const p = e.target.closest('.lvp'), s = e.target.closest('.st'), w = e.target.closest('.lvk');
+    if (e.target.closest('a, summary')) return; hold = true; const p = e.target.closest('.lvp'), s = e.target.closest('.st'), w = e.target.closest('.lvk[data-w]');
     if (p) { size(false); place(p.dataset.lp); }
     else if (s) { goto(+s.dataset.t); if (!wide()) open(null); fly(true); } else if (w) { pickWork(D.works[+w.dataset.w], true); if (!wide()) open(null); } setTimeout(() => { hold = false; }, 50);
   });
