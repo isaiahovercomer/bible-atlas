@@ -1,4 +1,4 @@
-import {atlas} from './atlas18.js';
+import {atlas} from './atlas18.js?v=27';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
@@ -55,6 +55,198 @@ function lettering(word,x,y,z,w,h,ink,vertical=false,reverse=false){
  const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
  const label=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));label.position.set(x,y,z);if(reverse)label.rotation.y=Math.PI;s.add(label)
 }
+// Selected street elevations. Distances and hidden walls are estimates in metres.
+function panes(x,y,z,w,h,n,grille=false){
+ block(x,y,z,w,h,.2,'#416271')
+ for(let i=0;i<=n;i++)block(x-w/2+i*w/n,y,z+.13,.067,h,.09,'#b2b7b0')
+ if(grille){
+  for(let j=1;j<6;j++)block(x,y+h*j/6,z+.21,w,.042,.06,'#a1a8a2')
+  for(let j=0;j<w/.18;j++)block(x-w/2+j*.18,y,z+.19,.024,h,.05,'#b8bab1')
+ }
+}
+function drum(x,y,z,r,h,color){
+ const mesh=new T.Mesh(new T.CylinderGeometry(r,r,h,48),new T.MeshStandardMaterial({color}))
+ mesh.position.set(x,y+h/2,z);s.add(mesh)
+}
+if(id==='keelung'){
+ const rose='#b08b84',line='#8e6d6a'
+ block(0,0,-2,20,21,14,rose)
+ block(0,0,5.18,19,3.2,.54,dark)
+ panes(.2,.18,5.52,6,2.75,6)
+ for(let x of [-9,-4,5.6,9])block(x,0,7.14,.78,3.5,1.2,rose)
+ block(0,3.2,6.4,20,4.16,3.1,rose)
+ panes(-.6,4.25,8,18.5,2.65,12)
+ lettering('基隆市召會',.4,3.74,8.07,5.7,.75,'#4a322f')
+ block(-6.9,7.36,6.25,6.2,13.8,2.7,rose)
+ for(let j=0;j<4;j++){
+  const y=7.36+j*3.45
+  panes(-6.9,y+.94,7.68,5.14,1.45,5)
+  panes(.62,y+.55,5.1,8.7,2,8)
+  block(.68,y,6.72,9,1.05,3.6,rose)
+  block(.68,y,8.55,9,.11,.13,line)
+  for(let i=-8;i<=8;i++)block(.65+i*.54,y+1.06,8.34,.042,.32,.05,iron)
+  block(.65,y+1.37,8.34,8.9,.055,.07,iron)
+ }
+ block(.7,21.1,6.78,9,.88,3.6,rose)
+ drum(7,7.28,7,3.28,14.33,rose)
+ for(let j=0;j<4;j++){
+  const y=8.24+j*3.45
+  drum(7,y,7,3.32,1.63,'#517a80')
+  for(let k=-6;k<=6;k++)block(7+3.34*Math.sin(k*.29),y,7+3.34*Math.cos(k*.29),.07,1.63,.1,iron,cube,k*.29)
+ }
+ drum(7,21.55,7,3.32,.56,rose)
+ for(let i=0;i<24;i++)block(7+3*Math.sin(i*Math.PI/12),22,7+3*Math.cos(i*Math.PI/12),.55,1.41,.42,rose,cube,i*Math.PI/12)
+ drum(7,23.38,7,3.38,.38,line)
+ tree(-8,11,1.45)
+}else if(id==='pingtung'){
+ const plaster='#b29780',band='#886859'
+ // Chamfered arcade and projecting corner.
+ const outline=[[-10,-8],[10,-8],[10,9],[-5,9],[-10,4]]
+ const shell=new T.ExtrudeGeometry(new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z))),{depth:14,bevelEnabled:false})
+ shell.rotateX(-Math.PI/2)
+ const body=new T.Mesh(shell,new T.MeshStandardMaterial({color:plaster}));body.position.y=3.7;s.add(body)
+ block(0,0,-1.8,15,3.7,12,cream)
+ panes(0,0,4.3,14,3.23,13)
+ for(let i of [-5,-.3,4.4,9.3])block(i,0,8.6,.59,3.73,.75,band)
+ for(let i of [-7,-1,3.8])block(-9.55,0,i,.75,3.7,.65,band)
+ for(let j=0;j<4;j++){
+  const y=3.7+j*3.5
+  block(2.5,y,9.12,15,.42,.31,band)
+  block(-10.06,y,-2,.28,.42,12,band)
+  if(j===0)block(-7.58,y,6.58,7.13,.42,.3,band,cube,-Math.PI/4)
+  if(j<3)panes(2.5,y+1.53,9.04,14.35,1.44,14)
+  for(let i=-1;i<=1;i++){
+   block(-10.07,y+1.41,i*3.4-2,.15,1.47,2.18,glass)
+   if(j===3)panes(2.6+i*4.48,y+1.35,9.05,2.08,1.3,2)
+  }
+ }
+ for(let [i,label] of ['耶穌是主','神愛世人'].entries()){
+  const start=s.children.length,dx=i?1:-1
+  column(label,-7.83+dx*.707,10.95+i*1.14,6.83+dx*.707,1.55,6.15,'#fffde6')
+  for(const t of s.children.slice(start))t.rotation.y=-Math.PI/4
+ }
+ lettering('屏東市召會',3,4.72,9.32,6.54,1.12,'#fff6cd')
+}else if(id==='magong'){
+ const tile='#dfded4',blue='#78939e',red='#9e3427'
+ block(0,0,-1.4,17,17,13,tile)
+ block(-6.04,0,5.54,4.84,18.4,3.35,tile)
+ column('神愛世人',-6.12,13.7,7.25,1.22,6.34,red)
+ for(let i=0;i<5;i++){
+  panes(-3.04,i*3.21+.74,5.19,1.02,2.3,1)
+  block(8.58,i*3.32+.42,-1.19,.24,2.8,11,blue)
+  for(let j=-5;j<4;j++)block(8.71,i*3.32+.42,j, .05,2.78,.05,cream)
+ }
+ block(3.19,3.92,5.9,10.62,13.1,1.6,tile)
+ for(let j=0;j<4;j++){
+  const y=4.28+3.18*j
+  panes(.72,y+.45,6.77,4.6,1.86,5,j<2)
+  panes(5.59,y+.53,6.77,2.46,1.78,2,j===0)
+ }
+ block(3.2,0,5.91,10.7,4.33,1.94,tile)
+ panes(3.21,.1,6.98,10.08,2.97,11,true)
+ lettering('耶穌是主',3.1,3.72,7,5.83,1.05,red)
+ block(1.08,7.4,7,6.22,1.24,.18,tile)
+ lettering('馬公市召會',1.08,8.01,7.12,5.94,.92,red)
+ block(-6.1,0,9,5,2.1,.48,tile)
+
+ const rim=new T.Mesh(new T.TorusGeometry(.89,.15,10,36),new T.MeshStandardMaterial({color:'#a4a39b'}))
+ rim.position.set(-6.1,1.91,9.24);s.add(rim)
+ block(-6.1,1.1,9.26,.81,.81,.07,dark,leaf)
+}else if(id==='kinmen'){
+ const brown='#947b65',pale='#d4c0a3'
+ block(0,0,-2,16,11.95,12,brown)
+ block(0,0,4.67,16,3.28,1.38,dark)
+ block(0,3.28,5.07,16,4,2.3,brown)
+ panes(0,.1,5.49,6.1,2.97,5,true)
+ for(let x of [-5.56,5.56]){
+  for(let i=0;i<30;i++)block(x,i*.1,5.48,4.27,.085,.11,'#978678')
+  block(x,4.55,6.7,.94,.78,.72,'#b5b4ac')
+ }
+ for(let x of [-6.85,-1,5.7])panes(x,4.45,6.35,x< -6?1.7:2.89,1.89,4,true)
+ for(let x of [-3.68,2.23,7.6])panes(x,4.49,6.35,.62,1.73,1)
+ block(0,6.69,6.48,6.58,1.33,.48,'#585858')
+ lettering('金城鎮召會',0,7.33,6.76,6.19,1.03,'#fff8e6')
+ for(let y of [6.62,10.88]){
+  block(0,y,5.36,16,.22,2.96,pale)
+  block(0,y+1.28,6.68,16,.18,.25,pale)
+  for(let i=-27;i<=27;i++)if(y>9||Math.abs(i)>11)block(i*.28,y+.2,6.68,.088,1.07,.12,pale)
+ }
+ panes(0,7.92,4.13,15.56,2.91,12)
+ for(let i=-41;i<=41;i++)block(i*.19,8,6.58,.048,2.9,.06,iron)
+ block(0,10.92,6.92,7.34,.95,.17,cream)
+ lettering('神愛世人 耶穌是主',0,11.4,7.04,7.22,.77,'#ad3735')
+ block(0,3.12,6.33,16.2,.21,2.43,iron)
+}else if(id==='donggang'){
+ const blue='#accddf',white='#e6ebe4'
+ function gable(x,z,w,d,h){
+  block(x,0,z,w,h,d,blue)
+  const shape=new T.Shape([new T.Vector2(-w/2,0),new T.Vector2(0,w*.24),new T.Vector2(w/2,0)])
+  const roof=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false}),new T.MeshStandardMaterial({color:blue}))
+  roof.position.set(x,h,z-d/2);s.add(roof)
+  for(let k of [-1,1]){
+   const panel=new T.Mesh(new T.BoxGeometry(w*.58,.19,d+.62),new T.MeshStandardMaterial({color:'#566e78'}))
+   panel.position.set(x+k*w*.25,h+w*.12,z);panel.rotation.z=-k*Math.atan(.48);s.add(panel)
+  }
+ }
+ gable(-4,-1,11,15,4.42);gable(6.7,-2.2,8.7,12,3.08)
+ for(let i of [-1,0,1]){
+  const x=-4+i*3.44,r=i?.96:1.59,y=i?2.33:2.39
+  panes(x,i?.62:.05,6.61,r*1.87,y-(i?.62:.05),i?3:4,true)
+  for(let k of [-1,1])block(x+k*r,0,6.86,.21,y,.5,white)
+  const arch=new T.Mesh(new T.TorusGeometry(r,.142,9,42,Math.PI),new T.MeshStandardMaterial({color:white}))
+  arch.position.set(x,y,6.98);s.add(arch)
+  const fan=new T.Mesh(new T.CircleGeometry(r,40,0,Math.PI),new T.MeshStandardMaterial({color:glass}))
+  fan.position.set(x,y,6.74);s.add(fan)
+ }
+ lettering('耶穌是主',-4,4.79,6.58,4.43,.89,'#b18166')
+ for(let i of [4.66,8.7])panes(i,.9,3.88,2.18,1.29,4,true)
+ block(0,.01,10,23,.08,8,'#afada4');tree(1.79,5.6,.9)
+}else if(id==='miaoli'){
+ block(0,0,-1,9.4,10.6,14,'#98918a')
+ for(let y of [4.36,7.81])panes(0,y,6.06,8.2,1.76,7,true)
+ panes(.1,.1,6.08,8.2,2.94,6)
+ block(0,3.18,7.44,9.4,.32,3.32,'#a8aaa1')
+ for(let x of [-4.38,4.38])block(x,0,8.68,.54,3.24,.58,stone)
+ block(-3.89,3.5,9,.32,5.6,1.43,'#3b8788')
+ for(let j=0;j<4;j++){
+  block(-3.89,4.39+j*1.17,9,.36,1.09,1.3,'#f6f4cc')
+  for(let side of [-1,1]){
+   lettering('人世愛神'[j],-3.89+side*.19,4.94+j*1.17,9,1.21,1.05,'#bb2826')
+   s.children.at(-1).rotation.y=side*Math.PI/2
+  }
+ }
+}else
+if(id==='luodong'){
+ const brick='#ab6951',ledge='#6b5345',gray='#77726a'
+ block(0,0,-1.7,24,13.1,12,brick)
+ block(-7.3,0,5.1,6.4,10.67,2.2,brick)
+ for(let j=0;j<3;j++){
+  const y=.66+3.52*j
+  for(let x of [-7.3,-1.8,2.9,7.5])panes(x,y,x===-7.3?6.25:4.38,2.2,1.84,3)
+  if(j>0)for(let x of [-7.3,-1.8,2.9]){
+   const z=x===-7.3?6.4:4.58
+   for(let dy of [-.17,.66])drum(x,y+dy,z,1.68,.18,ledge)
+   for(let i=-7;i<=7;i++)block(x+Math.sin(i*.21)*1.55,y,z+Math.cos(i*.21)*1.55,.1,.72,.1,gray)
+  }
+ }
+ for(let i=-3;i<=3;i++)panes(i*2.9,11.25,4.39,2.08,1.12,3)
+ for(let y of [10.35,13.08])block(0,y,-1.36,24.5,.26,13.2,ledge)
+ for(let side of [-1,1]){
+  let slope=new T.Mesh(new T.BoxGeometry(4.42,.36,3.25),new T.MeshStandardMaterial({color:gray}))
+  slope.rotation.z=-side*.61;slope.position.set(-7.3+side*1.73,11.72,5.37);s.add(slope)
+ }
+ for(let x of [-11,-4,4,6,10]){
+  block(x,0,10,.7,2.23,.7,gray);block(x,2.23,10,.9,.14,.9,ledge);block(x,2.37,10,.91,.36,.91,gray,pyr)
+ }
+ for(let x of [-7.5,8])block(x,0,10,x<0?6.45:3.7,1.12,.37,brick)
+ tree(1.9,7.5,1.5)
+ block(9,0,7,.42,9,.42,'#665040')
+ for(let j=0;j<14;j++){
+  let blade=new T.Mesh(new T.SphereGeometry(1,9,5),new T.MeshStandardMaterial({color:j%2?'#456346':'#395338'}))
+  const r=j*Math.PI/7;blade.scale.set(.51,.22,2.42);blade.rotation.order='YXZ';blade.rotation.y=r;blade.rotation.x=.49
+  blade.position.set(9+1.62*Math.sin(r),8.65,7+1.62*Math.cos(r));s.add(blade)
+ }
+}else
 if(id==='fulin'){
  block(0,0,0,82,.12,65,'#89a264');
  block(0,.12,-12,39,7.8,20,cream);
