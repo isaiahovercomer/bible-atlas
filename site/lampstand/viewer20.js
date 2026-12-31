@@ -1,7 +1,7 @@
 import {controls} from './controls20.js';
 import * as T from '../vendor/three/three.module.min.js';
-import {build} from './models18.js?v=24';
-import {atlas} from './atlas18.js?v=24';
+import {build} from './models18.js?v=25';
+import {atlas} from './atlas18.js?v=25';
 const id=document.body.dataset.city||new URLSearchParams(location.search).get('id'),info=atlas[id],tall=id==='xj',r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(38,1,.1,950),el=r.domElement;
 document.body.prepend(el);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
 const {s:hall,mats}=await build(id);s.add(hall);
@@ -26,7 +26,7 @@ if(!info){box(0,0,26,500,.08,13,'#48525b');for(let i=-16;i<=16;i++)box(i*7,.09,2
  if(!j&&Math.abs(i)<2)continue;
  box(x,0,z,.38,sz*1.8,.38,'#6c5138');const o=new T.Mesh(new T.IcosahedronGeometry(sz,1),new T.MeshStandardMaterial({flatShading:true,color:j===1?'#546f43':'#395b46'}));o.position.set(x,sz*1.9,z);o.castShadow=true;s.add(o)
  }}
-const initialYaw=id==='jungong'?-.055:id==='wufeng'?-.07:id==='dongshi'?-.96:id==='zhongxing'?.59:id==='dadu'?.21:-.55;const initialPitch=['jungong','wufeng','fengyuan','shalu'].includes(id)?.105:.44;let yaw=initialYaw,pitch=tall?.24:initialPitch,zoom=1,night=false,gate=false;
+const street=['fengjia','meide','qingshui','taiping','dajia','sanguang'].includes(id);const initialYaw=street?-.23:id==='jungong'?-.055:id==='wufeng'?-.07:id==='dongshi'?-.96:id==='zhongxing'?.59:id==='dadu'?.21:-.55;const initialPitch=street?.12:['jungong','wufeng','fengyuan','shalu'].includes(id)?.105:.44;let yaw=initialYaw,pitch=tall?.24:initialPitch,zoom=1,night=false,gate=false;
 const military=id==='jungong'
 let detail=0
 function draw(){
