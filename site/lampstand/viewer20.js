@@ -1,18 +1,20 @@
 import {controls} from './controls20.js';
 import * as T from '../vendor/three/three.module.min.js';
-import {build} from './models18.js?v=26';
-import {atlas} from './atlas18.js?v=26';
+import {build} from './models18.js?v=27';
+import {atlas} from './atlas18.js?v=27';
 const id=document.body.dataset.city||new URLSearchParams(location.search).get('id'),info=atlas[id],tall=id==='xj',r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(38,1,.1,950),el=r.domElement;
 document.body.prepend(el);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
 const {s:hall,mats}=await build(id);s.add(hall);
 const size=new T.Box3().setFromObject(hall),center=size.getCenter(new T.Vector3()),extent=size.getSize(new T.Vector3());
-const closeUp=({yuying:[6.1,3.55,10.55,-.342,18],shizheng:[0,5,14,.35,16]})[id]
+const newAnglesSafe={"keelung":1,"luodong":1,"miaoli":1,"pingtung":1,"donggang":1,"magong":1,"kinmen":1};const closeUp=({
+ keelung:[3,12,8,-.21,14],luodong:[-4,6.5,7,-.12,15],pingtung:[-7.5,11.3,6.5,-.785,8],kinmen:[0,8.2,6.6,-.09,11],
+ magong:[-1.15,9.2,7,.23,14],miaoli:[-3.9,6.1,9,-1.24,6],donggang:[-4,2.7,6.9,0,12],yuying:[6.1,3.55,10.55,-.342,18],shizheng:[0,5,14,.35,16]})[id]
 if(info){
  document.title=info.title+' · 建築示意';document.querySelector('h1').textContent=info.title;
  document.querySelector('header b').textContent=info.address;
  document.querySelector('small').textContent=(info.foot?'建築輪廓 © OpenStreetMap contributors · OpenFreeMap':'參考 Esri World Imagery 區域空拍，量體未經實測')+' ｜ 樓層、立面及周邊為示意，不代表整棟均屬會所。';
  document.querySelector("small").textContent=info.note; if(id==='fulin')document.querySelector('small').textContent='僅作草地與樹蔭的概念示意，建築及位置待核，不開放打卡。';
- document.querySelectorAll('footer button')[1].textContent=closeUp?'入口近看':'平視';
+ document.querySelectorAll('footer button')[1].textContent=closeUp?(id in newAnglesSafe?'立面近看':'入口近看'):'平視';
  hall.position.x=-center.x;hall.position.z=-center.z
 }
 const day=new T.DirectionalLight(0xffedd4,2.65),sky=new T.HemisphereLight(0xe8f6ff,0xd5b895,1.85);
@@ -27,7 +29,7 @@ if(!info){box(0,0,26,500,.08,13,'#48525b');for(let i=-16;i<=16;i++)box(i*7,.09,2
  if(!j&&Math.abs(i)<2)continue;
  box(x,0,z,.38,sz*1.8,.38,'#6c5138');const o=new T.Mesh(new T.IcosahedronGeometry(sz,1),new T.MeshStandardMaterial({flatShading:true,color:j===1?'#546f43':'#395b46'}));o.position.set(x,sz*1.9,z);o.castShadow=true;s.add(o)
  }}
-const street=['fengjia','meide','qingshui','taiping','dajia','sanguang'].includes(id);const initialYaw=id==="yuying"?-.38:id==="shizheng"?.46:street?-.23:id==='jungong'?-.055:id==='wufeng'?-.07:id==='dongshi'?-.96:id==='zhongxing'?.59:id==='dadu'?.21:-.55;const initialPitch=["yuying","shizheng","xingjin","lequn","jinping"].includes(id)?.14:street?.12:['jungong','wufeng','fengyuan','shalu'].includes(id)?.105:.44;let yaw=initialYaw,pitch=tall?.24:initialPitch,zoom=1,night=false,gate=false;
+const street=['fengjia','meide','qingshui','taiping','dajia','sanguang'].includes(id);const newAngles={pingtung:-.55,keelung:-.21,luodong:-.18,magong:.32,miaoli:-.6,kinmen:-.16,donggang:-.16};const initialYaw=id in newAngles?newAngles[id]:id==="yuying"?-.38:id==="shizheng"?.46:street?-.23:id==='jungong'?-.055:id==='wufeng'?-.07:id==='dongshi'?-.96:id==='zhongxing'?.59:id==='dadu'?.21:-.55;const initialPitch=id in newAngles ? .12 :["yuying","shizheng","xingjin","lequn","jinping"].includes(id)?.14:street?.12:['jungong','wufeng','fengyuan','shalu'].includes(id)?.105:.44;let yaw=initialYaw,pitch=tall?.24:initialPitch,zoom=1,night=false,gate=false;
 const military=id==='jungong'
 let detail=0
 function draw(){
