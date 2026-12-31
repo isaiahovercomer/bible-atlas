@@ -53,7 +53,7 @@ const Social = (() => {
   function open(id) { now = hallOf.get(id); if (!now) return; draw(); if (!q('hall').open) q('hall').showModal(); }
   function draw(msg = '') {
     const a = now, h = of(a.id) || { v: 0, p: 0, n: 0, xp: 0, lamps: 0 }, mine = S.me && S.me.halls[a.id], t = mine && mine.today, nx = LAMPS.find(x => x > h.xp), can = S.on && S.me && !t;
-    q('hall-in').innerHTML = `<h2>${esc(a.names[0])}</h2>${a.names.length > 1 ? `<small>${a.names.slice(1).map(esc).join('、')}</small>` : ''}<small>${esc(a.addr[0])}</small>
+    q('hall-in').innerHTML = `<h2>${esc(a.names[0])}</h2>${a.names.length > 1 ? `<small>${a.names.slice(1).map(esc).join('、')}</small>` : ''}<small>${esc(a.addr[0])}</small>${MODELS[a.id] ? `<a class="mdl" href="/lampstand/${MODELS[a.id][0]}" target="_blank" rel="noopener">${MODELS[a.id][2] ? `<img loading="lazy" src="/lampstand/${MODELS[a.id][2]}" alt="">` : ''}<span>看這個會所的 3D 模型 ›<small>${esc(MODELS[a.id][1])}</small></span></a>` : ''}
     ${S.on ? `<div class="glow">${flames(h.lamps)}<small>${h.lamps ? nx ? `再 ${nx - h.xp} 點，多亮一盞` : '七盞燈都亮了' : '還沒有人點亮，等你點第一盞'}</small></div><div class="nums"><div><b>${h.v}</b>次打卡</div><div><b>${h.p}</b>次禱告</div><div><b>${h.n}</b>人</div></div>` : ''}
     ${mine || visits[a.id] ? `<small>你打卡 ${mine ? mine.v : 1} 次${mine && mine.p ? `、禱告 ${mine.p} 次` : ''}${visits[a.id] ? `，第一次到訪 ${esc(visits[a.id])}` : ''}</small>` : ''}
     ${can ? `<button id="pray" class="pray"><i></i><span>按住 10 秒，為這裏禱告</span></button><small class="v">七燈臺就是七個召會。（啟一20）</small>` : S.on && !S.me ? signIn() : ''}

@@ -25,3 +25,7 @@
 ## 管理後台（site/lamp/admin.html）
 
 總覽、會所、人員、記錄、評論；伺服器端在 `functions/api/_lib/lamp-admin.js`，每個請求都檢查管理者身分。照片存在 D1，每張約 0.2–0.5 MB；總覽頁看得到總量，接近資料庫上限時再改用 R2。
+
+## 和 /lampstand/ 的關係
+
+`/lampstand/` 是另一個工作階段作的獨立探索版（`docs/LAMPSTAND.md`），有會所的 3D 模型頁和自己的打卡表 `lamp_visits`，和這裏的 `lamp_log` 不相通。會所卡只連到它的模型頁。
