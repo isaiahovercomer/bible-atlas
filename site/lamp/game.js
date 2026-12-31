@@ -19,8 +19,8 @@ function lampLine(z){
 }
 let gold=null,city=null,sceneAsk=0;
 // 立體的燈臺和街景（scene3d.min.js）：靠近才載入；載不到或不支援時，用原來的線條燈臺和方塊房子
-function scene3d(){
- if(sceneAsk||!ready||m.getZoom()<13)return;sceneAsk=1;const phone=matchMedia('(pointer:coarse)').matches,low=phone&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3),s=document.createElement('script');s.src='./scene3d.min.js';
+function scene3d(now){
+ if(sceneAsk||!ready||!now&&m.getZoom()<13)return;sceneAsk=1;const phone=matchMedia('(pointer:coarse)').matches,low=phone&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3),s=document.createElement('script');s.src='./scene3d.min.js';
  s.onload=()=>{try{gold=LAMP3D.makeSprite({hi:!phone})}catch(e){gold=null}
   try{city=LAMP3D.makeCity({map:m,halls,models:MODEL,visited:id=>Social.S.on?Math.max(Social.glow(id),visits[id]?.3:0):visits[id]?1:0,low,mid:phone,local:{'13683/7059':'./13683.pbf','13684/7059':'./13684.pbf'}});m.addLayer(city.layer)}catch(e){console.warn(e);city=null}m.triggerRepaint()};
  s.onerror=()=>{sceneAsk=0};document.head.append(s)
@@ -114,7 +114,7 @@ row.textContent=(visits[a.id]?'✦ ':'○ ')+a.names.join('、');info.textConten
 if(!box.children.length)box.textContent='沒有符合的據點';box.scrollTop=0}
 $('book').onclick=()=>{endPilot();cancel();summary();list();$('panel').showModal()};$('filter').onclick=()=>{only=!only;$('filter').textContent=only?'顯示全部':'僅看已點亮';list()};$('q').oninput=list;
 // 打過卡就可以看誰也在這裏
-function near_(id){const b=$('c-near');b.hidden=!Social.S.me;b.onclick=()=>{$('check').close();Friends.here(id)}}
+function near_(id){const c=$('c-spin');c.hidden=!Loot.can(id);c.onclick=()=>{$('check').close();Loot.open(id)};const b=$('c-near');b.hidden=!Social.S.me;b.onclick=()=>{$('check').close();Friends.here(id)}}
 // 打卡的定位：粗的（基地臺、Wi-Fi）和準的（GPS）一起問，先到先用，越來越準。時間用時鐘算，一筆不準的位置不會讓它從頭來
 const STAY=5000,AREA=80;let session=0,fix=null,since=0,spotAt=null,chosen=null,began=0;
 function stop(){session++;clearInterval(timeout);if(watch!==null)for(const i of watch)navigator.geolocation.clearWatch(i);watch=fix=chosen=spotAt=null;since=0;$('c-pick').hidden=true;$('start').disabled=false}
@@ -135,13 +135,13 @@ since||=Date.now();if(Date.now()-since<STAY)return report((key&&!chosen?'附近�
 if(key&&!chosen)return report('附近不只一處，請選你在的會所');
 stop();let next={...visits,[a.id]:visits[a.id]||new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})};
 try{localStorage.setItem(STORE,JSON.stringify(next))}catch{return report('本機無法儲存，請允許網站儲存資料後重試')}
-visits=next;summary();paint();const done='✦ '+a.names[0]+' 打卡成功';report(done);Social.visit(a.id).then(t=>{report(done+'。'+t);near_(a.id)});go(a.x,a.y,16,45)}
+visits=next;summary();paint();const done='✦ '+a.names[0]+' 打卡成功';report(done);const turn=session;Social.visit(a.id).then(t=>{report(done+'。'+t);near_(a.id);if(Loot.can(a.id))setTimeout(()=>{if(session===turn&&$('check').open)Loot.open(a.id)},1500)});go(a.x,a.y,16,45)}
 // 一次定位：先給粗的，準的來了再更新
 function locate(ok,no,age=60000){if(!navigator.geolocation)return tip('這個瀏覽器不能定位');let best=Infinity,bad=0;const good=p=>{if(p.coords.accuracy<best){const first=best===Infinity;best=p.coords.accuracy;ok(p,first)}},err=e=>{if(++bad===2&&best===Infinity)no(e)};
 navigator.geolocation.getCurrentPosition(good,err,{enableHighAccuracy:false,timeout:12000,maximumAge:age});navigator.geolocation.getCurrentPosition(good,err,{enableHighAccuracy:true,timeout:25000,maximumAge:15000})}
 const lost=e=>tip(e.code===1?'沒有允許定位，可以在瀏覽器設定打開':'現在定位不到，走到窗邊或室外再試一次');
-$('gps').onclick=()=>{endPilot();cancel();report('');$('c-near').hidden=true;$('check').showModal()};$('check').onclose=stop;
-$('start').onclick=()=>{if(!isSecureContext||!navigator.geolocation)return report('請使用 HTTPS 及支援定位的瀏覽器');$('start').disabled=true;$('c-near').hidden=true;report('正在取得位置…');
+$('gps').onclick=()=>{endPilot();cancel();report('');$('c-near').hidden=$('c-spin').hidden=true;$('check').showModal()};$('check').onclose=stop;
+$('start').onclick=()=>{if(!isSecureContext||!navigator.geolocation)return report('請使用 HTTPS 及支援定位的瀏覽器');$('start').disabled=true;$('c-near').hidden=$('c-spin').hidden=true;report('正在取得位置…');
 const token=++session,on=p=>{if(session===token)sample(p)},no=e=>{if(session!==token||e.code!==1)return;stop();report('沒有允許定位，可以在瀏覽器設定打開')};fix=null;began=Date.now();
 watch=[false,true].map(h=>navigator.geolocation.watchPosition(on,no,{enableHighAccuracy:h,maximumAge:h?5000:30000,timeout:60000}));timeout=setInterval(()=>{if(session!==token)return;if(!fix&&Date.now()-began>120000){stop();return report('找不到位置。請確認手機的定位是打開的，再試一次')}weigh()},500)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null){stop();report('已暫停定位')}});
@@ -207,7 +207,7 @@ let dot=null;const look=o=>{if(!ready)return;cancel();Cruise.manual();m.easeTo({
 $('v-north').onclick=()=>look({bearing:0});$('v-tilt').onclick=()=>look({pitch:m.getPitch()>8?0:55});$('v-in').onclick=()=>look({zoom:m.getZoom()+1,duration:300});$('v-out').onclick=()=>look({zoom:Math.max(5,m.getZoom()-1),duration:300});$('v-all').onclick=()=>{endPilot();home()};
 $('v-here').onclick=()=>{if(!ready)return;endPilot();cancel();tip('正在定位…');let r=route;locate((p,first)=>{const at=[p.coords.longitude,p.coords.latitude];if(!dot){const e=document.createElement('div');e.className='me-dot';dot=new maplibregl.Marker({element:e})}const far=first?0:distance({x:at[0],y:at[1]},{x:dot.getLngLat().lng,y:dot.getLngLat().lat});dot.setLngLat(at).addTo(m);if(route===r&&(first||far>120)){go(at[0],at[1],16,Math.max(40,m.getPitch()));r=route}},lost)};
 function compass(){$('needle').style.transform=`rotate(${-m.getBearing()}deg)`;const flat=m.getPitch()<=8,b=$('v-tilt').lastChild;if(b.textContent!==(flat?'立體':'俯視'))b.textContent=flat?'立體':'俯視'}
-$('more').onclick=()=>{endPilot();cancel();$('m-install').hidden=$('install').hidden;$('m-globe').hidden=mode===0;$('menu').showModal()};$('m-globe').onclick=()=>{$('menu').close();show(0)};$('m-install').onclick=()=>{$('menu').close();$('install').click()};
+$('more').onclick=()=>{endPilot();cancel();$('m-install').hidden=$('install').hidden;$('m-globe').hidden=mode===0;$('menu').showModal()};$('m-bag').onclick=()=>{$('menu').close();Loot.book()};$('my-bag').onclick=()=>{$('panel').close();Loot.book()};$('m-globe').onclick=()=>{$('menu').close();show(0)};$('m-install').onclick=()=>{$('menu').close();$('install').click()};
 show(0)
 // 安裝到主畫面：能直接安裝的跳出安裝；iPhone 說明怎麼加
 let setup=null;const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone,iphone=/iPhone|iPad/.test(navigator.userAgent);

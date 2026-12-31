@@ -60,7 +60,7 @@ export async function wallet(db, id) {
   return { oil: o ? o.n : 0, oilLeft: Math.max(0, SIEGE.oil.perDay - (k.oil || 0)), fights: Math.max(0, SIEGE.fight.perDay - (k.fight || 0) - (k.here || 0)), wins: await winsOf(db, id) };
 }
 export const winsOf = async (db, id) => { await ensureSiege(db); return Number(await db.prepare('SELECT COUNT(DISTINCT b.foe) n FROM lamp_blow b JOIN lamp_foe f ON f.id = b.foe WHERE b.user_id = ? AND f.won = 1').bind(id).first('n') || 0); };
-const giveOil = (db, id, n) => run(db, 'INSERT INTO lamp_oil (user_id, n) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET n = MIN(?, n + excluded.n)', id, n, SIEGE.oil.max);
+export const giveOil = (db, id, n) => run(db, 'INSERT INTO lamp_oil (user_id, n) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET n = MIN(?, n + excluded.n)', id, n, SIEGE.oil.max);
 // 一下：先把燈臺算到現在再補，再打這裏的敵人
 async function strike(db, id, hall, kind, dmg, mend, foeId = null) {
   const t = Date.now(), s = (await lit(db)).get(hall); if (!s) return { hit: 0, mend: 0, won: false }; const { life } = await settle(db, hall, s.lamps, t), v = Math.min(100, life + mend);

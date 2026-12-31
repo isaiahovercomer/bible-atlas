@@ -121,3 +121,13 @@ test('只攻擊點亮的；打卡、禱告、添油、對戰都能退敵；有�
   const [, m] = await call(e, 'me', b); assert.equal(m.wins, 1); assert.equal(m.xp, 3 + 15); [, d] = await call(e, 'siege'); assert.ok(!d.foes.some(f => f.hall === hall));      // 退敵以後安靜幾天
 });
 test('一般人不能開關；關掉就沒有新的', async () => { const e = env(), a = await user(e, 'a'), o = await user(e, 'o'); await call(e, 'siege'); e.DB.sqlite.prepare("UPDATE users SET email = 'isaiah.overcomer@gmail.com' WHERE id = 'o'").run(); e.DB.sqlite.prepare("INSERT INTO lamp_log VALUES ('x', ?, '2026-01-01', 'visit', '')").run(IDS[1]); assert.equal((await call(e, 'admin/siege', a, { off: true }))[0], 403); assert.equal((await call(e, 'admin/siege', o, { off: true }))[1].off, true); assert.equal((await call(e, 'siege'))[1].foes.length, 0); assert.equal((await call(e, 'admin/siege', o, { off: false }))[1].off, false); assert.equal((await call(e, 'siege'))[1].foes.length, 1); });
+
+test('轉動金燈臺：要今天打過卡、一天一次、掉一到五件、油進背包', async () => {
+  const { pick, roll, GEAR, COUNT } = await import('../functions/api/_lib/lamp-loot.js'); assert.equal(pick(GEAR, 0), 'oil'); assert.equal(pick(GEAR, .9999), 'sword'); for (const T of [GEAR, COUNT]) assert.ok(Math.abs(T.reduce((s, g) => s + g[1], 0) - 1) < 1e-9);
+  for (let i = 0; i < 300; i++) { const n = roll(i % 2).length; assert.ok(n >= 1 && n <= 4 + i % 2); }
+  const page = fs.readFileSync(new URL('../site/lamp/loot.js', import.meta.url), 'utf8'); for (const [k] of GEAR) assert.ok(page.includes(` ${k}: [`), k);
+  const e = env(), a = await user(e, 'a'), h = IDS[0]; assert.equal((await call(e, 'spin', '', { hall: h }))[0], 401); assert.equal((await call(e, 'spin', a, { hall: h }))[0], 409);
+  await call(e, 'log', a, { hall: h, kind: 'pray' }); assert.equal((await call(e, 'spin', a, { hall: h }))[0], 409); await call(e, 'log', a, { hall: h, kind: 'visit' }); const oil0 = (await call(e, 'siege/me', a))[1].oil;
+  const [c, d] = await call(e, 'spin', a, { hall: h }); assert.equal(c, 200); assert.equal(d.spins.length, 1); assert.ok(d.drop.items.length >= 2); assert.equal((await call(e, 'siege/me', a))[1].oil - oil0, d.drop.items.filter(k => k === 'oil').length);
+  const [, d2] = await call(e, 'spin', a, { hall: h }); assert.deepEqual(d2.drop, d.drop); assert.equal(d2.spins.length, 1); assert.equal((await call(e, 'spin', a, { hall: 'x' }))[0], 400); assert.equal((await call(e, 'me', a))[1].spins.length, 1);
+});

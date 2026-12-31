@@ -67,3 +67,10 @@ MapLibre 畫每一層時會用 `gl.depthRange` 縮小深度範圍。畫影子圖
 ## 打卡的定位
 
 `sample()` 收位置，`weigh()` 每半秒判斷一次。範圍 80 公尺加上誤差的七成（最多加 70 公尺）；誤差超過 200 公尺只顯示、不算。網頁版不可能完全防止假位置，伺服器只管每人每會所每天一次，所以這裏以現場的人打得成為主。
+
+## 轉動金燈臺和圖鑑（3.1）
+
+- 伺服器 `functions/api/_lib/lamp-loot.js`：`POST /api/lamp/spin { hall }`，要今天在那裏打過卡，每處每天一次。資料表 `lamp_spins` 和舊介面 `/api/lampstand/visits` 共用，`item` 欄用逗號存多件。機率都在檔頭；改種類時 `site/lamp/loot.js` 的 `GEAR` 要一起改（測試會檢查）。
+- 畫面 `site/lamp/loot.js`、立體 `scripts/lamp/wheel.js`。放手的速度決定轉多久，用 `1-(1-u)^3.1` 減速，終點先算好，一定停在正面；回擺、枝子的晃動另外疊上去。用完就釋放繪圖資源。
+- 圖卡看打卡記錄（`me.halls`），不另外存；物品看 `me.spins`。
+- `/lampstand/` 和 `/lampstand/collect` 都轉到 `/lamp/`；`/lampstand/hall-*` 和 `gallery` 是模型頁，照舊。另一條線加了會所模型以後，跑 `node scripts/lamp/halls.mjs` 和 `bash scripts/lamp/build.sh` 才會進到地圖。

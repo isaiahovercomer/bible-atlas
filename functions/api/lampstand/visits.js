@@ -3,6 +3,8 @@ import {hallId,HALL_IDS} from '../_lib/halls.js';
 import {ensure,mark,personLog} from '../_lib/lamp.js';
 // 和 /lamp/ 共用同一份打卡記錄（lamp_log）。留着這個介面，是給還開着舊版 /lampstand/ 地圖的人用。
 const family='WITH RECURSIVE family(id) AS (SELECT ? UNION SELECT u.id FROM users u JOIN family f ON u.merged_into=f.id)'
+// 新的一次掉好幾件，舊頁面只認得五種、一次一件
+const old=r=>r&&({...r,item:r.item.split(',').find(k=>['oil','bread','boots','shield','sword'].includes(k))||'oil'})
 const localDay=ms=>new Date(ms+28800000).toISOString().slice(0,10)
 export async function onRequest({request:r,env}){
  const {method}=r;
@@ -45,7 +47,7 @@ export async function onRequest({request:r,env}){
  const unique=new Map()
  for(const row of history.results){
   const k=row.hall+'|'+row.day
-  if(HALL_IDS.has(row.hall)&&!unique.has(k))unique.set(k,row)
+  if(HALL_IDS.has(row.hall)&&!unique.has(k))unique.set(k,old(row))
  }
- return reply({account:owner,visits,spins:[...unique.values()],permit,drop,today:localDay(Date.now())})
+ return reply({account:owner,visits,spins:[...unique.values()],permit,drop:old(drop),today:localDay(Date.now())})
 }

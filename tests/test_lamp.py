@@ -129,6 +129,14 @@ class Lamp(unittest.TestCase):
         self.assertEqual(self.er, [])
 
 
+    def test_wheel(self):
+        """打卡後在主畫面轉金燈臺：慢慢停下、掉出物品、收下圖卡；圖鑑；舊的集卡網址接到這裏。"""
+        g = self.page(has_touch=True); g.goto(U + '/dev-login?u=轉燈'); g.wait_for_function('Social.S.me'); g.click('#enter'); g.wait_for_function('ready', timeout=60000); h = g.evaluate("halls.find(h=>MODEL[h.id]&&MODEL[h.id].page==='hall-puli').id"); g.evaluate("id=>Social.visit(id)", h); g.wait_for_function('id=>Loot.can(id)', arg=h)
+        g.evaluate('id=>{Loot.open(id)}', h); g.wait_for_function("Loot.W&&Loot.W.state==='wait'", timeout=60000); g.wait_for_timeout(1500); self.shot(g, 'wheel1'); b = g.locator('#wheel-c').bounding_box(); y = b['y'] + b['height'] * .4; g.mouse.move(b['x'] + 60, y); g.mouse.down(); [g.mouse.move(b['x'] + 60 + i * 30, y) for i in range(1, 9)]; g.mouse.up(); g.wait_for_function("Loot.W.state==='spin'"); g.wait_for_timeout(500); self.shot(g, 'wheel2'); g.wait_for_function("Loot.W.state==='drop'", timeout=90000); g.wait_for_timeout(300); self.shot(g, 'wheel3')
+        g.wait_for_selector('#w-ok', timeout=60000); g.wait_for_timeout(900); self.shot(g, 'wheel4'); self.assertAlmostEqual(g.evaluate('Math.cos(Loot.W.angle)'), 1, 3); self.assertGreaterEqual(g.evaluate('Social.S.me.spins[0].items.length'), 2); g.click('#w-card'); g.wait_for_selector('#card-s[href^="data:image/png"]'); g.wait_for_timeout(800); self.shot(g, 'card'); self.assertFalse(g.evaluate('id=>Loot.can(id)', h)); self.assertTrue(g.is_hidden('#wheel'))
+        g.click('#card-b'); g.wait_for_selector('.dex button'); g.wait_for_timeout(500); self.shot(g, 'dex'); self.assertIn('1 / 362', g.inner_text('.sum')); g.click('[data-dex=item]'); self.shot(g, 'dex2'); g.goto(U + '/lamp/?bag=1'); g.wait_for_selector('#loot[open]'); self.assertEqual(self.er, [])
+
+
 class Siege(Lamp):
     """敵人攻打金燈臺：彈窗、半天一次、守護卡、禱告、對戰、後台開關。另開一台伺服器，不影響別的測試。"""
     @classmethod

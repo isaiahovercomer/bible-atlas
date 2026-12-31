@@ -1,5 +1,2 @@
-// Reuse the interactive map without following the default redirect to /lamp/.
-export const onRequest = async ({request,env}) => {
-  const url = new URL('/lampstand/', request.url);
-  return env.ASSETS.fetch(new Request(url, request));
-};
+// 集卡併進 /lamp/ 了：舊的連結打開新的「收集圖鑑」
+export const onRequest = ({ request }) => Response.redirect(new URL('/lamp/?bag=1', request.url), 302);

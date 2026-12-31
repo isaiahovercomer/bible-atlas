@@ -14,7 +14,8 @@ import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActi
 import { allReviews, dropRecord, overview, pals as palList, persons, records } from '../_lib/lamp-admin.js';
 import { HALL_IDS, hallId } from '../_lib/halls.js';
 import * as F from '../_lib/lamp-friends.js';
-import { SIEGE, SIEGE_POSTS, act, adminField, afterLog, field, pause, wallet, winsOf } from '../_lib/lamp-siege.js';
+import { SIEGE, SIEGE_POSTS, act, adminField, afterLog, field, pause, giveOil, wallet, winsOf } from '../_lib/lamp-siege.js';
+import { spin, spins } from '../_lib/lamp-loot.js';
 import { HOW, readPoints, route } from '../_lib/lamp-route.js';
 import { LIMIT, RULE, clean, dropReview, mark, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
 
@@ -39,7 +40,7 @@ export async function onRequest({ request, env, params }) {
     if (p.hidden) { const a = await resolveActiveUser(request, env); if (!a.isAdmin) return jsonResponse({ error: 'not_found' }, 404); }
     return new Response(Uint8Array.from(atob(p.data), c => c.charCodeAt(0)), { headers: { 'Content-Type': p.type, 'Cache-Control': p.hidden ? 'no-store' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } });
   }
-  const GETS = ['siege/me', 'me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/pals', 'admin/records', 'admin/reviews'], POSTS = [...SIEGE_POSTS, 'admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
+  const GETS = ['siege/me', 'me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/pals', 'admin/records', 'admin/reviews'], POSTS = [...SIEGE_POSTS, 'spin', 'admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
   const pals = F.GETS.includes(path) || F.POSTS.includes(path);
   if (path === 'admin/siege') (method === 'POST' ? POSTS : GETS).push(path);
   if (!pals && !GETS.includes(path) && !POSTS.includes(path)) return jsonResponse({ error: 'not_found' }, 404);
@@ -60,7 +61,7 @@ export async function onRequest({ request, env, params }) {
   const id = auth.user.id, name = auth.user.display_name || '';
   if (pals && method === 'GET') { const [c, d] = await F.social(db, id, path, method, null, url); return jsonResponse(d, c); }
   if (path === 'siege/me') return jsonResponse(await wallet(db, id));
-  if (path === 'me') { await F.ensureFriends(db); const p = await db.prepare('SELECT nick, show FROM lamp_people WHERE user_id = ?').bind(id).first(); return jsonResponse({ name, nick: p && p.nick || '', show: Boolean(p && p.show), stars: await F.starsOf(db, id), wins: await winsOf(db, id), ...await personLog(db, id, await winsOf(db, id)) }); }
+  if (path === 'me') { await F.ensureFriends(db); const p = await db.prepare('SELECT nick, show FROM lamp_people WHERE user_id = ?').bind(id).first(); return jsonResponse({ name, nick: p && p.nick || '', show: Boolean(p && p.show), stars: await F.starsOf(db, id), wins: await winsOf(db, id), spins: await spins(db, id), ...await personLog(db, id, await winsOf(db, id)) }); }
   if (path === 'reported') return me.admin ? jsonResponse({ list: (await db.prepare('SELECT r.id, r.hall, r.stars, r.text, r.hidden, COUNT(q.user_id) reports FROM lamp_review r JOIN lamp_report q ON q.review = r.id GROUP BY r.id ORDER BY r.hidden DESC, reports DESC LIMIT 100').all()).results || [] }) : jsonResponse({ error: 'forbidden' }, 403);
 
   const origin = request.headers.get('origin'); if (origin && origin !== url.origin) return jsonResponse({ error: 'bad_origin' }, 403);
@@ -69,6 +70,7 @@ export async function onRequest({ request, env, params }) {
   if (body.hall != null && path !== 'admin/drop') body.hall = hallId(String(body.hall));
   if (pals) { const [c, d] = await F.social(db, id, path, method, body, url); return jsonResponse(d, c); }
   if (SIEGE_POSTS.includes(path)) { const [c, d] = await act(db, id, path, body); return jsonResponse(d, c); }
+  if (path === 'spin') { if (!HALL_IDS.has(body.hall)) return jsonResponse({ error: 'bad_request' }, 400); const r = await spin(db, id, body.hall); if (!r) return jsonResponse({ error: 'no_visit_today' }, 409); const oil = r.fresh ? r.drop.items.filter(k => k === 'oil').length : 0; if (oil) { await wallet(db, id); await giveOil(db, id, oil); } return jsonResponse(r); }
   if (path === 'admin/siege') { await wallet(db, id); await pause(db, Boolean(body.off)); return jsonResponse(await adminField(db)); }
   if (path === 'admin/drop') { await dropRecord(db, body); return jsonResponse({ ok: true }); }
   if (path === 'name') { const nick = clean(body.nick, LIMIT.nick).replace(/\n/g, ' '), show = body.show ? 1 : 0; await db.prepare('INSERT INTO lamp_people (user_id, nick, show) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick, show = excluded.show').bind(id, nick, show).run(); return jsonResponse({ ok: true, nick, show: Boolean(show) }); }
