@@ -1,12 +1,17 @@
 ## BTM-1231-03 部署預覽站（不要動正式站）
-- 狀態：開始
+- 狀態：部分完成
 - 開始時間：2026-12-31T04:41:30Z
-- 結束時間：進行中
-- 部署的提交：56965bb
-- 部署環境與編號：Preview 分支 scene，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：尚未部署
-- 需要站長處理的事：無
+- 結束時間：2026-12-31T04:42:01Z
+- 部署的提交：56965bb（部署時 main 為 5c86bf5，只多了本任務的開始紀錄；site/ 與 functions/ 與 56965bb 相同）
+- 部署環境與編號：Preview 分支 scene，1cbd725d-a5a1-48ca-a037-07396a68133b，https://1cbd725d.bible-timemap.pages.dev（別名 https://scene.bible-timemap.pages.dev）。預覽回滾目標為先前的預覽部署 420d85ce-a280-4a86-a2a7-4eb7aec3b541。正式站未動，仍是 c3e14151-3ac6-4c1c-89ff-6708ca4d994a
+- 檢查結果：
+  - (1) https://scene.bible-timemap.pages.dev/scene.js 內含 0.26.0：通過（HTTP 200，實際看到 `const VERSION = '0.26.0 試作'`，109931 bytes，內容與 repo 的 site/scene.js 一致；部署網址 https://1cbd725d.bible-timemap.pages.dev/scene.js 同樣是 `const VERSION = '0.26.0 試作'`）
+  - (2) app.js 內含 2.14.0：通過（https://scene.bible-timemap.pages.dev/app.js HTTP 200，實際看到 `const VERSION = '2.14.0'`，107391 bytes，內容與 repo 的 site/app.js 一致；部署網址 https://1cbd725d.bible-timemap.pages.dev/app.js 同樣是 `const VERSION = '2.14.0'`）
+  - (3) https://scene.bible-timemap.pages.dev/arena.html 回 200：不通過＋實際看到 HTTP 308，Location: /arena。跟隨轉址後 https://scene.bible-timemap.pages.dev/arena 回 HTTP 200，1178 bytes，內容與 repo 的 site/arena.html 一致
+  - (4) https://scene.bible-timemap.pages.dev/people/scene.glb 回 200：通過（HTTP 200，content-type model/gltf-binary，240064 bytes，內容與 repo 的 site/people/scene.glb 一致）
+  - (5) https://scene.bible-timemap.pages.dev/scenes/gen19.json 回 200：通過（HTTP 200，content-type application/json，52819 bytes，內容與 repo 的 site/scenes/gen19.json 一致）
+- 沒做的事與原因：沒有動正式站。部署後正式站仍是 c3e14151-3ac6-4c1c-89ff-6708ca4d994a，https://bible-timemap.pages.dev/scene.js 仍是 `const VERSION = '0.25.0 試作'`，app.js 仍是 `const VERSION = '2.12.1'`。以 git archive 取出 5c86bf5 完整樹到 /tmp/btm-1231-03-deploy，site/ 共 483 個檔案，含 index.html，functions/ 共 10 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。npx wrangler pages deploy site --project-name=bible-timemap --branch=scene --commit-dirty=true 成功，輸出有 Uploading Functions bundle。未登入 GET /api/scene/save 回 HTTP 401，內容 `{"error":"unauthorized"}`。
+- 需要站長處理的事：預覽站 /arena.html 本身回 308 轉到 /arena，不是直接 200；轉址後的 /arena 是 200 且內容正確。若要 /arena.html 直接回 200，需要站長決定是否調整。
 
 ## BTM-1231-02 部署預覽站（不要動正式站）
 - 狀態：部分完成
