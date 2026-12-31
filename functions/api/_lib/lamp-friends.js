@@ -1,6 +1,6 @@
 // 看見金燈臺：現場互給星星、好友、分享位置。
 // 原則：全部預設關閉；要本人打開「看得見我」才會被同在一處的人看到，看人的人自己也要打開；好友要兩邊同意；
-// 位置只留最新一筆、只到約一百公尺；可以選一小時、八小時或一直開着，關閉或到期就刪掉，超過一天沒更新的不給看。好友和管理者看得到，頁面上有寫明。
+// 位置只留最新一筆、只到約一百公尺；可以選一小時、八小時或一直開着，關閉或到期就刪掉，超過一天沒更新的不給看。好友和系統代理看得到，頁面上有寫明。
 import { LIMIT, clean, today } from './lamp.js';
 export const HERE_MIN = 30, PLACE_MIN = [60, 480], ALWAYS = '9999-12-31T00:00:00.000Z', FRESH = 864e5, MAX = { asks: 30, friends: 300 };
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString(), ABC = 'abcdefghjkmnpqrstuvwxyz23456789', newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => ABC[b % ABC.length]).join('');

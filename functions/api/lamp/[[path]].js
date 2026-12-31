@@ -4,9 +4,9 @@
 // GET  /api/lamp/people?range=               → 個人排行（只有願意上榜的人；登入時多給自己的名次）
 // POST /api/lamp/name { nick, show }         → 上榜的名字、要不要上榜
 // GET  /api/lamp/reviews?hall=               → 一個會所的評論；GET /api/lamp/photo/編號 → 照片
-// POST /api/lamp/review { hall, stars, text, tags, photos, nick }、review/delete { id }、report { id }、review/restore { id }（管理者）
-// GET  /api/lamp/admin/overview|people|records|reviews；POST /api/lamp/admin/drop { uid, hall, day }、review/hide { id }（管理者，頁面在 lamp/admin.html）
-// GET  /api/lamp/reported                    → 被檢舉的評論（管理者）
+// POST /api/lamp/review { hall, stars, text, tags, photos, nick }、review/delete { id }、report { id }、review/restore { id }（系統代理）
+// GET  /api/lamp/admin/overview|people|records|reviews；POST /api/lamp/admin/drop { uid, hall, day }、review/hide { id }（系統代理，頁面在 lamp/admin.html）
+// GET  /api/lamp/reported                    → 被檢舉的評論（系統代理）
 // POST /api/lamp/log { hall, kind }         → 記一次打卡 visit 或禱告 pray（需登入；每人每會所每天一次，禱告可以升成打卡）
 // GET  /api/lamp/here|friends|friend/who?code=；POST here { on, hall, nick }、star { code }、friend/ask|answer|remove|hide|newcode、share { visits, minutes }、place { x, y }（需登入，見 _lib/lamp-friends.js）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActiveUser } from '../_lib/auth.js';

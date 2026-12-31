@@ -37,7 +37,7 @@ test('評論：一人一會所一則、可以改、照片要真的是圖片', as
   const g = await onRequest({ env: e, params: { path: ['photo', pid] }, request: new Request(`${B}/api/lamp/photo/${pid}`) }); assert.equal(g.headers.get('content-type'), 'image/jpeg'); assert.equal((await g.arrayBuffer()).byteLength, 44); assert.deepEqual((await call(e, 'state'))[1].stars[hall], [3, 2]);
   const id = d.list.find(r => r.mine).id; assert.equal((await call(e, 'review/delete', b, { id }))[0], 403); assert.equal((await call(e, 'review/delete', a, { id }))[1].n, 1); assert.equal(e.DB.sqlite.prepare('SELECT COUNT(*) n FROM lamp_photo').get().n, 0);
 });
-test('兩個人檢舉就隱藏；只有管理者能恢復和看檢舉', async () => {
+test('兩個人檢舉就隱藏；只有系統代理能恢復和看檢舉', async () => {
   const e = env(), a = await user(e, 'a'), b = await user(e, 'b'), c = await user(e, 'c'), o = await user(e, 'o'), hall = IDS[7], rv = 'reviews?hall=' + encodeURIComponent(hall); e.DB.sqlite.prepare("UPDATE users SET email = 'isaiah.overcomer@gmail.com' WHERE id = 'o'").run();
   const [, d] = await call(e, 'review', a, { hall, stars: 1, text: 'x', photos: [JPG] }), { id, photos: [p] } = d.list[0]; assert.equal((await call(e, 'report', a, { id }))[0], 400); await call(e, 'report', b, { id }); await call(e, 'report', b, { id }); assert.equal((await call(e, rv))[1].n, 1); await call(e, 'report', c, { id }); assert.equal((await call(e, rv))[1].list.length, 0); assert.equal((await call(e, 'photo/' + p))[0], 404); assert.equal((await call(e, rv, a))[1].list[0].hidden, true);
   assert.equal((await call(e, 'reported', b))[0], 403); assert.equal((await call(e, 'review/restore', b, { id }))[0], 403); assert.equal((await call(e, 'reported', o))[1].list[0].reports, 2); await call(e, 'review/restore', o, { id }); assert.equal((await call(e, rv))[1].n, 1);
@@ -85,7 +85,7 @@ test('打卡和位置預設不給看；打開才看得到，可以單獨不給�
   e.DB.sqlite.exec("UPDATE lamp_card SET until = '2020-01-01T00:00:00Z' WHERE user_id = 'a'"); assert.ok(!('place' in await see())); assert.equal(e.DB.sqlite.prepare("SELECT x FROM lamp_card WHERE user_id = 'a'").get().x, null);
   await call(e, 'share', a, { minutes: 60 }); await call(e, 'place', a, { x: 120.6, y: 24.1 }); await call(e, 'share', a, { minutes: 0 }); assert.equal(e.DB.sqlite.prepare("SELECT x FROM lamp_card WHERE user_id = 'a'").get().x, null);
 });
-test('一直開着：不會到期；超過一天沒更新就不給看；管理者看得到，一般人不行', async () => {
+test('一直開着：不會到期；超過一天沒更新就不給看；系統代理看得到，一般人不行', async () => {
   const e = env(), a = await user(e, 'a'), b = await user(e, 'b'), o = await user(e, 'o'); e.DB.sqlite.prepare("UPDATE users SET email = 'isaiah.overcomer@gmail.com' WHERE id = 'o'").run(); const A = await codeOf(e, a), B_ = await codeOf(e, b); await call(e, 'friend/ask', a, { code: B_ }); await call(e, 'friend/answer', b, { code: A, ok: true });
   let [, d] = await call(e, 'share', a, { minutes: 'always' }); assert.equal(d.share.always, true); await call(e, 'place', a, { x: 120.68156, y: 24.13406 }); assert.ok((await call(e, 'friends', b))[1].list[0].place); assert.equal((await call(e, 'admin/pals', b))[0], 403); const row = async () => (await call(e, 'admin/pals', o))[1].list.find(r => r.id === 'a'); assert.equal((await row()).share, 'always'); assert.equal((await row()).place.x, 120.682); assert.equal((await row()).friends, 1);
   e.DB.sqlite.exec("UPDATE lamp_card SET at = '2020-01-01T00:00:00Z' WHERE user_id = 'a'"); assert.ok(!('place' in (await call(e, 'friends', b))[1].list[0])); await call(e, 'share', a, { minutes: 0 }); assert.equal((await row()).share, ''); assert.ok(!('place' in await row()));
