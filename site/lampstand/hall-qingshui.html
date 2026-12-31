@@ -23,4 +23,4 @@ share.onclick=async()=>{try{await navigator.share({title,text:title,url})}catch(
 })();
 </script></div></header>
 <footer><button>斜俯瞰</button> <button>平視</button> <button>屋頂</button> <button id=light>暮色</button> <small>依地點照片推估雨棚、玻璃門與紅燈籠，樓層及未攝入部分待核</small></footer>
-<script>navigator.serviceWorker?.register('./sw.js').catch(()=>{})</script><script type=module>import("./viewer20.js").then(()=>{document.body.classList.add("ready");document.querySelector("#status").textContent="單指旋轉・雙指平移縮放"}).catch(()=>document.querySelector("canvas")?.remove())</script></html>
+<script>navigator.serviceWorker?.register('./sw.js').catch(()=>{})</script><script type=module>import("./viewer20.js?v=25").then(()=>{document.body.classList.add("ready");document.querySelector("#status").textContent="單指旋轉・雙指平移縮放"}).catch(()=>document.querySelector("canvas")?.remove())</script></html>

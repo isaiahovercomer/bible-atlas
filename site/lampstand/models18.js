@@ -103,9 +103,11 @@ if(id==='fulin'){
  }
  block(4.7,0,6.85,3.2,18.3,3.25,'#a6978e')
  block(4.7,10.3,8.54,1.76,7.43,.16,cream)
- lettering('台中召會',4.7,14,8.66,1.58,7,'#a33932',true)
+ for(let j=0;j<41;j++)block(4.7,8.3+j*.24,8.5,3.19,.032,.045,'#675f59')
+ block(4.7,10.3,8.65,1.78,7.45,.13,'#776e65')
+ column('台中市召會',4.7,14,8.74,1.48,7.2,'#fffaf2')
  block(-1,15.45,5.53,8,1.68,.35,cream);lettering('神愛世人',-1,16.34,5.73,7.52,1.42,'#a33932')
- tree(-6.2,10,2.58);tree(8,9,1.75)
+ tree(-8.1,9,1.12);tree(9,9,.92)
  }else if(id==='xinsheng'){
  // Front courtyard with a three-line ribbed sign, photographed April 2017.
  block(0,0,-4,23,11.7,16,'#cec6b9')
@@ -214,15 +216,28 @@ if(id==='fulin'){
  for(let x=-2;x<=2;x++)block(x*.84,.13,6.5,.81,2.62,.14,key?'#98847a':'#506666')
  if(key){
   block(0,3.42,7.38,w,.27,3.22,'#d2c6ad')
-  for(let k=-6;k<=6;k++)block(k*.73,3.17,8.9,.72,.34,.2,k%2?'#ac4742':cream)
+  block(0,3.72,8.76,9.9,1.45,.32,cream)
+  for(let j of [-1,1])block(j*4.21,3.72,8.96,1.43,1.45,.12,'#aa4140')
+  lettering('神愛世人',0,4.48,8.97,6,1.32,'#ab3332')
+  block(-.7,0,6.68,5.4,3.2,.17,'#784c42')
+  for(let i=1;i<19;i++)block(-.7,i*.17,6.78,5.38,.012,.02,'#a57665')
+  block(3.22,0,6.74,1.95,2.96,.18,dark)
   block(2.04,0,8.8,.56,3.26,.55,'#877568')
  }else if(red){
+  block(0,.05,6.66,5.72,2.94,.14,'#8eb8b9')
+  for(let i=-2;i<=2;i++)block(i*1.25,.05,6.8,.06,3,.13,iron)
+  for(let i of [-1,1]){
+   block(i*3.41,.05,7.96,.72,3.13,.22,'#795341')
+   block(i*3.41,2.22,8.14,.39,.57,.21,'#ffdc89')
+  }
   block(0,3.2,6.73,w,1.8,.62,cream);lettering('神愛世人',0,4.11,7.08,w-3.2,1.42,'#ba3f36')
   for(let side of [-1,1]){
    block(side*3.37,3.22,7.08,1.27,1.74,.08,'#b83732')
    block(side*3.59,2.68,7,.47,.31,.52,'#fbba50')
   }
  }else{
+  for(let j=-15;j<=15;j++)block(j*.2,3.42,7.13,.04,.06,2.5,iron)
+  for(let j=0;j<28;j++)block(2.18,j*.11,6.77,1.76,.1,.12,'#868582')
   block(0,3.3,7.14,w,.15,2.54,'#777e87')
   for(let side of [-1,1])block(side*2.65,2.1,7.7,.61,.82,.61,'#b92f29',leaf)
   for(let j=-2;j<=2;j++)block(j*.85,0,6.62,.08,2.9,.07,cream)
@@ -294,6 +309,12 @@ if(id==='fulin'){
  block(-5.35,0,11.6,3.24,.6,1.37,'#787f79');for(let x=-6.5;x<-3.8;x+=.51)block(x,.55,11.6,.7,.61,1.13,'#4c704c',leaf)
  }else if(['dajia','sanguang'].includes(id)){
  const green=id==='sanguang',metal=green?'#577461':'#594742',w=green?7.8:6.6;
+ const blade=green?-3.65:3.08
+ block(blade,3.44,9.31,.22,1.43,2.57,'#b32a3e')
+ block(blade,3.52,9.32,.26,1.27,2.35,cream)
+ lettering('神愛世人',blade-.145,4.15,9.32,2.29,.76,'#a72f42')
+ s.children.at(-1).rotation.y=-Math.PI/2
+ for(let j of [5.2,8.75])for(let i=0;i<6;i++)block(0,j+i*.4,8.36,w-.76,.042,.06,metal)
  block(0,0,-1,w,12.2,18,green?'#c38f78':'#9c8775')
  for(let j=0;j<2;j++){
   block(0,5.17+j*3.55,8.1,w-.76,2.14,.18,glass)
@@ -517,10 +538,19 @@ if(id==='fulin'){
  if(z){
   for(const [j,color] of ['#32775f',cream,'#ce4437',cream,'#ea8132'].entries())front(0,2.74+j*.148,1.1,10.55,.15,2.25,color)
   front(-4.1,3.6,1.22,1.28,4.86,.48,cream)
+  for(let i=0;i<5;i++){
+   lettering('台中市召會'[i],ox-4.1*Math.cos(a)+1.5*Math.sin(a),7.95-i*.91,oz+4.1*Math.sin(a)+1.5*Math.cos(a),1.04,.94,'#c02734')
+   s.children.at(-1).rotation.y=a
+  }
   front(1.47,4.02,.74,4.9,3,.28,'#874859')
   front(0,3.51,.7,10.6,.22,1.72,cream)
  }else{
-  for(let j=-4;j<=4;j++)front(j,0,.69,.072,2.97,.1,iron)
+  front(-.8,0,.7,7.45,2.94,.1,'#456657')
+  front(-.85,3,1,8.44,1.45,.39,cream)
+  lettering('神愛世人',ox-.85*Math.cos(a)+1.23*Math.sin(a),3.72,oz+.85*Math.sin(a)+1.23*Math.cos(a),6.3,1.35,'#bc3e38')
+  s.children.at(-1).rotation.y=a
+  for(let i=-3;i<=2;i+=2)block(ox+i*Math.cos(a)+.85*Math.sin(a),1.65,oz-i*Math.sin(a)+.85*Math.cos(a),.57,.57,.06,i===-1?'#da9c25':'#bd4852',leaf,a)
+  for(let j=-4;j<=4;j++)front(j,0,.79,.072,2.97,.1,iron)
   for(let i=0;i<14;i++)front(3.6+i*.1,0,.92,.045,2.96,.17,iron)
  }
  }
