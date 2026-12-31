@@ -5,11 +5,11 @@
 - 部署的提交：6622a32（部署時 main；site/ 與 functions/ 與 e08d296 相同，6622a32 只多了本任務的開始紀錄）
 - 部署環境與編號：Production 分支 main，c3e14151-3ac6-4c1c-89ff-6708ca4d994a，https://c3e14151.bible-timemap.pages.dev（正式別名 https://bible-timemap.pages.dev）。回滾目標為任務指定的 3b64da34-0574-45db-bfc2-87ee58d6e734（主站 2.10.2）；部署前正式站最新一筆是 40122bc1-85cc-46c4-aef2-f63340284bc4，其 scene.js、app.js、boot.js、auth-admin.js 與 3b64da34 及當時正式別名內容相同，仍是 scene 0.23.0、主站 2.10.2。未回滾
 - 檢查結果：
-  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.25.0：通過（HTTP 200，實際看到 ，106641 bytes，內容與 repo 的 site/scene.js 一致；部署網址 https://c3e14151.bible-timemap.pages.dev/scene.js 同樣 HTTP 200）
-  - (2) /app.js 內含 2.12.1：通過（HTTP 200，實際看到 ，105837 bytes，內容與 repo 的 site/app.js 一致；部署網址同樣 HTTP 200）
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.25.0：通過（HTTP 200，實際看到 `const VERSION = '0.25.0 試作'`，106641 bytes，內容與 repo 的 site/scene.js 一致；部署網址 https://c3e14151.bible-timemap.pages.dev/scene.js 同樣 HTTP 200）
+  - (2) /app.js 內含 2.12.1：通過（HTTP 200，實際看到 `const VERSION = '2.12.1'`，105837 bytes，內容與 repo 的 site/app.js 一致；部署網址同樣 HTTP 200）
   - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/books、/data/books.json、/data/bk/1971.json、/art.css、/icons/cover-w.webp、/arena 都回 200：通過（/boot.js 200，24423 bytes；/offline.json 200，21701 bytes；/arena-more.js 200，30596 bytes；/rules/people.js 200，40087 bytes；/people/moses.glb 200，model/gltf-binary，615504 bytes；/books 200，1486 bytes，內容與 site/books.html 一致；/data/books.json 200，253155 bytes；/data/bk/1971.json 200，12479 bytes；/art.css 200，text/css，10763 bytes；/icons/cover-w.webp 200，image/webp，111518 bytes；/arena 200，1178 bytes，內容與 site/arena.html 一致。以上皆與 repo 的 site/ 一致。/arena.html 回 HTTP 308 轉到 /arena，任務註明這是正常的）
   - (4) 首頁 200 且頁面版本是 v2.12.1：通過（HTTP 200，9153 bytes，頁面版本實際看到 v2.12.1，內容與 repo 的 site/index.html 一致）
-  - (5) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET /api/scene/save 回 HTTP 401，內容 ；GET /api/config 回 HTTP 200，內容 ；首頁載入 auth-admin.js，該檔含「使用 Google 帳號登入」與「使用 LINE 帳號登入」）
+  - (5) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET /api/scene/save 回 HTTP 401，內容 `{"error":"unauthorized"}`；GET /api/config 回 HTTP 200，內容 `{"db":true,"google":true,"line":true}`；首頁載入 auth-admin.js，該檔含「使用 Google 帳號登入」與「使用 LINE 帳號登入」）
 - 沒做的事與原因：未回滾，因為首頁與登入檢查都通過。未改環境變數與綁定。以 git archive 取出 6622a32 完整樹到 /tmp/btm-1231-01-deploy，site/ 共 462 個檔案，含 index.html，functions/ 共 7 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。指令寫的是 npx wrangler，實際改用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
