@@ -1,11 +1,17 @@
 ## BTM-1231-04 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-31T04:51:06Z
-- 結束時間：進行中
-- 部署的提交：2516646
-- 部署環境與編號：Production，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：無
+- 結束時間：2026-12-31T04:52:52Z
+- 部署的提交：25a0c78（main 在指定提交 2516646 之上只多了本任務的開始紀錄；site/ 與 functions/ 與 2516646 相同）
+- 部署環境與編號：Production，88955eff-c72b-409e-a24e-88c7ffa1875e，https://88955eff.bible-timemap.pages.dev（正式別名 https://bible-timemap.pages.dev）。回滾目標仍是部署前的正式站 c3e14151-3ac6-4c1c-89ff-6708ca4d994a（主站 2.12.1），未回滾
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.26.0：通過（HTTP 200，實際看到 `const VERSION = '0.26.0 試作'`，109931 bytes，內容與 repo 的 site/scene.js 一致）
+  - (2) /app.js 內含 2.14.0：通過（HTTP 200，實際看到 `const VERSION = '2.14.0'`，107391 bytes，內容與 repo 的 site/app.js 一致）
+  - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/books、/data/books.json、/data/bk/1971.json、/art.css、/icons/cover-w.webp、/arena 都回 200：通過（皆 HTTP 200；/arena.html 回 308 轉到 /arena，任務已註明這是正常的，轉址後 /arena 為 200。已比對的檔案內容與 repo 一致）
+  - (4) 首頁 200 且頁面版本是 v2.14.0：通過（HTTP 200，首頁 #ver 實際看到 v2.14.0，內容與 repo 的 site/index.html 一致）
+  - (5) /lamp/、/lamp/social.js 回 200，/api/lamp/state 回 200 的 JSON，未登入 /api/lamp/me 回 401：通過（/lamp/ HTTP 200，207660 bytes，與 site/lamp/index.html 一致；/lamp/social.js HTTP 200，與 repo 一致；/api/lamp/state HTTP 200，內容 `{"range":"all","day":"2026-12-31","halls":{}}`；未登入 /api/lamp/me HTTP 401，內容 `{"error":"unauthorized"}`）
+  - (6) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET /api/scene/save HTTP 401，內容 `{"error":"unauthorized"}`；/api/auth/google/start HTTP 302 轉到 accounts.google.com；/api/auth/line/start HTTP 302 轉到 access.line.me；/api/auth/me 回 providers.google 與 providers.line 皆 true；/api/config 回 `{"db":true,"google":true,"line":true}`；auth-admin.js 仍含「使用 Google 帳號登入」與「使用 LINE 帳號登入」）
+- 沒做的事與原因：沒有改環境變數與綁定。沒有回滾，因為首頁與登入檢查都通過。以 git archive 取出 25a0c78 完整樹到 /tmp/btm-1231-04-deploy，site/ 共 483 個檔案，含 index.html，functions/ 共 10 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。npx wrangler pages deploy 失敗，錯誤為 permission error，Affected path: /node_modules/.cache/wrangler。改用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-1231-03 部署預覽站（不要動正式站）
