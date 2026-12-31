@@ -100,7 +100,7 @@ function paintModel(w,h,z){
  const loc=(previewHall?[previewHall,...landmarks]:landmarks).find(({a})=>{if(!visits[a.id]&&previewHall?.a!==a)return false;const p=m.project([a.x,a.y]);return p.x>=-60&&p.x<w+60&&p.y>=-40&&p.y<h+100});
  if(!loc){bar.hidden=true;return}
  if(!renderHall){
- if(!loadingHall){loadingHall=true;import('./overlay18.js?v=28').then(module=>{renderHall=module.renderModel;m.triggerRepaint()}).catch(()=>{ tip('模型載入失敗，請連網後重試')})}
+ if(!loadingHall){loadingHall=true;import('./overlay18.js?v=30').then(module=>{renderHall=module.renderModel;m.triggerRepaint()}).catch(()=>{ tip('模型載入失敗，請連網後重試')})}
  return
  }
  const {id,a,angle}=loc;
