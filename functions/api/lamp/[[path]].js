@@ -1,10 +1,17 @@
 // 看見金燈臺
 // GET  /api/lamp/state?range=all|month|week → { halls: { 編號: { v, p, n, xp, lamps } } }（公開，只有合計，沒有個人資料）
 // GET  /api/lamp/me                         → 自己的護照（需登入）
+// GET  /api/lamp/people?range=               → 個人排行（只有願意上榜的人；登入時多給自己的名次）
+// POST /api/lamp/name { nick, show }         → 上榜的名字、要不要上榜
+// GET  /api/lamp/reviews?hall=               → 一個會所的評論；GET /api/lamp/photo/編號 → 照片
+// POST /api/lamp/review { hall, stars, text, tags, photos, nick }、review/delete { id }、report { id }、review/restore { id }（管理者）
+// GET  /api/lamp/admin/overview|people|records|reviews；POST /api/lamp/admin/drop { uid, hall, day }、review/hide { id }（管理者，頁面在 lamp/admin.html）
+// GET  /api/lamp/reported                    → 被檢舉的評論（管理者）
 // POST /api/lamp/log { hall, kind }         → 記一次打卡 visit 或禱告 pray（需登入；每人每會所每天一次，禱告可以升成打卡）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActiveUser } from '../_lib/auth.js';
+import { allReviews, dropRecord, overview, persons, records } from '../_lib/lamp-admin.js';
 import { HALL_IDS } from '../_lib/halls.js';
-import { RULE, ensure, hallStats, hallXp, lampsOf, personLog, since, today } from '../_lib/lamp.js';
+import { LIMIT, RULE, clean, dropReview, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
 
 const dress = s => { const xp = hallXp(s); return { ...s, xp, lamps: lampsOf(xp) }; };
 
@@ -15,24 +22,50 @@ export async function onRequest({ request, env, params }) {
   if (path === 'state' && method === 'GET') {
     const range = ['week', 'month'].includes(url.searchParams.get('range')) ? url.searchParams.get('range') : 'all', stats = await hallStats(db, since(range)), halls = {};
     for (const k in stats) if (HALL_IDS.has(k)) halls[k] = dress(stats[k]);
-    return jsonResponse({ range, day: today(), halls }, 200, { 'Cache-Control': 'public, max-age=20' });
+    return jsonResponse({ range, day: today(), halls, stars: await starStats(db) }, 200, { 'Cache-Control': 'public, max-age=20' });
   }
-  if (path !== 'me' && path !== 'log') return jsonResponse({ error: 'not_found' }, 404);
-  if (method !== (path === 'me' ? 'GET' : 'POST')) return jsonResponse({ error: 'method_not_allowed' }, 405);
+  if (path.startsWith('photo/') && method === 'GET') {
+    const p = await db.prepare('SELECT f.type, f.data, r.hidden FROM lamp_photo f JOIN lamp_review r ON r.id = f.review WHERE f.id = ?').bind(path.slice(6)).first(); if (!p) return jsonResponse({ error: 'not_found' }, 404);
+    if (p.hidden) { const a = await resolveActiveUser(request, env); if (!a.isAdmin) return jsonResponse({ error: 'not_found' }, 404); }
+    return new Response(Uint8Array.from(atob(p.data), c => c.charCodeAt(0)), { headers: { 'Content-Type': p.type, 'Cache-Control': p.hidden ? 'no-store' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } });
+  }
+  const GETS = ['me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/records', 'admin/reviews'], POSTS = ['admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
+  if (!GETS.includes(path) && !POSTS.includes(path)) return jsonResponse({ error: 'not_found' }, 404);
+  if (method !== (GETS.includes(path) ? 'GET' : 'POST')) return jsonResponse({ error: 'method_not_allowed' }, 405);
   const auth = await resolveActiveUser(request, env);
   if (auth.status === 'revoked') return jsonResponse({ error: 'account_revoked' }, 403, { 'Set-Cookie': clearCookie(SESSION_COOKIE, { secure: isSecureRequest(request) }) });
-  if (auth.status !== 'active') return jsonResponse({ error: 'unauthorized' }, 401);
+  const me = auth.status === 'active' ? { id: auth.user.id, admin: auth.isAdmin } : null;
+  if (path === 'people') return jsonResponse(await people(db, since(url.searchParams.get('range')), me && me.id));
+  if (path === 'reviews') return HALL_IDS.has(url.searchParams.get('hall')) ? jsonResponse(await reviews(db, url.searchParams.get('hall'), me)) : jsonResponse({ error: 'bad_request' }, 400);
+  if (!me) return jsonResponse({ error: 'unauthorized' }, 401);
+  if (path.startsWith('admin/')) {
+    if (!me.admin) return jsonResponse({ error: 'forbidden' }, 403); const u = url.searchParams;
+    if (path === 'admin/overview') return jsonResponse(await overview(db)); if (path === 'admin/people') return jsonResponse(await persons(db)); if (path === 'admin/records') return jsonResponse(await records(db, u)); if (path === 'admin/reviews') return jsonResponse(await allReviews(db, u));
+  }
   const id = auth.user.id, name = auth.user.display_name || '';
-  if (path === 'me') return jsonResponse({ name, ...await personLog(db, id) });
+  if (path === 'me') { const p = await db.prepare('SELECT nick, show FROM lamp_people WHERE user_id = ?').bind(id).first(); return jsonResponse({ name, nick: p && p.nick || '', show: Boolean(p && p.show), ...await personLog(db, id) }); }
+  if (path === 'reported') return me.admin ? jsonResponse({ list: (await db.prepare('SELECT r.id, r.hall, r.stars, r.text, r.hidden, COUNT(q.user_id) reports FROM lamp_review r JOIN lamp_report q ON q.review = r.id GROUP BY r.id ORDER BY r.hidden DESC, reports DESC LIMIT 100').all()).results || [] }) : jsonResponse({ error: 'forbidden' }, 403);
 
   const origin = request.headers.get('origin'); if (origin && origin !== url.origin) return jsonResponse({ error: 'bad_origin' }, 403);
-  let body = null; try { body = JSON.parse((await request.text()).slice(0, 500)); } catch { /* 下面會擋 */ }
+  const raw = await request.text(); if (raw.length > (path === 'review' ? LIMIT.photo * LIMIT.photos + 9000 : 1000)) return jsonResponse({ error: 'too_large' }, 413);
+  let body = null; try { body = JSON.parse(raw); } catch { /* 下面會擋 */ } if (!body || typeof body !== 'object') return jsonResponse({ error: 'bad_request' }, 400);
+  if (path === 'admin/drop') { await dropRecord(db, body); return jsonResponse({ ok: true }); }
+  if (path === 'name') { const nick = clean(body.nick, LIMIT.nick).replace(/\n/g, ' '), show = body.show ? 1 : 0; await db.prepare('INSERT INTO lamp_people (user_id, nick, show) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick, show = excluded.show').bind(id, nick, show).run(); return jsonResponse({ ok: true, nick, show: Boolean(show) }); }
+  if (path === 'review') { if (!HALL_IDS.has(body.hall)) return jsonResponse({ error: 'bad_request' }, 400); const r = await saveReview(db, id, body); return r.error ? jsonResponse(r, 400) : jsonResponse(await reviews(db, body.hall, me)); }
+  if (path !== 'log') {
+    const r = await db.prepare('SELECT * FROM lamp_review WHERE id = ?').bind(String(body.id || '')).first(); if (!r) return jsonResponse({ error: 'not_found' }, 404); const own = await isMine(db, id, r);
+    if (path === 'report') { if (own) return jsonResponse({ error: 'own_review' }, 400); await db.prepare('INSERT OR IGNORE INTO lamp_report (review, user_id, at) VALUES (?, ?, ?)').bind(r.id, id, new Date().toISOString()).run(); const n = await db.prepare('SELECT COUNT(*) n FROM lamp_report WHERE review = ?').bind(r.id).first('n'); if (n >= LIMIT.reports) await db.prepare('UPDATE lamp_review SET hidden = 1 WHERE id = ? AND hidden = 0').bind(r.id).run(); }
+    else if (path === 'review/delete') { if (!own && !me.admin) return jsonResponse({ error: 'forbidden' }, 403); await dropReview(db, r.id); }
+    else if (path === 'review/hide') { if (!me.admin) return jsonResponse({ error: 'forbidden' }, 403); await db.prepare('UPDATE lamp_review SET hidden = 1 WHERE id = ?').bind(r.id).run(); }
+    else { if (!me.admin) return jsonResponse({ error: 'forbidden' }, 403); await db.batch([db.prepare('UPDATE lamp_review SET hidden = 0 WHERE id = ?').bind(r.id), db.prepare('DELETE FROM lamp_report WHERE review = ?').bind(r.id)]); }
+    return jsonResponse(await reviews(db, r.hall, me));
+  }
   const hall = body && body.hall, kind = body && body.kind;
   if (!HALL_IDS.has(hall) || !['visit', 'pray'].includes(kind)) return jsonResponse({ error: 'bad_request' }, 400);
   const before = await personLog(db, id), had = before.halls[hall] && before.halls[hall].today;
   if (had === 'visit' || had === kind) return jsonResponse({ error: 'already_today', kind: had, me: { name, ...before } }, 409);
   if (kind === 'pray' && before.prayedToday >= RULE.prayDay) return jsonResponse({ error: 'pray_limit', limit: RULE.prayDay }, 429);
   await db.prepare("INSERT INTO lamp_log (user_id, hall, day, kind, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, hall, day) DO UPDATE SET kind = 'visit', at = excluded.at WHERE excluded.kind = 'visit'").bind(id, hall, today(), kind, new Date().toISOString()).run();
-  const me = await personLog(db, id), s = await db.prepare("SELECT SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE hall = ?").bind(hall).first();
-  return jsonResponse({ ok: true, gain: me.xp - before.xp, up: me.level > before.level, me: { name, ...me }, hall: dress({ v: s.v, p: s.p, n: s.n }) });
+  const log = await personLog(db, id), s = await db.prepare("SELECT SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE hall = ?").bind(hall).first();
+  return jsonResponse({ ok: true, gain: log.xp - before.xp, up: log.level > before.level, me: { name, ...log }, hall: dress({ v: s.v, p: s.p, n: s.n }) });
 }

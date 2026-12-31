@@ -394,7 +394,7 @@ async function handleDeleteUser(env, adminAuth, userId) {
 
   await db.prepare('DELETE FROM usage_events WHERE user_id = ?').bind(userId).run();
   await db.prepare('DELETE FROM user_identities WHERE user_id = ?').bind(userId).run();
-  await db.prepare('DELETE FROM lamp_log WHERE user_id = ?').bind(userId).run().catch(() => {});      // 看見金燈臺的記錄（表可能還沒建立）
+  for (const q of ['DELETE FROM lamp_photo WHERE review IN (SELECT id FROM lamp_review WHERE user_id = ?)', 'DELETE FROM lamp_report WHERE user_id = ?', 'DELETE FROM lamp_review WHERE user_id = ?', 'DELETE FROM lamp_people WHERE user_id = ?', 'DELETE FROM lamp_log WHERE user_id = ?']) await db.prepare(q).bind(userId).run().catch(() => {});      // 看見金燈臺的記錄（表可能還沒建立）
   await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
 
   return jsonResponse({ ok: true, deletedId: userId });
