@@ -95,4 +95,4 @@ else if(prev===0||m.getZoom()<=4)home()}
 else{sky.hidden=false;draw();$('controls').hidden=true;taiwan()}}}
 document.querySelectorAll('footer button').forEach((b,i)=>b.onclick=()=>{if(i>=2){window.open(urls[i-2],'_blank','noopener,noreferrer');return}show(i)});$('enter').onclick=()=>show(1);onresize=()=>{if(!mode)draw()};
 if(isSecureContext && location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('hint').textContent='離線快取未啟用'})
-</script><script src="game18.js"></script></html>
+</script><script src="game18.js?v=24"></script></html>

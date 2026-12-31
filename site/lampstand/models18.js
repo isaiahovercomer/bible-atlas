@@ -49,7 +49,7 @@ function column(str,x,y,z,w,h,ink,side=false){
 }
 function lettering(word,x,y,z,w,h,ink,vertical=false,reverse=false){
  const a=document.createElement('canvas');a.width=vertical?256:Math.min(1536,word.length*256);a.height=vertical?1344:256;
- const p=a.getContext('2d');p.textBaseline='middle';p.textAlign='center';p.fillStyle=ink;p.shadowColor='#382518';p.shadowBlur=4;p.shadowOffsetY=6;
+ const p=a.getContext('2d');p.textBaseline='middle';p.textAlign='center';p.fillStyle=ink;p.shadowColor='#382518';p.shadowBlur=id==='jungong'?0:4;p.shadowOffsetY=id==='jungong'?0:6;
  p.font='bold '+(vertical?201:Math.min(214,a.width*.92/word.length))+'px "Noto Serif CJK TC",serif';
  [...word].forEach((ch,i)=>p.fillText(ch,vertical?128:(i+.5)*a.width/word.length,vertical?(i+.5)*336:128));
  const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
@@ -270,11 +270,11 @@ if(id==='fulin'){
  block(-5.67,4.13,8.89,1.88,20.85,2.06,'#c5c5c3')
  block(-4.96,15.88,9.98,2.32,8.62,.26,slate)
  for(let i=0;i<14;i++)block(-6.03+i*.165,15.88,10.14,.062,8.62,.12,'#676a71')
- column('台中市召會',-4.96,21.94,10.25,1.06,4.95,'#faf8f5')
- column('軍功會所',-4.96,17.8,10.25,.79,3.04,'#faf8f5')
+ column('台中市召會',-4.96,21.94,10.25,1.34,5.05,'#ffffff')
+ column('軍功會所',-4.96,17.8,10.25,1.08,3.33,'#ffffff')
  block(2.38,22.21,9.45,7.66,1.42,.65,slate)
  for(let i=0;i<9;i++)block(2.38,22.3+i*.15,9.84,7.64,.045,.09,'#6c7079')
- lettering('神愛世人',2.38,22.96,9.94,6.81,1.16,'#ffffff')
+ lettering('神愛世人',2.38,22.96,9.94,6.94,1.34,'#ffffff')
  }else if(id==='fengyuan'){
  const pink='#be9785',black='#393c3b';
  block(0,0,-1,14,17.6,21,pink)

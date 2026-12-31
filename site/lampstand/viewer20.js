@@ -1,7 +1,7 @@
 import {controls} from './controls20.js';
 import * as T from '../vendor/three/three.module.min.js';
-import {build} from './models18.js';
-import {atlas} from './atlas18.js';
+import {build} from './models18.js?v=24';
+import {atlas} from './atlas18.js?v=24';
 const id=document.body.dataset.city||new URLSearchParams(location.search).get('id'),info=atlas[id],tall=id==='xj',r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(38,1,.1,950),el=r.domElement;
 document.body.prepend(el);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
 const {s:hall,mats}=await build(id);s.add(hall);
@@ -26,17 +26,31 @@ if(!info){box(0,0,26,500,.08,13,'#48525b');for(let i=-16;i<=16;i++)box(i*7,.09,2
  if(!j&&Math.abs(i)<2)continue;
  box(x,0,z,.38,sz*1.8,.38,'#6c5138');const o=new T.Mesh(new T.IcosahedronGeometry(sz,1),new T.MeshStandardMaterial({flatShading:true,color:j===1?'#546f43':'#395b46'}));o.position.set(x,sz*1.9,z);o.castShadow=true;s.add(o)
  }}
-const initialYaw=id==='jungong'?-.15:id==='wufeng'?-.07:id==='dongshi'?-.96:id==='zhongxing'?.59:id==='dadu'?.21:-.55;const initialPitch=['jungong','wufeng','fengyuan','shalu'].includes(id)?.105:.44;let yaw=initialYaw,pitch=tall?.24:initialPitch,zoom=1,night=false,gate=false;
+const initialYaw=id==='jungong'?-.055:id==='wufeng'?-.07:id==='dongshi'?-.96:id==='zhongxing'?.59:id==='dadu'?.21:-.55;const initialPitch=['jungong','wufeng','fengyuan','shalu'].includes(id)?.105:.44;let yaw=initialYaw,pitch=tall?.24:initialPitch,zoom=1,night=false,gate=false;
+const military=id==='jungong'
+let detail=0
 function draw(){
- const d=info?zoom*Math.max(extent.length()*1.86,extent.length()*1.84/c.aspect,46):zoom*(gate?Math.max(19,19/c.aspect):Math.max(tall?236:89,(tall?92:96)/c.aspect)),v=d*Math.cos(pitch),x=gate&&tall?4:0,y=info?center.y:gate?3.5:tall?45:9,z=info?0:gate?(tall?14:8):0;
+ const d=military&&!gate&&pitch<1.4?Math.max(66,36/c.aspect):info?zoom*Math.max(extent.length()*1.86,extent.length()*1.84/c.aspect,46):zoom*(gate?Math.max(19,19/c.aspect):Math.max(tall?236:89,(tall?92:96)/c.aspect)),v=d*Math.cos(pitch),x=gate&&tall?4:0,y=info?center.y:gate?3.5:tall?45:9,z=info?0:gate?(tall?14:8):0;
  c.position.set(x+v*Math.sin(yaw),y+d*Math.sin(pitch),z+v*Math.cos(yaw));c.lookAt(x,y,z);
+ if(detail){
+  const vertical=detail===4,X=(vertical?-4.96:2.38)-center.x,Y=vertical?20.15:22.96,Z=10-center.z
+  const range=vertical?Math.max(25,8/c.aspect):Math.max(11,15/c.aspect)
+  c.position.set(X+range*Math.sin(yaw)*Math.cos(pitch),Y+range*Math.sin(pitch),Z+range*Math.cos(yaw)*Math.cos(pitch))
+  c.lookAt(X,Y,Z)
+ }
  s.background=new T.Color(night?'#233954':'#b2d3e0');s.fog=new T.Fog(s.background,d+18,d+115);nav.render()
 }
 const nav=controls(el,c,r,s,draw,(dx,dy)=>{yaw-=dx*.008;pitch=T.MathUtils.clamp(pitch+dy*.007,.02,1.565);draw()});
 document.querySelectorAll('footer button').forEach((b,i)=>b.onclick=()=>{if(i!==3)nav.reset();
  if(i===3){night=!night;sky.intensity=night?.65:1.85;day.intensity=night?.7:2.65;b.textContent=night?'日景':'暮色';mats.forEach(m=>m.emissive.set(night?'#563c22':0))}
- else{gate=i===1;[yaw,pitch,zoom]=[[initialYaw,tall?.24:initialPitch,1],[0,0,1],[0,1.56,tall?.77:1]][i]}
+ else if(military&&i>=4){detail=i;gate=false;yaw=0;pitch=0}
+ else{detail=0;gate=i===1;[yaw,pitch,zoom]=[[initialYaw,tall?.24:initialPitch,1],[0,0,1],[0,1.56,tall?.77:1]][i]}
+ if(military)document.querySelectorAll('footer button').forEach((btn,j)=>{if(j>=4)btn.setAttribute('aria-pressed',String(j===detail))})
  draw()
 });
 
 if(info)document.body.classList.add('ready');nav.resize();
+if(military){
+ const v=new URLSearchParams(location.search).get('view')
+ if(v==='sign'||v==='roof')document.querySelectorAll('footer button')[v==='sign'?4:5].click()
+}
