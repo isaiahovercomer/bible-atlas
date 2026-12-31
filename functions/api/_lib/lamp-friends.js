@@ -1,8 +1,8 @@
 // 看見金燈臺：現場互給星星、好友、分享位置。
 // 原則：全部預設關閉；要本人打開「看得見我」才會被同在一處的人看到，看人的人自己也要打開；好友要兩邊同意；
-// 位置只留最新一筆、只到約一百公尺、時間到就刪掉，只有好友看得到（管理後台沒有這一項）。
+// 位置只留最新一筆、只到約一百公尺；可以選一小時、八小時或一直開着，關閉或到期就刪掉，超過一天沒更新的不給看。好友和管理者看得到，頁面上有寫明。
 import { LIMIT, clean, today } from './lamp.js';
-export const HERE_MIN = 30, PLACE_MIN = [60, 480], MAX = { asks: 30, friends: 300 };
+export const HERE_MIN = 30, PLACE_MIN = [60, 480], ALWAYS = '9999-12-31T00:00:00.000Z', FRESH = 864e5, MAX = { asks: 30, friends: 300 };
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString(), ABC = 'abcdefghjkmnpqrstuvwxyz23456789', newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => ABC[b % ABC.length]).join('');
 const all = async (db, q, ...b) => (await db.prepare(q).bind(...b).all()).results || [], one = (db, q, ...b) => db.prepare(q).bind(...b).first(), run = (db, q, ...b) => db.prepare(q).bind(...b).run();
 const NAME = "COALESCE(NULLIF(p.nick, ''), u.display_name, '一位弟兄姊妹') name", OK = "u.status = 'active' AND u.merged_into IS NULL";
@@ -34,7 +34,7 @@ async function friends(db, id) {
   const c = await card(db, id), rows = await all(db, `SELECT u.id, c.code, ${NAME}, f.hide mine_hide, g.hide, c.visits, c.until, c.x, c.y, c.at, (SELECT COUNT(*) FROM lamp_star s WHERE s.taker = u.id) stars FROM lamp_friend f JOIN lamp_friend g ON g.a = f.b AND g.b = f.a AND g.state = 'ok' JOIN users u ON u.id = f.b JOIN lamp_card c ON c.user_id = u.id LEFT JOIN lamp_people p ON p.user_id = u.id WHERE f.a = ? AND f.state = 'ok' AND ${OK} ORDER BY name`, id);
   const asks = await all(db, `SELECT c.code, ${NAME} FROM lamp_friend f JOIN users u ON u.id = f.a JOIN lamp_card c ON c.user_id = u.id LEFT JOIN lamp_people p ON p.user_id = u.id WHERE f.b = ? AND f.state = 'ask' AND ${OK} ORDER BY f.day DESC LIMIT 50`, id), seen = rows.filter(r => r.visits && !r.hide).map(r => r.id), log = {};
   if (seen.length) for (const l of await all(db, `SELECT user_id, hall, day FROM (SELECT user_id, hall, day, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day DESC, at DESC) n FROM lamp_log WHERE kind = 'visit' AND user_id IN (SELECT value FROM json_each(?))) WHERE n <= 5 ORDER BY day DESC`, JSON.stringify(seen))) (log[l.user_id] ||= []).push({ hall: l.hall, day: l.day });
-  return { code: c.code, stars: await starsOf(db, id), share: { visits: Boolean(c.visits), until: c.until > iso() ? c.until : '' }, asks, list: rows.map(r => ({ code: r.code, name: r.name, stars: r.stars, hidden: Boolean(r.mine_hide), ...(r.visits && !r.hide && { visits: log[r.id] || [] }), ...(!r.hide && r.x != null && r.until > iso() && { place: { x: r.x, y: r.y, at: r.at } }) })) };
+  return { code: c.code, stars: await starsOf(db, id), share: { visits: Boolean(c.visits), until: c.until > iso() ? c.until : '', always: c.until === ALWAYS }, asks, list: rows.map(r => ({ code: r.code, name: r.name, stars: r.stars, hidden: Boolean(r.mine_hide), ...(r.visits && !r.hide && { visits: log[r.id] || [] }), ...(!r.hide && r.x != null && r.until > iso() && r.at > iso(-FRESH) && { place: { x: r.x, y: r.y, at: r.at } }) })) };
 }
 export const GETS = ['here', 'friends', 'friend/who'], POSTS = ['here', 'star', 'friend/ask', 'friend/answer', 'friend/remove', 'friend/hide', 'friend/newcode', 'share', 'place'];
 export async function social(db, id, path, method, body, url) {
@@ -49,7 +49,7 @@ export async function social(db, id, path, method, body, url) {
   }
   if (path === 'share') {
     if (typeof body.visits === 'boolean') await run(db, 'UPDATE lamp_card SET visits = ? WHERE user_id = ?', body.visits ? 1 : 0, id);
-    if (body.minutes === 0) await run(db, "UPDATE lamp_card SET until = '', x = NULL, y = NULL, at = '' WHERE user_id = ?", id); else if (PLACE_MIN.includes(body.minutes)) await run(db, 'UPDATE lamp_card SET until = ? WHERE user_id = ?', iso(body.minutes * 6e4), id); return [200, await friends(db, id)];
+    if (body.minutes === 0) await run(db, "UPDATE lamp_card SET until = '', x = NULL, y = NULL, at = '' WHERE user_id = ?", id); else if (body.minutes === 'always') await run(db, 'UPDATE lamp_card SET until = ? WHERE user_id = ?', ALWAYS, id); else if (PLACE_MIN.includes(body.minutes)) await run(db, 'UPDATE lamp_card SET until = ? WHERE user_id = ?', iso(body.minutes * 6e4), id); return [200, await friends(db, id)];
   }
   if (path === 'place') { const x = body.x, y = body.y; if (typeof x !== 'number' || typeof y !== 'number' || !(Math.abs(x) <= 180 && Math.abs(y) <= 85)) return bad('bad_request'); const r = (v) => Math.round(v * 1000) / 1000, c = await one(db, 'SELECT until FROM lamp_card WHERE user_id = ?', id); if (!(c.until > iso())) return bad('not_sharing', 409); await run(db, 'UPDATE lamp_card SET x = ?, y = ?, at = ? WHERE user_id = ? AND until > ?', r(x), r(y), iso(), id, iso()); return [200, { ok: true, until: c.until }]; }
   if (path === 'friend/newcode') { await run(db, 'UPDATE lamp_card SET code = ? WHERE user_id = ?', newCode(), id); return [200, await friends(db, id)]; }

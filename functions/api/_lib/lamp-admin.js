@@ -13,6 +13,11 @@ export async function persons(db) {
   const rows = await all(db, `SELECT u.id, ${WHO}, u.status, COALESCE(p.show, 0) show, SUM(l.kind = 'visit') visits, SUM(l.kind = 'pray') prays, COUNT(DISTINCT CASE WHEN l.kind = 'visit' THEN l.hall END) places, MIN(l.day) first, MAX(l.day) last, (SELECT COUNT(*) FROM lamp_review r WHERE r.user_id = u.id) reviews FROM lamp_log l ${JOIN} WHERE u.id IS NOT NULL GROUP BY u.id ORDER BY places DESC, visits DESC LIMIT 5000`);
   return { list: rows.map(r => { const xp = personXp(r); return { ...r, xp, level: levelOf(xp) }; }) };
 }
+// 好友和分享：每個人的人氣、好友數、有沒有分享、最後的位置（只有本人正在分享時才有）
+export async function pals(db) {
+  const now = new Date().toISOString(), rows = await all(db, `SELECT u.id, ${WHO}, u.status, l.visits shareVisits, l.until, l.x, l.y, l.at, (SELECT COUNT(*) FROM lamp_star s WHERE s.taker = u.id) stars, (SELECT COUNT(*) FROM lamp_star s WHERE s.giver = u.id) gave, (SELECT COUNT(*) FROM lamp_friend f WHERE f.a = u.id AND f.state = 'ok') friends, (SELECT h.hall FROM lamp_here h WHERE h.user_id = u.id AND h.until > ?) here FROM lamp_card l JOIN users u ON u.id = l.user_id LEFT JOIN lamp_people p ON p.user_id = u.id ORDER BY stars DESC, friends DESC LIMIT 5000`, now);
+  return { list: rows.map(({ until, x, y, at, ...r }) => ({ ...r, share: until > now ? (until > '9999' ? 'always' : until) : '', ...(until > now && x != null && { place: { x, y, at } }) })) };
+}
 export async function records(db, u) {
   const w = [], b = [], add = (q, ...v) => { w.push(q); b.push(...v); }; if (u.get('hall')) add('l.hall = ?', u.get('hall')); if (u.get('user')) add('u.id = ?', u.get('user')); if (['visit', 'pray'].includes(u.get('kind'))) add('l.kind = ?', u.get('kind')); if (/^\d{4}-\d\d-\d\d$/.test(u.get('from') || '')) add('l.day >= ?', u.get('from')); if (/^\d{4}-\d\d-\d\d$/.test(u.get('to') || '')) add('l.day <= ?', u.get('to'));
   const W = w.length ? 'WHERE ' + w.join(' AND ') : '', { size, off } = page(u); return { total: (await one(db, `SELECT COUNT(*) n FROM lamp_log l ${JOIN} ${W}`, ...b)).n, list: await all(db, `SELECT l.user_id uid, u.id, ${WHO}, l.hall, l.day, l.kind, l.at FROM lamp_log l ${JOIN} ${W} ORDER BY l.at DESC, l.day DESC LIMIT ? OFFSET ?`, ...b, size, off) };

@@ -10,7 +10,7 @@
 // POST /api/lamp/log { hall, kind }         → 記一次打卡 visit 或禱告 pray（需登入；每人每會所每天一次，禱告可以升成打卡）
 // GET  /api/lamp/here|friends|friend/who?code=；POST here { on, hall, nick }、star { code }、friend/ask|answer|remove|hide|newcode、share { visits, minutes }、place { x, y }（需登入，見 _lib/lamp-friends.js）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActiveUser } from '../_lib/auth.js';
-import { allReviews, dropRecord, overview, persons, records } from '../_lib/lamp-admin.js';
+import { allReviews, dropRecord, overview, pals as palList, persons, records } from '../_lib/lamp-admin.js';
 import { HALL_IDS, hallId } from '../_lib/halls.js';
 import * as F from '../_lib/lamp-friends.js';
 import { LIMIT, RULE, clean, dropReview, mark, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
@@ -31,7 +31,7 @@ export async function onRequest({ request, env, params }) {
     if (p.hidden) { const a = await resolveActiveUser(request, env); if (!a.isAdmin) return jsonResponse({ error: 'not_found' }, 404); }
     return new Response(Uint8Array.from(atob(p.data), c => c.charCodeAt(0)), { headers: { 'Content-Type': p.type, 'Cache-Control': p.hidden ? 'no-store' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } });
   }
-  const GETS = ['me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/records', 'admin/reviews'], POSTS = ['admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
+  const GETS = ['me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/pals', 'admin/records', 'admin/reviews'], POSTS = ['admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
   const pals = F.GETS.includes(path) || F.POSTS.includes(path);
   if (!pals && !GETS.includes(path) && !POSTS.includes(path)) return jsonResponse({ error: 'not_found' }, 404);
   if (pals ? !(method === 'GET' ? F.GETS : method === 'POST' ? F.POSTS : []).includes(path) : method !== (GETS.includes(path) ? 'GET' : 'POST')) return jsonResponse({ error: 'method_not_allowed' }, 405);
@@ -45,7 +45,7 @@ export async function onRequest({ request, env, params }) {
   if (path.startsWith('admin/')) {
     if (!me.admin) return jsonResponse({ error: 'forbidden' }, 403); const u = url.searchParams;
     if (path === 'admin/overview') await F.ensureFriends(db);
-    if (path === 'admin/overview') return jsonResponse(await overview(db)); if (path === 'admin/people') return jsonResponse(await persons(db)); if (path === 'admin/records') return jsonResponse(await records(db, u)); if (path === 'admin/reviews') return jsonResponse(await allReviews(db, u));
+    if (path === 'admin/overview') return jsonResponse(await overview(db)); if (path === 'admin/pals') { await F.ensureFriends(db); return jsonResponse(await palList(db)); } if (path === 'admin/people') return jsonResponse(await persons(db)); if (path === 'admin/records') return jsonResponse(await records(db, u)); if (path === 'admin/reviews') return jsonResponse(await allReviews(db, u));
   }
   const id = auth.user.id, name = auth.user.display_name || '';
   if (pals && method === 'GET') { const [c, d] = await F.social(db, id, path, method, null, url); return jsonResponse(d, c); }
