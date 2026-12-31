@@ -1,6 +1,6 @@
 # 看見金燈臺（site/lamp/）
 
-全臺會所的夜間立體地圖。登入和資料庫與聖經之旅共用。
+全臺會所的立體地圖。世界是明亮的白天，還沒有人點燈的地方罩着霧。登入和資料庫與聖經之旅共用。
 
 ## 規則（數字都在 `functions/api/_lib/lamp.js` 的 `RULE`）
 
@@ -26,6 +26,12 @@
 
 總覽、會所、人員、記錄、評論；伺服器端在 `functions/api/_lib/lamp-admin.js`，每個請求都檢查管理者身分。照片存在 D1，每張約 0.2–0.5 MB；總覽頁看得到總量，接近資料庫上限時再改用 R2。
 
+## 光圈和霧
+
+- `reach()`：照亮的半徑 ＝ 0.8 × 光^0.42 公里。第一次打卡約 3 公里，900 點約 14 公里，4000 點約 26 公里。
+- `coverage()`：全臺照亮的百分比。362 處都有 500 點上下時約 57%，山區要靠更多打卡和禱告才照得到。
+- 顏色統一在三處：地圖樣式（index.html）、街景的 `LIGHT` 與牆面（scripts/lamp/city.js）、介面的 CSS。管理後台保持深色。
+
 ## 和 /lampstand/ 的關係
 
-`/lampstand/` 是另一個工作階段作的獨立探索版（`docs/LAMPSTAND.md`），有會所的 3D 模型頁和自己的打卡表 `lamp_visits`，和這裏的 `lamp_log` 不相通。會所卡只連到它的模型頁。
+地圖和打卡都合併到 `/lamp/`；`/lampstand/` 的首頁會轉過來，模型頁（hall-*、fx、tp、xj、zy、nantou、gallery）照舊。名錄、分區、模型的原始檔仍在 `site/lampstand/`，改了之後跑 `node scripts/lamp/halls.mjs` 和 `scripts/lamp/build.sh`。`/api/lampstand/visits` 留着給還開着舊頁的人，寫的是同一份 `lamp_log`。

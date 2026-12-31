@@ -1,3 +1,5 @@
+> 2026-12-31：地圖和打卡已合併到 `/lamp/`（見 LAMP.md）。這裏只保留模型頁和名錄、模型的原始檔。
+
 # 看見金燈臺模型維護
 
 正式站使用 bible-timemap 這個 Pages 專案。由版本庫根目錄執行 npx wrangler pages dev site，在 /lamp/ 的探訪護照開啟 /lampstand/gallery。新功能先用獨立分支部署預覽，合併前確認主站版本與正式站一致。部署必須包含完整 site 和 functions，請勿用舊網站的單一目錄覆蓋全站。

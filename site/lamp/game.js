@@ -26,7 +26,7 @@ function scene3d(){
  s.onerror=()=>{sceneAsk=0};document.head.append(s)
 }
 function lamp3d(z,n=7){
- const unit=Math.min(1.9,.7+.16*(z-15)+Math.max(0,z-16.5)*.45);
+ const unit=Math.min(1.8,.7+.16*(z-15)+Math.max(0,z-16.5)*.45);
  if(!gold||!gold.draw(pen,m.getBearing()*rad,Math.min(1.35,Math.max(.55,m.getPitch()*rad)),unit,n))lampLine(z);
 }
 const key='lampstand.tw.visits',fog=$('fog'),pen=fog.getContext('2d');
@@ -42,19 +42,39 @@ function ignite(id){if(!ready||mode!==1)return;ignition={id,t:performance.now()}
 function sparks(){const p=Math.min(1,Math.max(0,(performance.now()-ignition.t)/2300));pen.save();pen.lineWidth=2;pen.strokeStyle='#ffdb82';for(const d of[0,.2]){const t=(p-d)/(1-d);if(t<0)continue;pen.globalAlpha=(1-t)**2;pen.beginPath();pen.ellipse(0,0,20+145*t,10+72*t,0,0,7);pen.stroke()}pen.fillStyle='#fff0ad';for(let i=0;i<28;i++){const t=(p-i%7*.045)/.68;if(t<0||t>1)continue;pen.globalAlpha=Math.sin(t*Math.PI);pen.beginPath();pen.arc(Math.sin(i*2.4)*(18+t*55),-t*(95+i%6*18),1+i%3*.5,0,7);pen.fill()}pen.restore()}
 // 環繞一個會所飛一圈；拖曳地圖就停。每一格都照地面的高重新對準
 function orbit(a){if(!ready)return;endPilot();cancel();fly([a.x,a.y],17.4,60,-30);const r=route;tip(a.names[0]+'，拖曳地圖可以停下來');m.once('moveend',()=>arrive([a.x,a.y],r,()=>{const b0=m.getBearing(),z=m.getZoom(),t0=performance.now();const turn=t=>{if(route!==r||mode!==1||document.hidden)return;const k=Math.min(1,(t-t0)/17000);m.jumpTo({center:[a.x,a.y],zoom:z,pitch:60,bearing:b0+360*k});if(k<1)requestAnimationFrame(turn)};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(turn)}))}
+// ---- 霧與光圈：整個臺灣本來是亮的，還沒有人點燈的地方罩着霧 ----
+// 照亮的半徑（公里）：第一次打卡約 3 公里，光越多越大，七盞燈全亮約 26 公里
+const kmOf=xp=>.8*Math.max(20,xp)**.42;
+function reach(id){const h=Social.S.on&&Social.of(id);return h&&h.xp?kmOf(h.xp):visits[id]?kmOf(20):0}
+// 照亮了臺灣的百分之幾：在島上每隔約 2.4 公里取一點，看有沒有落在任何一個光圈裏
+let grid=null,lightKey='',lightShare=0;
+function coverage(){
+ if(!grid){grid=[];const P=coast.coordinates.map(p=>{const R=p[0];let a=180,b=0,c=90,d=0;for(const [x,y] of R){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}return {R,a,b,c,d}});
+  for(let y=21.9;y<26.4;y+=.0216)for(let x=118.1;x<122.1;x+=.0236)for(const {R,a,b,c,d} of P){if(x<a||x>b||y<c||y>d)continue;let k=false;for(let i=0,j=R.length-1;i<R.length;j=i++)if((R[i][1]>y)!==(R[j][1]>y)&&x<(R[j][0]-R[i][0])*(y-R[i][1])/(R[j][1]-R[i][1])+R[i][0])k=!k;if(k){grid.push([x,y]);break}}}
+ const L=halls.map(a=>[a.x,a.y,reach(a.id)]).filter(q=>q[2]),key=L.map(q=>q[2].toFixed(2)+q[0]).join();if(key===lightKey)return lightShare;lightKey=key;let n=0;
+ for(const [x,y] of grid)for(const [u,v,r] of L){const dy=(y-v)*110.9,dx=(x-u)*101.6;if(dx*dx+dy*dy<r*r){n++;break}}return lightShare=n/grid.length}
+const percent=()=>{const p=coverage()*100;return p===0?'0':p<10?p.toFixed(1):Math.round(p)+''};
+// 雲霧：一塊可以接起來的雲紋，跟着地圖走，不會浮在螢幕上滑
+const cloud=(()=>{const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='rgba(222,233,240,.80)';x.fillRect(0,0,S,S);let s=11;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};for(let i=0;i<150;i++){const u=rnd()*S,v=rnd()*S,r=36+rnd()*96,w=i%3;for(const a of[-S,0,S])for(const b of[-S,0,S]){const X=u+a,Y=v+b;if(X<-r||Y<-r||X>S+r||Y>S+r)continue;const g=x.createRadialGradient(X,Y,0,X,Y,r),q=w?'255,255,255':'178,199,212',o=w?.20:.17;g.addColorStop(0,`rgba(${q},${o})`);g.addColorStop(1,`rgba(${q},0)`);x.fillStyle=g;x.fillRect(X-r,Y-r,2*r,2*r)}}return c})();
+let veil=null;
+function mist(w,h,z){pen.globalCompositeOperation='source-over';pen.globalAlpha=1;pen.clearRect(0,0,w,h);veil||=pen.createPattern(cloud,'repeat');const p=m.project([120.9,23.7]),far=Math.abs(p.x)+Math.abs(p.y)>2e6?{x:0,y:0}:p,k=.85*2**(z-Math.round(z));
+ // 靠近時霧變淡，街道看得出來；遠看濃一點，海上最淡
+ pen.globalAlpha=z<6?.72:z<12?.84:Math.max(.62,.84-(z-12)*.07);veil.setTransform(new DOMMatrix([k,0,0,k*Math.max(.4,Math.cos(m.getPitch()*rad)),far.x%(512*k),far.y%(512*k)]));pen.fillStyle=veil;pen.fillRect(0,0,w,h);pen.globalAlpha=1}
+function clear(x,y,r,tilt){pen.save();pen.translate(x,y);pen.scale(1,Math.max(.3,tilt));pen.globalCompositeOperation='destination-out';let g=pen.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#000');g.addColorStop(.68,'#000');g.addColorStop(.86,'rgba(0,0,0,.55)');g.addColorStop(1,'transparent');pen.fillStyle=g;pen.fillRect(-r,-r,2*r,2*r);
+ pen.globalCompositeOperation='source-over';g=pen.createRadialGradient(0,0,r*.55,0,0,r);g.addColorStop(0,'rgba(255,214,96,0)');g.addColorStop(.62,'rgba(255,214,96,.09)');g.addColorStop(1,'rgba(255,214,96,0)');pen.fillStyle=g;pen.fillRect(-r,-r,2*r,2*r);pen.restore()}
 let clusters=[],dim=[];function paint(){
 if(mode!==1||!ready)return;scene3d();
 const w=$('map').clientWidth,h=$('map').clientHeight,D=Math.min(2,devicePixelRatio||1),W=Math.round(w*D),H=Math.round(h*D);
 if(fog.width!==W||fog.height!==H){fog.width=W;fog.height=H}pen.setTransform(D,0,0,D,0,0);
-pen.clearRect(0,0,w,h);pen.fillStyle='rgba(3,10,20,'+(0.18+0.44*Math.min(1,Math.max(0,(m.getZoom()-7)/4)))+')';pen.fillRect(0,0,w,h);
-let z=m.getZoom(),lit=[],dark=[];
-for(let a of halls){
-let {x,y}=m.project([a.x,a.y]),r=Math.max(23,1000*512*2**z/(40075017*Math.cos(a.y*rad)));
-if(x< -r||y< -r||x>w+r||y>h+r)continue;const e=Social.S.on?Social.glow(a.id):1,mine=visits[a.id];if(mine||(Social.S.on&&e>0)){lit.push([x,y,a]);r*=mine?1:.35+.5*e;let g=pen.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'black');g.addColorStop(.34,'black');g.addColorStop(1,'transparent');pen.globalCompositeOperation='destination-out';pen.fillStyle=g;pen.fillRect(x-r,y-r,r*2,r*2);pen.globalCompositeOperation='source-over'}
-else if(x>=0&&x<w&&y>=0&&y<h+60)dark.push([x,y,a])
+let z=m.getZoom(),lit=[],dark=[];const tilt=Math.cos(m.getPitch()*rad),px=512*2**z/40075017;
+mist(w,h,z);
+// 光圈：照亮的半徑由這個會所的光決定（reach，公里），任何縮放都是同一塊地
+for(const a of halls){
+ const {x,y}=m.project([a.x,a.y]),km=reach(a.id),r=Math.max(km?15:0,km*1000*px/Math.cos(a.y*rad));
+ if(km&&x>-r&&y>-r&&x<w+r&&y<h+r)clear(x,y,r,tilt);
+ if(x<-40||y<-40||x>w+40||y>h+300)continue;if(km)lit.push([x,y,a]);else dark.push([x,y,a])
 }
-if(z<10){let shade=pen.createRadialGradient(w*.52,h*.48,0,w*.52,h*.48,Math.max(w,h)*.68);shade.addColorStop(.35,'transparent');shade.addColorStop(1,'rgba(0,6,18,.42)');pen.fillStyle=shade;pen.fillRect(0,0,w,h)}
-if(m.getPitch()>20){let haze=pen.createLinearGradient(0,0,0,h*.44);haze.addColorStop(0,'rgba(160,202,215,'+Math.min(.35,m.getPitch()/180)+')');haze.addColorStop(1,'transparent');pen.fillStyle=haze;pen.fillRect(0,0,w,h*.44)}
+pen.globalCompositeOperation='source-over';
 clusters=[];
 for(const [x,y,a] of lit){const e=Social.S.on?Social.glow(a.id):1;
 if(x< -35||x>w+35||y< -35||y>h+35)continue;
@@ -66,15 +86,15 @@ dim=[];for(const [x,y,a] of dark){
  const gap=z>=15?44:z>=9.5?30:0;if(gap&&(dim.some(k=>Math.hypot(k.x-x,k.y-y)<gap)||clusters.some(k=>Math.hypot(k.x-x,k.y-y)<gap)))continue;
  pen.save();pen.translate(x,y);const k={x,y,a,up:0};
  if(z>=15){const top=city&&city.hallTop(a.id),lift=top?top.H*512*2**z/(40075017*Math.cos(a.y*rad))*Math.sin(m.getPitch()*rad):0;k.up=lift+90;pen.translate(0,-lift);if(!gold)pen.globalAlpha=.4;lamp3d(z,0)}
- else if(z>=9.5){pen.globalAlpha=.8;pen.fillStyle='#22364a';pen.strokeStyle='#8a7a55';pen.lineWidth=1.5;pen.beginPath();pen.arc(0,0,13,0,7);pen.fill();pen.stroke();pen.beginPath();pen.arc(0,0,12,0,7);pen.clip();pen.globalAlpha=.42;if(icon.complete&&icon.naturalWidth)pen.drawImage(icon,-14,-14,28,28)}
- else{pen.fillStyle='#c9ab6a';pen.globalAlpha=.75;pen.beginPath();pen.arc(0,0,2,0,7);pen.fill()}
+ else if(z>=9.5){pen.globalAlpha=.8;pen.fillStyle='#ffffff';pen.strokeStyle='#a9bac4';pen.lineWidth=1.5;pen.beginPath();pen.arc(0,0,13,0,7);pen.fill();pen.stroke();pen.globalAlpha=.38;if(icon.complete&&icon.naturalWidth)pen.drawImage(icon,-8.5,-8.5,17,17)}
+ else{pen.fillStyle='#6f8796';pen.globalAlpha=.8;pen.beginPath();pen.arc(0,0,2,0,7);pen.fill()}
  pen.restore();dim.push(k)
 }
-for(const k of clusters){const {x,y,members}=k;k.up=0;pen.save();pen.translate(x,y);if(ignition&&members.some(a=>a.id===ignition.id))sparks();let scale=Math.min(1,.65+Math.max(0,z-7)*.05);pen.scale(scale,scale);const e=Math.max(.12,k.e),R=34+46*e,halo=pen.createRadialGradient(0,0,5,0,0,R);pen.globalAlpha=.4+.6*e;
-halo.addColorStop(0,'rgba(255,226,138,.78)');halo.addColorStop(.35,'rgba(255,186,64,.34)');halo.addColorStop(1,'rgba(255,164,40,0)');
-pen.fillStyle=halo;pen.fillRect(-R,-R,2*R,2*R);pen.globalAlpha=1;if(z>=15&&members.length===1){const top=city&&city.hallTop(members[0].id);const lift=top?top.H*512*2**z/(40075017*Math.cos(members[0].y*rad))*Math.sin(m.getPitch()*rad):0;k.up=lift+90;pen.translate(0,-lift/scale);const id=members[0].id,on=Social.S.on?Math.max(Social.lamps(id),visits[id]?1:0):7;if(!visits[id])pen.globalAlpha=.78;lamp3d(z,on);pen.globalAlpha=1;pen.restore();continue}pen.shadowColor='#ffd155';pen.shadowBlur=14;pen.fillStyle='#ffcb6a';pen.beginPath();pen.arc(0,0,17,0,7);pen.fill();pen.beginPath();pen.arc(0,0,16,0,7);pen.clip();if(members.length>1){pen.shadowBlur=0;pen.fillStyle='#ffda87';pen.fillRect(-16,-16,32,32);pen.fillStyle='#16243a';pen.textAlign='center';pen.textBaseline='middle';pen.font='bold 18px system-ui';pen.fillText(members.length,0,0)}else if(icon.complete&&icon.naturalWidth)pen.drawImage($('lamp'),-18,-18,36,36);pen.restore()}
+for(const k of clusters){const {x,y,members}=k;k.up=0;pen.save();pen.translate(x,y);if(ignition&&members.some(a=>a.id===ignition.id))sparks();let scale=Math.min(1,.65+Math.max(0,z-7)*.05);pen.scale(scale,scale);const e=Math.max(.12,k.e),R=z<13?26+10*e:34+46*e,halo=pen.createRadialGradient(0,0,5,0,0,R);pen.globalAlpha=.4+.6*e;
+halo.addColorStop(0,'rgba(255,226,120,.95)');halo.addColorStop(.35,'rgba(255,200,70,.42)');halo.addColorStop(1,'rgba(255,164,40,0)');
+pen.fillStyle=halo;pen.fillRect(-R,-R,2*R,2*R);pen.globalAlpha=1;if(z>=15&&members.length===1){const top=city&&city.hallTop(members[0].id);const lift=top?top.H*512*2**z/(40075017*Math.cos(members[0].y*rad))*Math.sin(m.getPitch()*rad):0;k.up=lift+90;pen.translate(0,-lift/scale);const id=members[0].id,on=Social.S.on?Math.max(Social.lamps(id),visits[id]?1:0):7;if(!visits[id])pen.globalAlpha=.78;lamp3d(z,on);pen.globalAlpha=1;pen.restore();continue}pen.shadowColor='#b8740066';pen.shadowBlur=8;const gold_=pen.createLinearGradient(0,-17,0,17);gold_.addColorStop(0,'#ffe58a');gold_.addColorStop(1,'#ffc02e');pen.fillStyle=gold_;pen.beginPath();pen.arc(0,0,17,0,7);pen.fill();pen.shadowBlur=0;pen.lineWidth=2;pen.strokeStyle='#fff';pen.stroke();if(members.length>1){pen.fillStyle='#4a2a00';pen.textAlign='center';pen.textBaseline='middle';pen.font='bold 16px system-ui';pen.fillText(members.length,0,1)}else if(icon.complete&&icon.naturalWidth)pen.drawImage(icon,-11,-11,22,22);pen.restore()}
 }
-const icon=new Image();icon.id='lamp';icon.hidden=true;document.body.append(icon);icon.onload=paint;icon.src='192.png';
+const icon=new Image();icon.id='lamp';icon.hidden=true;document.body.append(icon);icon.onload=paint;icon.src='lamp.png';
 function journey(){const byId=new Map(halls.map(h=>[h.id,h]));return Object.keys(visits).filter(k=>visits[k]&&byId.has(k)).map(k=>byId.get(k))}
 $('replay').onclick=()=>{if(!ready)return;$('panel').close();endPilot();tour(true)};
 function summary(){$('replay').hidden=!journey().length;$('replay').disabled=!ready;let n=halls.filter(a=>visits[a.id]).length;$('hint').textContent=n+' / '+halls.length+' 已點亮';$('count').textContent='臺灣 · '+n+' / '+halls.length+' 個定位點';$('bar').max=halls.length;$('bar').value=n}
@@ -169,13 +189,13 @@ show(0)
 let setup=null;const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone,iphone=/iPhone|iPad/.test(navigator.userAgent);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();setup=e;$('install').hidden=false});window.addEventListener('appinstalled',()=>{$('install').hidden=true});
 if(iphone&&!installed)$('install').hidden=false;$('install').onclick=async()=>{if(setup){await setup.prompt();setup=null;$('install').hidden=true}else tip('按瀏覽器的「分享」，再選「加入主畫面」')};
-// 星空：銀河和星星畫一次；地球外圈的大氣光跟着地球走
+// 天空：上面是銀河和星星，往下轉成黎明，畫一次；地球外圈的大氣光跟着地球走
 function stars(){const c=$('space'),k=Math.min(2,devicePixelRatio||1),w=c.width=Math.round(c.clientWidth*k),h=c.height=Math.round(c.clientHeight*k),x=c.getContext('2d');if(!w||!h)return;let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647},gs=()=>(rnd()+rnd()+rnd()+rnd()-2)/2;
- const bg=x.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#050a18');bg.addColorStop(.5,'#081226');bg.addColorStop(1,'#03060e');x.fillStyle=bg;x.fillRect(0,0,w,h);
- const L=Math.hypot(w,h),A=-.95,at=(u,v)=>[w*.5+Math.cos(A)*u-Math.sin(A)*v,h*.46+Math.sin(A)*u+Math.cos(A)*v],puff=(a,b,r,q,o)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,`rgba(${q},${o})`);g.addColorStop(1,`rgba(${q},0)`);x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)};
- x.globalCompositeOperation='lighter';for(let i=0;i<150;i++){const [a,b]=at((rnd()-.5)*L*1.1,gs()*L*.13);puff(a,b,L*(.03+rnd()*.075),['88,104,168','150,112,150','190,146,110','70,120,170'][i%4],.035+rnd()*.045)}
- x.globalCompositeOperation='source-over';for(let i=0;i<46;i++){const [a,b]=at((rnd()-.5)*L,gs()*L*.035);puff(a,b,L*(.012+rnd()*.03),'3,6,14',.3)}
- const n=w*h/k/k/150;for(let i=0;i<n;i++){const [a,b]=i%5<3?at((rnd()-.5)*L*1.1,gs()*L*.15):[rnd()*w,rnd()*h],big=rnd()**7;x.fillStyle=['#ffffff','#cfe0ff','#ffe9cc','#ffd2b0'][Math.floor(rnd()*4)];x.globalAlpha=Math.min(1,.22+.35*rnd()+big*.6);x.beginPath();x.arc(a,b,(.32+big*1.25)*k,0,7);x.fill();if(big>.8)puff(a,b,8*k,'190,215,255',.3)}x.globalAlpha=1}
+ const bg=x.createLinearGradient(0,0,0,h);[[0,'#0d3a78'],[.26,'#1f64ad'],[.50,'#4d9bd6'],[.70,'#a3d3ee'],[.84,'#e9f5fa'],[1,'#fff6dc']].forEach(q=>bg.addColorStop(...q));x.fillStyle=bg;x.fillRect(0,0,w,h);
+ const L=Math.hypot(w,h),A=-.95,at=(u,v)=>[w*.5+Math.cos(A)*u-Math.sin(A)*v,h*.46+Math.sin(A)*u+Math.cos(A)*v],fade=b=>Math.max(0,Math.min(1,1.25-b/h*1.9)),puff=(a,b,r,q,o)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,`rgba(${q},${o})`);g.addColorStop(1,`rgba(${q},0)`);x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)};
+ x.globalCompositeOperation='lighter';for(let i=0;i<150;i++){const [a,b]=at((rnd()-.5)*L*1.1,gs()*L*.13);puff(a,b,L*(.03+rnd()*.075),['150,190,255','214,190,255','255,214,190','140,220,255'][i%4],(.05+rnd()*.05)*fade(b))}
+ x.globalCompositeOperation='source-over';
+ const n=w*h/k/k/150;for(let i=0;i<n;i++){const [a,b]=i%5<3?at((rnd()-.5)*L*1.1,gs()*L*.15):[rnd()*w,rnd()*h],big=rnd()**7;x.fillStyle=['#ffffff','#cfe0ff','#ffe9cc','#ffd2b0'][Math.floor(rnd()*4)];x.globalAlpha=Math.min(1,.3+.35*rnd()+big*.6)*fade(b);x.beginPath();x.arc(a,b,(.32+big*1.25)*k,0,7);x.fill();if(big>.8)puff(a,b,9*k,'255,255,255',.4*fade(b))}x.globalAlpha=1}
 function halo(){const e=$('halo');if(m.getZoom()>4.6||$('map').hidden){e.hidden=true;return}e.hidden=false;const c=m.getCenter(),p=m.project(c),R=512*2**m.getZoom()/(2*Math.PI)/Math.cos(c.lat*rad),d=1.5*$('map').clientHeight,q=d*R/Math.sqrt(d*d+2*d*R)/.765;e.style.width=e.style.height=2*q+'px';e.style.transform=`translate(${p.x-q}px,${p.y-q}px)`;$('space').style.transform=`translate(${-Math.sin(c.lng*rad)*3}%,${Math.sin(c.lat*rad)*3}%)`}
 stars();let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;stars()}});
 // 附近的會所：位置只在手機上用一次
