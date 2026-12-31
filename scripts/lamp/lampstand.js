@@ -74,7 +74,7 @@ export function makeLampstand(renderer, { hi = true } = {}) {
     f.children[1].scale.set(.58, .68, .58); f.children[1].renderOrder = 1; f.children[0].material.depthWrite = false; F.push(f); g.add(f);
   }
   const l1 = new THREE.PointLight(0xffd090, 2600, 0, 2), l2 = l1.clone(); l1.position.set(-30, 116, 26); l2.position.set(30, 116, 26); g.add(l1, l2);
-  return { g, light(n) { const o = [3, 2, 4, 1, 5, 0, 6]; F.forEach((f, i) => { f.visible = o.indexOf(i) < n; }); l1.intensity = l2.intensity = 2600 * n / 7; }, tick(t) { F.forEach((f, i) => { const k = Math.sin(t * 7.3 + i * 2.1) * .5 + Math.sin(t * 11.9 + i * 4.7) * .5; f.scale.set(1 - k * .06, 1 + k * .11, 1); f.rotation.z = Math.sin(t * 2.3 + i * 1.7) * .07; }); } };
+  return { g, light(n) { const o = [3, 2, 4, 1, 5, 0, 6]; F.forEach((f, i) => { f.visible = o.indexOf(i) < n; }); l1.intensity = l2.intensity = 2600 * n / 7; gold.material.envMapIntensity = n ? 1.25 : .42; }, tick(t) { F.forEach((f, i) => { const k = Math.sin(t * 7.3 + i * 2.1) * .5 + Math.sin(t * 11.9 + i * 4.7) * .5; f.scale.set(1 - k * .06, 1 + k * .11, 1); f.rotation.z = Math.sin(t * 2.3 + i * 1.7) * .07; }); } };
 }
 
 // 給平面畫布用：同一座燈臺照地圖的方向和俯仰拍一張透明的圖，所有據點共用。角度沒變就不重拍。

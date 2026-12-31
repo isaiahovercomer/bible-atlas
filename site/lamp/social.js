@@ -12,6 +12,7 @@ const Social = (() => {
 
   async function load() {
     try { const [c, d] = await api('state'); if (c !== 200) throw Error(c); S.on = true; S.halls = d.halls; redraw(); } catch { S.on = false; return card(); }
+    if (!E.told && !Object.keys(S.halls).length) { E.told = 1; q('enter').addEventListener('click', () => setTimeout(() => tip('燈臺都還沒點亮。點選一座，打卡或禱告就會亮'), 3500), { once: true }); }
     try { S.providers = await (await fetch('/api/config')).json(); } catch {}
     const [c, d] = await api('me').catch(() => [0]); if (c === 200) { takeMe(d); flush(); } else { S.me = null; card(); }
   }
@@ -42,7 +43,7 @@ const Social = (() => {
   function draw(msg = '') {
     const a = now, h = of(a.id) || { v: 0, p: 0, n: 0, xp: 0, lamps: 0 }, mine = S.me && S.me.halls[a.id], t = mine && mine.today, nx = LAMPS.find(x => x > h.xp), can = S.on && S.me && !t;
     q('hall-in').innerHTML = `<h2>${esc(a.names[0])}</h2>${a.names.length > 1 ? `<small>${a.names.slice(1).map(esc).join('、')}</small>` : ''}<small>${esc(a.addr[0])}</small>
-    ${S.on ? `<div class="glow">${flames(h.lamps)}<small>${nx ? `再 ${nx - h.xp} 點，多亮一盞` : '七盞燈都亮了'}</small></div><div class="nums"><div><b>${h.v}</b>次打卡</div><div><b>${h.p}</b>次禱告</div><div><b>${h.n}</b>人</div></div>` : ''}
+    ${S.on ? `<div class="glow">${flames(h.lamps)}<small>${h.lamps ? nx ? `再 ${nx - h.xp} 點，多亮一盞` : '七盞燈都亮了' : '還沒有人點亮，等你點第一盞'}</small></div><div class="nums"><div><b>${h.v}</b>次打卡</div><div><b>${h.p}</b>次禱告</div><div><b>${h.n}</b>人</div></div>` : ''}
     ${mine || visits[a.id] ? `<small>你打卡 ${mine ? mine.v : 1} 次${mine && mine.p ? `、禱告 ${mine.p} 次` : ''}${visits[a.id] ? `，第一次到訪 ${esc(visits[a.id])}` : ''}</small>` : ''}
     ${can ? `<button id="pray" class="pray"><i></i><span>按住 10 秒，為這裏禱告</span></button><small class="v">七燈臺就是七個召會。（啟一20）</small>` : S.on && !S.me ? signIn() : ''}
     <p class="msg" aria-live="polite">${esc(msg || (t === 'visit' ? '今天已經在這裏打過卡了，明天再來' : t === 'pray' ? '今天已經為這裏禱告過。到現場還可以打卡' : ''))}</p>

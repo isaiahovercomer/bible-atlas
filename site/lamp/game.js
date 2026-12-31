@@ -35,16 +35,16 @@ try{visits=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
 function distance(a,b){
 const t=Math.sin((a.y-b.y)*rad/2)**2+Math.cos(a.y*rad)*Math.cos(b.y*rad)*Math.sin((a.x-b.x)*rad/2)**2;
 return 12742000*Math.asin(Math.min(1,Math.sqrt(t)))}
-let clusters=[];function paint(){
+let clusters=[],dim=[];function paint(){
 if(mode!==1||!ready)return;scene3d();
 const w=$('map').clientWidth,h=$('map').clientHeight;
 if(fog.width!==w||fog.height!==h){fog.width=w;fog.height=h}
 pen.clearRect(0,0,w,h);pen.fillStyle='rgba(3,10,20,'+(0.18+0.44*Math.min(1,Math.max(0,(m.getZoom()-7)/4)))+')';pen.fillRect(0,0,w,h);
-let z=m.getZoom(),lit=[];
+let z=m.getZoom(),lit=[],dark=[];
 for(let a of halls){
 let {x,y}=m.project([a.x,a.y]),r=Math.max(23,1000*512*2**z/(40075017*Math.cos(a.y*rad)));
 if(x< -r||y< -r||x>w+r||y>h+r)continue;const e=Social.S.on?Social.glow(a.id):1,mine=visits[a.id];if(mine||(Social.S.on&&e>0)){lit.push([x,y,a]);r*=mine?1:.35+.5*e;let g=pen.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'black');g.addColorStop(.34,'black');g.addColorStop(1,'transparent');pen.globalCompositeOperation='destination-out';pen.fillStyle=g;pen.fillRect(x-r,y-r,r*2,r*2);pen.globalCompositeOperation='source-over'}
-else if(x>=0&&x<w&&y>=0&&y<h){pen.fillStyle='#7690a6';pen.beginPath();pen.arc(x,y,z>10?3:1.2,0,7);pen.fill()}
+else if(x>=0&&x<w&&y>=0&&y<h+60)dark.push([x,y,a])
 }
 if(z<10){let shade=pen.createRadialGradient(w*.52,h*.48,0,w*.52,h*.48,Math.max(w,h)*.68);shade.addColorStop(.35,'transparent');shade.addColorStop(1,'rgba(0,6,18,.42)');pen.fillStyle=shade;pen.fillRect(0,0,w,h)}
 if(m.getPitch()>20){let haze=pen.createLinearGradient(0,0,0,h*.44);haze.addColorStop(0,'rgba(160,202,215,'+Math.min(.35,m.getPitch()/180)+')');haze.addColorStop(1,'transparent');pen.fillStyle=haze;pen.fillRect(0,0,w,h*.44)}
@@ -53,6 +53,15 @@ for(const [x,y,a] of lit){const e=Social.S.on?Social.glow(a.id):1;
 if(x< -35||x>w+35||y< -35||y>h+35)continue;
 let c=clusters.find(k=>Math.hypot(k.x-x,k.y-y)<36);
 if(c){c.members.push(a);c.e=Math.min(1,Math.hypot(c.e,e))}else clusters.push({x,y,members:[a],e})
+}
+// 還沒有人點亮的會所：靠近看是沒點火的燈臺，遠看是暗的圖示，再遠是小點
+dim=[];for(const [x,y,a] of dark){
+ const gap=z>=15?44:z>=9.5?30:0;if(gap&&(dim.some(k=>Math.hypot(k.x-x,k.y-y)<gap)||clusters.some(k=>Math.hypot(k.x-x,k.y-y)<gap)))continue;
+ pen.save();pen.translate(x,y);const k={x,y,a,up:0};
+ if(z>=15){const top=city&&city.hallTop(a.id),lift=top?top.H*512*2**z/(40075017*Math.cos(a.y*rad))*Math.sin(m.getPitch()*rad):0;k.up=lift+90;pen.translate(0,-lift);if(!gold)pen.globalAlpha=.4;lamp3d(z,0)}
+ else if(z>=9.5){pen.globalAlpha=.8;pen.fillStyle='#22364a';pen.strokeStyle='#8a7a55';pen.lineWidth=1.5;pen.beginPath();pen.arc(0,0,13,0,7);pen.fill();pen.stroke();pen.beginPath();pen.arc(0,0,12,0,7);pen.clip();pen.globalAlpha=.42;if(icon.complete&&icon.naturalWidth)pen.drawImage(icon,-14,-14,28,28)}
+ else{pen.fillStyle='#c9ab6a';pen.globalAlpha=.75;pen.beginPath();pen.arc(0,0,2,0,7);pen.fill()}
+ pen.restore();dim.push(k)
 }
 for(const k of clusters){const {x,y,members}=k;k.up=0;pen.save();pen.translate(x,y);let scale=Math.min(1,.65+Math.max(0,z-7)*.05);pen.scale(scale,scale);const e=Math.max(.12,k.e),R=34+46*e,halo=pen.createRadialGradient(0,0,5,0,0,R);pen.globalAlpha=.4+.6*e;
 halo.addColorStop(0,'rgba(255,226,138,.78)');halo.addColorStop(.35,'rgba(255,186,64,.34)');halo.addColorStop(1,'rgba(255,164,40,0)');
@@ -99,6 +108,7 @@ m.on('click',e=>{
 if(mode!==1)return;
 let group=clusters.find(k=>Math.hypot(k.x-e.point.x,k.y-e.point.y)<18||(k.up&&Math.abs(k.x-e.point.x)<38&&e.point.y<k.y&&e.point.y>k.y-k.up));
 if(group&&group.members.length>1){cancel();m.flyTo({center:[group.members[0].x,group.members[0].y],zoom:Math.min(19,m.getZoom()+3),duration:1500});return}
+const cold=!group&&dim.find(k=>k.up&&Math.abs(k.x-e.point.x)<38&&e.point.y<k.y+12&&e.point.y>k.y-k.up);if(cold)return Social.open(cold.a.id);
 let near=(group?group.members:halls).map(a=>{let p=m.project([a.x,a.y]);return {a,d:Math.hypot(p.x-e.point.x,p.y-e.point.y)}}).sort((a,b)=>a.d-b.d)[0];
 if(near.d>20&&!(group&&group.up))return;
 if(!group&&m.getZoom()<11){go(near.a.x,near.a.y,12,30);return}
