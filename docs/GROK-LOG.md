@@ -1,11 +1,17 @@
 ## BTM-1231-07 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2026-12-31T08:39:15Z
-- 結束時間：進行中
-- 部署的提交：54717d9
-- 部署環境與編號：Production，尚未部署。回滾目標：部署前查到的正式站 0e0253de-f6d2-4182-8a43-f18b91004983（https://0e0253de.bible-timemap.pages.dev），與最近一次紀錄相同
-- 檢查結果：尚未檢查。部署前 /api/lamp/state HTTP 200，內容 `{"range":"all","day":"2026-12-31","halls":{"120.5876496,24.180412":{"v":1,"p":0,"n":1,"xp":30,"lamps":1}},"stars":{}}`
-- 沒做的事與原因：進行中
+- 結束時間：2026-12-31T08:41:07Z
+- 部署的提交：d8f5587（main 在指定提交 54717d9 之上只多了本任務的開始紀錄；site/ 與 functions/ 與 54717d9 相同）
+- 部署環境與編號：Production，754b98d2-eebf-4607-98e7-469c277e9208，https://754b98d2.bible-timemap.pages.dev（正式別名 https://bible-timemap.pages.dev）。回滾目標是部署前查到的正式站 0e0253de-f6d2-4182-8a43-f18b91004983（https://0e0253de.bible-timemap.pages.dev），與最近一次紀錄相同，未回滾
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.26.0：通過（HTTP 200，實際看到 `const VERSION = '0.26.0 試作'`，109931 bytes，內容與 repo 的 site/scene.js 一致）
+  - (2) /app.js 內含 2.15.1：通過（HTTP 200，實際看到 `const VERSION = '2.15.1'`，108183 bytes，內容與 repo 的 site/app.js 一致）
+  - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/books、/data/books.json、/data/bk/1971.json、/art.css、/icons/cover-w.webp、/arena 都回 200：通過（皆 HTTP 200；/arena.html 回 308 轉到 /arena，任務已註明轉址到 /arena 是正常的，轉址後 /arena 為 200。上述檔案內容與 repo 一致；/books 內容與 site/books.html 一致，/arena 內容與 site/arena.html 一致）
+  - (4) 首頁 200 且頁面版本是 v2.15.1：通過（HTTP 200，首頁 #ver 實際看到 v2.15.1，內容與 repo 的 site/index.html 一致。部署剛完成時正式別名曾短暫仍是 v2.15.0，約半分鐘後再查已是 v2.15.1；當時部署網址 https://754b98d2.bible-timemap.pages.dev/ 已是 v2.15.1）
+  - (5) /lamp/ 回 200 且頁尾是 v2.5.1；/lamp/social.js、/lamp/reviews.js、/lamp/catalog.js、/lamp/cruise.js、/lamp/friends.js、/lamp/route.js、/lamp/relief/6/53/27.webp、/lamp/scene3d.min.js、/lamp/og.jpg、/lamp/earth/0/0/0.webp 都回 200；/api/lamp/state 回 200 的 JSON（部署前後各查一次，打卡數不可變少）；/api/lamp/route?how=foot&p=120.68156,24.13406;120.67535,24.12473 回 200 且 JSON 有 line；未登入 /api/lamp/me、/api/lamp/friends、/api/lamp/here、/api/lamp/admin/pals 都回 401；/lampstand/ 回 302 轉到 /lamp/，/lampstand/gallery 仍回 200；/lamp/admin 回 200，未登入時管理介面的資料 API 不可回資料（401 或 403）：通過（/lamp/ HTTP 200，頁尾 `<small id=ver>v2.5.1</small>`，226087 bytes，與 site/lamp/index.html 一致；上述 lamp 檔皆 HTTP 200 且與 repo 一致；/lamp/admin HTTP 200，與 site/lamp/admin.html 一致。部署前 /api/lamp/state HTTP 200，內容 `{"range":"all","day":"2026-12-31","halls":{"120.5876496,24.180412":{"v":1,"p":0,"n":1,"xp":30,"lamps":1}},"stars":{}}`。部署後 /api/lamp/state HTTP 200，內容 `{"range":"all","day":"2026-12-31","halls":{"120.5876496,24.180412":{"v":1,"p":0,"n":1,"xp":30,"lamps":1}},"stars":{}}`。會所編號前後相同，打卡數 v、p、n、xp、lamps 都沒有變少。/api/lamp/route?how=foot&p=120.68156,24.13406;120.67535,24.12473 HTTP 200，JSON 鍵為 km 與 line，line 是 55 個點。未登入 /api/lamp/me、/api/lamp/friends、/api/lamp/here、/api/lamp/admin/pals 皆 HTTP 401，內容 `{"error":"unauthorized"}`。/lampstand/ HTTP 302，Location 轉到 /lamp/。/lampstand/gallery HTTP 200。未登入 /api/lamp/admin/overview、/api/lamp/admin/people、/api/lamp/admin/records、/api/lamp/admin/reviews 皆 HTTP 401，內容 `{"error":"unauthorized"}`，沒有回資料）
+  - (6) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET /api/scene/save HTTP 401，內容 `{"error":"unauthorized"}`；未登入 PUT /api/scene/save HTTP 401，內容 `{"error":"unauthorized"}`；/api/auth/google/start HTTP 302 轉到 accounts.google.com；/api/auth/line/start HTTP 302 轉到 access.line.me；/api/auth/me 回 providers.google 與 providers.line 皆 true；/api/config 回 `{"db":true,"google":true,"line":true}`；auth-admin.js 仍含「使用 Google 帳號登入」與「使用 LINE 帳號登入」）
+- 沒做的事與原因：沒有改環境變數與綁定。沒有回滾，因為首頁與登入檢查都通過。以 git archive 取出 d8f5587 完整樹到 /tmp/btm-1231-07-deploy，site/ 共 968 個檔案，含 index.html，functions/ 共 15 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。npx wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true 成功，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-1231-06 部署正式站（Production）
