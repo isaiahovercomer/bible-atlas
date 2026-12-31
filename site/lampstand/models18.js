@@ -1,6 +1,7 @@
 import {atlas} from './atlas18.js?v=27';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
+if(id==='donghai')return (await import('./donghai.js?v=28')).donghai()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
  const s=new T.Group(),fx=id==='fx';
 let seed=183;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -806,11 +807,7 @@ if(id==='fulin'){
   lettering('出車口',-6,2.79,ground+1.58,5.71,1.48,cream)
   for(let i of [1.2,10.3])block(i,.21,ground+2.95,.86,.65,.86,'#648455',leaf)
  }
- if(id==='donghai'){
-  for(let i=0;i<10;i++)block(-w*.35+i*.34,.05,ground+1.8,.33,.18*(10-i),2.5,'#686862');
-  block(-w*.25,1.8,ground+3.2,4,.95,.16,'#31475b');
-  lettering('B1',-w*.25,2.26,ground+3.31,1.35,.76,'#ffe1a0')
- }
+
  if(['fengyuan','shalu','yonghe','renai'].includes(id)){
   for(let j=1;j<levels;j++){
    block(w*.23,j*step,d/2+.74,w*.4,.21,1.55,cream);
