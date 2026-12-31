@@ -28,7 +28,7 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...
 test('個人排行：按到過的會所數；沒按上榜的不列出來，只有自己看得到名次', async () => {
   const e = env(), a = await user(e, 'a'), b = await user(e, 'b'); for (const h of IDS.slice(0, 3)) await call(e, 'log', a, { hall: h, kind: 'visit' }); await call(e, 'log', a, { hall: IDS[9], kind: 'pray' }); await call(e, 'log', b, { hall: IDS[0], kind: 'visit' });
   assert.deepEqual((await call(e, 'people'))[1], { list: [], total: 2, mine: null }); assert.deepEqual((await call(e, 'people', a))[1].mine, { no: 1, places: 3, visits: 3 }); await call(e, 'name', b, { nick: '小乙\u202e\n', show: true });
-  const [, d] = await call(e, 'people', b); assert.deepEqual(d.list, [{ name: '小乙', places: 1, visits: 1, me: true }]); assert.equal(d.mine.no, 2); await call(e, 'name', a, { nick: '', show: true }); assert.deepEqual((await call(e, 'people'))[1].list.map(x => x.name), ['名a', '小乙']); await call(e, 'name', a, { nick: '', show: false }); assert.equal((await call(e, 'people'))[1].list.length, 1);
+  const [, d] = await call(e, 'people', b); assert.deepEqual(d.list, [{ name: '小乙', places: 1, visits: 1, stars: 0, me: true }]); assert.equal(d.mine.no, 2); await call(e, 'name', a, { nick: '', show: true }); assert.deepEqual((await call(e, 'people'))[1].list.map(x => x.name), ['名a', '小乙']); await call(e, 'name', a, { nick: '', show: false }); assert.equal((await call(e, 'people'))[1].list.length, 1);
 });
 test('評論：一人一會所一則、可以改、照片要真的是圖片', async () => {
   const e = env(), a = await user(e, 'a'), b = await user(e, 'b'), hall = IDS[2], rv = 'reviews?hall=' + encodeURIComponent(hall); assert.equal((await call(e, 'review', '', { hall, stars: 5 }))[0], 401); for (const x of [{ stars: 0 }, { stars: 6 }, { stars: 4.5 }, { stars: 5, photos: ['data:image/svg+xml;base64,AAAA'] }, { stars: 5, photos: ['data:image/jpeg;base64,' + Buffer.from('<script>alert(1)</script>').toString('base64')] }, { stars: 5, photos: [JPG, JPG, JPG, JPG] }]) assert.equal((await call(e, 'review', a, { hall, ...x }))[0], 400);
@@ -57,4 +57,31 @@ test('合併：/lampstand/ 的舊打卡抄一次就好，刪掉不會再長回�
   assert.equal((await call(e, 'log', a, { hall: from, kind: 'visit' }))[1].me.halls[to].today, 'visit');
   const post = b => old({ env: e, request: new Request(B + '/api/lampstand/visits', { method: 'POST', headers: { Cookie: a, Origin: B, 'Content-Type': 'application/json' }, body: JSON.stringify(b) }) }); const t = await (await post({ account: 'a', hall: IDS[6], action: 'begin' })).json(); assert.ok(t.ticket); assert.equal((await post({ account: 'a', hall: IDS[6], action: 'finish', ticket: t.ticket })).status, 422);
   const g = await (await old({ env: e, request: new Request(B + '/api/lampstand/visits', { headers: { Cookie: a } }) })).json(); assert.equal(g.visits[to], '2026-12-30');
+});
+
+// ---- 同在一處、星星、好友、分享位置 ----
+const pal = async (e, id, hall) => { const c = await user(e, id); if (hall) { assert.equal((await call(e, 'log', c, { hall, kind: 'visit' }))[0], 200); } return c; }, codeOf = async (e, c) => (await call(e, 'friends', c))[1].code;
+test('互給星星：兩人都打過卡、都打開，才看得到、給得了；一天一顆', async () => {
+  const e = env(), h = IDS[0], a = await pal(e, 'a', h), b = await pal(e, 'b', h), c = await pal(e, 'c', IDS[1]), x = await pal(e, 'x'); assert.equal((await call(e, 'here'))[0], 401); assert.equal((await call(e, 'here', x, { on: true, hall: h, nick: '沒打卡' }))[0], 409); assert.equal((await call(e, 'here', a, { on: true, hall: h, nick: ' ' }))[0], 400);
+  let [, d] = await call(e, 'here', a, { on: true, hall: h, nick: '甲' }); assert.deepEqual(d.list, []); await call(e, 'here', c, { on: true, hall: IDS[1], nick: '丙' }); assert.deepEqual((await call(e, 'here', b))[1], { on: false, stars: 0 });       // 自己沒打開，看不到別人
+  const B_ = await codeOf(e, b); assert.equal((await call(e, 'star', a, { code: B_ }))[0], 409);      // 對方沒打開
+  [, d] = await call(e, 'here', b, { on: true, hall: h, nick: '乙' }); assert.equal(d.list.length, 1); assert.equal(d.list[0].name, '甲'); assert.ok(!JSON.stringify(d).includes('名a')); assert.ok(!('id' in d.list[0]));
+  for (let i = 0; i < 3; i++) [, d] = await call(e, 'star', a, { code: B_ }); assert.equal(d.list[0].stars, 1); assert.equal(d.list[0].given, true); assert.equal((await call(e, 'star', a, { code: await codeOf(e, a) }))[0], 400); assert.equal((await call(e, 'star', a, { code: await codeOf(e, c) }))[0], 409);
+  assert.equal((await call(e, 'me', b))[1].stars, 1); assert.equal((await call(e, 'here', b))[1].list[0].got, true); e.DB.sqlite.exec("UPDATE lamp_here SET until = '2020-01-01T00:00:00Z' WHERE user_id = 'b'"); assert.equal((await call(e, 'here', a))[1].list.length, 0);
+  await call(e, 'here', a, { on: false }); assert.equal((await call(e, 'here', a))[1].on, false); assert.equal((await call(e, 'star', a, { code: B_ }, { origin: 'https://evil.example' }))[0], 403);
+});
+test('好友要兩邊同意；拒絕了對方不會知道；可以刪除', async () => {
+  const e = env(), a = await user(e, 'a'), b = await user(e, 'b'), A = await codeOf(e, a), B_ = await codeOf(e, b); assert.equal((await call(e, 'friend/ask', a, { code: 'nope' }))[0], 404); assert.equal((await call(e, 'friend/who?code=' + B_, a))[1].name, '名b');
+  assert.equal((await call(e, 'friend/ask', a, { code: B_ }))[1].state, 'sent'); assert.equal((await call(e, 'friends', a))[1].list.length, 0); let [, d] = await call(e, 'friends', b); assert.equal(d.asks[0].name, '名a'); [, d] = await call(e, 'friend/answer', b, { code: A, ok: false }); assert.equal(d.asks.length, 0);
+  assert.equal((await call(e, 'friend/ask', a, { code: B_ }))[1].state, 'sent'); assert.equal((await call(e, 'friends', b))[1].asks.length, 0); assert.equal((await call(e, 'friend/answer', b, { code: A, ok: true }))[0], 409);
+  await call(e, 'friend/ask', b, { code: A }); [, d] = await call(e, 'friend/answer', a, { code: B_, ok: true }); assert.equal(d.list[0].name, '名b'); assert.equal((await call(e, 'friends', b))[1].list.length, 1); await call(e, 'friend/remove', b, { code: A }); assert.equal((await call(e, 'friends', a))[1].list.length, 0);
+  const [, n] = await call(e, 'friend/newcode', b, {}); assert.notEqual(n.code, B_); assert.equal((await call(e, 'friend/who?code=' + B_, a))[0], 404);
+});
+test('打卡和位置預設不給看；打開才看得到，可以單獨不給一個人，到期就刪掉', async () => {
+  const e = env(), h = IDS[4], a = await pal(e, 'a', h), b = await user(e, 'b'), c = await user(e, 'c'), A = await codeOf(e, a), B_ = await codeOf(e, b); await call(e, 'friend/ask', a, { code: B_ }); await call(e, 'friend/answer', b, { code: A, ok: true }); const see = async () => (await call(e, 'friends', b))[1].list[0];
+  let p = await see(); assert.ok(!('visits' in p) && !('place' in p)); assert.equal((await call(e, 'place', a, { x: 120.68156, y: 24.13406 }))[0], 409); await call(e, 'share', a, { visits: true }); assert.equal((await see()).visits[0].hall, h);
+  await call(e, 'share', a, { minutes: 999 }); assert.equal((await call(e, 'friends', a))[1].share.until, ''); await call(e, 'share', a, { minutes: 60 }); assert.equal((await call(e, 'place', a, { x: 'a', y: 1 }))[0], 400); assert.equal((await call(e, 'place', a, { x: 120.68156, y: 24.13406 }))[0], 200); p = await see(); assert.deepEqual([p.place.x, p.place.y], [120.682, 24.134]);      // 只到約一百公尺
+  assert.equal((await call(e, 'friends', c))[1].list.length, 0); await call(e, 'friend/hide', a, { code: B_, on: true }); p = await see(); assert.ok(!('visits' in p) && !('place' in p)); await call(e, 'friend/hide', a, { code: B_, on: false }); assert.ok((await see()).place);
+  e.DB.sqlite.exec("UPDATE lamp_card SET until = '2020-01-01T00:00:00Z' WHERE user_id = 'a'"); assert.ok(!('place' in await see())); assert.equal(e.DB.sqlite.prepare("SELECT x FROM lamp_card WHERE user_id = 'a'").get().x, null);
+  await call(e, 'share', a, { minutes: 60 }); await call(e, 'place', a, { x: 120.6, y: 24.1 }); await call(e, 'share', a, { minutes: 0 }); assert.equal(e.DB.sqlite.prepare("SELECT x FROM lamp_card WHERE user_id = 'a'").get().x, null);
 });

@@ -8,13 +8,13 @@ const Social = (() => {
   // 亮度 0–1：一次打卡就看得見，七盞燈全亮時最亮
   const of = id => S.halls[id], glow = id => { const h = of(id); return h ? Math.min(1, .16 + .84 * Math.log(1 + h.xp / 20) / Math.log(1 + 200)) : 0; }, lamps = id => (of(id) || {}).lamps || 0;
   const flames = n => `<span class="fl" role="img" aria-label="亮了 ${n} 盞燈">${'●'.repeat(n)}<i>${'●'.repeat(7 - n)}</i></span>`;
-  function takeMe(me) { S.me = me; for (const id in me.halls) { const h = me.halls[id]; if (h.v && !visits[id]) visits[id] = h.first; } summary(); card(); redraw(); }
+  function takeMe(me) { S.me = { ...(S.me && { stars: S.me.stars, nick: S.me.nick }), ...me }; for (const id in me.halls) { const h = me.halls[id]; if (h.v && !visits[id]) visits[id] = h.first; } summary(); card(); redraw(); if (typeof Friends === 'object') { Friends.load(); Friends.invite(); } }
 
   async function load() {
     try { const [c, d] = await api('state'); if (c !== 200) throw Error(c); S.on = true; S.halls = d.halls; S.stars = d.stars || {}; redraw(); } catch { S.on = false; return card(); }
     if (!E.told && !Object.keys(S.halls).length) { E.told = 1; q('enter').addEventListener('click', () => setTimeout(() => tip('燈臺都還沒點亮。點選一座，打卡或禱告就會亮'), 3500), { once: true }); }
     try { S.providers = await (await fetch('/api/config')).json(); } catch {}
-    const [c, d] = await api('me').catch(() => [0]); if (c === 200) { takeMe(d); flush(); } else { S.me = null; card(); }
+    const [c, d] = await api('me').catch(() => [0]); if (c === 200) { takeMe(d); flush(); } else { S.me = null; card(); if (typeof Friends === 'object') Friends.invite(); }
   }
   async function send(hall, kind) {
     const [c, d] = await api('log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hall, kind }) }); if (c === 401) { S.me = null; card(); }
@@ -45,7 +45,7 @@ const Social = (() => {
     const e = q('me'); if (!e) return; if (!S.on) { e.innerHTML = '<small>現在連不上共用記錄，先用本機的護照。</small>'; return; }
     if (!S.me) { e.innerHTML = `<p>登入後，每次打卡和禱告都會讓會所更亮，也累積你的經驗值。</p>${signIn()}`; return; }
     const m_ = S.me, medals = BADGES.filter(b => m_.places >= b[0]).map(b => `<span>✦ ${b[1]}</span>`).join(''), w = Math.max(3, Math.min(100, (m_.xp - m_.from) / (m_.next - m_.from) * 100)), nx = SETS.find(n => n > m_.places);
-    e.innerHTML = `<div class="lv"><b>${m_.level}</b><div><strong>${esc(m_.name || '我的護照')}</strong><small>經驗值 ${m_.xp}，再 ${m_.next - m_.xp} 升級</small><div class="bar"><i style="width:${w}%"></i></div></div></div><small>到過 ${m_.places} 處・打卡 ${m_.visits} 次・禱告 ${m_.prays} 次${nx ? `<br>再到 ${nx - m_.places} 處，集滿 ${nx} 處有獎勵` : `<br>${halls.length} 處全部到過了`}</small>${medals ? `<div class="tags">${medals}</div>` : ''}`;
+    e.innerHTML = `<div class="lv"><b>${m_.level}</b><div><strong>${esc(m_.name || '我的護照')}</strong><small>經驗值 ${m_.xp}，再 ${m_.next - m_.xp} 升級</small><div class="bar"><i style="width:${w}%"></i></div></div></div><small>到過 ${m_.places} 處・打卡 ${m_.visits} 次・禱告 ${m_.prays} 次・人氣 ★ ${m_.stars || 0}${nx ? `<br>再到 ${nx - m_.places} 處，集滿 ${nx} 處有獎勵` : `<br>${halls.length} 處全部到過了`}</small>${medals ? `<div class="tags">${medals}</div>` : ''}`;
   }
 
   // ---- 會所卡：打卡次數、禱告集氣 ----
@@ -58,9 +58,10 @@ const Social = (() => {
     ${mine || visits[a.id] ? `<small>你打卡 ${mine ? mine.v : 1} 次${mine && mine.p ? `、禱告 ${mine.p} 次` : ''}${visits[a.id] ? `，第一次到訪 ${esc(visits[a.id])}` : ''}</small>` : ''}
     ${can ? `<button id="pray" class="pray"><i></i><span>按住 10 秒，為這裏禱告</span></button><small class="v">七燈臺就是七個召會。（啟一20）</small>` : S.on && !S.me ? signIn() : ''}
     <p class="msg" aria-live="polite">${esc(msg || (t === 'visit' ? '今天已經在這裏打過卡了，明天再來' : t === 'pray' ? '今天已經為這裏禱告過。到現場還可以打卡' : ''))}</p>
-    <div class="row">${t === 'visit' ? '' : '<button class="btn gold" id="here">我在現場，打卡</button>'}<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${a.y},${a.x}">導航 ↗</a><button class="btn" id="orbit">環繞</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${a.y},${a.x}">附近街景 ↗</a></div><div id="rv"></div>`; Reviews.mount(a.id);
+    <div class="row">${t === 'visit' ? '<button class="btn gold" id="h-near">誰同在這裏</button>' : '<button class="btn gold" id="here">我在現場，打卡</button>'}<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${a.y},${a.x}">導航 ↗</a><button class="btn" id="orbit">環繞</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${a.y},${a.x}">附近街景 ↗</a></div><div id="rv"></div>`; Reviews.mount(a.id);
     const b = q('pray'); if (b) { const s = e => { if (e.type === 'keydown' && (e.repeat || ![' ', 'Enter'].includes(e.key))) return; e.preventDefault(); if (e.pointerId != null) b.setPointerCapture(e.pointerId); if (!hold) { t0 = performance.now(); hold = requestAnimationFrame(tick); } }; b.onpointerdown = b.onkeydown = s; b.onpointerup = b.onpointercancel = b.onkeyup = b.onblur = halt; b.oncontextmenu = e => e.preventDefault(); }
     q('orbit').onclick = () => { q('hall').close(); if (mode !== 1) show(1); orbit(a); };
+    const nb = q('h-near'); if (nb) nb.onclick = () => { q('hall').close(); Friends.here(a.id); };
     const g = q('here'); if (g) g.onclick = () => { q('hall').close(); q('gps').click(); };
   }
   function halt() { if (!hold) return; cancelAnimationFrame(hold); hold = 0; const b = q('pray'); if (b) { b.firstElementChild.style.width = 0; b.lastElementChild.textContent = '按住 10 秒，為這裏禱告'; } }

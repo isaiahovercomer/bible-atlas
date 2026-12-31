@@ -35,3 +35,12 @@
 ## 和 /lampstand/ 的關係
 
 地圖和打卡都合併到 `/lamp/`；`/lampstand/` 的首頁會轉過來，模型頁（hall-*、fx、tp、xj、zy、nantou、gallery）照舊。名錄、分區、模型的原始檔仍在 `site/lampstand/`，改了之後跑 `node scripts/lamp/halls.mjs` 和 `scripts/lamp/build.sh`。`/api/lampstand/visits` 留着給還開着舊頁的人，寫的是同一份 `lamp_log`。
+
+## 介面分類（2.2 起）
+
+找地點在上方（3D 模型、會所、地區），視角在右側直排，功能在最下方一排，帳號在右上，外面的網站收進「更多」。新功能先想清楚是哪一類，再放位置。
+
+## 自動飛行、好友（2.1、2.3）
+
+- `cruise.js`：自動巡過有打卡的會所，再繞臺灣一圈；任何手動操作馬上接手。
+- `friends.js` 和 `functions/api/_lib/lamp-friends.js`：同在一處互給星星、好友、分享。原則：預設關閉、兩邊同意、位置會過期、管理者看不到個人位置。新增任何分享項目都照這四條。

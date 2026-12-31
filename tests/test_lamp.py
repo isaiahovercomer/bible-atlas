@@ -19,6 +19,31 @@ class Lamp(unittest.TestCase):
     def shot(self, g, n):
         if SHOT: g.screenshot(path=f'{SHOT}/{n}.png', timeout=120000)
 
+    def test_cruise(self):
+        g = self.page(has_touch=True); g.goto(U + '/lamp/'); g.wait_for_function('Social.S.on'); g.click('#enter'); g.wait_for_function('ready', timeout=60000); g.evaluate("cancel();m.jumpTo({center:[120.65,24.157],zoom:16})")
+        g.click('#pilot'); self.assertTrue(g.evaluate('Cruise.S.auto')); self.assertEqual(g.evaluate('Cruise.S.phase'), 'go'); self.assertGreater(g.evaluate("Social.of(Cruise.S.stop.id).v"), 0); self.assertIn('前往', g.inner_text('#flight'))
+        g.wait_for_function("Cruise.S.phase==='stay'", timeout=60000); self.assertLess(g.evaluate("distance({x:m.getCenter().lng,y:m.getCenter().lat},Cruise.S.stop)"), 5); self.shot(g, 'cruise')
+        g.keyboard.press('KeyD'); self.assertFalse(g.evaluate('Cruise.S.auto')); self.assertIn('交還自動', g.inner_text('#flight'))            # 按鍵馬上接手
+        a = g.evaluate('m.getCenter().toArray()'); g.wait_for_timeout(600); self.assertEqual(a, g.evaluate('m.getCenter().toArray()'))
+        g.click('#hand'); self.assertTrue(g.evaluate('Cruise.S.auto')); g.mouse.move(200, 260); g.mouse.down(); g.mouse.move(240, 320, steps=4); g.mouse.up(); self.assertFalse(g.evaluate('Cruise.S.auto'))      # 拖地圖也是
+        g.keyboard.press('KeyF'); self.assertTrue(g.evaluate('Cruise.S.auto')); s = g.evaluate('Cruise.S.stop.id'); g.click('#skip'); self.assertNotEqual(s, g.evaluate('Cruise.S.stop.id'))
+        g.evaluate("Social.open(Cruise.S.stop.id)"); g.wait_for_timeout(300); a = g.evaluate('m.getCenter().toArray()'); g.wait_for_timeout(500); self.assertEqual(a, g.evaluate('m.getCenter().toArray()')); self.assertTrue(g.evaluate('Cruise.S.auto')); g.evaluate("document.querySelector('dialog[open]').close()")
+        g.keyboard.press('Escape'); self.assertFalse(g.evaluate('Cruise.S.open')); self.assertTrue(g.is_hidden('#flight'))
+        # 還沒有人打卡：直接繞臺灣，繞完再回頭找有打卡的
+        g.evaluate("Social.of=()=>null;Cruise.all()"); g.wait_for_function("['join','ring'].includes(Cruise.S.phase)"); self.assertIn('繞臺灣', g.inner_text('#flight')); g.wait_for_function("Cruise.S.phase==='ring'", timeout=90000); self.assertEqual(self.er, [])
+
+    def test_friends(self):
+        at = {'latitude': 24.13406, 'longitude': 120.68156, 'accuracy': 12}; P = []
+        for n in ('甲', '乙'):
+            g = self.page(has_touch=True, permissions=['geolocation'], geolocation=at); g.goto(U + '/dev-login?u=朋友' + n); g.wait_for_function('Social.S.me'); g.evaluate("fetch('/api/lamp/log',{method:'POST',body:JSON.stringify({hall:halls.find(h=>h.model==='fx').id,kind:'visit'})}).then(()=>Social.load())"); g.wait_for_function('Social.S.me.visits===1')
+            g.evaluate("Social.open(halls.find(h=>h.model==='fx').id)"); g.click('#h-near'); g.fill('#n-nick', n + '弟兄'); g.click('#n-on'); g.wait_for_selector('#n-off'); P.append(g)
+        a, b = P; self.assertIn('甲弟兄', b.inner_text('#near-in')); self.shot(b, 'near'); b.click('[data-star]'); b.wait_for_selector('[data-star]:disabled'); b.click('[data-ask]'); b.wait_for_selector('[data-ask]:disabled')
+        a.wait_for_selector('[data-star]', timeout=20000); a.wait_for_function("document.querySelector('.mine').textContent.includes('1')", timeout=20000); self.assertIn('給了你一顆星', a.inner_text('#near-in')); a.evaluate("document.querySelector('#near').close()")
+        a.click('#more'); a.click('#m-pal'); a.click('[data-yes]'); a.wait_for_selector('[data-set]'); self.assertIn('乙弟兄', a.inner_text('#pals-in')); self.assertFalse(a.is_checked('#p-v')); a.check('#p-v'); a.wait_for_function('Friends.S.F.share.visits'); a.click('[data-min="60"]'); a.wait_for_function("document.querySelector('#tip').textContent.includes('大概的位置')"); self.shot(a, 'pals_a')
+        b.evaluate("document.querySelector('#near').close()"); b.click('#more'); b.click('#m-pal'); b.wait_for_selector('[data-see]'); self.assertIn('復興大樓', b.inner_text('#pals-in')); self.shot(b, 'pals_b'); b.click('[data-see]'); b.wait_for_function('ready', timeout=60000); b.wait_for_selector('.palpin', timeout=60000); b.wait_for_timeout(5000); self.shot(b, 'palpin')
+        a.click('[data-min="0"]'); a.wait_for_function('!Friends.S.F.share.until'); b.evaluate('Friends.load()'); b.wait_for_selector('.palpin', state='detached'); code = a.evaluate('Friends.S.F.code')
+        c = self.page(); c.goto(U + '/lamp/?f=' + code); c.wait_for_selector('#account[open]'); self.assertNotIn('f=', c.url); c.goto(U + '/dev-login?u=丙'); c.wait_for_selector('#i-y'); self.assertIn('甲弟兄', c.inner_text('#pals-in')); c.click('#i-y'); c.wait_for_timeout(500); a.evaluate('Friends.load()'); a.wait_for_selector('#more.dot'); self.assertEqual(self.er, [])
+
     def test_flow(self):
         g = self.page(has_touch=True); g.goto(U + '/lamp/'); g.wait_for_function('Social.S.on'); g.get_by_text('進入臺灣').first.click(); g.wait_for_function('ready', timeout=60000)
         id = g.evaluate("halls.find(a=>Math.abs(a.x-120.6814)<.0004&&Math.abs(a.y-24.1342)<.0004)?.id"); self.assertTrue(id)
@@ -52,7 +77,7 @@ class Lamp(unittest.TestCase):
     def test_models(self):
         g = self.page(has_touch=True); g.goto(U + '/lamp/'); g.wait_for_function('Social.S.on'); L = g.evaluate("Promise.all(Object.entries(MODEL).flatMap(([id,m])=>[halls.some(h=>h.id===id)?'':'名單外 '+id,...[m.page,m.img].filter(Boolean).map(async p=>(await fetch('/lampstand/'+p)).ok?'':p)])).then(a=>a.filter(Boolean))"); self.assertEqual(L, []); self.assertGreater(g.evaluate('Object.keys(MODEL).length'), 50)
         g.evaluate("localStorage.setItem('lampstand.tw.visits',JSON.stringify({'120.587518886005,24.180253881114':'2026/12/31'}))"); g.reload(); g.wait_for_function('Social.S.on'); self.assertEqual(g.evaluate("halls.find(h=>visits[h.id]).names[0]"), '台中市召會東海會所'); g.get_by_text('進入臺灣').first.click(); g.wait_for_function('ready', timeout=60000)
-        g.click('#cat'); self.assertIn('南大區', g.inner_text('#cat-list')); self.assertEqual(g.inner_text('#cat-n'), '362 處'); g.fill('#cat-q', '南一照顧區'); self.assertIn('復興大樓', g.inner_text('#cat-list')); self.shot(g, 'catalog'); g.fill('#cat-q', '復興大樓'); g.locator('[data-go]').first.click(); g.wait_for_function("city&&[...city.tiles.values()].some(T=>T.g&&T.g.children.some(m=>m.userData.hall))", timeout=90000); g.wait_for_timeout(9000); self.shot(g, 'fx'); fx = g.evaluate("halls.find(h=>h.model==='fx').id"); self.assertGreater(g.evaluate('i=>city.hallTop(i).H', fx), 20)
+        g.click('#cat'); self.assertEqual(g.locator('.mods button').count(), g.evaluate('halls.filter(h=>MODEL[h.id]).length')); g.wait_for_timeout(1200); self.shot(g, 'cat_model'); g.click('[data-tab=area]'); self.assertIn('全臺灣', g.inner_text('#cat-list')); self.shot(g, 'cat_area'); g.click('[data-tab=hall]'); self.assertIn('南大區', g.inner_text('#cat-list')); self.assertEqual(g.inner_text('#cat-n'), '362 處會所'); g.fill('#cat-q', '南一照顧區'); self.assertIn('復興大樓', g.inner_text('#cat-list')); self.shot(g, 'catalog'); g.fill('#cat-q', '復興大樓'); g.locator('[data-go]').first.click(); g.wait_for_function("city&&[...city.tiles.values()].some(T=>T.g&&T.g.children.some(m=>m.userData.hall))", timeout=90000); g.wait_for_timeout(9000); self.shot(g, 'fx'); fx = g.evaluate("halls.find(h=>h.model==='fx').id"); self.assertGreater(g.evaluate('i=>city.hallTop(i).H', fx), 20)
         g.evaluate("Social.open(halls.find(h=>h.model==='fengyuan').id)"); g.wait_for_timeout(700); self.assertIn('細看 3D 模型', g.inner_text('#hall')); self.assertIn('照顧區', g.inner_text('#hall')); g.click('#orbit'); g.wait_for_timeout(600); self.assertFalse(g.evaluate("$('hall').open")); g.wait_for_timeout(15000); self.shot(g, 'orbit'); self.assertEqual(self.er, []); g.context.close()
 
     def test_admin(self):

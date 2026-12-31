@@ -58,10 +58,10 @@ export async function personLog(db, id) {
 
 // 個人排行：到過最多會所的在前，一樣多的比打卡次數。只列出自己願意上榜的人；自己的名次另外算
 export async function people(db, from, meId) {
-  const { results } = await db.prepare(`SELECT COALESCE(u.merged_into, l.user_id) uid, COUNT(DISTINCT l.hall) places, COUNT(*) visits FROM lamp_log l LEFT JOIN users u ON u.id = l.user_id WHERE l.kind = 'visit' AND l.day >= ? AND COALESCE(u.status, 'active') = 'active' GROUP BY uid ORDER BY places DESC, visits DESC, uid LIMIT 5000`).bind(from).all();
+  const { results } = await db.prepare(`SELECT COALESCE(u.merged_into, l.user_id) uid, COUNT(DISTINCT l.hall) places, COUNT(*) visits, (SELECT COUNT(*) FROM lamp_star s WHERE s.taker = COALESCE(u.merged_into, l.user_id)) stars FROM lamp_log l LEFT JOIN users u ON u.id = l.user_id WHERE l.kind = 'visit' AND l.day >= ? AND COALESCE(u.status, 'active') = 'active' GROUP BY uid ORDER BY places DESC, visits DESC, uid LIMIT 5000`).bind(from).all();
   const all = results || [], shown = new Map(((await db.prepare("SELECT p.user_id, p.nick, u.display_name FROM lamp_people p JOIN users u ON u.id = p.user_id WHERE p.show = 1 AND u.merged_into IS NULL AND u.status = 'active'").all()).results || []).map(r => [r.user_id, r.nick || r.display_name || '一位弟兄姊妹']));
   const i = meId ? all.findIndex(r => r.uid === meId) : -1, same = (a, b) => a.places === b.places && a.visits === b.visits;
-  return { list: all.filter(r => shown.has(r.uid)).slice(0, 100).map(r => ({ name: shown.get(r.uid), places: r.places, visits: r.visits, ...(r.uid === meId && { me: true }) })), total: all.length, mine: i < 0 ? null : { no: all.findIndex(r => same(r, all[i])) + 1, places: all[i].places, visits: all[i].visits } };
+  return { list: all.filter(r => shown.has(r.uid)).slice(0, 100).map(r => ({ name: shown.get(r.uid), places: r.places, visits: r.visits, stars: r.stars, ...(r.uid === meId && { me: true }) })), total: all.length, mine: i < 0 ? null : { no: all.findIndex(r => same(r, all[i])) + 1, places: all[i].places, visits: all[i].visits } };
 }
 
 // ---- 評論 ----
