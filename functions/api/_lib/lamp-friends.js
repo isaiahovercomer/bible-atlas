@@ -2,6 +2,7 @@
 // 原則：全部預設關閉；要本人打開「看得見我」才會被同在一處的人看到，看人的人自己也要打開；好友要兩邊同意；
 // 位置只留最新一筆、只到約一百公尺；可以選一小時、八小時或一直開着，關閉或到期就刪掉，超過一天沒更新的不給看。好友和系統代理看得到，頁面上有寫明。
 import { LIMIT, clean, today } from './lamp.js';
+import { hallId } from './halls.js';
 export const HERE_MIN = 30, PLACE_MIN = [60, 480], ALWAYS = '9999-12-31T00:00:00.000Z', FRESH = 864e5, MAX = { asks: 30, friends: 300 };
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString(), ABC = 'abcdefghjkmnpqrstuvwxyz23456789', newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => ABC[b % ABC.length]).join('');
 const all = async (db, q, ...b) => (await db.prepare(q).bind(...b).all()).results || [], one = (db, q, ...b) => db.prepare(q).bind(...b).first(), run = (db, q, ...b) => db.prepare(q).bind(...b).run();
@@ -14,9 +15,10 @@ export function ensureFriends(db) {
     'CREATE TABLE IF NOT EXISTS lamp_here (user_id TEXT PRIMARY KEY, hall TEXT NOT NULL, until TEXT NOT NULL)', 'CREATE INDEX IF NOT EXISTS idx_lamp_here ON lamp_here (hall, until)',
     'CREATE TABLE IF NOT EXISTS lamp_star (giver TEXT NOT NULL, taker TEXT NOT NULL, day TEXT NOT NULL, hall TEXT NOT NULL, PRIMARY KEY (giver, taker, day))', 'CREATE INDEX IF NOT EXISTS idx_lamp_star ON lamp_star (taker)',
     "CREATE TABLE IF NOT EXISTS lamp_friend (a TEXT NOT NULL, b TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('ask','ok','no')), hide INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL, PRIMARY KEY (a, b))", 'CREATE INDEX IF NOT EXISTS idx_lamp_friend ON lamp_friend (b, state)',
+    "CREATE TABLE IF NOT EXISTS lamp_suggest (user_id TEXT PRIMARY KEY, hall TEXT NOT NULL DEFAULT '', at TEXT NOT NULL)",
   ].map(q => db.prepare(q))).catch(e => { made = null; throw e; });
 }
-export const FORGET = ['DELETE FROM lamp_card WHERE user_id = ?', 'DELETE FROM lamp_here WHERE user_id = ?', 'DELETE FROM lamp_star WHERE giver = ?', 'DELETE FROM lamp_star WHERE taker = ?', 'DELETE FROM lamp_friend WHERE a = ?', 'DELETE FROM lamp_friend WHERE b = ?'];
+export const FORGET = ['DELETE FROM lamp_suggest WHERE user_id = ?', 'DELETE FROM lamp_card WHERE user_id = ?', 'DELETE FROM lamp_here WHERE user_id = ?', 'DELETE FROM lamp_star WHERE giver = ?', 'DELETE FROM lamp_star WHERE taker = ?', 'DELETE FROM lamp_friend WHERE a = ?', 'DELETE FROM lamp_friend WHERE b = ?'];
 export const starsOf = async (db, id) => Number(await db.prepare('SELECT COUNT(*) n FROM lamp_star WHERE taker = ?').bind(id).first('n') || 0);
 async function card(db, id) { let c = await one(db, 'SELECT * FROM lamp_card WHERE user_id = ?', id); if (!c) { await run(db, 'INSERT OR IGNORE INTO lamp_card (user_id, code) VALUES (?, ?)', id, newCode()); c = await one(db, 'SELECT * FROM lamp_card WHERE user_id = ?', id); } return c; }
 const byCode = (db, code) => one(db, `SELECT u.id, ${NAME} FROM lamp_card c JOIN users u ON u.id = c.user_id LEFT JOIN lamp_people p ON p.user_id = u.id WHERE c.code = ? AND ${OK}`, String(code || ''));
@@ -36,16 +38,31 @@ async function friends(db, id) {
   if (seen.length) for (const l of await all(db, `SELECT user_id, hall, day FROM (SELECT user_id, hall, day, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day DESC, at DESC) n FROM lamp_log WHERE kind = 'visit' AND user_id IN (SELECT value FROM json_each(?))) WHERE n <= 5 ORDER BY day DESC`, JSON.stringify(seen))) (log[l.user_id] ||= []).push({ hall: l.hall, day: l.day });
   return { code: c.code, stars: await starsOf(db, id), share: { visits: Boolean(c.visits), until: c.until > iso() ? c.until : '', always: c.until === ALWAYS }, asks, list: rows.map(r => ({ code: r.code, name: r.name, stars: r.stars, hidden: Boolean(r.mine_hide), ...(r.visits && !r.hide && { visits: log[r.id] || [] }), ...(!r.hide && r.x != null && r.until > iso() && r.at > iso(-FRESH) && { place: { x: r.x, y: r.y, at: r.at } }) })) };
 }
-export const GETS = ['here', 'friends', 'friend/who'], POSTS = ['here', 'star', 'friend/ask', 'friend/answer', 'friend/remove', 'friend/hide', 'friend/newcode', 'share', 'place'];
+// 好友推薦：自己也打開，才看得到別人（看得到的是名字、常去的會所、人氣、共同好友幾位）。離得近的、共同好友多的在前面
+const spot = h => { const p = String(h || '').split(',').map(Number); return p.length === 2 && p.every(Number.isFinite) ? p : null; }, kmTo = (a, b) => a && b ? Math.hypot((a[0] - b[0]) * 101.6, (a[1] - b[1]) * 110.9) : null;
+async function suggest(db, id, sort) {
+  const me = await one(db, 'SELECT hall FROM lamp_suggest WHERE user_id = ?', id), total = Number(await db.prepare(`SELECT COUNT(*) n FROM lamp_suggest g JOIN users u ON u.id = g.user_id WHERE g.user_id <> ? AND ${OK}`).bind(id).first('n') || 0);
+  if (!me) { const h = await one(db, "SELECT hall, COUNT(*) n, MAX(day) d FROM lamp_log WHERE user_id = ? AND kind = 'visit' GROUP BY hall ORDER BY n DESC, d DESC LIMIT 1", id); return { on: false, total, hall: h ? h.hall : '' }; }
+  const rows = await all(db, `SELECT c.code, ${NAME}, g.hall, g.at, (SELECT COUNT(*) FROM lamp_star s WHERE s.taker = u.id) stars, (SELECT COUNT(*) FROM lamp_friend a JOIN lamp_friend b ON b.a = a.b AND b.b = u.id AND b.state = 'ok' WHERE a.a = ?1 AND a.state = 'ok') mutual, (SELECT state FROM lamp_friend f WHERE f.a = ?1 AND f.b = u.id) mine, (SELECT state FROM lamp_friend f WHERE f.a = u.id AND f.b = ?1) theirs
+    FROM lamp_suggest g JOIN users u ON u.id = g.user_id JOIN lamp_card c ON c.user_id = u.id LEFT JOIN lamp_people p ON p.user_id = u.id WHERE g.user_id <> ?1 AND ${OK} ORDER BY g.at DESC LIMIT 1000`, id), at = spot(me.hall);
+  const L = rows.filter(r => r.mine !== 'ok' && r.theirs !== 'no').map(r => { const km = kmTo(at, spot(r.hall)); return { code: r.code, name: r.name, hall: r.hall, stars: r.stars, mutual: r.mutual, km: km === null ? null : Math.round(km), friend: r.mine ? 'sent' : r.theirs === 'ask' ? 'asked' : '', w: (km === null ? 400 : km) - Math.min(4, r.mutual) * 15 }; });
+  if (sort !== 'new') L.sort((a, b) => a.w - b.w); return { on: true, total, hall: me.hall, list: L.slice(0, 100).map(({ w, ...r }) => r) };
+}
+export const GETS = ['friend/suggest', 'here', 'friends', 'friend/who'], POSTS = ['friend/suggest', 'here', 'star', 'friend/ask', 'friend/answer', 'friend/remove', 'friend/hide', 'friend/newcode', 'share', 'place'];
 export async function social(db, id, path, method, body, url) {
   await ensureFriends(db); const bad = (error, c = 400) => [c, { error }];
-  if (method === 'GET') { if (path === 'here') return [200, await hereList(db, id)]; if (path === 'friends') return [200, await friends(db, id)]; const w = await byCode(db, url.searchParams.get('code')); return w ? [200, { name: w.name, me: w.id === id, state: await bond(db, id, w.id) === 'ok' ? 'ok' : '' }] : bad('not_found', 404); }
+  if (method === 'GET') { if (path === 'here') return [200, await hereList(db, id)]; if (path === 'friends') return [200, await friends(db, id)]; if (path === 'friend/suggest') { await card(db, id); return [200, await suggest(db, id, url.searchParams.get('sort'))]; } const w = await byCode(db, url.searchParams.get('code')); return w ? [200, { name: w.name, me: w.id === id, state: await bond(db, id, w.id) === 'ok' ? 'ok' : '' }] : bad('not_found', 404); }
   await card(db, id);
   if (path === 'here') {
     if (!body.on) { await run(db, 'DELETE FROM lamp_here WHERE user_id = ?', id); return [200, await hereList(db, id)]; }
     if (!body.hall || !await one(db, "SELECT 1 x FROM lamp_log WHERE user_id = ? AND hall = ? AND day = ? AND kind = 'visit'", id, body.hall, today())) return bad('not_here', 409);
     const nick = clean(body.nick, LIMIT.nick).replace(/\n/g, ' '); if (!nick) return bad('need_name');
     await db.batch([db.prepare('DELETE FROM lamp_here WHERE until <= ?').bind(iso()), db.prepare('INSERT INTO lamp_people (user_id, nick) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick').bind(id, nick), db.prepare('INSERT INTO lamp_here (user_id, hall, until) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET hall = excluded.hall, until = excluded.until').bind(id, body.hall, iso(HERE_MIN * 6e4))]); return [200, await hereList(db, id)];
+  }
+  if (path === 'friend/suggest') {
+    if (!body.on) { await run(db, 'DELETE FROM lamp_suggest WHERE user_id = ?', id); return [200, await suggest(db, id)]; }
+    const nick = clean(body.nick, LIMIT.nick).replace(/\n/g, ' '), hall = body.hall ? hallId(body.hall) : ''; if (!nick) return bad('need_name'); if (body.hall && !hall) return bad('bad_request');
+    await db.batch([db.prepare('INSERT INTO lamp_people (user_id, nick) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick').bind(id, nick), db.prepare('INSERT INTO lamp_suggest (user_id, hall, at) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET hall = excluded.hall').bind(id, hall, iso())]); return [200, await suggest(db, id)];
   }
   if (path === 'share') {
     if (typeof body.visits === 'boolean') await run(db, 'UPDATE lamp_card SET visits = ? WHERE user_id = ?', body.visits ? 1 : 0, id);

@@ -41,6 +41,16 @@ class Lamp(unittest.TestCase):
         g.evaluate("Route.S.P[1]={x:120.6789,y:24.1326,name:'測試地點'};{const q=document.querySelector('#r-high');q.value=0;q.dispatchEvent(new Event('input'))}"); g.click('#r-go'); g.wait_for_function('Cruise.low', timeout=20000); self.assertIn('how=car', ask[-1]); self.assertIn('離地 10 公尺', g.inner_text('#flight')); g.wait_for_function('Cruise.track.s>25', timeout=90000); self.assertGreater(g.evaluate('m.getPitch()'), 68); self.shot(g, 'street')
         g.keyboard.press('KeyD'); self.assertFalse(g.evaluate('Cruise.S.auto')); s0 = g.evaluate('Cruise.track.s'); g.click('#hand'); self.assertTrue(g.evaluate('Cruise.low')); self.assertGreaterEqual(g.evaluate('Cruise.track.s'), s0); g.click('#pace'); g.evaluate("{const q=document.querySelector('#high-r');q.value=60;q.dispatchEvent(new Event('input'))}"); g.wait_for_function('!Cruise.track', timeout=120000); self.assertIn('到了：測試地點', g.inner_text('#tip')); self.assertEqual(g.evaluate('[m.getMaxPitch(),m.getMaxZoom()]'), [72, 19]); self.assertEqual(self.er, [])
 
+    def test_add_friend(self):
+        P = {}
+        for n in ('近', '遠'):
+            g = self.page(); g.goto(U + '/dev-login?u=推薦' + n); g.wait_for_function('Social.S.me'); g.evaluate("([n,h])=>fetch('/api/lamp/friend/suggest',{method:'POST',body:JSON.stringify({on:true,nick:n,hall:halls.find(a=>a.names[0].includes(h)).id})})", [n + '弟兄', '復興大樓' if n == '近' else '花蓮']); P[n] = g
+        g = self.page(has_touch=True); g.goto(U + '/dev-login?u=找朋友'); g.wait_for_function('Social.S.me'); g.click('#more'); g.click('#m-pal'); g.click('#p-add'); g.wait_for_selector('#s-on'); self.assertIn('現在有', g.inner_text('#add-in')); self.assertNotIn('近弟兄', g.inner_text('#add-in')); g.fill('#s-nick', '新弟兄'); g.fill('#s-q', '復興大樓'); g.locator('[data-sh]').first.click(); self.shot(g, 'rec_on'); g.click('#s-on')
+        g.wait_for_selector('#s-k'); t = g.inner_text('#s-p'); self.assertLess(t.index('近弟兄'), t.index('遠弟兄')); self.assertIn('和你同一個會所', t); self.shot(g, 'rec'); g.locator('#s-k').press_sequentially('遠弟'); self.assertNotIn('近弟兄', g.inner_text('#s-p')); self.assertEqual(g.input_value('#s-k'), '遠弟'); g.click('#s-p [data-ask]'); g.wait_for_selector('#s-p [data-ask]:disabled')
+        g.click('[data-add=qr]'); g.wait_for_selector('.qr svg'); self.shot(g, 'qr'); png = g.locator('.qr').screenshot(); me = g.evaluate('Friends.S.F.code')
+        n = P['近']; n.reload(); n.wait_for_function('Friends.S.F'); n.evaluate("Friends.add('scan')"); self.shot(n, 'scan'); n.set_input_files('#c-f', {'name': 'a.png', 'mimeType': 'image/png', 'buffer': png}); n.wait_for_selector('#i-y', timeout=20000); self.assertIn('新弟兄', n.inner_text('#pals-in')); n.click('#i-y'); n.wait_for_timeout(400); g.evaluate('Friends.load()'); g.wait_for_function("Friends.S.F.asks.some(a=>a.name==='近弟兄')")
+        g.click('#q-new'); g.wait_for_function('c=>Friends.S.F.code!==c', arg=me); g.click('[data-add=rec]'); g.click('#s-off'); g.wait_for_selector('#s-on'); self.assertEqual(self.er, [])
+
     def test_friends(self):
         at = {'latitude': 24.13406, 'longitude': 120.68156, 'accuracy': 12}; P = []
         for n in ('甲', '乙'):
