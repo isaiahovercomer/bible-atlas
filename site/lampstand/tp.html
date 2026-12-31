@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>臺北三會所 · 全時間訓練中心 · 3D 外觀推估</title><link rel="canonical" href="https://bible-timemap.pages.dev/lampstand/tp"><meta property="og:title" content="臺北三會所 · 全時間訓練中心｜看見金燈臺"><meta property="og:url" content="https://bible-timemap.pages.dev/lampstand/tp"><meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122939;color:white;font:15px system-ui;overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:fixed;left:0;width:100%;padding:24px 4vw;pointer-events:none}header{top:0;background:linear-gradient(#071728a6,transparent)}footer{bottom:0;background:linear-gradient(transparent,#071728e8);text-align:center;padding-top:42px}button,a{font:inherit;color:white;background:#122937e8;padding:11px 15px;border:1px solid #ffffff42;border-radius:30px;cursor:pointer;pointer-events:auto;text-decoration:none}a{float:right}h1{margin:6px 0;font:600 clamp(22px,3vw,36px) serif;letter-spacing:.1em;text-shadow:0 2px 10px #102335}b{color:#ffdd96;letter-spacing:2px}small{display:block;margin-top:12px;text-shadow:0 1px 3px #000}button[aria-pressed=true]{background:#ffdf97;color:#122537}@media(max-width:560px){button,a{font-size:13px;padding:10px}small{font-size:11px}header,footer{padding:15px}b{font-size:11px;letter-spacing:0}}
+</style>
+<body data-city="tp"><header><a href="/lampstand/">返回地圖</a><b>臺北市大安區 · 和平東路一段 141 巷 1 號</b><h1>臺北三會所 · 全時間訓練中心</h1>3D 外觀推估 ｜ 單指旋轉・雙指平移縮放<br><div id="shareTools" style="pointer-events:auto;display:inline-block;margin-top:10px"></div><script>
+(()=>{
+const root=document.getElementById('shareTools').attachShadow({mode:'open'});
+root.innerHTML=`<style>button{color:#ffe5a5;background:#102737ed;border:1px solid #d5ba7d88;border-radius:24px;cursor:pointer;font:600 13px system-ui;padding:8px 12px;margin-right:5px}button:active{background:#385466}output{display:block;position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);background:#071928ef;color:white;border-radius:16px;padding:14px;text-align:center;white-space:nowrap}output:empty{display:none}</style><button>複製連結</button><button>分享 ↗</button><output role="status"></output>`;
+const title=document.querySelector('meta[property="og:title"]').content,url=document.querySelector('link[rel=canonical]').href;
+const [copy,share]=root.querySelectorAll('button'),out=root.querySelector('output');
+let timer;
+async function save(){
+const value=title+'\n'+url;
+try{await navigator.clipboard.writeText(value)}catch{
+const area=document.createElement('textarea');area.value=value;root.append(area);area.select();let ok=false;
+try{ok=document.execCommand('copy')}catch{}area.remove();if(!ok){prompt('請複製標題與網址',value);return}
+}
+out.textContent='已複製標題與網址';clearTimeout(timer);timer=setTimeout(()=>out.textContent='',1800)
+}
+copy.onclick=save;
+if(!navigator.share){share.hidden=true;copy.textContent='分享・複製連結'}
+share.onclick=async()=>{try{await navigator.share({title,text:title,url})}catch(e){if(e.name!=='AbortError')save()}}
+})();
+</script></header>
+<footer><button>斜俯瞰</button> <button>入口</button> <button>屋頂</button> <button id=light>暮色</button><small>正面與入口參考聚會所照片，樓高、側面和鄰棟為推估。非實景掃描。</small></footer>
+<script type=module src="./city20.js"></script></html>

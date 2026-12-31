@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>太平會所 · 3D 示意</title><link rel="canonical" href="https://bible-timemap.pages.dev/lampstand/hall-taiping"><meta property="og:title" content="太平會所｜看見金燈臺"><meta property="og:url" content="https://bible-timemap.pages.dev/lampstand/hall-taiping"><meta property="og:type" content="website"><meta property="og:image" content="https://bible-timemap.pages.dev/lampstand/preview-taiping.webp">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122939;color:white;font:15px system-ui;overflow:hidden}canvas{display:block;touch-action:none}header,footer{position:fixed;left:0;width:100%;padding:24px 4vw;pointer-events:none}header{top:0;background:linear-gradient(#071728a6,transparent)}footer{bottom:0;background:linear-gradient(transparent,#071728e8);text-align:center;padding-top:42px}button,a{font:inherit;color:white;background:#122937e8;padding:11px 15px;border:1px solid #ffffff42;border-radius:30px;cursor:pointer;pointer-events:auto;text-decoration:none}a{float:right}h1{margin:6px 0;font:600 clamp(22px,3vw,36px) serif;letter-spacing:.1em;text-shadow:0 2px 10px #102335}b{color:#ffdd96;letter-spacing:2px}small{display:block;margin-top:12px;text-shadow:0 1px 3px #000}button[aria-pressed=true]{background:#ffdf97;color:#122537}@media(max-width:560px){button,a{font-size:13px;padding:10px}small{font-size:11px}header,footer{padding:15px}b{font-size:11px;letter-spacing:0}}
+header a{float:none;display:inline-block;padding:6px 10px;margin-right:5px}header>a{float:right}header{background:linear-gradient(#071728f7,#07172888,transparent)}body:not(.ready) button{display:none}small{font-size:14px}</style>
+<body data-city="taiping" style="background:#172f40 url(preview-taiping.webp) center/contain no-repeat"><header><a href="/lampstand/">地圖</a><a href="./gallery.html">總覽</a><b>台中市太平區中山路二段477巷55號</b><h1>太平會所</h1><div id=status>靜態預覽</div><div style="margin-top:6px"><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1487348,120.7274687">街景 ↗</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%A4%AA%E5%B9%B3%E6%9C%83%E6%89%80%20%E5%8F%B0%E4%B8%AD%E5%B8%82%E5%A4%AA%E5%B9%B3%E5%8D%80%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%BA%8C%E6%AE%B5477%E5%B7%B755%E8%99%9F">地點照片 ↗</a><div id="shareTools" style="pointer-events:auto;display:inline-block;margin-top:10px"></div><script>
+(()=>{
+const root=document.getElementById('shareTools').attachShadow({mode:'open'});
+root.innerHTML=`<style>button{color:#ffe5a5;background:#102737ed;border:1px solid #d5ba7d88;border-radius:24px;cursor:pointer;font:600 13px system-ui;padding:8px 12px;margin-right:5px}button:active{background:#385466}output{display:block;position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);background:#071928ef;color:white;border-radius:16px;padding:14px;text-align:center;white-space:nowrap}output:empty{display:none}</style><button>複製連結</button><button>分享 ↗</button><output role="status"></output>`;
+const title=document.querySelector('meta[property="og:title"]').content,url=document.querySelector('link[rel=canonical]').href;
+const [copy,share]=root.querySelectorAll('button'),out=root.querySelector('output');
+let timer;
+async function save(){
+const value=title+'\n'+url;
+try{await navigator.clipboard.writeText(value)}catch{
+const area=document.createElement('textarea');area.value=value;root.append(area);area.select();let ok=false;
+try{ok=document.execCommand('copy')}catch{}area.remove();if(!ok){prompt('請複製標題與網址',value);return}
+}
+out.textContent='已複製標題與網址';clearTimeout(timer);timer=setTimeout(()=>out.textContent='',1800)
+}
+copy.onclick=save;
+if(!navigator.share){share.hidden=true;copy.textContent='分享・複製連結'}
+share.onclick=async()=>{try{await navigator.share({title,text:title,url})}catch(e){if(e.name!=='AbortError')save()}}
+})();
+</script></div></header>
+<footer><button>斜俯瞰</button> <button>平視</button> <button>屋頂</button> <button id=light>暮色</button> <small>依地點照片推估直立塔柱及屋頂招牌，樓層及未攝入部分待核</small></footer>
+<script>navigator.serviceWorker?.register('./sw.js').catch(()=>{})</script><script type=module>import("./viewer20.js").then(()=>{document.body.classList.add("ready");document.querySelector("#status").textContent="單指旋轉・雙指平移縮放"}).catch(()=>document.querySelector("canvas")?.remove())</script></html>
