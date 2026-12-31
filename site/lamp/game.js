@@ -37,8 +37,8 @@ const t=Math.sin((a.y-b.y)*rad/2)**2+Math.cos(a.y*rad)*Math.cos(b.y*rad)*Math.si
 return 12742000*Math.asin(Math.min(1,Math.sqrt(t)))}
 let clusters=[],dim=[];function paint(){
 if(mode!==1||!ready)return;scene3d();
-const w=$('map').clientWidth,h=$('map').clientHeight;
-if(fog.width!==w||fog.height!==h){fog.width=w;fog.height=h}
+const w=$('map').clientWidth,h=$('map').clientHeight,D=Math.min(2,devicePixelRatio||1),W=Math.round(w*D),H=Math.round(h*D);
+if(fog.width!==W||fog.height!==H){fog.width=W;fog.height=H}pen.setTransform(D,0,0,D,0,0);
 pen.clearRect(0,0,w,h);pen.fillStyle='rgba(3,10,20,'+(0.18+0.44*Math.min(1,Math.max(0,(m.getZoom()-7)/4)))+')';pen.fillRect(0,0,w,h);
 let z=m.getZoom(),lit=[],dark=[];
 for(let a of halls){
@@ -158,4 +158,18 @@ window.addEventListener('blur',endPilot);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endPilot()});
 $('controls').addEventListener('click',endPilot,true);
 show(0);summary();Social.start()
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();const b=document.createElement('button');b.textContent='安裝';$('welcome').append(b);b.onclick=async()=>{await event.prompt();b.remove()}});
+// 安裝到主畫面：能直接安裝的跳出安裝；iPhone 說明怎麼加
+let setup=null;const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone,iphone=/iPhone|iPad/.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();setup=e;$('install').hidden=false});window.addEventListener('appinstalled',()=>{$('install').hidden=true});
+if(iphone&&!installed)$('install').hidden=false;$('install').onclick=async()=>{if(setup){await setup.prompt();setup=null;$('install').hidden=true}else tip('按瀏覽器的「分享」，再選「加入主畫面」')};
+// 星空：銀河和星星畫一次；地球外圈的大氣光跟着地球走
+function stars(){const c=$('space'),k=Math.min(2,devicePixelRatio||1),w=c.width=Math.round(c.clientWidth*k),h=c.height=Math.round(c.clientHeight*k),x=c.getContext('2d');if(!w||!h)return;let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647},gs=()=>(rnd()+rnd()+rnd()+rnd()-2)/2;
+ const bg=x.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#050a18');bg.addColorStop(.5,'#081226');bg.addColorStop(1,'#03060e');x.fillStyle=bg;x.fillRect(0,0,w,h);
+ const L=Math.hypot(w,h),A=-.95,at=(u,v)=>[w*.5+Math.cos(A)*u-Math.sin(A)*v,h*.46+Math.sin(A)*u+Math.cos(A)*v],puff=(a,b,r,q,o)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,`rgba(${q},${o})`);g.addColorStop(1,`rgba(${q},0)`);x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)};
+ x.globalCompositeOperation='lighter';for(let i=0;i<150;i++){const [a,b]=at((rnd()-.5)*L*1.1,gs()*L*.13);puff(a,b,L*(.03+rnd()*.075),['88,104,168','150,112,150','190,146,110','70,120,170'][i%4],.035+rnd()*.045)}
+ x.globalCompositeOperation='source-over';for(let i=0;i<46;i++){const [a,b]=at((rnd()-.5)*L,gs()*L*.035);puff(a,b,L*(.012+rnd()*.03),'3,6,14',.3)}
+ const n=w*h/k/k/150;for(let i=0;i<n;i++){const [a,b]=i%5<3?at((rnd()-.5)*L*1.1,gs()*L*.15):[rnd()*w,rnd()*h],big=rnd()**7;x.fillStyle=['#ffffff','#cfe0ff','#ffe9cc','#ffd2b0'][Math.floor(rnd()*4)];x.globalAlpha=Math.min(1,.22+.35*rnd()+big*.6);x.beginPath();x.arc(a,b,(.32+big*1.25)*k,0,7);x.fill();if(big>.8)puff(a,b,8*k,'190,215,255',.3)}x.globalAlpha=1}
+function halo(){const e=$('halo');if(m.getZoom()>4.6||$('map').hidden){e.hidden=true;return}e.hidden=false;const c=m.getCenter(),p=m.project(c),R=512*2**m.getZoom()/(2*Math.PI)/Math.cos(c.lat*rad),d=1.5*$('map').clientHeight,q=d*R/Math.sqrt(d*d+2*d*R)/.765;e.style.width=e.style.height=2*q+'px';e.style.transform=`translate(${p.x-q}px,${p.y-q}px)`;$('space').style.transform=`translate(${-Math.sin(c.lng*rad)*3}%,${Math.sin(c.lat*rad)*3}%)`}
+stars();let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;stars()}});
+// 附近的會所：位置只在手機上用一次
+$('nearby').onclick=()=>{cancel();if(!navigator.geolocation)return tip('這個瀏覽器不能定位');tip('正在找附近的會所…');navigator.geolocation.getCurrentPosition(p=>{const q={x:p.coords.longitude,y:p.coords.latitude},[d,a]=halls.map(h=>[distance(q,h),h]).sort((a,b)=>a[0]-b[0])[0];go(a.x,a.y,16.4,55);tip(a.names[0]+'，離你 '+(d<1000?Math.round(d)+' 公尺':(d/1000).toFixed(1)+' 公里'));const r=route;setTimeout(()=>{if(r===route)Social.open(a.id)},4200)},e=>tip(e.code===1?'沒有允許定位，可以在瀏覽器設定打開':'現在定位不到，請再試一次'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};

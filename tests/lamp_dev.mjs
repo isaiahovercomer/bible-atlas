@@ -9,6 +9,8 @@ const csp = fs.readFileSync(S + '_headers', 'utf8').split('/lamp/*')[1].match(/\
 http.createServer(async (q, r) => {
   const u = new URL(q.url, `http://localhost:${port}`), send = (c, b, h) => { r.writeHead(c, h); r.end(b); };
   if (u.pathname === '/dev-login') { const id = u.searchParams.get('u') || '測試'; add(id); return send(302, '', { Location: '/lamp/', 'Set-Cookie': await createSessionCookie({ id, session_version: 1 }, new Request(u), env) }); }
+  if (u.pathname === '/api/auth/me') return send(200, '{"identities":[{"provider":"line"}],"providers":{"google":true,"line":true}}', { 'Content-Type': 'application/json' });
+  if (u.pathname === '/api/auth/logout') return send(200, '{}', { 'Set-Cookie': 'btm_session=; Path=/; Max-Age=0' });
   if (u.pathname === '/api/config') return send(200, '{"db":true,"google":true,"line":true}', { 'Content-Type': 'application/json' });
   if (u.pathname.startsWith('/api/lamp/')) { const c = []; for await (const x of q) c.push(x); const R = await lamp({ env, params: { path: u.pathname.slice(10).split('/') }, request: new Request(u, { method: q.method, headers: q.headers, body: c.length ? Buffer.concat(c) : undefined }) }); return send(R.status, await R.text(), Object.fromEntries(R.headers)); }
   let f = path.join(S, decodeURIComponent(u.pathname)); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(S) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return send(404, ''); send(200, fs.readFileSync(f), { 'Content-Type': T[f.split('.').pop()] || 'application/octet-stream', ...(u.pathname.startsWith('/lamp/') && { 'Content-Security-Policy-Report-Only': csp }) });

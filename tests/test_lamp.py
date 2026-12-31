@@ -37,6 +37,10 @@ class Lamp(unittest.TestCase):
             for n, v in (('m_tw', '[120.95,23.7],zoom:6.7,pitch:20,bearing:0'), ('m_mid', '[120.68,24.15],zoom:12,pitch:45,bearing:-20'), ('m_near', '[121.532,25.0275],zoom:15.7,pitch:62,bearing:-30')): g.evaluate(f"()=>{{route++;m.stop();m.jumpTo({{center:{v}}})}}"); g.wait_for_timeout(24000 if n == 'm_near' else 9000); self.shot(g, n)
         self.assertEqual(self.er, []); g.context.close()
 
+    def test_account(self):
+        g = self.page(); g.goto(U + '/lamp/'); g.wait_for_function('Social.S.on'); self.assertEqual(g.inner_text('#acct'), '登入'); g.click('#acct'); self.assertIn('用 Google 登入', g.inner_text('#account')); g.goto(U + '/dev-login?u=乙'); g.wait_for_function('Social.S.me'); self.assertIn('乙', g.inner_text('#acct')); g.click('#acct'); g.wait_for_selector('.idp'); t = g.inner_text('#account-in'); self.assertIn('✓ 已綁定', t); self.assertEqual(g.get_attribute('.idp a', 'href'), '/api/auth/google/start?mode=link&next=%2Flamp%2F'); g.click('#a-out'); g.wait_for_function("document.querySelector('#acct').textContent==='登入'")
+        g.evaluate("()=>{const e=new Event('beforeinstallprompt');e.prompt=async()=>{window.asked=1};dispatchEvent(e)}"); self.assertTrue(g.is_visible('#install')); g.click('#install'); g.wait_for_function('window.asked'); self.assertEqual(self.er, []); g.context.close()
+
     def test_no_server(self):
         g = self.page(); g.route('**/api/**', lambda r: r.fulfill(status=404, content_type='text/html', body='x')); g.goto(U + '/lamp/'); g.wait_for_timeout(1500); self.assertFalse(g.evaluate('Social.S.on')); g.evaluate('Social.open(halls[0].id)'); self.assertIn('我在現場', g.inner_text('#hall')); self.assertEqual(self.er, []); g.context.close()
 

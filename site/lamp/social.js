@@ -4,7 +4,7 @@ const Social = (() => {
   const hallOf = new Map(halls.map(h => [h.id, h])), PEND = 'lampstand.tw.pending', day = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10), LAMPS = [1, 60, 150, 350, 800, 1800, 4000], SETS = [5, 10, 30, 50, 100, 200, 351];
   const api = async (p, o) => { const r = await fetch('/api/lamp/' + p, { credentials: 'same-origin', ...o }); if (!(r.headers.get('content-type') || '').includes('json')) throw Error('no api'); return [r.status, await r.json()]; };
   const read = () => { try { return JSON.parse(localStorage.getItem(PEND) || '[]').filter(x => x.day === day()); } catch { return []; } }, write = a => { try { localStorage.setItem(PEND, JSON.stringify(a)); } catch {} };
-  const redraw = () => { if (window.m || typeof m !== 'undefined' && m) m.triggerRepaint(); };
+  const redraw = () => { badge(); if (window.m || typeof m !== 'undefined' && m) m.triggerRepaint(); };
   // 亮度 0–1：一次打卡就看得見，七盞燈全亮時最亮
   const of = id => S.halls[id], glow = id => { const h = of(id); return h ? Math.min(1, .16 + .84 * Math.log(1 + h.xp / 20) / Math.log(1 + 200)) : 0; }, lamps = id => (of(id) || {}).lamps || 0;
   const flames = n => `<span class="fl" role="img" aria-label="亮了 ${n} 盞燈">${'●'.repeat(n)}<i>${'●'.repeat(7 - n)}</i></span>`;
@@ -29,8 +29,18 @@ const Social = (() => {
   const visitedToday = id => S.me ? (S.me.halls[id] || {}).today === 'visit' : read().some(x => x.hall === id);
 
   // ---- 登入與護照 ----
-  const signIn = () => { const b = []; for (const [k, t] of [['line', '用 LINE 登入'], ['google', '用 Google 登入']]) if (S.providers[k]) b.push(`<a class="btn" href="/api/auth/${k}/start?next=${encodeURIComponent('/lamp/')}">${t}</a>`); return b.length ? `<div class="row">${b.join('')}</div>` : '<small>這個測試站不能登入，請到正式站。</small>'; };
+  const NAME = { line: 'LINE', google: 'Google' }, start = (k, link) => `/api/auth/${k}/start?${link ? 'mode=link&' : ''}next=${encodeURIComponent('/lamp/')}`;
+  // 右上角的帳號：登入、綁定另一種登入、登出
+  function badge() { const b = q('acct'); b.hidden = !S.on; b.classList.toggle('in', !!S.me); b.innerHTML = S.me ? `<i>${S.me.level}</i><span>${esc(S.me.name || '我的帳號')}</span>` : '登入'; const L = Object.values(S.halls), sum = k => L.reduce((s, h) => s + h[k], 0); q('tally').textContent = !S.on ? `全臺 ${halls.length} 處會所` : L.length ? `全臺 ${halls.length} 處，亮了 ${L.length} 座燈臺` : `全臺 ${halls.length} 座燈臺，等你點亮第一座`; if (S.on && L.length) q('tally').append(document.createElement('br'), `打卡 ${sum('v')} 次・禱告 ${sum('p')} 次`); }
+  async function account() {
+    const e = q('account-in'); if (!q('account').open) q('account').showModal(); if (!S.me) { e.innerHTML = `<p>登入後，打卡和禱告才會算進大家共用的光，換手機護照也還在。</p>${signIn()}<small style="display:block;margin-top:10px">和「聖經之旅」是同一個帳號。</small>`; return; }
+    e.innerHTML = '<p>正在讀取…</p>'; let d = {}; try { d = await (await fetch('/api/auth/me')).json(); } catch {} if (!S.me) return account(); const has = new Set((d.identities || []).map(x => x.provider)), can = d.providers || S.providers;
+    e.innerHTML = `<div class="lv"><b>${S.me.level}</b><div><strong>${esc(S.me.name || '')}</strong><small>第 ${S.me.level} 級，經驗值 ${S.me.xp}</small></div></div><p style="margin:14px 0 0">登入方式</p>${['line', 'google'].filter(k => has.has(k) || can[k]).map(k => `<div class="idp"><div>${NAME[k]}${has.has(k) ? '' : '<small>綁定後，用哪一種登入都是同一本護照</small>'}</div>${has.has(k) ? '<span class="ok">✓ 已綁定</span>' : `<a class="btn" href="${start(k, 1)}">綁定</a>`}</div>`).join('')}<div class="row"><button class="btn gold" id="a-pass">看我的護照</button><button class="btn" id="a-out">登出</button></div>`;
+    q('a-pass').onclick = () => { q('account').close(); q('book').click(); }; q('a-out').onclick = async () => { try { const r = await fetch('/api/auth/logout', { method: 'POST' }); if (!r.ok) throw 0; } catch { return tip('沒有登出，請再試一次'); } S.me = null; card(); q('account').close(); tip('已經登出'); };
+  }
+  const signIn = () => { const b = []; for (const [k, t] of [['line', '用 LINE 登入'], ['google', '用 Google 登入']]) if (S.providers[k]) b.push(`<a class="btn" href="${start(k)}">${t}</a>`); return b.length ? `<div class="row">${b.join('')}</div>` : '<small>這個測試站不能登入，請到正式站。</small>'; };
   function card() {
+    badge();
     const e = q('me'); if (!e) return; if (!S.on) { e.innerHTML = '<small>現在連不上共用記錄，先用本機的護照。</small>'; return; }
     if (!S.me) { e.innerHTML = `<p>登入後，每次打卡和禱告都會讓會所更亮，也累積你的經驗值。</p>${signIn()}`; return; }
     const m_ = S.me, w = Math.max(3, Math.min(100, (m_.xp - m_.from) / (m_.next - m_.from) * 100)), nx = SETS.find(n => n > m_.places);
@@ -67,6 +77,6 @@ const Social = (() => {
     if (!L.length) { box.textContent = by === 'v' ? '這段時間還沒有人打卡，去點亮第一盞吧' : '這段時間還沒有記錄'; return; }
     let no = 0, prev = null; L.forEach(([id, h], i) => { if (h[by] !== prev) { no = i + 1; prev = h[by]; } const a = hallOf.get(id), b = document.createElement('button'); b.className = 'rk' + (no < 4 ? ' top' : ''); b.innerHTML = `<b>${no}</b><span>${esc(a.names[0])}<small>${flames((of(id) || h).lamps)}${visits[id] ? ' 去過' : ''}</small></span><em>${h[by]}<small>${{ v: '次打卡', p: '次禱告', xp: '點光' }[by]}</small></em>`; b.onclick = () => { q('rank').close(); go(a.x, a.y, 16.4, 55); setTimeout(() => open(id), 1700); }; box.append(b); });
   }
-  E.start = () => { q('rankb').onclick = () => { endPilot(); cancel(); cache = {}; q('rank').showModal(); rank(); }; document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { range = b.dataset.range; rank(); }); document.querySelectorAll('[data-by]').forEach(b => b.onclick = () => { by = b.dataset.by; rank(); }); q('hall').onclose = halt; card(); load(); addEventListener('online', load); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); setInterval(() => { if (!document.hidden && S.on) api('state').then(([c, d]) => { if (c === 200) { S.halls = d.halls; redraw(); } }).catch(() => {}); }, 60000); const u = new URL(location.href); if (u.searchParams.has('auth_error')) { u.searchParams.delete('auth_error'); history.replaceState(null, '', u); tip('沒有登入成功，請再試一次'); } };
+  E.start = () => { q('acct').onclick = () => { endPilot(); cancel(); account(); }; q('rankb').onclick = () => { endPilot(); cancel(); cache = {}; q('rank').showModal(); rank(); }; document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { range = b.dataset.range; rank(); }); document.querySelectorAll('[data-by]').forEach(b => b.onclick = () => { by = b.dataset.by; rank(); }); q('hall').onclose = halt; card(); load(); addEventListener('online', load); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); setInterval(() => { if (!document.hidden && S.on) api('state').then(([c, d]) => { if (c === 200) { S.halls = d.halls; redraw(); } }).catch(() => {}); }, 60000); const u = new URL(location.href); if (u.searchParams.has('auth_notice')) { u.searchParams.delete('auth_notice'); history.replaceState(null, '', u); tip('綁定完成'); } if (u.searchParams.has('auth_error')) { u.searchParams.delete('auth_error'); history.replaceState(null, '', u); tip('沒有登入成功，請再試一次'); } };
   return Object.assign(E, { S, glow, lamps, of, open, visit, visitedToday, load });
 })();
