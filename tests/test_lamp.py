@@ -117,6 +117,18 @@ class Lamp(unittest.TestCase):
         b.click('#enter'); b.wait_for_function('ready', timeout=60000); b.evaluate("cancel();m.jumpTo({center:[halls[40].x,halls[40].y],zoom:9.6,pitch:0})"); b.wait_for_timeout(2500); self.shot(b, 'mist_b2'); self.assertEqual(self.er, [])
 
 
+    def test_rough_fix(self):
+        """室內：誤差大、更新慢，中間還夾一筆很粗的，仍然打得成；離得遠的不行；兩處太近就讓人選。"""
+        g = self.page(); g.goto(U + '/dev-login?u=室內'); g.wait_for_function('Social.S.me'); fake = "a=>{let n=0;navigator.geolocation.watchPosition=f=>{const i=setInterval(()=>f({coords:{longitude:a.x+(a.dx||0),latitude:a.y,accuracy:n++%3===1?900:a.r},timestamp:Date.now()}),a.ms);setTimeout(()=>f({coords:{longitude:a.x+(a.dx||0),latitude:a.y,accuracy:a.r},timestamp:Date.now()}),100);return i};navigator.geolocation.clearWatch=i=>clearInterval(i)}"
+        spot = g.evaluate("(()=>{const h=halls.find(h=>halls.every(k=>k===h||distance(k,h)>900));return {x:h.x,y:h.y,id:h.id,n:h.names[0]}})()")
+        g.evaluate(fake, {**spot, 'dx': .004, 'r': 60, 'ms': 7000}); g.click('#gps'); g.click('#start'); g.wait_for_function("$('result').textContent.includes('還有')"); g.wait_for_timeout(6500); self.assertNotIn('打卡成功', g.inner_text('#result')); g.evaluate('stop()')
+        g.evaluate(fake, {**spot, 'r': 95, 'ms': 7000}); g.click('#start'); g.wait_for_timeout(2500); self.shot(g, 'rough'); g.wait_for_function("$('result').textContent.includes('打卡成功')", timeout=9000)
+        two = g.evaluate("(()=>{for(const h of halls)for(const k of halls)if(h!==k&&distance(h,k)<120)return {x:h.x,y:h.y,id:k.id};return null})()"); print('pair', two)
+        if two:
+            g.evaluate(fake, {**two, 'r': 130, 'ms': 7000}); g.click('#start'); g.wait_for_selector('#c-pick button'); self.shot(g, 'pick2'); g.click(f'#c-pick [data-id="{two["id"]}"]'); g.wait_for_function("$('result').textContent.includes('打卡成功')", timeout=9000); g.wait_for_function('Social.S.me.halls[%s]' % __import__('json').dumps(two['id']))
+        self.assertEqual(self.er, [])
+
+
 class Siege(Lamp):
     """敵人攻打金燈臺：彈窗、半天一次、守護卡、禱告、對戰、後台開關。另開一台伺服器，不影響別的測試。"""
     @classmethod
