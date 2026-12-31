@@ -3,7 +3,8 @@
   "include": [
     "/api/*",
     "/lampstand",
-    "/lampstand/"
+    "/lampstand/",
+    "/lampstand/collect"
   ],
   "exclude": [
     "/data/*",
