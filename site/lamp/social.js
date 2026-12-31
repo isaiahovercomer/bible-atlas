@@ -8,7 +8,7 @@ const Social = (() => {
   // 亮度 0–1：一次打卡就看得見，七盞燈全亮時最亮
   const of = id => S.halls[id], glow = id => { const h = of(id); return h ? Math.min(1, .16 + .84 * Math.log(1 + h.xp / 20) / Math.log(1 + 200)) : 0; }, lamps = id => (of(id) || {}).lamps || 0;
   const flames = n => `<span class="fl" role="img" aria-label="亮了 ${n} 盞燈">${'●'.repeat(n)}<i>${'●'.repeat(7 - n)}</i></span>`;
-  function takeMe(me) { S.me = { ...(S.me && { stars: S.me.stars, nick: S.me.nick }), ...me }; for (const id in me.halls) { const h = me.halls[id]; if (h.v && !visits[id]) visits[id] = h.first; } summary(); card(); redraw(); if (typeof Friends === 'object') { Friends.load(); Friends.invite(); } }
+  function takeMe(me) { S.me = { ...(S.me && { stars: S.me.stars, nick: S.me.nick, wins: S.me.wins }), ...me }; for (const id in me.halls) { const h = me.halls[id]; if (h.v && !visits[id]) visits[id] = h.first; } summary(); card(); redraw(); if (typeof Friends === 'object') { Friends.load(); Friends.invite(); } }
 
   async function load() {
     try { const [c, d] = await api('state'); if (c !== 200) throw Error(c); S.on = true; S.halls = d.halls; S.stars = d.stars || {}; redraw(); } catch { S.on = false; return card(); }
@@ -24,7 +24,7 @@ const Social = (() => {
   // 到現場打卡：定位在本機比對過了才會呼叫；只送會所編號，不送位置
   async function visit(id) {
     if (!S.on || !S.me) { const a = read(); if (!a.some(x => x.hall === id)) write([...a, { hall: id, day: day() }]); return S.on ? '今天登入的話，這次打卡會加到這個會所的光裏' : '連上網路後會補記'; }
-    try { const [c, d] = await send(id, 'visit'); if (c === 200) return `經驗值 +${d.gain}${d.up ? '，升到第 ' + d.me.level + ' 級' : ''}。這個會所亮了 ${d.hall.lamps} 盞燈`; if (c === 409) return '今天已經在這裏打過卡了，明天再來'; } catch {} write([...read().filter(x => x.hall !== id), { hall: id, day: day() }]); return '連上網路後會補記';
+    try { const [c, d] = await send(id, 'visit'); if (c === 200) return `經驗值 +${d.gain}${d.up ? '，升到第 ' + d.me.level + ' 級' : ''}。這個會所亮了 ${d.hall.lamps} 盞燈${typeof Siege === 'object' ? Siege.logged(id, d.siege) : ''}`; if (c === 409) return '今天已經在這裏打過卡了，明天再來'; } catch {} write([...read().filter(x => x.hall !== id), { hall: id, day: day() }]); return '連上網路後會補記';
   }
   const visitedToday = id => S.me ? (S.me.halls[id] || {}).today === 'visit' : read().some(x => x.hall === id);
 
@@ -45,7 +45,7 @@ const Social = (() => {
     const e = q('me'); if (!e) return; if (!S.on) { e.innerHTML = '<small>現在連不上共用記錄，先用本機的護照。</small>'; return; }
     if (!S.me) { e.innerHTML = `<p>登入後，每次打卡和禱告都會讓會所更亮，也累積你的經驗值。</p>${signIn()}`; return; }
     const m_ = S.me, medals = BADGES.filter(b => m_.places >= b[0]).map(b => `<span>✦ ${b[1]}</span>`).join(''), w = Math.max(3, Math.min(100, (m_.xp - m_.from) / (m_.next - m_.from) * 100)), nx = SETS.find(n => n > m_.places);
-    e.innerHTML = `<div class="lv"><b>${m_.level}</b><div><strong>${esc(m_.name || '我的護照')}</strong><small>經驗值 ${m_.xp}，再 ${m_.next - m_.xp} 升級</small><div class="bar"><i style="width:${w}%"></i></div></div></div><small>到過 ${m_.places} 處・打卡 ${m_.visits} 次・禱告 ${m_.prays} 次・人氣 ★ ${m_.stars || 0}${nx ? `<br>再到 ${nx - m_.places} 處，集滿 ${nx} 處有獎勵` : `<br>${halls.length} 處全部到過了`}</small>${medals ? `<div class="tags">${medals}</div>` : ''}`;
+    e.innerHTML = `<div class="lv"><b>${m_.level}</b><div><strong>${esc(m_.name || '我的護照')}</strong><small>經驗值 ${m_.xp}，再 ${m_.next - m_.xp} 升級</small><div class="bar"><i style="width:${w}%"></i></div></div></div><small>到過 ${m_.places} 處・打卡 ${m_.visits} 次・禱告 ${m_.prays} 次・人氣 ★ ${m_.stars || 0}・退敵 ${m_.wins || 0} 次${nx ? `<br>再到 ${nx - m_.places} 處，集滿 ${nx} 處有獎勵` : `<br>${halls.length} 處全部到過了`}</small>${medals ? `<div class="tags">${medals}</div>` : ''}`;
   }
 
   // ---- 會所卡：打卡次數、禱告集氣 ----
@@ -69,7 +69,7 @@ const Social = (() => {
   async function tick(t) {
     const b = q('pray'); if (!b || !q('hall').open) return halt(); const k = Math.max(0, t - t0) / HOLD; b.firstElementChild.style.width = Math.min(100, k * 100) + '%'; b.lastElementChild.textContent = k < 1 ? `禱告中，還有 ${Math.ceil((1 - k) * 10)} 秒` : '阿們';
     if (k < 1) { hold = requestAnimationFrame(tick); return; } hold = 0; b.disabled = true; const a = now;
-    try { const [c, d] = await send(a.id, 'pray'); if (c === 200) ignite(a.id); if (now === a) draw(c === 200 ? `阿們。這裏的光 +${3 + (d.me.halls[a.id].v + d.me.halls[a.id].p === 1 ? 20 : 0)}，你的經驗值 +${d.gain}` : c === 429 ? '今天已經為 40 個會所禱告，明天再繼續' : c === 409 ? '' : '沒有記到，請再試一次'); } catch { if (now === a) draw('網路不通，沒有記到，請再試一次'); }
+    try { const [c, d] = await send(a.id, 'pray'); if (c === 200) ignite(a.id); if (now === a) draw(c === 200 ? `阿們。這裏的光 +${3 + (d.me.halls[a.id].v + d.me.halls[a.id].p === 1 ? 20 : 0)}，你的經驗值 +${d.gain}${typeof Siege === 'object' ? Siege.logged(a.id, d.siege) : ''}` : c === 429 ? '今天已經為 40 個會所禱告，明天再繼續' : c === 409 ? '' : '沒有記到，請再試一次'); } catch { if (now === a) draw('網路不通，沒有記到，請再試一次'); }
   }
 
   // ---- 排行榜 ----
@@ -82,5 +82,5 @@ const Social = (() => {
     let no = 0, prev = null; L.forEach(([id, h], i) => { if (h[by] !== prev) { no = i + 1; prev = h[by]; } const a = hallOf.get(id), b = document.createElement('button'); b.className = 'rk' + (no < 4 ? ' top' : ''); b.innerHTML = `<b>${no}</b><span>${esc(a.names[0])}<small>${flames((of(id) || h).lamps)}${(S.stars || {})[id] ? ` ★ ${S.stars[id][0].toFixed(1)}` : ''}${visits[id] ? ' 去過' : ''}</small></span><em>${h[by]}<small>${{ v: '次打卡', p: '次禱告', xp: '點光' }[by]}</small></em>`; b.onclick = () => { q('rank').close(); go(a.x, a.y, 16.4, 55); setTimeout(() => open(id), 1700); }; box.append(b); });
   }
   E.start = () => { q('acct').onclick = () => { endPilot(); cancel(); account(); }; q('rankb').onclick = () => { endPilot(); cancel(); cache = {}; q('rank').showModal(); rank(); }; document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { range = b.dataset.range; rank(); }); document.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { who = b.dataset.who; rank(); }); document.querySelectorAll('[data-by]').forEach(b => b.onclick = () => { by = b.dataset.by; rank(); }); q('hall').onclose = halt; card(); load(); addEventListener('online', load); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); setInterval(() => { if (!document.hidden && S.on) api('state').then(([c, d]) => { if (c === 200) { S.halls = d.halls; redraw(); } }).catch(() => {}); }, 60000); const u = new URL(location.href); if (u.searchParams.has('auth_notice')) { u.searchParams.delete('auth_notice'); history.replaceState(null, '', u); tip('綁定完成'); } if (u.searchParams.has('auth_error')) { u.searchParams.delete('auth_error'); history.replaceState(null, '', u); tip('沒有登入成功，請再試一次'); } };
-  return Object.assign(E, { S, redraw, glow, lamps, of, open, visit, visitedToday, load });
+  return Object.assign(E, { async pray(hall) { const [c, d] = await send(hall, 'pray'); if (c === 200) ignite(hall); return c === 200 ? d : null; }, S, redraw, glow, lamps, of, open, visit, visitedToday, load });
 })();

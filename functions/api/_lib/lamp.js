@@ -48,11 +48,11 @@ export async function hallStats(db, from = '') {
   const o = {}; for (const r of results || []) o[r.hall] = { v: r.v, p: r.p, n: r.n }; return o;
 }
 // 帳號合併過的，舊編號的記錄也算在一起；同一天同一處只算一次
-export async function personLog(db, id) {
+export async function personLog(db, id, wins = 0) {
   const { results } = await db.prepare("SELECT hall, day, MAX(kind) kind FROM lamp_log WHERE user_id = ?1 OR user_id IN (SELECT id FROM users WHERE merged_into = ?1) GROUP BY hall, day ORDER BY day").bind(id).all();
   const halls = {}, d = today(); let visits = 0, prays = 0;
   for (const r of results || []) { const h = halls[r.hall] ||= { v: 0, p: 0, first: null, today: null }; if (r.kind === 'visit') { h.v++; visits++; h.first ||= r.day; } else { h.p++; prays++; } if (r.day === d) h.today = r.kind; }
-  const places = Object.values(halls).filter(h => h.v).length, xp = personXp({ visits, prays, places }), level = levelOf(xp);
+  const places = Object.values(halls).filter(h => h.v).length, xp = personXp({ visits, prays, places }) + wins * 15, level = levelOf(xp);
   return { halls, visits, prays, places, xp, level, from: levelAt(level), next: levelAt(level + 1), prayedToday: Object.values(halls).filter(h => h.today === 'pray').length };
 }
 

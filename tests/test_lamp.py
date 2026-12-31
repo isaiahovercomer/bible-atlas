@@ -110,4 +110,25 @@ class Lamp(unittest.TestCase):
         g = self.page(); g.route('**/api/**', lambda r: r.fulfill(status=404, content_type='text/html', body='x')); g.goto(U + '/lamp/'); g.wait_for_timeout(1500); self.assertFalse(g.evaluate('Social.S.on')); g.evaluate('Social.open(halls[0].id)'); self.assertIn('我在現場', g.inner_text('#hall')); self.assertEqual(self.er, []); g.context.close()
 
 
+class Siege(Lamp):
+    """敵人攻打金燈臺：彈窗、半天一次、守護卡、禱告、對戰、後台開關。另開一台伺服器，不影響別的測試。"""
+    @classmethod
+    def setUpClass(c):
+        os.environ['SIEGE'] = 'mid'
+        try: super().setUpClass()
+        finally: del os.environ['SIEGE']
+
+    def test_siege(self):
+        g = self.page(has_touch=True); g.goto(U + '/dev-login?u=守望'); g.wait_for_function('Social.S.me&&Siege.S.foes.length'); g.click('#enter'); g.wait_for_function('ready', timeout=60000)
+        g.wait_for_selector('#alarm[open]', timeout=60000); self.assertIn('正在被攻打', g.inner_text('#alarm')); self.shot(g, 'alarm'); g.evaluate("$('alarm').close()"); t = g.evaluate("+localStorage.getItem('lampstand.tw.told')"); self.assertGreater(t, 0)
+        g.evaluate("Siege.load()"); g.wait_for_timeout(1200); self.assertFalse(g.locator('#alarm[open]').count())                                                    # 半天內不再跳
+        g.evaluate("localStorage.setItem('lampstand.tw.told',Date.now()-13*36e5);Siege.load()"); g.wait_for_selector('#alarm[open]', timeout=30000); g.evaluate("$('alarm').close()")
+        g.evaluate("cancel();Siege.sheet('g1')"); g.wait_for_selector('#g-duel:not([disabled])'); self.assertIn('不是聖經的記載', g.inner_text('#guard-in')); self.assertTrue(g.is_disabled('#g-oil')); g.click('#g-pray'); g.wait_for_function("$('guard-in').textContent.includes('穩固了')"); g.wait_for_selector('#g-oil:not([disabled])'); g.click('#g-oil'); g.wait_for_selector('#g-oil[disabled]'); self.shot(g, 'guard')
+        g.click('#g-duel'); g.wait_for_function('Siege.D', timeout=90000); g.keyboard.down('Space'); g.wait_for_function('Siege.D&&Siege.D.hits>2', timeout=90000); self.shot(g, 'duel'); g.keyboard.up('Space'); g.click('#d-end'); g.wait_for_function('!Siege.D'); self.assertTrue(g.is_hidden('#duel')); self.assertEqual(self.er, [])
+        a = self.page(); a.goto(U + '/dev-login?u=站長'); a.wait_for_function('Social.S.me'); a.goto(U + '/lamp/admin.html'); a.wait_for_selector('.bars'); a.click('[data-t=siege]'); a.wait_for_selector('#sw'); self.assertIn('關閉遊戲', a.inner_text('main')); self.shot(a, 'adm_siege'); a.click('#sw'); a.wait_for_selector('#sw:has-text("打開遊戲")'); g.wait_for_timeout(16000); g.evaluate('Siege.load()'); g.wait_for_function('!Siege.S.foes.length'); self.assertTrue(g.is_hidden('#siege')); self.assertEqual(self.er, [])
+
+
+for _n in [n for n in dir(Lamp) if n.startswith('test_')]: setattr(Siege, _n, None)
+
+
 if __name__ == '__main__': unittest.main()

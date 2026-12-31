@@ -7,3 +7,4 @@
 開場地球的圖磚：`npm i three-globe` 之後執行 `python3 scripts/lamp/earth.py node_modules/three-globe/example/img`（NASA 影像）。
 
 - `relief.py`：臺灣的地形底圖 `site/lamp/relief/{z}/{x}/{y}.webp`（z5–z10）。海岸線或配色改了才要重跑。
+- `foes.js`：巨人、墮落的天使、火、煙和對戰的畫面；人體用 `site/people/giant.glb`，動作用 `moves.glb`，石頭和裂痕是 shader 畫的。

@@ -9,10 +9,12 @@
 // GET  /api/lamp/reported                    → 被檢舉的評論（系統代理）
 // POST /api/lamp/log { hall, kind }         → 記一次打卡 visit 或禱告 pray（需登入；每人每會所每天一次，禱告可以升成打卡）
 // GET  /api/lamp/here|friends|friend/who?code=；POST here { on, hall, nick }、star { code }、friend/ask|answer|remove|hide|newcode、share { visits, minutes }、place { x, y }（需登入，見 _lib/lamp-friends.js）
+// GET  /api/lamp/siege → 正在進攻的、各燈臺的狀況（公開）；siege/me → 我的油和體力；POST siege/oil { hall }、siege/duel { foe }、siege/score { foe, hits }；admin/siege（系統代理：GET 看、POST { off } 開關）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActiveUser } from '../_lib/auth.js';
 import { allReviews, dropRecord, overview, pals as palList, persons, records } from '../_lib/lamp-admin.js';
 import { HALL_IDS, hallId } from '../_lib/halls.js';
 import * as F from '../_lib/lamp-friends.js';
+import { SIEGE, SIEGE_POSTS, act, adminField, afterLog, field, pause, wallet, winsOf } from '../_lib/lamp-siege.js';
 import { HOW, readPoints, route } from '../_lib/lamp-route.js';
 import { LIMIT, RULE, clean, dropReview, mark, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
 
@@ -31,13 +33,15 @@ export async function onRequest({ request, env, params }) {
     for (const k in stats) if (HALL_IDS.has(k)) halls[k] = dress(stats[k]);
     return jsonResponse({ range, day: today(), halls, stars: await starStats(db) }, 200, { 'Cache-Control': 'public, max-age=20' });
   }
+  if (path === 'siege' && method === 'GET') return jsonResponse(await field(db), 200, { 'Cache-Control': 'public, max-age=15' });
   if (path.startsWith('photo/') && method === 'GET') {
     const p = await db.prepare('SELECT f.type, f.data, r.hidden FROM lamp_photo f JOIN lamp_review r ON r.id = f.review WHERE f.id = ?').bind(path.slice(6)).first(); if (!p) return jsonResponse({ error: 'not_found' }, 404);
     if (p.hidden) { const a = await resolveActiveUser(request, env); if (!a.isAdmin) return jsonResponse({ error: 'not_found' }, 404); }
     return new Response(Uint8Array.from(atob(p.data), c => c.charCodeAt(0)), { headers: { 'Content-Type': p.type, 'Cache-Control': p.hidden ? 'no-store' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } });
   }
-  const GETS = ['me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/pals', 'admin/records', 'admin/reviews'], POSTS = ['admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
+  const GETS = ['siege/me', 'me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/pals', 'admin/records', 'admin/reviews'], POSTS = [...SIEGE_POSTS, 'admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
   const pals = F.GETS.includes(path) || F.POSTS.includes(path);
+  if (path === 'admin/siege') (method === 'POST' ? POSTS : GETS).push(path);
   if (!pals && !GETS.includes(path) && !POSTS.includes(path)) return jsonResponse({ error: 'not_found' }, 404);
   if (pals ? !(method === 'GET' ? F.GETS : method === 'POST' ? F.POSTS : []).includes(path) : method !== (GETS.includes(path) ? 'GET' : 'POST')) return jsonResponse({ error: 'method_not_allowed' }, 405);
   const auth = await resolveActiveUser(request, env);
@@ -49,12 +53,14 @@ export async function onRequest({ request, env, params }) {
   if (!me) return jsonResponse({ error: 'unauthorized' }, 401);
   if (path.startsWith('admin/')) {
     if (!me.admin) return jsonResponse({ error: 'forbidden' }, 403); const u = url.searchParams;
+    if (path === 'admin/siege' && method === 'GET') return jsonResponse(await adminField(db));
     if (path === 'admin/overview') await F.ensureFriends(db);
     if (path === 'admin/overview') return jsonResponse(await overview(db)); if (path === 'admin/pals') { await F.ensureFriends(db); return jsonResponse(await palList(db)); } if (path === 'admin/people') return jsonResponse(await persons(db)); if (path === 'admin/records') return jsonResponse(await records(db, u)); if (path === 'admin/reviews') return jsonResponse(await allReviews(db, u));
   }
   const id = auth.user.id, name = auth.user.display_name || '';
   if (pals && method === 'GET') { const [c, d] = await F.social(db, id, path, method, null, url); return jsonResponse(d, c); }
-  if (path === 'me') { await F.ensureFriends(db); const p = await db.prepare('SELECT nick, show FROM lamp_people WHERE user_id = ?').bind(id).first(); return jsonResponse({ name, nick: p && p.nick || '', show: Boolean(p && p.show), stars: await F.starsOf(db, id), ...await personLog(db, id) }); }
+  if (path === 'siege/me') return jsonResponse(await wallet(db, id));
+  if (path === 'me') { await F.ensureFriends(db); const p = await db.prepare('SELECT nick, show FROM lamp_people WHERE user_id = ?').bind(id).first(); return jsonResponse({ name, nick: p && p.nick || '', show: Boolean(p && p.show), stars: await F.starsOf(db, id), wins: await winsOf(db, id), ...await personLog(db, id, await winsOf(db, id)) }); }
   if (path === 'reported') return me.admin ? jsonResponse({ list: (await db.prepare('SELECT r.id, r.hall, r.stars, r.text, r.hidden, COUNT(q.user_id) reports FROM lamp_review r JOIN lamp_report q ON q.review = r.id GROUP BY r.id ORDER BY r.hidden DESC, reports DESC LIMIT 100').all()).results || [] }) : jsonResponse({ error: 'forbidden' }, 403);
 
   const origin = request.headers.get('origin'); if (origin && origin !== url.origin) return jsonResponse({ error: 'bad_origin' }, 403);
@@ -62,6 +68,8 @@ export async function onRequest({ request, env, params }) {
   let body = null; try { body = JSON.parse(raw); } catch { /* 下面會擋 */ } if (!body || typeof body !== 'object') return jsonResponse({ error: 'bad_request' }, 400);
   if (body.hall != null && path !== 'admin/drop') body.hall = hallId(String(body.hall));
   if (pals) { const [c, d] = await F.social(db, id, path, method, body, url); return jsonResponse(d, c); }
+  if (SIEGE_POSTS.includes(path)) { const [c, d] = await act(db, id, path, body); return jsonResponse(d, c); }
+  if (path === 'admin/siege') { await wallet(db, id); await pause(db, Boolean(body.off)); return jsonResponse(await adminField(db)); }
   if (path === 'admin/drop') { await dropRecord(db, body); return jsonResponse({ ok: true }); }
   if (path === 'name') { const nick = clean(body.nick, LIMIT.nick).replace(/\n/g, ' '), show = body.show ? 1 : 0; await db.prepare('INSERT INTO lamp_people (user_id, nick, show) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick, show = excluded.show').bind(id, nick, show).run(); return jsonResponse({ ok: true, nick, show: Boolean(show) }); }
   if (path === 'review') { if (!HALL_IDS.has(body.hall)) return jsonResponse({ error: 'bad_request' }, 400); const r = await saveReview(db, id, body); return r.error ? jsonResponse(r, 400) : jsonResponse(await reviews(db, body.hall, me)); }
@@ -75,10 +83,10 @@ export async function onRequest({ request, env, params }) {
   }
   const hall = body && body.hall, kind = body && body.kind;
   if (!HALL_IDS.has(hall) || !['visit', 'pray'].includes(kind)) return jsonResponse({ error: 'bad_request' }, 400);
-  const before = await personLog(db, id), had = before.halls[hall] && before.halls[hall].today;
+  const won = await winsOf(db, id), before = await personLog(db, id, won), had = before.halls[hall] && before.halls[hall].today;
   if (had === 'visit' || had === kind) return jsonResponse({ error: 'already_today', kind: had, me: { name, ...before } }, 409);
   if (kind === 'pray' && before.prayedToday >= RULE.prayDay) return jsonResponse({ error: 'pray_limit', limit: RULE.prayDay }, 429);
-  await mark(db, id, hall, kind);
-  const log = await personLog(db, id), s = await db.prepare("SELECT SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE hall = ?").bind(hall).first();
-  return jsonResponse({ ok: true, gain: log.xp - before.xp, up: log.level > before.level, me: { name, ...log }, hall: dress({ v: s.v, p: s.p, n: s.n }) });
+  await mark(db, id, hall, kind); const siege = await afterLog(db, id, hall, kind);
+  const log = await personLog(db, id, await winsOf(db, id)), s = await db.prepare("SELECT SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE hall = ?").bind(hall).first();
+  return jsonResponse({ ok: true, siege, gain: log.xp - before.xp, up: log.level > before.level, me: { name, ...log }, hall: dress({ v: s.v, p: s.p, n: s.n }) });
 }
