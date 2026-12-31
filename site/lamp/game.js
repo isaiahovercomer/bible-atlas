@@ -42,10 +42,11 @@ function ignite(id){if(!ready||mode!==1)return;ignition={id,t:performance.now()}
 function sparks(){const p=Math.min(1,Math.max(0,(performance.now()-ignition.t)/2300));pen.save();pen.lineWidth=2;pen.strokeStyle='#ffdb82';for(const d of[0,.2]){const t=(p-d)/(1-d);if(t<0)continue;pen.globalAlpha=(1-t)**2;pen.beginPath();pen.ellipse(0,0,20+145*t,10+72*t,0,0,7);pen.stroke()}pen.fillStyle='#fff0ad';for(let i=0;i<28;i++){const t=(p-i%7*.045)/.68;if(t<0||t>1)continue;pen.globalAlpha=Math.sin(t*Math.PI);pen.beginPath();pen.arc(Math.sin(i*2.4)*(18+t*55),-t*(95+i%6*18),1+i%3*.5,0,7);pen.fill()}pen.restore()}
 // 環繞一個會所飛一圈；拖曳地圖就停。每一格都照地面的高重新對準
 function orbit(a){if(!ready)return;endPilot();cancel();fly([a.x,a.y],17.4,60,-30);const r=route;tip(a.names[0]+'，拖曳地圖可以停下來');m.once('moveend',()=>arrive([a.x,a.y],r,()=>{const b0=m.getBearing(),z=m.getZoom(),t0=performance.now();const turn=t=>{if(route!==r||mode!==1||document.hidden)return;const k=Math.min(1,(t-t0)/17000);m.jumpTo({center:[a.x,a.y],zoom:z,pitch:60,bearing:b0+360*k});if(k<1)requestAnimationFrame(turn)};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(turn)}))}
-// ---- 霧與光圈：整個臺灣本來是亮的，還沒有人點燈的地方罩着霧 ----
+// ---- 霧與光圈：霧是各人自己的，自己打卡、禱告過的地方才散開；燈臺亮不亮是大家一起的 ----
 // 照亮的半徑（公里）：第一次打卡約 3 公里，光越多越大，七盞燈全亮約 26 公里
 const kmOf=xp=>.8*Math.max(20,xp)**.42;
-function reach(id){const h=Social.S.on&&Social.of(id);return h&&h.xp?kmOf(h.xp):visits[id]?kmOf(20):0}
+function reach(id){const me=Social.S.on&&Social.S.me;if(me){const h=me.halls[id],xp=h&&h.v+h.p?h.v*10+h.p*3+20:0;return xp?kmOf(xp):0}return visits[id]?kmOf(20):0}
+const burning=id=>Boolean(visits[id]||(Social.S.on&&(Social.of(id)||{}).xp));
 // 照亮了臺灣的百分之幾：在島上每隔約 2.4 公里取一點，看有沒有落在任何一個光圈裏
 let grid=null,lightKey='',lightShare=0;
 function coverage(){
@@ -79,7 +80,7 @@ const low=typeof Cruise==='object'&&Cruise.low;if(low)return street_(w,h);
 for(const a of halls){
  const {x,y}=m.project([a.x,a.y]),km=reach(a.id),r=Math.max(km?15:0,km*1000*px/Math.cos(a.y*rad));
  if(km&&x>-r&&y>-r&&x<w+r&&y<h+r)clear(x,y,r,tilt);
- if(x<-40||y<-40||x>w+40||y>h+300)continue;if(km)lit.push([x,y,a]);else dark.push([x,y,a])
+ if(x<-40||y<-40||x>w+40||y>h+300)continue;if(km||burning(a.id))lit.push([x,y,a]);else dark.push([x,y,a])
 }
 pen.globalCompositeOperation='source-over';
 clusters=[];

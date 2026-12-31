@@ -109,6 +109,13 @@ class Lamp(unittest.TestCase):
     def test_no_server(self):
         g = self.page(); g.route('**/api/**', lambda r: r.fulfill(status=404, content_type='text/html', body='x')); g.goto(U + '/lamp/'); g.wait_for_timeout(1500); self.assertFalse(g.evaluate('Social.S.on')); g.evaluate('Social.open(halls[0].id)'); self.assertIn('我在現場', g.inner_text('#hall')); self.assertEqual(self.er, []); g.context.close()
 
+    def test_own_mist(self):
+        """霧是各人自己的：甲打卡，甲那裏散開；乙只看得到燈臺亮着，霧還在。"""
+        a = self.page(); a.goto(U + '/dev-login?u=霧甲'); a.wait_for_function('Social.S.me'); self.assertTrue(a.evaluate("Social.pray(halls[40].id)"))
+        a.goto(U + '/lamp/'); a.wait_for_function('Social.S.me&&Social.S.me.prays'); self.assertGreater(a.evaluate('reach(halls[40].id)'), 0); self.assertIn('我照亮了臺灣', a.inner_text('#tally')); self.assertIn('禱告 1 次', a.inner_text('#tally')); self.shot(a, 'mist_a')
+        b = self.page(); b.goto(U + '/dev-login?u=霧乙'); b.wait_for_function('Social.S.me'); self.assertEqual(b.evaluate('reach(halls[40].id)'), 0); self.assertTrue(b.evaluate('burning(halls[40].id)')); self.assertIn('還在霧裏', b.inner_text('#tally')); self.assertIn('大家一起點亮', b.inner_text('#tally')); self.shot(b, 'mist_b')
+        b.click('#enter'); b.wait_for_function('ready', timeout=60000); b.evaluate("cancel();m.jumpTo({center:[halls[40].x,halls[40].y],zoom:9.6,pitch:0})"); b.wait_for_timeout(2500); self.shot(b, 'mist_b2'); self.assertEqual(self.er, [])
+
 
 class Siege(Lamp):
     """敵人攻打金燈臺：彈窗、半天一次、守護卡、禱告、對戰、後台開關。另開一台伺服器，不影響別的測試。"""
