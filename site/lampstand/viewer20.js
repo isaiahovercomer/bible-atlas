@@ -26,7 +26,7 @@ if(!info){box(0,0,26,500,.08,13,'#48525b');for(let i=-16;i<=16;i++)box(i*7,.09,2
  if(!j&&Math.abs(i)<2)continue;
  box(x,0,z,.38,sz*1.8,.38,'#6c5138');const o=new T.Mesh(new T.IcosahedronGeometry(sz,1),new T.MeshStandardMaterial({flatShading:true,color:j===1?'#546f43':'#395b46'}));o.position.set(x,sz*1.9,z);o.castShadow=true;s.add(o)
  }}
-const initialYaw=id==='zhongxing'?.59:id==='dadu'?.21:-.55;let yaw=initialYaw,pitch=tall?.24:.44,zoom=1,night=false,gate=false;
+const initialYaw=id==='jungong'?-.15:id==='wufeng'?-.07:id==='dongshi'?-.96:id==='zhongxing'?.59:id==='dadu'?.21:-.55;const initialPitch=['jungong','wufeng','fengyuan','shalu'].includes(id)?.105:.44;let yaw=initialYaw,pitch=tall?.24:initialPitch,zoom=1,night=false,gate=false;
 function draw(){
  const d=info?zoom*Math.max(extent.length()*1.86,extent.length()*1.84/c.aspect,46):zoom*(gate?Math.max(19,19/c.aspect):Math.max(tall?236:89,(tall?92:96)/c.aspect)),v=d*Math.cos(pitch),x=gate&&tall?4:0,y=info?center.y:gate?3.5:tall?45:9,z=info?0:gate?(tall?14:8):0;
  c.position.set(x+v*Math.sin(yaw),y+d*Math.sin(pitch),z+v*Math.cos(yaw));c.lookAt(x,y,z);
@@ -35,7 +35,7 @@ function draw(){
 const nav=controls(el,c,r,s,draw,(dx,dy)=>{yaw-=dx*.008;pitch=T.MathUtils.clamp(pitch+dy*.007,.02,1.565);draw()});
 document.querySelectorAll('footer button').forEach((b,i)=>b.onclick=()=>{if(i!==3)nav.reset();
  if(i===3){night=!night;sky.intensity=night?.65:1.85;day.intensity=night?.7:2.65;b.textContent=night?'日景':'暮色';mats.forEach(m=>m.emissive.set(night?'#563c22':0))}
- else{gate=i===1;[yaw,pitch,zoom]=[[initialYaw,tall?.24:.44,1],[0,0,1],[0,1.56,tall?.77:1]][i]}
+ else{gate=i===1;[yaw,pitch,zoom]=[[initialYaw,tall?.24:initialPitch,1],[0,0,1],[0,1.56,tall?.77:1]][i]}
  draw()
 });
 
