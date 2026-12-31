@@ -1,5 +1,5 @@
-const key='hallviewer-v28',files=['./13683.pbf','./13684.pbf','./','./relief.png','./game18.js','./gl.js','./gl.css','./halls.js','./192.png','./512.png','./manifest.webmanifest'];
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files).then(()=>Promise.allSettled(['./donghai.js?v=28','./donghai-view.js?v=28','./hall-donghai.html','./viewer20.js?v=27','./atlas18.js?v=27','./game18.js?v=24','./overlay18.js?v=28','./viewer20.js?v=24','./models18.js?v=28','./atlas18.js?v=24','./atlas18.js','./models18.js','./controls20.js','./viewer20.js','./city20.js','./nantou20.js','./overlay18.js','./gallery.html','./hall.html','./models.js','./overlay.js','./viewer.js','./zy.html','./xj.html','./kai0.png','./kai1.png','./fx.html','./tp.html','./city.js','./nantou.js','./nantou.html','../vendor/three/three.module.min.js','../vendor/three/three.core.min.js'].map(f=>c.add(f)))).then(()=>self.skipWaiting())));
+const key='hallviewer-v29',files=['./13683.pbf','./13684.pbf','./','./relief.png','./game18.js','./gl.js','./gl.css','./halls.js','./192.png','./512.png','./manifest.webmanifest'];
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files).then(()=>Promise.allSettled(['./game18.js?v=29','./loot.js?v=29','./donghai.js?v=28','./donghai-view.js?v=28','./hall-donghai.html','./viewer20.js?v=27','./atlas18.js?v=27','./game18.js?v=24','./overlay18.js?v=28','./viewer20.js?v=24','./models18.js?v=28','./atlas18.js?v=24','./atlas18.js','./models18.js','./controls20.js','./viewer20.js','./city20.js','./nantou20.js','./overlay18.js','./gallery.html','./hall.html','./models.js','./overlay.js','./viewer.js','./zy.html','./xj.html','./kai0.png','./kai1.png','./fx.html','./tp.html','./city.js','./nantou.js','./nantou.html','../vendor/three/three.module.min.js','../vendor/three/three.core.min.js'].map(f=>c.add(f)))).then(()=>self.skipWaiting())));
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hallviewer-')&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()));
 self.onfetch=e=>{const r=e.request;if(r.method!=='GET'||(!r.url.startsWith(self.registration.scope)&&!['three.module.min.js','three.core.min.js'].some(f=>r.url===new URL('../vendor/three/'+f,self.registration.scope).href)))return;
 e.respondWith(caches.open(key).then(async c=>{
@@ -8,7 +8,7 @@ e.respondWith(caches.open(key).then(async c=>{
  try{const res=await fetch(r);if(res.ok&&!res.redirected)await c.put(r,res.clone());return res}
  catch{const p=u.pathname.replace(/index.html$/,'');return await c.match(r)||await c.match(p.endsWith('/')?p:p.replace(/(\.html)?$/,'.html'))||Response.error()}
  }
- if(/\/(models18|viewer20|overlay18|game18|halls|atlas18)\.js$/.test(u.pathname)||u.pathname.endsWith('/preview-jungong.webp')){
+ if(/\/(models18|viewer20|overlay18|game18|loot|halls|atlas18)\.js$/.test(u.pathname)||u.pathname.endsWith('/preview-jungong.webp')){
   try{const res=await fetch(r,{cache:'no-cache'});if(res.ok){await c.put(r,res.clone());return res}return await c.match(r)||res}
   catch{return await c.match(r)||Response.error()}
  }
