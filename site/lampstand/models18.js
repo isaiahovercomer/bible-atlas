@@ -501,6 +501,31 @@ if(id==='fulin'){
  tree(2.9,9,1)
  }
  }else
+ if(id==='shizheng'){
+ // 劍橋企業，臨路窄面朝 +Z。12 層，11 樓以金線標示。
+ const tile='#b9afa5',blue='#386789',frame='#243849'
+ const profile=[[-4,14],[4,14],[11,6],[11,-14],[-11,-14],[-11,6]]
+ block(0,0,-3,17,4.5,20,frame)
+ for(let i=0;i<6;i++){
+  const [x,z]=profile[i],[u,v]=profile[(i+1)%6],w=Math.hypot(u-x,v-z),a=Math.atan2(z-v,u-x)
+  function face(offset,y,out,width,h,depth,tint){
+   block((x+u)/2+offset*Math.cos(a)+out*Math.sin(a),y,(z+v)/2-offset*Math.sin(a)+out*Math.cos(a),width,h,depth,tint,cube,a)
+  }
+  face(0,4.4,-.22,w,38.5,.45,tile)
+  face(-w/2+.35,0,0,.74,43,.68,tile)
+  face(0,3.2,.1,w,1.16,.38,blue)
+  for(let j=0;j<11;j++){
+   const y=4.4+j*3.5
+   face(0,y,.08,w-.3,i?2.1:3.38,.18,j>7?'#507da1':blue)
+   for(let m=1;m<Math.round(w/1.95);m++)face(w*(m/Math.round(w/1.95)-.5),y,.22,.065,i?2.1:3.38,.09,frame)
+   face(0,y,.2,w,j===9?.2:.08,.14,j===9?'#ffce68':frame)
+  }
+  if(!i){face(0,3.2,.55,1.05,45,.9,tile);face(0,0,-1.8,6.8,3.2,.2,frame)}
+ }
+ const roof=new T.Shape(profile.map(([x,z])=>new T.Vector2(x,-z)))
+ const lid=new T.Mesh(new T.ShapeGeometry(roof),new T.MeshStandardMaterial({color:'#817f7a',side:T.DoubleSide}))
+ lid.rotation.x=-Math.PI/2;lid.position.y=42.91;s.add(lid)
+ }else
  if(atlas[id]){
  const {w,d,n,foot,kind,address}=atlas[id],wall=['#e5dac8','#c39a7c','#d4d7d5','#ccb9a5'][kind];
  const floor=+(address.match(/(\d+)樓/)?.[1]||0),height=Math.max((floor||1)*3.3,foot?.h>6?foot.h:n*3.45);
@@ -512,7 +537,7 @@ if(id==='fulin'){
  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color}));mesh.position.y=y;mesh.receiveShadow=mesh.castShadow=true;s.add(mesh)
  }
  prism(height,0,wall);prism(.32,height,'#8a9a98');
- const levels=Math.max(1,Math.round(height/3.45)),step=height/levels;
+ const levels=({xingjin:7,yuying:16})[id]||Math.max(1,Math.round(height/3.45)),step=height/levels;
  for(let i=1;i<rings[0].length;i++){
  const [x1,y1]=rings[0][i-1],[x2,y2]=rings[0][i],dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
  if(len<1.9)continue;
@@ -524,6 +549,7 @@ if(id==='fulin'){
  const f=(col+.5)/bays,x=x1+dx*f,z=-y1-dy*f;
  block(x,y+.7,z,unit*.74,step*.59,.16,rand()<.09?'#dbbc88':glass,cube,a);
  block(x,y+.7,z,.09,step*.59,.21,cream,cube,a);
+ if(j+1===floor)block(x,y+.7,z,unit*.74,step*.59,.19,'#b48848',cube,a)
  if(kind===1||kind===3)block(x,y+.65,z,unit*.83,.12,.56,trim,cube,a)
  }
  }
@@ -553,6 +579,23 @@ if(id==='fulin'){
   for(let j=-4;j<=4;j++)front(j,0,.79,.072,2.97,.1,iron)
   for(let i=0;i<14;i++)front(3.6+i*.1,0,.92,.045,2.96,.17,iron)
  }
+ }
+ if(id==='yuying'){
+ // 社區入口依照片示意。沿模型南側配置，尚無通往九樓的動線證據。
+ const a=-.342
+ function entry(x,y,t,w,h,d,color){
+  block(6.66+Math.cos(a)*x+Math.sin(a)*t,y,8.92-Math.sin(a)*x+Math.cos(a)*t,w,h,d,color,cube,a)
+ }
+ entry(0,0,.45,16,7,.45,'#465a61')
+ for(let i=-7;i<=7;i++)entry(i,0,.8,.075,5.8,.11,iron)
+ for(let i=1;i<5;i++)entry(0,i*1.06,.8,14,.07,.12,iron)
+ for(let x of [-7,0,7])entry(x,0,1,x?2:.85,7,1.9,'#c8bfae')
+ for(let j=-24;j<=24;j++){
+  const y=5.64-.86*(j/24)**2
+  entry(j*.25,y,1,.26,7-y,1.9,'#d8d3c9')
+ }
+ lettering('城園花甲大',6.66+2*Math.sin(a),6.32,8.92+2*Math.cos(a),9,.83,'#635a50')
+ s.children.at(-1).rotation.y=a
  }
  if(!foot){
  const door=Math.min(w*.66,8);
