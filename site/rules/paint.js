@@ -120,6 +120,13 @@ butler egypt d8cce0 7a3a6a 7a3a6a - - - .96
 ephron eliezer 8a5a34 dcc088 4a2a1a 74481f - 5a4a38 .97
 heth herder 6a5a48 b8a27a 3a2f24 - - 4a3a2a .95
 abimelech chedor 3f5a6a d0b060 7a2f22 34495a - 2a1c12 .97
+shiphrah wifen 8a5a4a e0c89a 4a3a2a - e6dcc4 3a2416 .97
+puah wifes 5a7a6a dcd2ac 3a4a3a - d8d0b4 2a1a10 .96
+jochebed wifen 6a5a7a d8c4a0 3a2e4a - dccfb4 2a1a10 .97
+princess queen f0e8d4 3f7480 c09028 - - 1a120c 1
+maid maiden ece0c4 9c4a34 c09028 - - 1a120c .97
+moses40 shem e8e0c8 3f7480 c09028 - - 1a120c 1
+zipporah maiden 9a4a34 e8c890 4a2a3a - ecd8b0 2a1810 .95
 bilhah wifen 7a8a6a dcd2ac 4a5a3a - d8d0b4 3a2416 .97
 zilpah daughter 8a6a7a dcccc0 5a3a4a - e0d4cc 3a2416 .97`;
 const BARE = 'rahab abigail lydia judah naaman joseph'.split(' ');                     // 身形有冠，這幾位不戴

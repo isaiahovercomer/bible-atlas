@@ -65,6 +65,9 @@ def LV(i, n, title, ch, v0, v1, dz, year, ev, at, place, intro, flow, fin, hidde
     LATE[i] = d; LATE_AT[i] = list(at); NEW.append({'id': i, 'ev': ev, 'zh': title[0], 'en': title[1], 'rz': zr, 're': er, 'dz': dz[0], 'de': dz[1]})
 def BEAST(kind, n, x, z, i, **k): return {**AN_[kind], 'id': i, 'at': [x + O[0], z + O[1]], **k}
 CLR = [NOW(lum=1, sun=1, moon=0, stars=0, clouds=.6, fog=.0045), TINT(0)]
-for _n in ('late_1', 'late_2', 'late_3', 'late_4', 'late_5', 'late_6'):
+BK = {'zh': '創', 'en': 'Gen.'}
+def LX(i, n, title, ch, v0, v1, *a, **k):          # 出埃及記的一關：和 LV 一樣，只換書卷
+    k.setdefault('ref', (f'出{ch}:{v0}–{v1}', f'Exod. {ch}:{v0}–{v1}')); LV(i, n, title, ch, v0, v1, *a, **k); LATE[i]['book'] = 'Exod'; LATE[i]['piece'] = {'i': 0, 'of': 40, 'cols': 8}; NEW[-1]['book'] = 'Exod'
+for _n in ('late_1', 'late_2', 'late_3', 'late_4', 'late_5', 'late_6', 'exo_1'):
     _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), _n + '.py')
     if os.path.exists(_p): exec(open(_p, encoding='utf8').read())

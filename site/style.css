@@ -532,3 +532,4 @@ body.clean #top,body.clean #tl,body.clean #btn-play,body.clean #card,body.clean 
 
 .dlg{border-radius:10px}.dlg .close,.jump button,.cards button{border-radius:6px}.hero{border-radius:8px}.hero b,.arena b,.dlg h2,.dlg h3{font-family:var(--kai);font-weight:700}.hero span{background:linear-gradient(180deg,rgba(14,22,40,0) 20%,rgba(14,22,40,.88))}.hero small{color:#ffe2a6;letter-spacing:0}.hero i{background:var(--lamp);color:#2b1a08;border-radius:5px;padding:9px 20px;font-weight:700}
 .arena{border-radius:8px;background:linear-gradient(100deg,#2b3f6b,#16223c);box-shadow:inset 0 0 0 1px rgba(240,198,118,.35)}.arena.books{padding-left:18px;min-height:78px}.arena.lives .fs i{box-shadow:0 0 0 2px var(--lamp)}
+.cards.pics h4{grid-column:1/-1;margin:14px 0 2px;font:700 19px/1.4 var(--kai)}

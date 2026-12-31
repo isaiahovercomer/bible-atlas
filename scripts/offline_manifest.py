@@ -8,6 +8,6 @@ for d, _, fs in os.walk(S):
         p = os.path.relpath(os.path.join(d, f), S).replace(os.sep, '/')
         if SKIP.match(p): continue
         b = open(os.path.join(d, f), 'rb').read(); out.append([p, hashlib.md5(b).hexdigest()[:8], len(b)])
-for c in sorted({c for f in os.listdir(S + '/scenes') if f.startswith('gen') for j in [json.load(open(f'{S}/scenes/{f}'))] for c in [j['ch'], *j.get('also', [])]}):
-    for l in ('zh', 'en'): b = open(f'{sys.argv[1]}/data/rcv-{l}/Gen/{c}.json', 'rb').read(); out.append([f'_rcv-{l}/Gen/{c}.json', hashlib.md5(b).hexdigest()[:8], len(b)])
+for bk, c in sorted({(j['book'], c) for f in os.listdir(S + '/scenes') if f.endswith('.json') and f != 'index.json' for j in [json.load(open(f'{S}/scenes/{f}'))] for c in [j['ch'], *j.get('also', [])]}):
+    for l in ('zh', 'en'): b = open(f'{sys.argv[1]}/data/rcv-{l}/{bk}/{c}.json', 'rb').read(); out.append([f'_rcv-{l}/{bk}/{c}.json', hashlib.md5(b).hexdigest()[:8], len(b)])
 v = re.search(r"VERSION = '([\d.]+)'", open(S + '/app.js').read()).group(1); json.dump({'v': v, 'files': sorted(out)}, open(S + '/offline.json', 'w'), separators=(',', ':'), ensure_ascii=False); print(v, len(out), '個', round(sum(x[2] for x in out) / 1048576, 1), 'MB')

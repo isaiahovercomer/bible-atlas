@@ -49,3 +49,4 @@ body.cine #vp:not([hidden]){background:linear-gradient(90deg,transparent,rgba(10
 button:focus-visible,a:focus-visible,#card .acct.out a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:700px){#card .c{padding:22px 20px 18px}#card .hd{margin-inline:-20px;height:min(18vh,150px)}#card .c:has(.hd)>.tools:last-of-type{bottom:-18px;margin:14px -20px -18px;padding:12px 20px 18px}#hud button,#hud a{font-size:14.5px}#hud{scrollbar-width:none}}
 @media(max-height:560px){#card .hd{height:90px}#card .hd+.meta{margin-top:-34px}}
+.lv h4{grid-column:1/-1;width:100%;margin:8px 0 0;color:var(--lamp);font:700 17px/1.4 var(--kai)}

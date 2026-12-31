@@ -174,17 +174,19 @@ NL = {**NS, 'NEW': NEW, 'AN_': AN}; exec(open(os.path.join(os.path.dirname(os.pa
 for _i, _d in NL['LATE'].items(): HIDDEN[_i] = _d['finale']['hidden']; save(_i, _d)
 # 主結局（climax.py）
 _c = {}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'climax.py'), encoding='utf8').read(), _c)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'climax_exo.py'), encoding='utf8').read(), _c)
 for _i, _x in _c['CX'].items():
     _d = json.load(open(R + _i + '.json', encoding='utf8'))
-    if _d.get('finale'): _d['finale'].update(climax=NL['sh'](_x['play']), mood=_x['mood']); json.dump(_d, open(R + _i + '.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    if _d.get('finale'): NL['O'] = _x.get('o', (0, 14)); _d['finale'].update(climax=NL['sh'](_x['play']), mood=_x['mood']); json.dump(_d, open(R + _i + '.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     else: print('no finale', _i)
 ix = json.load(open(R + 'index.json', encoding='utf8')); ix = [q for q in ix if q['id'] not in [n['id'] for n in NEW]] + NEW
 # 首頁地圖上的圖釘：緯度、經度；第三個是 1 的，經文沒有說明地點或位置不詳，只是約略標示
 AT = {**{k: [34.9, 42.5, 1] for k in ('gen1', 'gen2a', 'gen2', 'gen3', 'gen4', 'gen6')}, 'gen7': [39.7, 44.3, 1], 'gen8': [39.7, 44.3, 1], 'gen11': [32.54, 44.42], 'gen12': [36.86, 39.03], 'gen12b': [29.85, 31.25, 1], 'gen13': [31.92, 35.24], 'gen14': [33.25, 35.65], 'gen15': [31.54, 35.10], 'gen16': [30.7, 34.45, 1], 'gen17': [31.54, 35.10], 'gen18': [31.54, 35.10], 'gen18b': [31.54, 35.10], 'gen19': [31.03, 35.50, 1]}
 AT.update(NL['LATE_AT'])
 import re as _re
-ix.sort(key=lambda q: (*map(int, _re.match(r'創(\d+):(\d+)', q['rz']).groups()),))      # 照經文的次序；拼圖的片號跟着走
-PZ = {'of': len(ix), 'cols': 10}; assert len(ix) % PZ['cols'] == 0, len(ix)
-for i, q in enumerate(ix):
+BKS = '創出'; ix.sort(key=lambda q: (BKS.index(q['rz'][0]), *map(int, _re.match(r'.(\d+):(\d+)', q['rz']).groups()),))      # 照經文的次序；拼圖一卷一幅，片號跟着走
+GEN = [q for q in ix if q['rz'][0] == '創']; assert len(GEN) == 50, len(GEN)
+for i, q in [(k, q) for b in BKS for k, q in enumerate(q for q in ix if q['rz'][0] == b)]:
+    PZ = {'創': {'of': 50, 'cols': 10}, '出': {'of': 40, 'cols': 8}}[q['rz'][0]]
     q.update(ENDS[q['id']]); q['at'] = AT[q['id']]; q['n'] = i + 1; _d = json.load(open(R + q['id'] + '.json', encoding='utf8')); _d['piece'] = {'i': i, **PZ}; open(R + q['id'] + '.json', 'w', encoding='utf8').write(json.dumps(_d, ensure_ascii=False, separators=(',', ':')) + '\n')
 open(R + 'index.json', 'w', encoding='utf8').write('[\n  ' + ',\n  '.join(json.dumps(q, ensure_ascii=False) for q in ix) + '\n]\n'); print('ok', ENDS)

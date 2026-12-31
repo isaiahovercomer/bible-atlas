@@ -8,6 +8,8 @@ C = {}
 
 
 def verse(lang, book, ref):
+    for a, c in (('Gen. ', 'Gen'), ('Exod. ', 'Exod'), ('創', 'Gen'), ('出', 'Exod')):
+        if ref.startswith(a): book, ref = c, ref[len(a):]
     ch, v = ref.split(':'); k = (lang, book, ch)
     if k not in C:
         f = f'rcv-{lang}/{book}/{ch}.json'; p = os.path.join(LOCAL, f)
@@ -19,14 +21,15 @@ def verse(lang, book, ref):
 class Text(unittest.TestCase):
     def test_quotes(self):
         n = 0
-        for f in sorted(glob.glob(os.path.join(ROOT, 'site/scenes/gen*.json'))):
+        for f in sorted(glob.glob(os.path.join(ROOT, 'site/scenes/*.json'))):
+            if f.endswith('index.json'): continue
             d = json.load(open(f, encoding='utf8')); b = d['book']
 
             def walk(o):
                 nonlocal n
                 if isinstance(o, list): [walk(x) for x in o]
                 if not isinstance(o, dict): return
-                for lang, rx in (('zh', r'「([^」]+)」（創(\d+:\d+)）'), ('en', r'“([^”]+)” \(Gen\. (\d+:\d+)\)')):
+                for lang, rx in (('zh', r'「([^」]+)」（([創出]\d+:\d+)）'), ('en', r'“([^”]+)” \(((?:Gen|Exod)\. \d+:\d+)\)')):
                     t = o.get(lang)
                     if not isinstance(t, str): continue
                     for q, ref in re.findall(rx, t):
@@ -38,7 +41,8 @@ class Text(unittest.TestCase):
         self.assertGreater(n, 50); print(n, 'quotations match the Recovery Version')
 
     def test_chapters_are_loaded(self):      # a verse of another chapter is shown only if the scene also loads that chapter
-        for f in sorted(glob.glob(os.path.join(ROOT, 'site/scenes/gen*.json'))):
+        for f in sorted(glob.glob(os.path.join(ROOT, 'site/scenes/*.json'))):
+            if f.endswith('index.json'): continue
             d = json.load(open(f, encoding='utf8')); have = {str(d['ch']), *map(str, d.get('also') or [])}
             for b in d.get('flow', []):
                 for v in b.get('v', []) or []:

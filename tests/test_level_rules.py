@@ -1,7 +1,7 @@
 """設計原則裏能用程式檢查的部分（docs/LEVEL-DESIGN.md）。新的關卡過不了就還不算完成。  python3 tests/test_level_rules.py"""
 import glob, json, os, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-S = {d['id']: d for d in (json.load(open(f, encoding='utf8')) for f in sorted(glob.glob(ROOT + '/site/scenes/gen*.json')))}
+S = {d['id']: d for d in (json.load(open(f, encoding='utf8')) for f in sorted(glob.glob(ROOT + '/site/scenes/*.json')) if not f.endswith('index.json'))}
 MOVES = {'cam', 'go', 'do', 'bto', 'put', 'fx', 'prop', 'world', 'glow', 'beasts', 'turn', 'thorns', 'birds', 'lie', 'slide', 'pillar', 'streams'}
 
 
