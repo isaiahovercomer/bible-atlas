@@ -197,7 +197,7 @@ for(let b of halls){let v=distance({x,y},b);if(v<d){second=d;d=v;a=b}else if(v<s
 if(d<=80&&(d+accuracy>80||second-d<=2*accuracy)){first=last=null;return report('定位範圍跨越打卡邊界或鄰近會所，請在安全處等候定位更準確')}
 let label=a.names[0]+' · '+Math.round(d)+' 公尺';
 if(d>80){first=last=null;return report(label+'，尚未抵達')}
-if(visits[a.id]){stop();return report(label+'，已點亮')}
+
 if(last&&t<=last.t)return;if(!last||last.id!==a.id||t-last.t>5000||t<last.t)first=t;
 last={id:a.id,t};
 if(!pending||pending.first!==first||pending.hall!==a.id){
@@ -213,14 +213,23 @@ if(!pending.ticket)return;
 const elapsed=Math.min(t-first,performance.now()-pending.since);
 if(elapsed<10000)return report(label+' · 請停留 '+Math.ceil((10000-elapsed)/1000)+' 秒');
 const record=pending;stop();const accepted=session;$('start').disabled=true;report('正在儲存足跡…');
-let next;
+let next,grant;
 try{
  const result=await call(api,{action:'finish',account:record.account,hall:a.id,ticket:record.ticket});
  if(accepted!==session||account?.id!==result.account)return;
- next=result.visits;if(!next[a.id])throw Error()
+ grant=result;next=result.visits;if(!next[a.id])throw Error()
 }catch{if(accepted===session){$('start').disabled=false;report('未確認儲存，請重新同步後再試');syncAccount()}return}
-visits=next;summary();paint();report('✦ 已點亮 '+a.names.join('、'));
+const previous=!!visits[a.id]
+visits=next;summary();paint();report(previous?'✦ 再次到訪 '+a.names[0]:'✦ 已點亮 '+a.names.join('、'));
 $('start').hidden=true;$('reveal').hidden=false;
+if(grant.spins){
+ storeLoot(grant)
+ const btn=$('lootOpen')
+ const collected=lootRows.some(row=>row.hall===a.id&&row.day===grant.today)
+ btn.hidden=false;btn.textContent=collected?'查看今日圖卡':'刷動金燈臺'
+ btn.onclick=()=>openSpin(a,grant)
+ btn.click()
+}
 $('reveal').onclick=()=>{
  $('check').close();cancel();
  if(!ready)return;
@@ -229,7 +238,7 @@ $('reveal').onclick=()=>{
  tip('✦ '+a.names[0]+' · 第 '+journey().length+' 處',3800);if(!reduced)ignite(a)});
  m.flyTo({center:[a.x,a.y],zoom:17,pitch:52,bearing:-18,duration:reduced?0:2200})
 }}
-$('gps').onclick=()=>{if(!verified)return authBox();$('start').hidden=false;$('reveal').hidden=true;endPilot();cancel();report('');$('check').showModal()};$('check').onclose=stop;
+$('gps').onclick=()=>{$('lootOpen').hidden=true;$('lootOpen').onclick=null;if(!verified)return authBox();$('start').hidden=false;$('reveal').hidden=true;endPilot();cancel();report('');$('check').showModal()};$('check').onclose=stop;
 $('start').onclick=()=>{if(!verified)return;if(!isSecureContext||!navigator.geolocation)return report('請使用 HTTPS 及支援定位的瀏覽器');$('start').disabled=true;report('正在取得位置…');
 let token=++session;watch=navigator.geolocation.watchPosition(p=>{if(session===token)sample(p)},e=>{if(session!==token)return;stop();report(e.code===1?'定位未授權，可在瀏覽器設定開啟':'定位失敗，請重試')},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
 timeout=setTimeout(()=>{if(session!==token)return;stop();report('定位逾時，請重試')},65000)};
@@ -308,7 +317,20 @@ function drawAccount(){
  }
  summary();paint();if($('panel').open)list()
 }
+let lootRows=[]
+function storeLoot(data){lootRows=data.spins||[]}
+function openSpin(a,grant){
+ if(!verified||grant.account!==account?.id)return
+ LampLoot.open({a,rows:lootRows,today:grant.today,claim:async()=>{
+  const data=await call(api,{action:'spin',account:grant.account,hall:a.id,ticket:grant.permit})
+  if(!verified||account?.id!==data.account||!data.drop)throw Error()
+  storeLoot(data);return data
+ }})
+}
+$('lootDemo').onclick=()=>LampLoot.open({a:halls.find(h=>h.model==='donghai'),demo:true})
+$('lootBook').onclick=()=>{if(!verified){$('panel').close();return authBox()} LampLoot.book(lootRows,halls)}
 function erase(){
+ lootRows=[];LampLoot.clear();$('lootOpen').hidden=true;$('lootOpen').onclick=null
  $('reveal').onclick=null;$('result').textContent='';stop();pending=null;verified=false;account=null;visits={};only=false;ignition=null;clusters=[];
  if($('check').open)$('check').close();$('filter').textContent='僅看已點亮';$('list').replaceChildren();if(ready){cancel();m.triggerRepaint()}drawAccount()
 }
@@ -322,7 +344,7 @@ async function syncAccount(){
  account=me.user;account.identities=me.identities;drawAccount();
  const data=await call(api);if(rev!==revision)return;
  if(data.account!==account.id)throw Error('changed');
- visits=data.visits;verified=true;$('sync').textContent='已同步 '+journey().length+' 處探訪足跡。綁定另一登入方式會合併兩邊的帳號與紀錄。';drawAccount();if(ready)m.triggerRepaint()
+ visits=data.visits;storeLoot(data);verified=true;$('sync').textContent='已同步 '+journey().length+' 處探訪足跡。綁定另一登入方式會合併兩邊的帳號與紀錄。';drawAccount();if(ready)m.triggerRepaint()
  }catch{if(rev!==revision)return;erase();$('sync').textContent='無法驗證帳號或同步，請連網後重試。'}
 }
 function authBox(){endPilot();cancel();if(!$('auth').open)$('auth').showModal()}
