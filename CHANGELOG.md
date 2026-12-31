@@ -1,5 +1,13 @@
 # 工作日誌 CHANGELOG
 
+## 2.14.0（看見金燈臺 1.3）— 2026-12-31
+
+- 「看見金燈臺」從 ChatGPT 的空間搬進來，放在 `site/lamp/`（說明 `docs/LAMP.md`、原始碼 `scripts/lamp/`）；時間軸末站的入口改指這裏。
+- 共用的光：`functions/api/lamp/`、資料表 `lamp_log`（`migrations/0003_lamp.sql`，第一次用到會自己建立）。每人每會所每天一筆，打卡或禱告；分數全部由記錄算出。
+- 立體的金燈臺、街道、會所和全臺地形；CARTO 底圖要金鑰，改用 OpenFreeMap；離線時退回本機圖磚。
+- `/lamp/*` 有自己的內容安全規則，並開放定位。離線包不含 `lamp/`，它有自己的 `sw.js`。
+- 測試：`tests/lamp.test.mjs`、`tests/test_lamp.py`；本機試用 `node tests/lamp_dev.mjs`。
+
 ## 2.13.0（場景 0.26.0）— 2026-12-31
 
 - 出埃及記頭三關（1:1–22、2:1–10、2:11–15）：劇本 `scripts/exo_1.py`、走錯路的高潮 `scripts/climax_exo.py`。關卡、拼圖、背包、字型、離線包都改成分卷（創世記 50 片、出埃及記 40 片）。
