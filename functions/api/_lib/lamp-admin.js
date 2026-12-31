@@ -1,4 +1,4 @@
-// 看見金燈臺的管理後台：總覽、人員、記錄、評論。呼叫之前已經確認是管理者。
+// 看見金燈臺的管理後台：總覽、人員、記錄、評論。呼叫之前已經確認是系統代理。
 import { today, personXp, levelOf } from './lamp.js';
 const all = async (db, q, ...b) => (await db.prepare(q).bind(...b).all()).results || [], one = (db, q, ...b) => db.prepare(q).bind(...b).first(), ago = n => today(Date.now() - n * 864e5);
 const WHO = "COALESCE(NULLIF(p.nick, ''), u.display_name, '') name, u.display_name account, u.email, u.provider", JOIN = 'LEFT JOIN users u ON u.id = COALESCE((SELECT m.merged_into FROM users m WHERE m.id = l.user_id), l.user_id) LEFT JOIN lamp_people p ON p.user_id = u.id';
