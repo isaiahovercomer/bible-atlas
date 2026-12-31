@@ -57,11 +57,15 @@ const percent=()=>{const p=coverage()*100;return p===0?'0':p<10?p.toFixed(1):Mat
 // 雲霧：一塊可以接起來的雲紋，跟着地圖走，不會浮在螢幕上滑
 const cloud=(()=>{const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='rgba(222,233,240,.80)';x.fillRect(0,0,S,S);let s=11;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};for(let i=0;i<150;i++){const u=rnd()*S,v=rnd()*S,r=36+rnd()*96,w=i%3;for(const a of[-S,0,S])for(const b of[-S,0,S]){const X=u+a,Y=v+b;if(X<-r||Y<-r||X>S+r||Y>S+r)continue;const g=x.createRadialGradient(X,Y,0,X,Y,r),q=w?'255,255,255':'178,199,212',o=w?.20:.17;g.addColorStop(0,`rgba(${q},${o})`);g.addColorStop(1,`rgba(${q},0)`);x.fillStyle=g;x.fillRect(X-r,Y-r,2*r,2*r)}}return c})();
 let veil=null;
-function mist(w,h,z){pen.globalCompositeOperation='source-over';pen.globalAlpha=1;pen.clearRect(0,0,w,h);veil||=pen.createPattern(cloud,'repeat');const p=m.project([120.9,23.7]),far=Math.abs(p.x)+Math.abs(p.y)>2e6?{x:0,y:0}:p,k=.85*2**(z-Math.round(z));
+function mist(w,h,z){pen.globalCompositeOperation='source-over';pen.globalAlpha=1;pen.clearRect(0,0,w,h);if(typeof Cruise==='object'&&Cruise.low&&Cruise.haze<.03)return;veil||=pen.createPattern(cloud,'repeat');const p=m.project([120.9,23.7]),far=Math.abs(p.x)+Math.abs(p.y)>2e6?{x:0,y:0}:p,k=.85*2**(z-Math.round(z));
  // 靠近時霧變淡，街道看得出來；遠看濃一點，海上最淡
  pen.globalAlpha=(z<6?.72:z<12?.84:Math.max(.62,.84-(z-12)*.07))*(typeof Cruise==='object'?Cruise.haze:1);veil.setTransform(new DOMMatrix([k,0,0,k*Math.max(.4,Math.cos(m.getPitch()*rad)),far.x%(512*k),far.y%(512*k)]));pen.fillStyle=veil;pen.fillRect(0,0,w,h);pen.globalAlpha=1}
 function clear(x,y,r,tilt){pen.save();pen.translate(x,y);pen.scale(1,Math.max(.3,tilt));pen.globalCompositeOperation='destination-out';let g=pen.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#000');g.addColorStop(.68,'#000');g.addColorStop(.86,'rgba(0,0,0,.55)');g.addColorStop(1,'transparent');pen.fillStyle=g;pen.fillRect(-r,-r,2*r,2*r);
  pen.globalCompositeOperation='source-over';g=pen.createRadialGradient(0,0,r*.55,0,0,r);g.addColorStop(0,'rgba(255,214,96,0)');g.addColorStop(.62,'rgba(255,214,96,.09)');g.addColorStop(1,'rgba(255,214,96,0)');pen.fillStyle=g;pen.fillRect(-r,-r,2*r,2*r);pen.restore()}
+// 貼地飛的時候：只畫前面兩公里半的燈臺，越遠越小，燈臺站在房子頂上
+function street_(w,h){pen.globalCompositeOperation='source-over';clusters=[];dim=[];const o=m.getCenter(),b=m.getBearing()*rad,p=m.getPitch()*rad,F=h*1.5,D0=F*40075017*Math.cos(o.lat*rad)/(512*2**m.getZoom()),cx=o.lng-D0*Math.sin(p)*Math.sin(b)/(111320*Math.cos(o.lat*rad)),cy=o.lat-D0*Math.sin(p)*Math.cos(b)/110574,L=[];
+for(const a of halls){const dx=(a.x-cx)*111320*Math.cos(cy*rad),dy=(a.y-cy)*110574,f=dx*Math.sin(b)+dy*Math.cos(b);if(f<25||f>2500||Math.abs(dx*Math.cos(b)-dy*Math.sin(b))>f*1.2)continue;L.push([f,a])}
+L.sort((q,r)=>r[0]-q[0]);for(const [f,a] of L){const q=m.project([a.x,a.y]),depth=f*Math.sin(p)+D0*Math.cos(p)*Math.cos(p),top=city&&city.hallTop(a.id),up=top?top.H*F/depth*Math.sin(p):0,s=Math.max(.16,Math.min(1.25,190/depth)),lit=visits[a.id]||(Social.S.on&&Social.lamps(a.id));pen.save();pen.translate(q.x,q.y-up);if(lit){const g=pen.createRadialGradient(0,-40*s,4,0,-40*s,110*s);g.addColorStop(0,'rgba(255,214,110,.6)');g.addColorStop(1,'rgba(255,190,70,0)');pen.fillStyle=g;pen.fillRect(-120*s,-160*s,240*s,240*s)}pen.scale(s,s);if(!lit)pen.globalAlpha=.75;lamp3d(17,lit?Math.max(1,Social.S.on?Social.lamps(a.id):1):0);pen.restore();const k={x:q.x,y:q.y,a,up:up+90*s};dim.push(k)}pen.globalAlpha=1}
 let clusters=[],dim=[];function paint(){
 if(mode!==1||!ready)return;scene3d();
 const w=$('map').clientWidth,h=$('map').clientHeight,D=Math.min(2,devicePixelRatio||1),W=Math.round(w*D),H=Math.round(h*D);
@@ -69,6 +73,7 @@ if(fog.width!==W||fog.height!==H){fog.width=W;fog.height=H}pen.setTransform(D,0,
 let z=m.getZoom(),lit=[],dark=[];const tilt=Math.cos(m.getPitch()*rad),px=512*2**z/40075017;
 mist(w,h,z);
 // 光圈：照亮的半徑由這個會所的光決定（reach，公里），任何縮放都是同一塊地
+const low=typeof Cruise==='object'&&Cruise.low;if(low)return street_(w,h);
 for(const a of halls){
  const {x,y}=m.project([a.x,a.y]),km=reach(a.id),r=Math.max(km?15:0,km*1000*px/Math.cos(a.y*rad));
  if(km&&x>-r&&y>-r&&x<w+r&&y<h+r)clear(x,y,r,tilt);
@@ -134,7 +139,7 @@ function endPilot(){brake();m?.keyboard?.enable();$('keys').hidden=true;$('pilot
 function tip(t){clearTimeout(tipTimer);$('tip').textContent=t;$('tip').hidden=false;try{$('tip').hidePopover();$('tip').showPopover()}catch{}tipTimer=setTimeout(()=>$('tip').hidden=true,3000)}
 function bindMap(){Cruise.bind();m.on('render',compass);if(typeof Friends==='object')Friends.pins();
 m.on('click',e=>{
-if(mode!==1)return;
+if(mode!==1)return;if(typeof Route==='object'&&Route.take(e.lngLat))return;
 let group=clusters.find(k=>Math.hypot(k.x-e.point.x,k.y-e.point.y)<18||(k.up&&Math.abs(k.x-e.point.x)<38&&e.point.y<k.y&&e.point.y>k.y-k.up));
 if(group&&group.members.length>1){cancel();m.flyTo({center:[group.members[0].x,group.members[0].y],zoom:Math.min(19,m.getZoom()+3),duration:1500});return}
 const cold=!group&&dim.find(k=>k.up&&Math.abs(k.x-e.point.x)<38&&e.point.y<k.y+12&&e.point.y>k.y-k.up);if(cold)return Social.open(cold.a.id);

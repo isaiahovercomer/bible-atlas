@@ -32,6 +32,15 @@ class Lamp(unittest.TestCase):
         # 還沒有人打卡：直接繞臺灣，繞完再回頭找有打卡的
         g.evaluate("Social.of=()=>null;Cruise.all()"); g.wait_for_function("['join','ring'].includes(Cruise.S.phase)"); self.assertIn('繞臺灣', g.inner_text('#flight')); g.wait_for_function("Cruise.S.phase==='ring'", timeout=90000); self.assertEqual(self.er, [])
 
+    def test_route(self):
+        import json
+        g = self.page(has_touch=True); line = [[120.6816, 24.1341], [120.6806, 24.1332], [120.6795, 24.1321], [120.6789, 24.1326]]; ask = []
+        g.route('**/api/lamp/route?**', lambda r: (ask.append(r.request.url), r.fulfill(content_type='application/json', body=json.dumps({'km': .3, 'line': line})))); g.goto(U + '/lamp/'); g.wait_for_function('Social.S.on'); g.click('#enter'); g.wait_for_function('ready', timeout=60000); g.evaluate("cancel();m.jumpTo({center:[120.6816,24.1341],zoom:16,pitch:50})"); g.wait_for_timeout(2500)
+        g.click('#pilot'); g.click('#way'); self.assertFalse(g.evaluate('Cruise.S.auto')); g.click('#r-go'); self.assertIn('先把每一站', g.inner_text('#r-msg')); g.click('#r-round'); self.assertEqual(g.locator('.wp').count(), 5); self.assertEqual(g.evaluate('Route.S.P[0].name===Route.S.P[4].name'), True)
+        g.evaluate("Route.S.P.splice(1,3)"); g.click('[data-i="0"]'); g.fill('#pick-q', '復興大樓'); g.locator('[data-h]').first.click(); g.click('[data-how=car]'); g.click('[data-i="1"]'); g.click('#pick-map'); g.mouse.click(195, 330); g.wait_for_selector('#route[open]'); self.assertTrue(g.evaluate('!!Route.S.P[1].name'))
+        g.evaluate("Route.S.P[1]={x:120.6789,y:24.1326,name:'測試地點'};{const q=document.querySelector('#r-high');q.value=0;q.dispatchEvent(new Event('input'))}"); g.click('#r-go'); g.wait_for_function('Cruise.low', timeout=20000); self.assertIn('how=car', ask[-1]); self.assertIn('離地 10 公尺', g.inner_text('#flight')); g.wait_for_function('Cruise.track.s>25', timeout=90000); self.assertGreater(g.evaluate('m.getPitch()'), 68); self.shot(g, 'street')
+        g.keyboard.press('KeyD'); self.assertFalse(g.evaluate('Cruise.S.auto')); s0 = g.evaluate('Cruise.track.s'); g.click('#hand'); self.assertTrue(g.evaluate('Cruise.low')); self.assertGreaterEqual(g.evaluate('Cruise.track.s'), s0); g.click('#pace'); g.evaluate("{const q=document.querySelector('#high-r');q.value=60;q.dispatchEvent(new Event('input'))}"); g.wait_for_function('!Cruise.track', timeout=120000); self.assertIn('到了：測試地點', g.inner_text('#tip')); self.assertEqual(g.evaluate('[m.getMaxPitch(),m.getMaxZoom()]'), [72, 19]); self.assertEqual(self.er, [])
+
     def test_friends(self):
         at = {'latitude': 24.13406, 'longitude': 120.68156, 'accuracy': 12}; P = []
         for n in ('甲', '乙'):

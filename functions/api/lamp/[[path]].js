@@ -13,6 +13,7 @@ import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActi
 import { allReviews, dropRecord, overview, pals as palList, persons, records } from '../_lib/lamp-admin.js';
 import { HALL_IDS, hallId } from '../_lib/halls.js';
 import * as F from '../_lib/lamp-friends.js';
+import { HOW, readPoints, route } from '../_lib/lamp-route.js';
 import { LIMIT, RULE, clean, dropReview, mark, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
 
 const dress = s => { const xp = hallXp(s); return { ...s, xp, lamps: lampsOf(xp) }; };
@@ -20,6 +21,10 @@ const dress = s => { const xp = hallXp(s); return { ...s, xp, lamps: lampsOf(xp)
 export async function onRequest({ request, env, params }) {
   const db = env.DB, path = [].concat(params.path || []).join('/'), method = request.method.toUpperCase(), url = new URL(request.url);
   if (!db) return jsonResponse({ error: 'no_db' }, 503);
+  if (path === 'route' && method === 'GET') {      // 飛行路線（公開）：?p=經度,緯度;經度,緯度&how=foot|car
+    const P = readPoints(url.searchParams.get('p')), how = url.searchParams.get('how'); if (!P || !HOW[how]) return jsonResponse({ error: 'bad_request' }, 400);
+    const r = await route(P, how); return jsonResponse(r, r.error ? r.error === 'no_route' ? 404 : 503 : 200, r.error ? {} : { 'Cache-Control': 'public, max-age=86400' });
+  }
   await ensure(db);
   if (path === 'state' && method === 'GET') {
     const range = ['week', 'month'].includes(url.searchParams.get('range')) ? url.searchParams.get('range') : 'all', stats = await hallStats(db, since(range)), halls = {};

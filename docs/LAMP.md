@@ -44,3 +44,4 @@
 
 - `cruise.js`：自動巡過有打卡的會所，再繞臺灣一圈；任何手動操作馬上接手。
 - `friends.js` 和 `functions/api/_lib/lamp-friends.js`：同在一處互給星星、好友、分享。原則：預設關閉、由本人打開、好友要兩邊同意、關閉或到期就刪掉位置、看得到的人（好友和管理者）要在頁面上寫明。新增任何分享項目都照這四條。
+- `route.js`、`functions/api/_lib/lamp-route.js`：路線飛行。鏡頭的算法在 `cruise.js` 的 `pose()`：把「路上方 h 公尺、朝前看」換算成地圖中心和縮放。
