@@ -10,8 +10,8 @@
 // POST /api/lamp/log { hall, kind }         → 記一次打卡 visit 或禱告 pray（需登入；每人每會所每天一次，禱告可以升成打卡）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActiveUser } from '../_lib/auth.js';
 import { allReviews, dropRecord, overview, persons, records } from '../_lib/lamp-admin.js';
-import { HALL_IDS } from '../_lib/halls.js';
-import { LIMIT, RULE, clean, dropReview, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
+import { HALL_IDS, hallId } from '../_lib/halls.js';
+import { LIMIT, RULE, clean, dropReview, mark, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
 
 const dress = s => { const xp = hallXp(s); return { ...s, xp, lamps: lampsOf(xp) }; };
 
@@ -36,7 +36,7 @@ export async function onRequest({ request, env, params }) {
   if (auth.status === 'revoked') return jsonResponse({ error: 'account_revoked' }, 403, { 'Set-Cookie': clearCookie(SESSION_COOKIE, { secure: isSecureRequest(request) }) });
   const me = auth.status === 'active' ? { id: auth.user.id, admin: auth.isAdmin } : null;
   if (path === 'people') return jsonResponse(await people(db, since(url.searchParams.get('range')), me && me.id));
-  if (path === 'reviews') return HALL_IDS.has(url.searchParams.get('hall')) ? jsonResponse(await reviews(db, url.searchParams.get('hall'), me)) : jsonResponse({ error: 'bad_request' }, 400);
+  if (path === 'reviews') return hallId(url.searchParams.get('hall')) ? jsonResponse(await reviews(db, hallId(url.searchParams.get('hall')), me)) : jsonResponse({ error: 'bad_request' }, 400);
   if (!me) return jsonResponse({ error: 'unauthorized' }, 401);
   if (path.startsWith('admin/')) {
     if (!me.admin) return jsonResponse({ error: 'forbidden' }, 403); const u = url.searchParams;
@@ -49,6 +49,7 @@ export async function onRequest({ request, env, params }) {
   const origin = request.headers.get('origin'); if (origin && origin !== url.origin) return jsonResponse({ error: 'bad_origin' }, 403);
   const raw = await request.text(); if (raw.length > (path === 'review' ? LIMIT.photo * LIMIT.photos + 9000 : 1000)) return jsonResponse({ error: 'too_large' }, 413);
   let body = null; try { body = JSON.parse(raw); } catch { /* 下面會擋 */ } if (!body || typeof body !== 'object') return jsonResponse({ error: 'bad_request' }, 400);
+  if (body.hall != null && path !== 'admin/drop') body.hall = hallId(String(body.hall));
   if (path === 'admin/drop') { await dropRecord(db, body); return jsonResponse({ ok: true }); }
   if (path === 'name') { const nick = clean(body.nick, LIMIT.nick).replace(/\n/g, ' '), show = body.show ? 1 : 0; await db.prepare('INSERT INTO lamp_people (user_id, nick, show) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick, show = excluded.show').bind(id, nick, show).run(); return jsonResponse({ ok: true, nick, show: Boolean(show) }); }
   if (path === 'review') { if (!HALL_IDS.has(body.hall)) return jsonResponse({ error: 'bad_request' }, 400); const r = await saveReview(db, id, body); return r.error ? jsonResponse(r, 400) : jsonResponse(await reviews(db, body.hall, me)); }
@@ -65,7 +66,7 @@ export async function onRequest({ request, env, params }) {
   const before = await personLog(db, id), had = before.halls[hall] && before.halls[hall].today;
   if (had === 'visit' || had === kind) return jsonResponse({ error: 'already_today', kind: had, me: { name, ...before } }, 409);
   if (kind === 'pray' && before.prayedToday >= RULE.prayDay) return jsonResponse({ error: 'pray_limit', limit: RULE.prayDay }, 429);
-  await db.prepare("INSERT INTO lamp_log (user_id, hall, day, kind, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, hall, day) DO UPDATE SET kind = 'visit', at = excluded.at WHERE excluded.kind = 'visit'").bind(id, hall, today(), kind, new Date().toISOString()).run();
+  await mark(db, id, hall, kind);
   const log = await personLog(db, id), s = await db.prepare("SELECT SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE hall = ?").bind(hall).first();
   return jsonResponse({ ok: true, gain: log.xp - before.xp, up: log.level > before.level, me: { name, ...log }, hall: dress({ v: s.v, p: s.p, n: s.n }) });
 }

@@ -1,5 +1,5 @@
 // 看見金燈臺：會所的光和個人的經驗值。全部由記錄算出來，不另外存分數，規則改了舊記錄會一起重算。
-export const RULE = { visit: 10, pray: 3, person: 20, first: 50, sets: [[5, 100], [10, 200], [30, 500], [50, 800], [100, 1500], [200, 3000], [351, 8000]], lamps: [1, 60, 150, 350, 800, 1800, 4000], prayDay: 40 };
+export const RULE = { visit: 10, pray: 3, person: 20, first: 50, sets: [[5, 100], [10, 200], [30, 500], [50, 800], [100, 1500], [200, 3000], [362, 8000]], lamps: [1, 60, 150, 350, 800, 1800, 4000], prayDay: 40 };
 export const hallXp = ({ v, p, n }) => v * RULE.visit + p * RULE.pray + n * RULE.person;
 export const lampsOf = xp => RULE.lamps.filter(q => xp >= q).length;
 export const personXp = ({ visits, prays, places }) => visits * RULE.visit + prays * RULE.pray + places * RULE.first + RULE.sets.reduce((s, [n, x]) => s + (places >= n ? x : 0), 0);
@@ -9,6 +9,7 @@ export const levelAt = lv => (lv - 1) ** 2 * 50;
 export const today = (t = Date.now()) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
 export const since = (range, t = Date.now()) => { const d = today(t); if (range === 'month') return d.slice(0, 8) + '01'; if (range === 'week') { const w = (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7; return today(t - w * 864e5); } return ''; };
 
+import { OLD_HALL } from './halls.js';
 let made = null, making = null;
 export function ensure(db) {
   if (made === db) return making; made = db;
@@ -22,8 +23,25 @@ export function ensure(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS lamp_photo (id TEXT PRIMARY KEY, review TEXT NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL)"),
     db.prepare("CREATE INDEX IF NOT EXISTS idx_lamp_photo_review ON lamp_photo (review)"),
     db.prepare("CREATE TABLE IF NOT EXISTS lamp_report (review TEXT NOT NULL, user_id TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (review, user_id))"),
-  ]).catch(e => { made = null; throw e; });
+    db.prepare('CREATE TABLE IF NOT EXISTS lamp_meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS lamp_visits (owner TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, hall TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY(owner, hall))'),
+  ]).then(() => tidy(db)).catch(e => { made = null; throw e; });
 }
+// 合併：/lampstand/ 以前的打卡（lamp_visits）抄進 lamp_log，只抄還沒抄過的；座標校正而換掉的會所編號改成新的
+async function tidy(db) {
+  const last = Number(await db.prepare("SELECT v FROM lamp_meta WHERE k = 'visits'").first('v') || 0), top = Number(await db.prepare('SELECT MAX(rowid) m FROM lamp_visits').first('m') || 0);
+  if (top > last) await db.batch([
+    db.prepare("INSERT INTO lamp_log (user_id, hall, day, kind, at) SELECT owner, hall, day, 'visit', day || 'T04:00:00.000Z' FROM lamp_visits WHERE rowid > ? AND rowid <= ? ON CONFLICT (user_id, hall, day) DO UPDATE SET kind = 'visit'").bind(last, top),
+    db.prepare("INSERT INTO lamp_meta (k, v) VALUES ('visits', ?) ON CONFLICT (k) DO UPDATE SET v = MAX(v, excluded.v)").bind(top),
+  ]);
+  const ids = Object.keys(OLD_HALL), marks = ids.map(() => '?').join(), used = (await db.prepare(`SELECT hall FROM lamp_log WHERE hall IN (${marks}) GROUP BY hall`).bind(...ids).all()).results || [], seen = (await db.prepare(`SELECT hall FROM lamp_review WHERE hall IN (${marks}) GROUP BY hall`).bind(...ids).all()).results || [];
+  // 同一人同一天新舊編號都有時留新的一筆，舊的那筆是打卡就把新的升成打卡
+  const q = used.flatMap(({ hall }) => { const to = OLD_HALL[hall]; return [db.prepare("INSERT INTO lamp_log (user_id, hall, day, kind, at) SELECT user_id, ?, day, kind, at FROM lamp_log WHERE hall = ? ON CONFLICT (user_id, hall, day) DO UPDATE SET kind = 'visit' WHERE excluded.kind = 'visit'").bind(to, hall), db.prepare('DELETE FROM lamp_log WHERE hall = ?').bind(hall)]; });
+  for (const { hall } of seen) q.push(db.prepare('UPDATE OR IGNORE lamp_review SET hall = ? WHERE hall = ?').bind(OLD_HALL[hall], hall));
+  if (q.length) await db.batch(q);
+}
+// 記一筆：今天在這裏打卡或禱告
+export const mark = (db, id, hall, kind) => db.prepare("INSERT INTO lamp_log (user_id, hall, day, kind, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, hall, day) DO UPDATE SET kind = 'visit', at = excluded.at WHERE excluded.kind = 'visit'").bind(id, hall, today(), kind, new Date().toISOString()).run();
 // 每個會所：打卡次數 v、禱告次數 p、來過或禱告過的人數 n
 export async function hallStats(db, from = '') {
   const { results } = await db.prepare("SELECT hall, SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE day >= ? GROUP BY hall").bind(from).all();

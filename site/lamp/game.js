@@ -22,19 +22,26 @@ let gold=null,city=null,sceneAsk=0;
 function scene3d(){
  if(sceneAsk||!ready||m.getZoom()<13)return;sceneAsk=1;const low=matchMedia('(pointer:coarse)').matches,s=document.createElement('script');s.src='./scene3d.min.js';
  s.onload=()=>{try{gold=LAMP3D.makeSprite({hi:!low})}catch(e){gold=null}
-  try{city=LAMP3D.makeCity({map:m,halls,visited:id=>Social.S.on?Math.max(Social.glow(id),visits[id]?.3:0):visits[id]?1:0,low,local:{'13683/7059':'./13683.pbf','13684/7059':'./13684.pbf'}});m.addLayer(city.layer)}catch(e){console.warn(e);city=null}m.triggerRepaint()};
+  try{city=LAMP3D.makeCity({map:m,halls,models:MODEL,visited:id=>Social.S.on?Math.max(Social.glow(id),visits[id]?.3:0):visits[id]?1:0,low,local:{'13683/7059':'./13683.pbf','13684/7059':'./13684.pbf'}});m.addLayer(city.layer)}catch(e){console.warn(e);city=null}m.triggerRepaint()};
  s.onerror=()=>{sceneAsk=0};document.head.append(s)
 }
 function lamp3d(z,n=7){
- const unit=Math.min(2.3,.7+.16*(z-15)+Math.max(0,z-16.5)*.45);
+ const unit=Math.min(1.9,.7+.16*(z-15)+Math.max(0,z-16.5)*.45);
  if(!gold||!gold.draw(pen,m.getBearing()*rad,Math.min(1.35,Math.max(.55,m.getPitch()*rad)),unit,n))lampLine(z);
 }
 const key='lampstand.tw.visits',fog=$('fog'),pen=fog.getContext('2d');
 let visits={},only=false,watch=null,timeout,first=null,last=null;
 try{visits=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+for(const k in visits)if(OLD_HALL[k]){visits[OLD_HALL[k]]||=visits[k];delete visits[k]}
 function distance(a,b){
 const t=Math.sin((a.y-b.y)*rad/2)**2+Math.cos(a.y*rad)*Math.cos(b.y*rad)*Math.sin((a.x-b.x)*rad/2)**2;
 return 12742000*Math.asin(Math.min(1,Math.sqrt(t)))}
+// 點亮的動畫：一圈光散開，火星往上飄
+let ignition=null;
+function ignite(id){if(!ready||mode!==1)return;ignition={id,t:performance.now()};const step=t=>{if(!ignition||ignition.id!==id)return;if(t-ignition.t>2300||mode!==1||document.hidden)ignition=null;paint();if(ignition)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function sparks(){const p=Math.min(1,Math.max(0,(performance.now()-ignition.t)/2300));pen.save();pen.lineWidth=2;pen.strokeStyle='#ffdb82';for(const d of[0,.2]){const t=(p-d)/(1-d);if(t<0)continue;pen.globalAlpha=(1-t)**2;pen.beginPath();pen.ellipse(0,0,20+145*t,10+72*t,0,0,7);pen.stroke()}pen.fillStyle='#fff0ad';for(let i=0;i<28;i++){const t=(p-i%7*.045)/.68;if(t<0||t>1)continue;pen.globalAlpha=Math.sin(t*Math.PI);pen.beginPath();pen.arc(Math.sin(i*2.4)*(18+t*55),-t*(95+i%6*18),1+i%3*.5,0,7);pen.fill()}pen.restore()}
+// 環繞一個會所飛一圈；拖曳地圖就停。每一格都照地面的高重新對準
+function orbit(a){if(!ready)return;endPilot();cancel();fly([a.x,a.y],17.4,60,-30);const r=route;tip(a.names[0]+'，拖曳地圖可以停下來');m.once('moveend',()=>arrive([a.x,a.y],r,()=>{const b0=m.getBearing(),z=m.getZoom(),t0=performance.now();const turn=t=>{if(route!==r||mode!==1||document.hidden)return;const k=Math.min(1,(t-t0)/17000);m.jumpTo({center:[a.x,a.y],zoom:z,pitch:60,bearing:b0+360*k});if(k<1)requestAnimationFrame(turn)};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(turn)}))}
 let clusters=[],dim=[];function paint(){
 if(mode!==1||!ready)return;scene3d();
 const w=$('map').clientWidth,h=$('map').clientHeight,D=Math.min(2,devicePixelRatio||1),W=Math.round(w*D),H=Math.round(h*D);
@@ -63,7 +70,7 @@ dim=[];for(const [x,y,a] of dark){
  else{pen.fillStyle='#c9ab6a';pen.globalAlpha=.75;pen.beginPath();pen.arc(0,0,2,0,7);pen.fill()}
  pen.restore();dim.push(k)
 }
-for(const k of clusters){const {x,y,members}=k;k.up=0;pen.save();pen.translate(x,y);let scale=Math.min(1,.65+Math.max(0,z-7)*.05);pen.scale(scale,scale);const e=Math.max(.12,k.e),R=34+46*e,halo=pen.createRadialGradient(0,0,5,0,0,R);pen.globalAlpha=.4+.6*e;
+for(const k of clusters){const {x,y,members}=k;k.up=0;pen.save();pen.translate(x,y);if(ignition&&members.some(a=>a.id===ignition.id))sparks();let scale=Math.min(1,.65+Math.max(0,z-7)*.05);pen.scale(scale,scale);const e=Math.max(.12,k.e),R=34+46*e,halo=pen.createRadialGradient(0,0,5,0,0,R);pen.globalAlpha=.4+.6*e;
 halo.addColorStop(0,'rgba(255,226,138,.78)');halo.addColorStop(.35,'rgba(255,186,64,.34)');halo.addColorStop(1,'rgba(255,164,40,0)');
 pen.fillStyle=halo;pen.fillRect(-R,-R,2*R,2*R);pen.globalAlpha=1;if(z>=15&&members.length===1){const top=city&&city.hallTop(members[0].id);const lift=top?top.H*512*2**z/(40075017*Math.cos(members[0].y*rad))*Math.sin(m.getPitch()*rad):0;k.up=lift+90;pen.translate(0,-lift/scale);const id=members[0].id,on=Social.S.on?Math.max(Social.lamps(id),visits[id]?1:0):7;if(!visits[id])pen.globalAlpha=.78;lamp3d(z,on);pen.globalAlpha=1;pen.restore();continue}pen.shadowColor='#ffd155';pen.shadowBlur=14;pen.fillStyle='#ffcb6a';pen.beginPath();pen.arc(0,0,17,0,7);pen.fill();pen.beginPath();pen.arc(0,0,16,0,7);pen.clip();if(members.length>1){pen.shadowBlur=0;pen.fillStyle='#ffda87';pen.fillRect(-16,-16,32,32);pen.fillStyle='#16243a';pen.textAlign='center';pen.textBaseline='middle';pen.font='bold 18px system-ui';pen.fillText(members.length,0,0)}else if(icon.complete&&icon.naturalWidth)pen.drawImage($('lamp'),-18,-18,36,36);pen.restore()}
 }
@@ -73,7 +80,7 @@ $('replay').onclick=()=>{if(!ready)return;$('panel').close();endPilot();tour(tru
 function summary(){$('replay').hidden=!journey().length;$('replay').disabled=!ready;let n=halls.filter(a=>visits[a.id]).length;$('hint').textContent=n+' / '+halls.length+' 已點亮';$('count').textContent='臺灣 · '+n+' / '+halls.length+' 個定位點';$('bar').max=halls.length;$('bar').value=n}
 function list(){
 let box=$('list');box.replaceChildren();const norm=s=>s.replaceAll('臺','台').replaceAll('巿','市').trim();
-for(let a of (only?journey().reverse():halls).filter(a=>(!only||visits[a.id])&&norm([...a.names,...a.addr].join(' ')).includes(norm($('q').value)))){
+for(let a of (only?journey().reverse():halls).filter(a=>(!only||visits[a.id])&&norm([...a.names,...a.addr,...Catalog.words(a)].join(' ')).includes(norm($('q').value)))){
 let row=document.createElement('article'),info=document.createElement('small'),nav=document.createElement('a'),fly=document.createElement('button');
 row.textContent=(visits[a.id]?'✦ ':'○ ')+a.names.join('、');info.textContent=a.addr.join('／')+(visits[a.id]?' · '+visits[a.id]:'');nav.href='https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x;nav.textContent='導航 ↗';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48)};const more=document.createElement('button');more.textContent='打卡・禱告';more.onclick=()=>{$('panel').close();Social.open(a.id)};row.append(info,more,fly,nav);box.append(row)}
 if(!box.children.length)box.textContent='沒有符合的據點';box.scrollTop=0}
@@ -157,7 +164,7 @@ window.addEventListener('keyup',e=>{if(held.has(e.code))release(e.code)});
 window.addEventListener('blur',endPilot);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endPilot()});
 $('controls').addEventListener('click',endPilot,true);
-show(0);summary();Social.start()
+show(0)
 // 安裝到主畫面：能直接安裝的跳出安裝；iPhone 說明怎麼加
 let setup=null;const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone,iphone=/iPhone|iPad/.test(navigator.userAgent);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();setup=e;$('install').hidden=false});window.addEventListener('appinstalled',()=>{$('install').hidden=true});
