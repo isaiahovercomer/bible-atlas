@@ -22,5 +22,5 @@ if(!navigator.share){share.hidden=true;copy.textContent='分享・複製連結'}
 share.onclick=async()=>{try{await navigator.share({title,text:title,url})}catch(e){if(e.name!=='AbortError')save()}}
 })();
 </script></div></header>
-<footer><button>斜俯瞰</button> <button>平視</button> <button>屋頂</button> <button id=light>暮色</button> <small>照片參考 · 斜切轉角、兩側窗列、門楣及立柱。未攝入部分為推估。</small></footer>
+<footer><button>斜俯瞰</button> <button>平視</button> <button>屋頂</button> <button id=light>暮色</button> <small>照片參考 · 斜切轉角、兩側窗列、門楣及立柱。未攝入部分為推估。</small></footer><script src="./hall-ui.js"></script>
 <script>navigator.serviceWorker?.register('./sw.js').catch(()=>{})</script><script type=module>import("./viewer20.js").then(()=>{document.body.classList.add("ready");document.querySelector("#status").textContent="單指旋轉・雙指平移縮放"}).catch(()=>document.querySelector("canvas")?.remove())</script></html>

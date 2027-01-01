@@ -25,6 +25,17 @@ const Steady = (() => {
   // 重開以後回到原地
   let back = null; try { back = JSON.parse(sessionStorage.getItem(KEEP)); sessionStorage.removeItem(KEEP); } catch { /* 從頭開始 */ }
   if (back && Date.now() - back.t < 60000) { const t = setInterval(() => { if (!ready) return; clearInterval(t); show(1); cancel(); m.jumpTo({ center: back.c, zoom: back.z, pitch: back.p, bearing: back.b }); }, 120); }
+  // 從地圖點去看模型（或圖庫），記住看到哪裏；回來時接着看，不要從地球重新開始
+  const FROM = 'lampstand.tw.from';
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="/lampstand/"]'); if (!a || !m || !ready || mode !== 1) return; try { const c = m.getCenter(); sessionStorage.setItem(FROM, JSON.stringify({ c: [c.lng, c.lat], z: m.getZoom(), p: m.getPitch(), b: m.getBearing(), hall: Social.now, t: Date.now() })); } catch { /* 沒記到就從會所的位置看 */ } });
+  const here = new URL(location.href), page = here.searchParams.get('model'), again_ = here.searchParams.has('back'), nav = performance.getEntriesByType('navigation')[0];
+  if (page !== null || again_ || nav && nav.type === 'back_forward') {
+    let from = null; try { from = JSON.parse(sessionStorage.getItem(FROM)); sessionStorage.removeItem(FROM); } catch { /* 沒有記錄 */ } if (from && Date.now() - from.t > 216e5) from = null;
+    const id = page !== null ? (from && from.hall && MODEL[from.hall] && MODEL[from.hall].page === page ? from.hall : Object.keys(MODEL).find(k => MODEL[k].page === page)) : from && from.hall, a = id && halls.find(h => h.id === id), view = from && (page === null || from.hall === id) ? from : null;
+    if (page !== null || again_) { here.searchParams.delete('model'); here.searchParams.delete('back'); history.replaceState(null, '', here); }
+    if (a || view || again_) { q('welcome').style.visibility = 'hidden'; const t = setInterval(() => { if (!ready) return; clearInterval(t); q('welcome').style.visibility = ''; show(1); cancel(); if (view) m.jumpTo({ center: view.c, zoom: view.z, pitch: view.p, bearing: view.b }); else if (a && !(MODEL[a.id] && MODEL[a.id].noLocation)) m.jumpTo({ center: [a.x, a.y], zoom: 16.2, pitch: 50, bearing: 0 }); if (a) { Social.open(a.id); Social.load().then(Social.refresh, () => {}); } }, 120); }
+  }
+  addEventListener('pageshow', e => { if (e.persisted) try { sessionStorage.removeItem(FROM); } catch { /* 沒關係 */ } });
   q('slow-b').onclick = tap; q('m-again').onclick = () => { q('menu').close(); tap(); };
   return { tap, again, restart, waiting };
 })();

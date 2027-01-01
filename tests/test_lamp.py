@@ -148,6 +148,17 @@ class Lamp(unittest.TestCase):
         g = self.page(); g.add_init_script("{const t=setInterval(()=>{let M;try{M=(0,eval)('m')}catch{return}if(!M)return;clearInterval(t);const o=M.getSource.bind(M);M.getSource=k=>{const r=o(k);if(k==='ofm'&&r)r.tiles=undefined;return r}},5)}")
         g.goto(U + '/lamp/'); g.wait_for_function('ready', timeout=20000); g.click('#enter'); g.wait_for_function("$('fog').width>300&&dim.length+clusters.length>0&&!!m.getLayer('streets')", timeout=20000); self.assertEqual(self.er, [])
 
+    def test_back_to_the_same_place(self):
+        """從地圖點開會所、進去看模型：按「回地圖」或手機的返回，都回到剛才看的地方，會所卡還開著；從外面來的，也回到那個會所，不是地球。"""
+        g = self.page(has_touch=True); at = "[mode,+m.getZoom().toFixed(2),+m.getCenter().lng.toFixed(3),+m.getCenter().lat.toFixed(3),$('hall').open&&$('hall-in').querySelector('h2').textContent]"
+        g.goto(U + '/lamp/'); g.click('#enter'); g.wait_for_function('ready', timeout=60000); g.wait_for_timeout(1500)
+        def put(): g.evaluate("cancel();m.jumpTo({center:[120.6,24.2],zoom:13.3});Social.open(Object.keys(MODEL).find(k=>MODEL[k].page==='hall-donghai'))"); return g.evaluate(at)
+        def same(a): g.wait_for_function("typeof ready!=='undefined'&&ready&&mode===1&&$('hall').open", timeout=60000); g.wait_for_timeout(400); self.assertEqual(g.evaluate(at), a); self.assertNotIn('model=', g.url)
+        a = put(); self.assertIn('東海', a[4]); g.click('#hall a.mdl'); g.wait_for_url('**/hall-donghai*'); g.click('.h-back'); same(a)
+        a = put(); g.click('#hall a.mdl'); g.wait_for_url('**/hall-donghai*'); g.go_back(); same(a)
+        a = put(); g.click('#hall a.mdl'); g.wait_for_url('**/hall-donghai*'); g.click('.h-side button:last-child'); g.click('#hallInfo a:has-text("其他會所模型")'); g.wait_for_url('**/gallery*'); g.click('.h-back'); same(a)
+        g2 = self.page(has_touch=True); g2.goto(U + '/lampstand/hall-puli.html'); g2.click('.h-back'); g2.wait_for_function("typeof ready!=='undefined'&&ready&&mode===1&&$('hall').open&&$('hall-in').textContent.includes('埔里')", timeout=60000); self.assertGreater(g2.evaluate('m.getZoom()'), 15)
+
     def test_steady(self):
         """圖資卡住：燈臺照樣出來、有按鈕可以重載；圖形記憶體被收走：自己重開，回到原地。"""
         g = self.page(); stuck = [True]; g.route('**/relief/**', lambda r: None if stuck[0] else r.continue_()); g.route('**/earth/**', lambda r: None if stuck[0] else r.continue_())

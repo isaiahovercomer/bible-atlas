@@ -26,5 +26,5 @@ if(!navigator.share){share.hidden=true;copy.textContent='分享・複製連結'}
 share.onclick=async()=>{try{await navigator.share({title,text:title,url})}catch(e){if(e.name!=='AbortError')save()}}
 })();
 </script></div></header>
-<footer><button>全景</button> <button>轉角入口</button> <button>B1 聚會廳</button> <button>俯視</button> <button>街口斜角</button> <button>左側車庫</button><small>2025年12月街景核實轉角入口、紅白橫招及側面紅色包角、直招、格門與兩側巷道；尺寸、完整建物輪廓、屋頂、背面、B1 動線與室內仍為推估。</small></footer>
+<footer><button>全景</button> <button>轉角入口</button> <button>B1 聚會廳</button> <button>俯視</button> <button>街口斜角</button> <button>左側車庫</button><small>2025年12月街景核實轉角入口、紅白橫招及側面紅色包角、直招、格門與兩側巷道；尺寸、完整建物輪廓、屋頂、背面、B1 動線與室內仍為推估。</small></footer><script src="./hall-ui.js"></script>
 <script>navigator.serviceWorker?.register('./sw.js').catch(()=>{})</script><script type=module>import("./donghai-view.js?v=31").then(()=>{document.body.classList.add("ready");document.querySelector("#status").textContent="單指旋轉・雙指平移縮放"}).catch(()=>document.querySelector("canvas")?.remove())</script></html>

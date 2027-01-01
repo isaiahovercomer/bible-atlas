@@ -22,5 +22,5 @@ if(!navigator.share){share.hidden=true;copy.textContent='分享・複製連結'}
 share.onclick=async()=>{try{await navigator.share({title,text:title,url})}catch(e){if(e.name!=='AbortError')save()}}
 })();
 </script></header>
-<footer><button>斜俯瞰</button> <button>沿街面</button> <button>屋頂</button> <button id=light>暮色</button><small>依 Esri World Imagery 空拍推估量體，樓層、立面、入口與植栽為示意。非實景掃描。</small></footer>
+<footer><button>斜俯瞰</button> <button>沿街面</button> <button>屋頂</button> <button id=light>暮色</button><small>依 Esri World Imagery 空拍推估量體，樓層、立面、入口與植栽為示意。非實景掃描。</small></footer><script src="./hall-ui.js"></script>
 <script type=module src="./nantou20.js"></script></html>

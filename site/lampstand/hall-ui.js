@@ -1,0 +1,72 @@
+/* 會所模型頁共用的外框：每一頁都載這一支（放在 </footer> 後面），按鈕照用處分開，放在固定的地方。
+   回去：左上角；看哪裏：底下一排；怎麼看（縮放、平移、光線）：右邊；街景、佐證、別的模型、說明：收在「資料」。
+   模型程式用 'footer button' 的次序認按鈕，所以底下的按鈕不可以換次序，也不可以多放或少放。 */
+(() => {
+  const d = document, $ = s => d.querySelector(s), make = (t, a = {}, ...k) => { const e = Object.assign(d.createElement(t), a); e.append(...k); return e; };
+  const slug = location.pathname.split('/').pop().replace(/\.html$/, ''), home = '/lamp/?model=' + encodeURIComponent(slug);
+  const css = t => d.head.append(make('style', { textContent: t }));
+  // 從地圖點進來的，直接退回去，地圖還停在原處；別處來的（分享的連結、圖庫），開地圖並找到這一處
+  let came = false; try { const r = new URL(d.referrer); came = r.origin === location.origin && /^\/lamp\/?(index\.html)?$/.test(r.pathname) && history.length > 1; } catch { /* 直接打開的 */ }
+  const back = make('a', { className: 'h-back', href: home, innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>回地圖' });
+  back.onclick = e => { if (!came || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const t = setTimeout(() => location.replace(home), 900); addEventListener('pagehide', () => clearTimeout(t), { once: true }); history.back(); };
+  const BACK = '.h-back{display:inline-flex!important;align-items:center;gap:2px;float:none!important;min-height:44px;margin:0;padding:0 16px 0 9px!important;border:1px solid #d3dfe4!important;border-radius:22px!important;background:#fff!important;color:#1f3b4d!important;font:700 15px system-ui!important;text-decoration:none!important;white-space:nowrap;pointer-events:auto;box-shadow:0 2px 8px #1d4a6218}.h-back svg{width:20px;height:20px;fill:none;stroke:#b67a00;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}:focus-visible{outline:3px solid #d99a1d!important;outline-offset:2px}';
+  const header = $('body>header'), footer = $('body>footer');
+
+  if (!header || !footer) {      // 場址還在查核、沒有模型的頁：只有文字
+    let nav = $('main>nav'); if (!nav) { const g = $('a[href*="gallery"]'); if (!g) return; nav = make('nav'); g.before(nav); nav.append(g); } nav.querySelectorAll('a').forEach(a => { if (new URL(a.href).pathname.startsWith('/lamp/')) a.remove(); else { a.className = 'h-else'; a.textContent = '其他會所模型'; } }); nav.prepend(back);
+    css(BACK + 'html{background:#eef6f9}body{background:linear-gradient(#dff0f7,#eef6f9 340px)!important;color:#20394a!important}a{color:#0b5f86!important}h1,h2{color:#16384c!important}main>nav,nav{display:flex;align-items:center;justify-content:space-between}nav .h-else{border:0!important;padding:10px 4px!important;text-decoration:underline!important;text-underline-offset:3px}small{color:#4c6575!important}.notice,.note,.card,main>section,main>div{background:#fff!important;color:#20394a!important;border-left-color:#d99a1d!important}figure img{border-color:#cfe0e8!important}'); return;
+  }
+
+  // ---- 分類搬移 ----
+  const title = $('header h1'), addr = $('header b'), proof = $('#showEvidence'), tools = $('#shareTools'), status = $('#status'), note = $('footer small');
+  const out = [], own = []; header.querySelectorAll('a').forEach(a => { if (a.closest('dialog')) return; const u = new URL(a.href); if (u.origin === location.origin) { if (/gallery/.test(u.pathname)) own.push(a); else a.remove(); } else out.push(a); });
+  const sheet = make('dialog', { id: 'hallInfo' }); sheet.setAttribute('aria-label', '這個模型的資料');
+  const close = make('button', { type: 'button', className: 'h-close', textContent: '關閉', onclick: () => sheet.close() }), part = (name, ...k) => k.length ? sheet.append(make('h3', { textContent: name }), make('div', { className: 'h-list' }, ...k)) : 0;
+  const row = (e, t, s) => { e.removeAttribute('style'); e.className = 'h-row'; e.replaceChildren(make('span', { textContent: t }), make('i', { textContent: s })); return e; };
+  sheet.append(close, make('h2', { textContent: '這個模型的資料' })); const say = make('p', { className: 'h-note' }); sheet.append(say);
+  const WHAT = t => /街景/.test(t) ? '在 Google 地圖看實地的街道' : /照片/.test(t) ? '在 Google 地圖看這裏的照片' : '在 Google 地圖看這個位置';
+  if (proof) { const was = proof.onclick; proof.onclick = e => { sheet.close(); was && was.call(proof, e); }; part('根據甚麼作的', row(proof, '實景佐證', '哪些核對過，哪些是推估')); }
+  part('到外面看實地', ...out.map(a => { const t = a.textContent.replace('↗', '').trim(); return row(a, (t === '地圖' ? '地圖位置' : t) + ' ↗', WHAT(t)); }));
+  part('看別座', row(own[0] || make('a', { href: './gallery.html' }), '其他會所模型', '建築對照簿，一座一座看'));
+  const url = ($('link[rel=canonical]') || {}).href || location.href, name = ($('meta[property="og:title"]') || {}).content || d.title;
+  const toast = make('output', { className: 'h-toast' }); toast.setAttribute('role', 'status'); let timer; const pop = t => { toast.textContent = t; clearTimeout(timer); timer = setTimeout(() => { toast.textContent = ''; }, 1900); };
+  const copy = async () => { const v = name + '\n' + url; try { await navigator.clipboard.writeText(v); } catch { const a = make('textarea', { value: v }); d.body.append(a); a.select(); let ok = false; try { ok = d.execCommand('copy'); } catch { /* 下面會問 */ } a.remove(); if (!ok) return void prompt('請複製標題與網址', v); } pop('已複製標題與網址'); };
+  const icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+  const share = make('button', { type: 'button', className: 'h-act', innerHTML: icon('M12 15V4M8 8l4-4 4 4M5 12v7h14v-7') + '<span>分享</span>', onclick: async () => { if (!navigator.share) return copy(); try { await navigator.share({ title: name, text: name, url }); } catch (e) { if (e.name !== 'AbortError') copy(); } } });
+  const info = make('button', { type: 'button', className: 'h-act', innerHTML: icon('M12 11v6M12 7.2v.1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18') + '<span>資料</span>', onclick: () => { say.textContent = note ? note.textContent : ''; sheet.showModal(); } });
+  if (tools) tools.remove(); header.querySelectorAll('header>div').forEach(e => { if (e !== status && !e.querySelector('dialog') && !e.textContent.trim()) e.remove(); });
+  [...header.childNodes].forEach(n => { if (n.nodeType === 3 || n.nodeName === 'BR') n.remove(); });
+  header.prepend(make('div', { className: 'h-bar' }, back, make('div', { className: 'h-side' }, share, info)));
+  sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
+  // 底下：看哪裏。換光線的那一顆不是位置，靠右分開
+  const strip = make('div', { className: 'h-views' }); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', '看哪裏'); const B = [...footer.querySelectorAll('button')]; footer.prepend(strip); strip.append(...B);
+  B.forEach(b => { if (/^(夜景|日景|暮色)$/.test(b.textContent.trim())) b.classList.add('h-light'); else b.addEventListener('click', () => b.scrollIntoView({ inline: 'center', block: 'nearest' })); });
+  // 有的頁不會標出現在看的是哪一個，這裏補上
+  const views = B.filter(b => !b.classList.contains('h-light')); if (views.length && !views.some(b => b.hasAttribute('aria-pressed'))) { const on = b => views.forEach(v => v.setAttribute('aria-pressed', String(v === b))); on(views[0]); views.forEach(b => b.addEventListener('click', () => on(b))); }
+  if (note) { note.title = '看全部說明'; note.addEventListener('click', () => info.click()); }
+  d.body.append(sheet, toast);
+  css(BACK + `
+body>header{background:#fffffff2!important;color:#1f3b4d;padding:10px 12px 9px!important;border-bottom:1px solid #d3dfe4;text-shadow:none}
+.h-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}.h-side{display:flex;gap:6px}
+body>header h1{display:block;margin:8px 2px 0!important;font:700 clamp(19px,5.2vw,26px)/1.3 "Noto Serif TC","Songti TC",serif!important;letter-spacing:.04em!important;color:#8a5b00!important;text-shadow:none!important}
+body>header>b{display:block;order:2;margin:0 2px;color:#4c6575!important;font:500 13px/1.45 system-ui!important;letter-spacing:0!important}body>header{display:flex;flex-direction:column}
+body>header>#status{order:3;position:fixed;left:50%;bottom:calc(var(--h-foot,120px) + 10px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:18px;background:#fffffff0;color:#33505f;font:14px system-ui;white-space:nowrap;box-shadow:0 3px 12px #1d4a6230}
+body.ready>header>#status{animation:h-go .5s 4.5s forwards}@keyframes h-go{to{opacity:0;visibility:hidden}}
+.h-act{display:inline-flex!important;align-items:center;gap:5px;min-height:44px;padding:0 13px!important;border:1px solid transparent!important;border-radius:22px!important;background:#eaf3f7!important;color:#1f3b4d!important;font:600 14px system-ui!important;cursor:pointer;pointer-events:auto}.h-act svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body>footer{background:#fffffff2!important;color:#33505f;padding:9px 0 max(9px,env(safe-area-inset-bottom))!important;border-top:1px solid #d3dfe4;text-align:left!important;pointer-events:auto!important}
+.h-views{display:flex;gap:4px;overflow-x:auto;padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain}.h-views::-webkit-scrollbar{display:none}
+.h-views button{flex:none;min-height:44px;margin:0!important;padding:0 14px!important;border:0!important;border-radius:14px!important;background:#eef5f7!important;color:#1f3b4d!important;font:600 15px system-ui!important}.h-views button[aria-pressed=true]{background:#ffcf5e!important;color:#3a2600!important}
+.h-views .h-light{position:sticky;right:0;margin-left:auto!important;background:#21435a!important;color:#fff!important;box-shadow:-10px 0 12px 2px #fff}.h-views .h-light::before{content:"☾ "}
+body>footer small{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:none!important;margin:7px 14px 0!important;font:13px/1.5 system-ui!important;color:#4c6575!important;text-shadow:none!important;cursor:pointer;pointer-events:auto}
+body>aside{display:flex!important;flex-direction:column;gap:0!important;overflow:hidden;border:1px solid #d3dfe4;border-radius:18px;background:#fffffff2;box-shadow:0 4px 16px #1d4a6226}body>aside button{width:52px!important;height:48px!important;border:0!important;border-radius:0!important;background:none!important;color:#1f3b4d!important;border-top:1px solid #e1ebef!important;font-weight:600!important}body>aside button:first-child{border-top:0!important}body>aside button:nth-child(3){border-top:6px solid #e4eef2!important;height:54px!important}body>aside button[aria-pressed=true]{background:#ffcf5e!important;color:#3a2600!important}
+#hallInfo{color:#1f3b4d;background:#fffdf8;border:1px solid #d3dfe4;border-radius:24px;padding:20px;width:min(440px,94vw);max-height:86vh;overflow:auto;font:16px/1.6 system-ui;text-align:left}#hallInfo::backdrop{background:#2a4a5a66}#hallInfo h2{margin:6px 0 4px;color:#8a5b00;font-size:21px}#hallInfo h3{margin:18px 0 2px;color:#8a5b00;font-size:14px}.h-note{margin:4px 0;font-size:14px;color:#4c6575}
+.h-close{float:right;min-height:44px;padding:0 12px!important;border:0!important;background:none!important;color:#1f3b4d!important;font:600 15px system-ui!important;cursor:pointer}
+.h-row{display:block!important;float:none!important;width:100%;margin:0!important;padding:11px 4px!important;border:0!important;border-top:1px solid #e1ebef!important;border-radius:0!important;background:none!important;color:#1f3b4d!important;text-align:left;text-decoration:none!important;font:600 16px/1.5 system-ui!important;cursor:pointer}.h-row span,.h-row i{display:block}.h-row i{font:400 13px/1.5 system-ui;color:#4c6575}
+#evidenceDialog{color:#1f3b4d!important;background:#fffdf8!important;border-color:#d3dfe4!important;text-align:left}#evidenceDialog::backdrop{background:#2a4a5a66!important}#evidenceDialog h2{color:#8a5b00!important}#evidenceDialog a{color:#0b5f86!important}.evidence-ok{color:#21695a!important}#closeEvidence{background:#eaf3f7!important;color:#1f3b4d!important;border:0!important;min-height:44px}
+.h-toast{position:fixed;z-index:9;top:45%;left:50%;transform:translate(-50%,-50%);padding:13px 20px;border-radius:16px;background:#1f3b4df2;color:#fff;font:15px system-ui;white-space:nowrap}.h-toast:empty{display:none}
+@media(min-width:760px){body>header{padding:12px 20px!important}.h-views{justify-content:center}.h-views .h-light{position:static;margin-left:14px!important;box-shadow:none}body>footer small{text-align:center;-webkit-line-clamp:1}}
+@media(min-width:700px){body>header h1{align-self:center;margin:-44px 0 0!important;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body>header>b{align-self:center;max-width:56vw}.h-bar{pointer-events:none}}
+@media(max-height:520px){body>footer small{display:none!important}}
+@media(prefers-reduced-motion:reduce){body.ready>header>#status{animation-duration:0s}}`);
+  const size = () => d.documentElement.style.setProperty('--h-foot', footer.offsetHeight + 'px'); new ResizeObserver(size).observe(footer); size();
+})();
