@@ -5,7 +5,8 @@ if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
-if(id==='fengyuan')return (await import('./fengyuan-audit.js?v=1')).fengyuan()
+if(id==='dongshi')return (await import('./dongshi-audit.js?v=1')).dongshi()
+ if(id==='fengyuan')return (await import('./fengyuan-audit.js?v=1')).fengyuan()
  if(id==='tanzi')return (await import('./tanzi-audit.js?v=1')).tanzi()
  if(id==='jungong')return (await import('./jungong-audit.js?v=1')).jungong()
  if(id==='renhua')return (await import('./renhua-audit.js?v=1')).renhua()
@@ -410,20 +411,7 @@ if(id==='fulin'){
  block(0,.13,14,5,.05,26,'#e3d2aa');
  for(let k of [-1,1])for(let i=0;i<13;i++){tree(k*(19+rand()*14),-26+i*4.2,1.3+rand());tree(k*(6+rand()*3),5+i*2,1)}
 }else
- if(id==='dongshi'){
- const tile='#dcd5c6'
- block(0,0,-1,6.1,11.25,14,tile)
- for(let j=0;j<3;j++){
-  block(0,j*3.6+.43,6.06,5.72,2.72,.16,'#424040')
-  for(let n=-11;n<=11;n++)block(n*.237,j*3.6+.38,6.41,.049,2.82,.065,stone)
-  for(let n=0;n<6;n++)block(0,j*3.6+.4+n*.529,6.4,5.74,.043,.066,stone)
- }
- for(let y of [3.3,5.1,7.4])block(-2.47,y,7.42,.09,.082,2.63,iron)
- block(-2.47,4.63,8.05,.42,4.68,1.86,cream)
- block(-2.47,3.51,8.05,.47,1.09,2.56,'#ac3636')
- column('台中市召會',-2.71,6.97,8.05,1.3,4.51,'#ad3232',true)
- lettering('東勢會所',-2.72,4.06,8.05,2.43,.82,cream);s.children.at(-1).rotation.y=-Math.PI/2
- }else if(id==='shalu'){
+ if(id==='shalu'){
  const rose='#b98979';
  block(0,0,-2,18,12,12,rose)
  for(let j=0;j<3;j++){
