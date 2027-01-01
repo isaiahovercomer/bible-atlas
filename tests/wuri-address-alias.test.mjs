@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const old='120.6426455,24.1042354',current='120.6410593,24.1040476';
 test('official 2013 door-number reorganization de-duplicates the physical map but preserves server IDs and history',()=>{
  const {halls,activeHalls,MODEL,DISPLAY_ALIAS,canonicalHallId}=new Function(fs.readFileSync(new URL('../site/lamp/halls.js',import.meta.url),'utf8')+';return {halls,activeHalls,MODEL,DISPLAY_ALIAS,canonicalHallId}')();
- assert.equal(halls.length,362);assert.equal(activeHalls.length,361);
+ assert.equal(halls.length,363);assert.equal(activeHalls.length,362);
  assert.equal(DISPLAY_ALIAS[old],current);assert.equal(canonicalHallId(old),current);
  assert.ok(halls.some(h=>h.id===old));assert.ok(!activeHalls.some(h=>h.id===old));assert.ok(!MODEL[old]);
  const h=activeHalls.find(h=>h.id===current);assert.ok(h.names.includes('台中市召會烏日會所'));assert.match(h.addr[0],/105巷60號/);
