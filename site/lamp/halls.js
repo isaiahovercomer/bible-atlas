@@ -6,4 +6,7 @@ const OLD_HALL={"120.681381365602,24.13418878528":"120.681563,24.134059","120.66
 const DISPLAY_ALIAS={"120.6426455,24.1042354":"120.6410593,24.1040476"};
 const canonicalHallId=id=>DISPLAY_ALIAS[id]||id;
 const activeHalls=halls.filter(h=>!DISPLAY_ALIAS[h.id]).map(h=>{const legacy=halls.filter(a=>DISPLAY_ALIAS[a.id]===h.id);return legacy.length?{...h,names:[...new Set([...h.names,...legacy.flatMap(a=>a.names)])],addr:[...h.addr,...legacy.flatMap(a=>a.addr.map(x=>x+"（舊門牌）"))]}:h});
+const HALL_ACTION_BLOCKED={"120.6855348,24.1417008":"historical","120.7190972,24.3027269":"address-unverified","120.79595,24.273202":"historical","120.6426455,24.1042354":"display-alias"};
+const hallActionAllowed=id=>halls.some(h=>h.id===id)&&!Object.hasOwn(HALL_ACTION_BLOCKED,id);
+const visitHalls=activeHalls.filter(h=>hallActionAllowed(h.id));
 const displayHallRecord=h=>{const current=DISPLAY_ALIAS[h.id]&&activeHalls.find(a=>a.id===DISPLAY_ALIAS[h.id]);return current?{...h,x:current.x,y:current.y}:activeHalls.find(a=>a.id===h.id)||h};

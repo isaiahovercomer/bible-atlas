@@ -1,3 +1,4 @@
+const legacyHallActionAllowed=a=>typeof HALL_ACTION_BLOCKED==='object'&&!Object.hasOwn(HALL_ACTION_BLOCKED,a.id);
 function streets(){
  const lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/16384)))/rad,lon=x=>x*360/16384-180;
  m.addSource('taichung',{type:'vector',tiles:[new URL('./',location.href).href+'{x}.pbf'],minzoom:14,maxzoom:14,bounds:[lon(13683.001),lat(7059.999),lon(13684.999),lat(7059.001)],attribution:'© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles'});
@@ -172,7 +173,7 @@ rows.sort((a,b)=>dist.get(a)-dist.get(b))
 let box=$('list');box.replaceChildren();const norm=s=>s.replaceAll('臺','台').replace(/台北(市召會)?(60|6|3)會所/g,(_,c,n)=>'台北市召會'+({60:'六十',6:'六',3:'三'})[n]+'會所').replaceAll('巿','市').trim();
 for(let a of rows.filter(a=>(!only||visits[a.id])&&norm([...a.names,...a.addr,...groupsOf(a).map(groupText),landmarks.find(l=>l.a===a)?.label||''].join(' ')).includes(norm($('q').value)))){
 let row=document.createElement('article'),info=document.createElement('small'),nav=document.createElement('a'),fly=document.createElement('button');
-row.textContent=(visits[a.id]?'✦ ':'○ ')+a.names.join('、');let d=dist.get(a);info.textContent=(d==null?'':'距地圖中心 '+(d<1000?Math.round(d)+' 公尺':(d/1000).toFixed(1)+' 公里')+' · ')+a.addr.join('／')+(visits[a.id]?' · '+visits[a.id]:'');nav.href='https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x;nav.textContent='導航 ↗';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48);if(!visits[a.id])tip('尚未點亮 · 登入後到會所定位打卡',5200)};if(a.tc)info.textContent=groupsOf(a).map(h=>h.region.replace('區','大區')+' · '+hallTitle(h)+' · '+h.careZone+'照顧區').join('／')+' ｜ '+info.textContent;row.append(info,fly,nav);
+row.textContent=(visits[a.id]?'✦ ':'○ ')+a.names.join('、');let d=dist.get(a);info.textContent=(d==null?'':'距地圖中心 '+(d<1000?Math.round(d)+' 公尺':(d/1000).toFixed(1)+' 公里')+' · ')+a.addr.join('／')+(visits[a.id]?' · '+visits[a.id]:'');const allowed=legacyHallActionAllowed(a);nav.href=allowed?'https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x:'https://www.google.com/maps/search/?api=1&query='+a.y+','+a.x;nav.textContent=allowed?'導航 ↗':'實景參考位置 ↗';if(!allowed)info.textContent+=' · 現行聚會地址待核，暫停新打卡';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48);if(!allowed)tip('現行聚會地址待核，僅供實景參考',5200);else if(!visits[a.id])tip('尚未點亮 · 登入後到會所定位打卡',5200)};if(a.tc)info.textContent=groupsOf(a).map(h=>h.region.replace('區','大區')+' · '+hallTitle(h)+' · '+h.careZone+'照顧區').join('／')+' ｜ '+info.textContent;row.append(info,fly,nav);
 const locationModel=landmarks.find(l=>l.a===a);
 if(locationModel){const model=document.createElement('a');model.href=modelURL(locationModel.id);model.textContent='3D 外觀推估';row.append(model);fly.textContent='飛往模型';fly.onclick=()=>{$('panel').close();visitModel(locationModel)}}
 if(visits[a.id]){
@@ -193,7 +194,8 @@ if(!verified||watch===null||!$('check').open)return;
 let {longitude:x,latitude:y,accuracy}=p.coords,t=p.timestamp;
 if(![x,y,accuracy,t].every(Number.isFinite)||accuracy<0||accuracy>40||t>Date.now()+1000||Date.now()-t>5000){first=last=null;return report('定位精度不足，請稍候')}
 let a,d=Infinity,second=Infinity;
-for(let b of halls){let v=distance({x,y},b);if(v<d){second=d;d=v;a=b}else if(v<second)second=v}
+let blocked=Infinity;for(let b of halls){let v=distance({x,y},b);if(!legacyHallActionAllowed(b)){blocked=Math.min(blocked,v);continue}if(v<d){second=d;d=v;a=b}else if(v<second)second=v}
+if(blocked<=80&&blocked<=d){first=last=null;pending=null;return report('現行聚會地址待核，暫停在此打卡')}
 if(d<=80&&(d+accuracy>80||second-d<=2*accuracy)){first=last=null;return report('定位範圍跨越打卡邊界或鄰近會所，請在安全處等候定位更準確')}
 let label=a.names[0]+' · '+Math.round(d)+' 公尺';
 if(d>80){first=last=null;return report(label+'，尚未抵達')}
@@ -212,6 +214,7 @@ if(!pending||pending.first!==first||pending.hall!==a.id){
 if(!pending.ticket)return;
 const elapsed=Math.min(t-first,performance.now()-pending.since);
 if(elapsed<10000)return report(label+' · 請停留 '+Math.ceil((10000-elapsed)/1000)+' 秒');
+if(!legacyHallActionAllowed(a)){stop();return report('現行聚會地址待核，暫停在此打卡')}
 const record=pending;stop();const accepted=session;$('start').disabled=true;report('正在儲存足跡…');
 let next,grant;
 try{
