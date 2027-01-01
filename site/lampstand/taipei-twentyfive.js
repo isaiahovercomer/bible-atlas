@@ -1,0 +1,56 @@
+import * as T from '../vendor/three/three.module.min.js';
+// Taipei 25: December 2025 three street views, 4R host and 5R stair tower.
+export function taipeiTwentyfive(context=false){
+const s=new T.Group();s.userData={roofSurveyed:false,footprintSurveyed:false,publicFrontageVerified:true,unitVerified:false,groundOnly:false,registeredFloors:3,visibleLevels:3};const m=new Map(),geo=new T.BoxGeometry(1,1,1),cream='#e8e8e2',brick='#625e58',edge='#9b675b',metal='#a09c90',dark='#353f47',red='#a14e48',white='#eee8dc',brown='#807468',glass='#515b5b';
+function mat(color){if(!m.has(color))m.set(color,new T.MeshStandardMaterial({color,roughness:.86}));return m.get(color)}
+function group(n,p=s){let o=new T.Group();o.name=n;p.add(o);return o}
+const tiles=new Map();function tile(c,w,h){if(typeof document==='undefined')return mat(c);let key=c+'_'+w+'_'+h;if(tiles.has(key))return tiles.get(key);const cv=document.createElement('canvas');cv.width=cv.height=256;let g=cv.getContext('2d');g.fillStyle=c===brick?'#b89984':'#aaa693';g.fillRect(0,0,256,256);for(let x=0;x<32;x++)for(let y=0;y<32;y++){g.fillStyle=c===brick?['#a96f5c','#a26b58','#b17b66'][(x+y*3)%3]:['#c7c3b2','#c0bdad','#d0c9b8'][(x*7+y)%3];g.fillRect(x*8+.45,y*8+.45,7.1,7.1)}let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(Math.max(.4,w/2.1),Math.max(.4,h/2.1));t.anisotropy=4;let a=new T.MeshStandardMaterial({map:t,roughness:.85});tiles.set(key,a);return a}
+function box(n,x,y,z,w,h,d,c,p=s){let o=new T.Mesh(geo,mat(c));o.name=n;o.position.set(x,y+h/2,z);o.scale.set(w,h,d);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function rod(n,a,b,r,c,p=s){let A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),o=new T.Mesh(new T.CylinderGeometry(r,r,v.length(),7),mat(c));o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());o.name=n;p.add(o);return o}
+function letters(n,t,x,y,z,w,h,ink,p=s,vert=false){let a=new T.MeshBasicMaterial({color:ink});if(typeof document!=='undefined'){let cv=document.createElement('canvas');cv.width=Math.max(32,Math.ceil(w*220));cv.height=Math.max(32,Math.ceil(h*220));let g=cv.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.floor(Math.min(cv.width*.94/(vert?1:t.length),cv.height*.89/(vert?t.length:1)))+'px "DFKai-SB","Microsoft JhengHei",serif';g.fillStyle=ink;if(n==='nt26-north-scripture'||n==='nt26-south-scripture'){g.font='bold '+Math.floor(Math.min(cv.height*.87,cv.width*.91/t.length))+'px Microsoft JhengHei,Microsoft JhengHei,serif';for(let i=0;i<t.length;i++)g.fillText(t[i],cv.width*(.02+.96*(i+.5)/t.length),cv.height*.5)}else for(let i=0;i<(vert?t.length:1);i++)g.fillText(vert?t[i]:t,cv.width/2,cv.height*(vert?(i+.5)/t.length:.5));let tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;a=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false})}let o=new T.Mesh(new T.PlaneGeometry(w,h),a);o.name=n;o.position.set(x,y,z);o.userData.text=t;p.add(o);return o}
+function emblem(n,x,y,z,r,ink,p=s){let q=group(n,p);q.position.set(x,y,z);for(let rad of [r,r*.82])q.add(new T.Mesh(new T.TorusGeometry(rad,.014,8,44),mat(ink)));for(let i=0;i<6;i++){let a=i*Math.PI/3;let o=new T.Mesh(new T.TorusGeometry(r*.22,.009,7,14),mat(ink));o.position.set(r*.47*Math.cos(a),r*.47*Math.sin(a),.009);q.add(o)}return q}
+
+
+
+
+const W=14.4,Dep=12.7,F=Dep/2,lv0=3.25,lv=2.75,H=lv0+3*lv,Tower=H+2.50,stone='#b6b3a4',turq='#739fa4',redSign='#b3282a',whiteSign='#e7e7e7',gray='#6a6d65',roofGreen='#6b9586';
+s.userData={roofSurveyed:false,footprintSurveyed:false,publicFrontageVerified:true,unitVerified:false,visibleLevels:4,towerLevels:5,registeredFloors:4};
+const P=group('t25-shared-host',s);P.userData.isHall=false;
+function tiled(n,x,y,z,w,h,d,p=P){let o=box(n,x,y,z,w,h,d,stone,p);o.material=tile(stone,w,h);return o}
+tiled('t25-four-floor-main',.0,0,0,W,H,Dep);
+tiled('t25-stair-tower-left',-5.54,0,0,2.85,Tower,Dep+.26);
+tiled('t25-stair-tower-right',5.65,0,0,2.72,Tower-.12,Dep+.12);
+function pane(n,x,y,z,w,h,p=P,c='#535d5c'){box(n,x,y,z,w,h,.10,c,p);for(let k=0;k<3;k++)box('t25-window-mullion',x-w/2+w*k/2,y,z+.065,.052,h,.045,'#a4a8a4',p);for(let yy of [y,y+h-.04])box('t25-window-frame',x,yy,z+.065,w,.045,.05,'#b6b8b0',p)}
+for(let x of [-5.54,5.65])for(let fl=0;fl<4;fl++)pane('t25-tower-square-window',x,lv0+.68+fl*2.55,F+.17,1.12,1.16,P,'#555a59');
+for(let y of [3.85,6.60,9.35])for(let x of [-2.75,1.90]){let b=group('t25-upper-balcony',P);pane('t25-balcony-window',x,y,F+.08,3.92,1.78,b);box('t25-concrete-balcony-slab',x,y-.18,F+.45,4.06,.15,.87,'#a49e90',b);for(let j=0;j<=17;j++)rod('t25-balcony-upright',[x-1.96+j*3.92/17,y+.02,F+.90],[x-1.96+j*3.92/17,y+1.79,F+.90],.018,'#a4aa9d',b);for(let j=0;j<=9;j++)rod('t25-balcony-horizontal',[x-1.96,y+.05+j*.191,F+.90],[x+1.96,y+.05+j*.191,F+.90],.017,'#a9afa4',b);for(let X of [x-1.96,x+1.96])for(let j=0;j<7;j++)rod('t25-balcony-side',[X,y+.1+j*.23,F+.13],[X,y+.1+j*.23,F+.90],.016,'#9ba69c',b);box('t25-balcony-green-eave',x,y+1.80,F+.51,4.10,.07,1.0,roofGreen,b);if(y===6.60){box('t25-white-balcony-enclosure',x+1.0,y+.15,F+.935,1.82,.48,.05,'#babbb3',b)}}
+for(let y of [3.75,6.50,9.25]){let q=group('t25-west-side-window-cage',P);q.position.set(-W/2-.04,y,-1.4);q.rotation.y=-Math.PI/2;pane('t25-side-glass',0,0,.04,2.17,1.52,q);for(let x of [-1.1,-.70,-.35,0,.35,.70,1.1])rod('t25-side-cage',[x,0,.65],[x,1.52,.65],.022,'#9da59c',q);for(let j=0;j<8;j++)rod('t25-side-bar',[-1.1,.08+j*.20,.65],[1.1,.08+j*.20,.65],.019,'#a1a69b',q)}
+const z=F+.25,G=group('t25-ground-front',s);
+// Main church frontage: horizontal masonry and turquoise guards, central recessed public entrance.
+function groundWall(n,x,w,p=G){let o=group(n,p);box('t25-beige-ground-masonry',x,0,z-.08,w,2.68,.23,'#b4b09c',o);for(let j=0;j<28;j++)box('t25-ground-horizontal-joint',x,.05+j*.093,z+.045,w,.015,.014,'#827e6e',o);return o}
+function guarded(n,x,w){let q=group(n,G);groundWall('t25-window-wall',x,w,q);pane('t25-ground-dark-glass',x,.88,z+.09,w-.18,1.56,q,'#41524b');for(let j=0;j<=3;j++)box('t25-turquoise-window',x-w/2+.1+j*(w-.20)/3,.91,z+.21,.065,1.51,.06,turq,q);for(let j=0;j<4;j++)box('t25-turquoise-bar',x,.91+j*.49,z+.21,w-.16,.08,.065,turq,q);for(let j=0;j<5;j++)box('t25-white-lower-bar',x,.40+j*.11,z+.19,w-.16,.047,.055,'#dbddd8',q);box('t25-red-brick-sill',x,.29,z+.135,w-.12,.12,.10,'#8e6554',q)}
+guarded('t25-left-turquoise-bay',-3.15,1.75);guarded('t25-center-turquoise-bay',1.98,2.50);guarded('t25-right-turquoise-bay',4.59,2.43);
+let E=group('t25-recessed-hall-entry',G);box('t25-door-recess-background',-1.72,0,z-.12,1.10,2.68,.16,'#48423a',E);box('t25-brown-entry-door',-1.72,.16,z-.015,.88,2.31,.06,'#756047',E);for(let j=0;j<3;j++)box('t25-entry-step',-1.72,.04*j,z+.46-.15*j,1.12,.06*(j+1),.25,'#807568',E);
+groundWall('t25-center-notice-pier',-.13,1.50);box('t25-notice-board',-.15,.70,z+.139,1.20,1.15,.08,'#77756b',G);box('t25-green-notice-background',-.15,.76,z+.19,1.08,1.02,.025,'#4d695c',G);for(let i=0;i<7;i++)for(let j=0;j<6;j++)box('t25-unreadable-notice-stroke',-.58+i*.141,.82+j*.15,z+.213,.034,.074,.006,'#c1c3ab',G);
+for(let x of [-4.14,-2.22,-.94,.72,3.25,5.87]){groundWall('t25-pier',x,.23);if(x===3.25)box('t25-wall-lamp',x,1.12,z+.14,.24,.53,.12,'#b9b6a8',G)}
+// Two separate stairway access points, not a dedication or garage claim.
+function sharedDoor(n,x,w){let q=group(n,G);q.userData.isHall=false;box('t25-shared-metal-door',x,.04,z+.025,w,2.48,.14,'#65665e',q);for(let j=0;j<2;j++)box('t25-door-panel',x+(j-.5)*w/2,.10,z+.107,w/2-.06,2.34,.045,'#79786e',q);for(let j=0;j<4;j++)box('t25-mail-slot',x-.54+j*.30,1.61,z+.139,.23,.13,.025,'#57655b',q);box('t25-shared-door-canopy',x,2.53,z+.49,w+.18,.09,.90,'#7f8075',q);for(let j=0;j<10;j++)rod('t25-shared-door-vent',[x-w/2+.10+j*(w-.2)/9,2.42,z+.145],[x-w/2+.1+j*(w-.2)/9,2.64,z+.145],.018,'#a4a198',q)}
+sharedDoor('t25-shared-left-door',-5.56,2.37);sharedDoor('t25-shared-right-door',6.46,1.30);
+const signBottom=2.69,signH=.89,signZ=z+.30,signLeft=-4.23,signRight=5.95;
+box('t25-main-red-panel',(signLeft+signRight)/2,signBottom,signZ,signRight-signLeft,signH,.15,redSign,G);
+const corners=new Float32Array([signLeft,signBottom,signZ+.081, .75,signBottom,signZ+.081,.37,signBottom+signH,signZ+.081,signLeft,signBottom+signH,signZ+.081]);let sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(corners,3));sg.setIndex([0,1,2,0,2,3]);sg.computeVertexNormals();let sp=new T.Mesh(sg,mat(whiteSign));sp.name='t25-white-diagonal-panel';G.add(sp);
+box('t25-red-underline',-1.73,signBottom+.073,signZ+.092,4.77,.043,.025,redSign,G);box('t25-white-underline',3.28,signBottom+.073,signZ+.092,4.94,.043,.025,whiteSign,G);
+letters('t25-main-name','台北市教會',-1.29,signBottom+.50,signZ+.106,3.63,.63,redSign,G);letters('t25-main-number','第二十五聚會所',3.35,signBottom+.50,signZ+.106,4.88,.59,'#f2eee6',G);
+let logo=group('t25-blue-round-emblem',G);logo.position.set(-3.73,signBottom+.48,signZ+.11);let circ=new T.Mesh(new T.CircleGeometry(.29,40),mat('#e5e5e5'));logo.add(circ);for(let r of [.28,.21])logo.add(new T.Mesh(new T.TorusGeometry(r,.009,6,40),mat('#4f6499')));letters('t25-emblem-greek-approx','ΕΝ',0,.09,.015,.23,.11,'#52669b',logo);letters('t25-emblem-greek-lower','ΧΡ',0,-.06,.015,.24,.13,'#52669b',logo);
+// Scriptural projecting cabinet at north-east end: both independently verified faces.
+const V=group('t25-projecting-scripture-board',G);V.position.set(6.60,4.18,z+.67);box('t25-white-projecting-case',0,0,0,.19,2.95,1.02,'#e4e4e1',V);for(let y of [.24,2.62])box('t25-sign-wall-bracket',0,y,-.70,.13,.10,.42,'#737870',V);
+for(const [n,t,xx,angle] of [['t25-south-love','神愛世人',-.109,-Math.PI/2],['t25-north-lord','耶穌是主',.109,Math.PI/2]]){let q=group(n+'-face',V);q.position.set(xx,0,0);q.rotation.y=angle;letters(n,t,0,1.47,.006,.84,2.80,redSign,q,true)}
+// Left scripture-bearing shutter on adjacent low extension; ownership and use not inferred.
+let L=group('t25-left-scripture-extension',s);L.userData.isHall=false;box('t25-extension-body',-8.63,0,F-.93,2.65,2.70,2.34,'#b3ae9c',L);
+box('t25-left-shutter',-8.63,.09,z+.13,2.19,2.24,.12,'#92938a',L);for(let j=0;j<29;j++)box('t25-shutter-slat',-8.63,.10+j*.075,z+.201,2.19,.019,.025,'#797b72',L);
+box('t25-left-scripture-panel',-8.63,2.39,z+.25,2.67,.70,.17,whiteSign,L);letters('t25-left-scripture','我們乃是傳基督耶穌為主',-8.63,2.74,z+.344,2.55,.48,redSign,L);
+box('t25-left-extension-roof',-8.63,3.10,F-.48,2.75,.13,2.45,'#a9a89d',L);
+box('t25-roof-slab',0,H,0,W,.12,Dep,'#a5a398',P);for(let x of [-3.55,3.55])box('t25-roof-parapet',x,H+.12,-1.7,.15,.52,9.2,'#b6b4a5',P);
+box('t25-roof-green-canopy',1.97,H+.42,F-1.08,4.64,.09,2.52,roofGreen,P);for(let i=0;i<13;i++)rod('t25-roof-rail',[-3.96+i*.30,H+.08,F+.29],[-3.96+i*.30,H+.84,F+.29],.025,'#9ca29c',P);rod('t25-roof-top-rail',[-4.0,H+.84,F+.29],[-.32,H+.84,F+.29],.027,'#9ca29c',P);
+const C=group('t25-neighbor-context',s);C.visible=context;box('t25-lane-base',-1.25,-.07,z+1.15,W+3.3,.07,3.0,'#858781',C);
+return {s,w:W+2.65,d:Dep+2,h:Tower+.1,footprint:[W,Dep]};
+}
