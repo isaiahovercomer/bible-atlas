@@ -113,7 +113,7 @@ function list(){
 let box=$('list');box.replaceChildren();const norm=s=>s.replaceAll('臺','台').replaceAll('巿','市').trim();
 for(let a of (only?journey().reverse():activeHalls).filter(a=>(!only||displayVisit(a.id))&&norm([...a.names,...a.addr,...Catalog.words(a)].join(' ')).includes(norm($('q').value)))){
 let row=document.createElement('article'),info=document.createElement('small'),nav=document.createElement('a'),fly=document.createElement('button');
-row.textContent=(displayVisit(a.id)?'✦ ':'○ ')+a.names.join('、');info.textContent=a.addr.join('／')+(displayVisit(a.id)?' · '+displayVisit(a.id):'');nav.href='https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x;nav.textContent='導航 ↗';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48)};const more=document.createElement('button');more.textContent='打卡・禱告';more.onclick=()=>{$('panel').close();Social.open(a.id)};row.append(info,more,fly,nav);box.append(row)}
+row.textContent=(displayVisit(a.id)?'✦ ':'○ ')+a.names.join('、');info.textContent=a.addr.join('／')+(displayVisit(a.id)?' · '+displayVisit(a.id):'');const allowed=hallActionAllowed(a.id);nav.href=allowed?'https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x:'https://www.google.com/maps/search/?api=1&query='+a.y+','+a.x;nav.textContent=allowed?'導航 ↗':'實景參考位置 ↗';if(!allowed)info.textContent+=' · 現行聚會地點待核，暫停新打卡';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48)};const more=document.createElement('button');more.textContent=allowed?'打卡・禱告':'查看實景與舊紀錄';more.onclick=()=>{$('panel').close();Social.open(a.id)};row.append(info,more,fly,nav);box.append(row)}
 for(const old of halls.filter(a=>DISPLAY_ALIAS[a.id]&&visits[a.id]&&norm([...a.names,...a.addr].join(' ')).includes(norm(q.value)))){const row=document.createElement('article'),info=document.createElement('small'),b=document.createElement('button');row.textContent='歷史記錄 · '+old.names[0];info.textContent='舊編號紀錄保留 · '+visits[old.id]+'（2013門牌整編）';b.textContent='查看歷史記錄';b.onclick=()=>{ panel.close();Social.open(old.id) };row.append(info,b);box.append(row)}if(!box.children.length)box.textContent='沒有符合的據點';box.scrollTop=0}
 $('book').onclick=()=>{endPilot();cancel();summary();list();$('panel').showModal()};$('filter').onclick=()=>{only=!only;$('filter').textContent=only?'顯示全部':'僅看已點亮';list()};$('q').oninput=list;
 // 打過卡就可以看誰也在這裏
@@ -126,8 +126,9 @@ function sample(p){const {longitude:x,latitude:y,accuracy:r}=p.coords;if(watch==
 function weigh(){
 if(watch===null||!$('check').open)return;
 if(!fix)return report(Date.now()-began>15000?'還沒有找到位置。走到窗邊或室外會快一點，也請確認手機的定位是打開的':'正在取得位置…');
-const L=activeHalls.map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d),lim=AREA+Math.min(fix.r,100)*.7,off='（誤差約 '+Math.round(fix.r)+' 公尺）';
+const L=visitHalls.map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d),lim=AREA+Math.min(fix.r,100)*.7,off='（誤差約 '+Math.round(fix.r)+' 公尺）';
 if(fix.r>200){since=0;return report('位置還很粗略'+off+'，正在找更準的。走到窗邊或室外會快一點')}
+const blocked=activeHalls.filter(h=>!hallActionAllowed(h.id)).map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d)[0];if(blocked&&blocked.d<=lim&&blocked.d<=(L[0]?.d??Infinity)){since=0;chosen=null;$('c-pick').hidden=true;return report(blocked.h.names[0]+'：現行聚會地址待核，暫停在此打卡'+off)}
 const near=L.filter(q=>q.d<=lim);if(!near.length){since=0;$('c-pick').hidden=true;return report('離最近的'+L[0].h.names[0]+'還有 '+(L[0].d<1000?Math.round(L[0].d)+' 公尺':(L[0].d/1000).toFixed(1)+' 公里')+off)}
 // 附近不只一處、定位分不出來：讓人自己選
 const same=near.filter(q=>q.d-near[0].d<Math.max(20,fix.r));if(chosen&&!near.some(q=>q.h.id===chosen))chosen=null;
@@ -136,6 +137,7 @@ const got=chosen?near.find(q=>q.h.id===chosen):near[0],a=got.h,label=a.names[0]+
 if((chosen||!key)&&Social.visitedToday(a.id)){stop();near_(a.id);return report(label+'，今天已經打過卡了，明天再來')}
 since||=Date.now();if(Date.now()-since<STAY)return report((key&&!chosen?'附近不只一處，請選你在的會所':label)+' · 再 '+Math.ceil((STAY-Date.now()+since)/1000)+' 秒');
 if(key&&!chosen)return report('附近不只一處，請選你在的會所');
+if(!hallActionAllowed(a.id)){stop();return report('現行聚會地址待核，暫停在此打卡')}
 stop();let next={...visits,[a.id]:visits[a.id]||new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})};
 try{localStorage.setItem(STORE,JSON.stringify(next))}catch{return report('本機無法儲存，請允許網站儲存資料後重試')}
 visits=next;summary();paint();const done='✦ '+a.names[0]+' 打卡成功';report(done);const turn=session;Social.visit(a.id).then(t=>{report(done+'。'+t);near_(a.id);if(Loot.can(a.id))setTimeout(()=>{if(session===turn&&$('check').open)Loot.open(a.id)},1500)});go(a.x,a.y,16,45)}

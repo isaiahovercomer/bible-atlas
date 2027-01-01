@@ -12,7 +12,7 @@
 // GET  /api/lamp/siege → 正在進攻的、各燈臺的狀況（公開）；siege/me → 我的油和體力；POST siege/oil { hall }、siege/duel { foe }、siege/score { foe, hits }；admin/siege（系統代理：GET 看、POST { off } 開關）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActiveUser } from '../_lib/auth.js';
 import { allReviews, dropRecord, overview, pals as palList, persons, records } from '../_lib/lamp-admin.js';
-import { HALL_IDS, hallId } from '../_lib/halls.js';
+import { HALL_IDS, hallId, hallActionAllowed } from '../_lib/halls.js';
 import * as F from '../_lib/lamp-friends.js';
 import { SIEGE, SIEGE_POSTS, act, adminField, afterLog, field, pause, giveOil, wallet, winsOf } from '../_lib/lamp-siege.js';
 import { spin, spins } from '../_lib/lamp-loot.js';
@@ -70,7 +70,7 @@ export async function onRequest({ request, env, params }) {
   if (body.hall != null && path !== 'admin/drop') body.hall = hallId(String(body.hall));
   if (pals) { const [c, d] = await F.social(db, id, path, method, body, url); return jsonResponse(d, c); }
   if (SIEGE_POSTS.includes(path)) { const [c, d] = await act(db, id, path, body); return jsonResponse(d, c); }
-  if (path === 'spin') { if (!HALL_IDS.has(body.hall)) return jsonResponse({ error: 'bad_request' }, 400); const r = await spin(db, id, body.hall); if (!r) return jsonResponse({ error: 'no_visit_today' }, 409); const oil = r.fresh ? r.drop.items.filter(k => k === 'oil').length : 0; if (oil) { await wallet(db, id); await giveOil(db, id, oil); } return jsonResponse(r); }
+  if (path === 'spin') { if (!HALL_IDS.has(body.hall)) return jsonResponse({ error: 'bad_request' }, 400); if (!hallActionAllowed(body.hall)) return jsonResponse({ error: 'hall_address_unverified' }, 400); const r = await spin(db, id, body.hall); if (!r) return jsonResponse({ error: 'no_visit_today' }, 409); const oil = r.fresh ? r.drop.items.filter(k => k === 'oil').length : 0; if (oil) { await wallet(db, id); await giveOil(db, id, oil); } return jsonResponse(r); }
   if (path === 'admin/siege') { await wallet(db, id); await pause(db, Boolean(body.off)); return jsonResponse(await adminField(db)); }
   if (path === 'admin/drop') { await dropRecord(db, body); return jsonResponse({ ok: true }); }
   if (path === 'name') { const nick = clean(body.nick, LIMIT.nick).replace(/\n/g, ' '), show = body.show ? 1 : 0; await db.prepare('INSERT INTO lamp_people (user_id, nick, show) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick, show = excluded.show').bind(id, nick, show).run(); return jsonResponse({ ok: true, nick, show: Boolean(show) }); }
@@ -85,6 +85,7 @@ export async function onRequest({ request, env, params }) {
   }
   const hall = body && body.hall, kind = body && body.kind;
   if (!HALL_IDS.has(hall) || !['visit', 'pray'].includes(kind)) return jsonResponse({ error: 'bad_request' }, 400);
+  if (!hallActionAllowed(hall)) return jsonResponse({ error: 'hall_address_unverified' }, 400);
   const won = await winsOf(db, id), before = await personLog(db, id, won), had = before.halls[hall] && before.halls[hall].today;
   if (had === 'visit' || had === kind) return jsonResponse({ error: 'already_today', kind: had, me: { name, ...before } }, 409);
   if (kind === 'pray' && before.prayedToday >= RULE.prayDay) return jsonResponse({ error: 'pray_limit', limit: RULE.prayDay }, 429);

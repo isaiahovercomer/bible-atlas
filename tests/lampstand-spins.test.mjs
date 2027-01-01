@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {signToken} from '../functions/api/_lib/auth.js'
 import {onRequest} from '../functions/api/lampstand/visits.js'
-import {HALL_IDS} from '../functions/api/_lib/halls.js';const halls=[...HALL_IDS]
+import {HALL_IDS,hallActionAllowed} from '../functions/api/_lib/halls.js';const halls=[...HALL_IDS].filter(hallActionAllowed)
 const db=new DatabaseSync(':memory:')
 db.exec(fs.readFileSync('migrations/0001_auth_usage.sql','utf8'))
 db.exec("INSERT INTO users (id,provider,provider_sub,created_at,last_login_at,last_active_at) VALUES ('a','google','xy',1,1,1),('b','line','yx',1,1,1)")
