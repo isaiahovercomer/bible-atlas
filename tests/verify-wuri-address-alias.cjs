@@ -8,7 +8,7 @@ const server=spawn(process.execPath,['tests/lamp_dev.mjs',String(port)],{cwd:roo
  await page.addInitScript(({old})=>{if(location.pathname==='/lamp/')localStorage.setItem('lampstand.tw.visits',JSON.stringify({[old]:'2026/12/01'}))},{old});
  await page.goto(base+'/lamp/');await page.waitForFunction('Social.S.on',{},{timeout:45000});
  const result=await page.evaluate(({old,current})=>({raw:halls.length,active:activeHalls.length,old:MODEL[old],model:MODEL[current],rawVisit:visits[old],currentVisit:visits[current],display:displayVisit(current),saved:JSON.parse(localStorage.getItem('lampstand.tw.visits'))[old]}),{old,current});
- assert.equal(result.raw,363);assert.equal(result.active,362);assert.equal(result.old,undefined);assert.equal(result.model.id,'rende');assert.equal(result.rawVisit,'2026/12/01');assert.equal(result.currentVisit,undefined);assert.equal(result.display,'2026/12/01');assert.equal(result.saved,'2026/12/01');
+ assert.equal(result.raw,364);assert.equal(result.active,363);assert.equal(result.old,undefined);assert.equal(result.model.id,'rende');assert.equal(result.rawVisit,'2026/12/01');assert.equal(result.currentVisit,undefined);assert.equal(result.display,'2026/12/01');assert.equal(result.saved,'2026/12/01');
  await page.getByText('進入臺灣').first().click();await page.waitForFunction('ready',{},{timeout:60000});
  await page.locator('#cat').click();await page.locator('#cat-q').fill('烏日會所');assert.equal(await page.locator('[data-go="'+old+'"]').count(),0);assert.equal(await page.locator('[data-go="'+current+'"]').count(),1);await page.locator('[data-go="'+current+'"]').click();
  await page.waitForFunction(id=>city&&[...city.tiles.values()].some(t=>t.g&&t.g.children.some(m=>m.userData.hall===id)),current,{timeout:90000});
