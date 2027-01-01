@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {build} from '../site/lampstand/models18.js';import {atlas} from '../site/lampstand/atlas18.js';import * as H from '../functions/api/_lib/halls.js';import fs from 'node:fs';
+test('Taipei 2 and 64 share single ID and 22-storey ONE building; white angular balcony bands and actual red entry sign; no invented full-floor ownership',async()=>{
+const id='121.502220556839,25.04337818131';assert.equal(H.hallId(id),id);
+const {halls,MODEL}=new Function(fs.readFileSync(new URL('../site/lamp/halls.js',import.meta.url),'utf8')+';return {halls,MODEL}')();const r=halls.find(h=>h.id===id);assert.deepEqual(r.names,['台北市召會二會所','台北市召會六十四會所']);assert.equal(r.model,'taipei-two');assert.equal(atlas['taipei-two'].n,22);assert.equal(MODEL[id].img,'preview-taipei-two.webp?v=1');assert.ok(MODEL[id].note.includes('3樓'));assert.ok(MODEL[id].note.includes('4樓'));
+const {s}=await build('taipei-two');assert.equal(s.userData.sharedHost,true);assert.equal(s.userData.unitVerified,false);assert.deepEqual(s.userData.addressFloors,[3,4]);
+const f=n=>s.getObjectByName(n);for(const n of ['tp2-level-22','tp2-north-angular-band','tp2-south-angular-band','tp2-side-white-band','tp2-north-lower-projection','tp2-roof-terrace','tp2-orange-roof-deck','tp2-roof-mechanical-block','tp2-roof-round-item','tp2-rear-shutter','tp2-rear-steps','tp2-public-driveway','tp2-freestanding-sign','tp2-sign-plinth'])assert.ok(f(n),n);
+assert.equal(f('tp2-sign-name').userData.text,'台北市召會');assert.equal(f('tp2-sign-hall-upper').userData.text,'第二');assert.equal(f('tp2-sign-hall-lower').userData.text,'聚會所');
+for(const n of ['tp2-third-floor-highlight','tp2-fourth-floor-highlight','tp2-roof-church-sign','tp2-fake-64-sign','tp2-adjacent-context'])assert.equal(f(n),undefined,n)
+});
