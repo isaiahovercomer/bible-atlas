@@ -53,6 +53,7 @@
 | 45 | [富榮小區](https://bible-timemap.pages.dev/lampstand/hall-furong.html) | 第14會所 · 市府門牌 · 台中市東區富仁里富榮街35號 | 2024年11月雙向街景雙面紅字凸招牌、銀灰捲門、紅鐵柵及共享四層可見立面、頂部窗帶；2026/02/15周訊證實小區名稱；實際入口與上層使用、尺寸、背面待核 |
 | 46 | [得榮小區](https://bible-timemap.pages.dev/lampstand/hall-derong.html) | 第14會所 · 現行公開聚會場址待核 | 台北通訊錄與華人教會名錄列舊址；市府確認北屯區北京里48之1號，2020/2024街景與教育局1至4樓資料見其他用途；台中現行名錄未列。保留舊ID，停未核模型、新導航與新打卡 |
 | 47 | [市政會所](https://bible-timemap.pages.dev/lampstand/hall-shizheng.html) | 第16會所 · 官方名錄及市府門牌 · 西屯區大容東街90號11樓 | 2025年11月正面、10月轉角、2024年12月對岸及公開航照，12層劍橋企業藍灰玻璃帶、圓紅屋頂及公共入口；其他租戶招牌不標會所、11樓戶別及背側待核 |
+| 47a | [美地社區](https://bible-timemap.pages.dev/lampstand/hall-meidi.html) | 第7會所 · 北一 · 軍榮三街193號，原地址漏「三」 | 2012/2021週訊、市府同號兩街、Google業主2020年11月活動照片及2025年12月兩角街景；更正原點約380m。公共鐵花圍牆及獨立門廊局部，非住宅或完整會所，動線待核 |
 | 48 | [基隆市召會](https://bible-timemap.pages.dev/lampstand/hall-keelung.html) | 照片參考 · 基隆市信二路225號 | 待本輪逐館複查 |
 | 49 | [羅東鎮召會](https://bible-timemap.pages.dev/lampstand/hall-luodong.html) | 照片參考 · 宜蘭縣羅東鎮河濱路95號 | 待本輪逐館複查 |
 | 50 | [苗栗市召會](https://bible-timemap.pages.dev/lampstand/hall-miaoli.html) | 照片參考 · 苗栗市府東路67號 | 待本輪逐館複查 |
