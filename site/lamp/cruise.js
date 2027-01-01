@@ -15,7 +15,7 @@ function path(to,zoom){const a=merc(here()),b=merc(to),w0=span(m.getZoom()),w1=s
  if(u<w0*1e-4){const k=Math.log(w1/w0),S=Math.abs(k)/RHO;return {S,to,u:0,at:s=>[b,S?w0*Math.exp(k*s/S):w1]}}
  const r=(w,g)=>-Math.asinh((w1*w1-w0*w0+g*r2*r2*u*u)/(2*w*r2*u)),r0=r(w0,1),r1=r(w1,-1),S=(r1-r0)/RHO;
  return {S,to,u:u/w0,head:Math.atan2((to[0]-here()[0])*Math.cos(to[1]*rad),to[1]-here()[1])/rad,at:s=>{const f=clamp(w0*(Math.cosh(r0)*Math.tanh(RHO*s+r0)-Math.sinh(r0))/r2/u,0,1);return [[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],w0*Math.cosh(r0)/Math.cosh(RHO*s+r0)]}}}
-const spots=()=>own?journey():activeHalls.filter(a=>visits[a.id]||(Social.S.on&&(Social.of(a.id)||{}).v>0));
+const spots=()=>own?journey().filter(a=>!MODEL[a.id]?.noLocation):mappedHalls.filter(a=>visits[a.id]||(Social.S.on&&(Social.of(a.id)||{}).v>0));
 // 路線：把道路的折線磨圓、每四公尺一點，轉彎才順
 const met=(a,b)=>Math.hypot((a[0]-b[0])*111320*Math.cos(a[1]*rad),(a[1]-b[1])*110574);
 function smooth(L){let P=L.filter((p,i)=>!i||met(p,L[i-1])>.5);for(let n=0;n<3;n++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],k=Math.min(.25,14/Math.max(1,met(a,b)));Q.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],[b[0]-(b[0]-a[0])*k,b[1]-(b[1]-a[1])*k])}Q.push(P[P.length-1]);P=Q}let s=0;const out=[];P.forEach((p,i)=>{if(i){const d=met(P[i-1],p);if(d<.05)return;s+=d}out.push([p[0],p[1],s])});return {P:out,len:s,s:0}}
@@ -56,7 +56,7 @@ function leave(){if(!track)return;track=null;limits(false)}
 function begin(){if(!ready||mode!==1)return;if(!open)beginFlight();brake();cancel();token=route;auto=true;spin=0;last=performance.now();next();draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 function manual(){if(!auto)return;auto=false;cancelAnimationFrame(raf);
  // 還沒飛到就被接手的那一處，交還以後再去
- if(stop&&phase==='go')for(const a of activeHalls)if(km([a.x,a.y],[stop.x,stop.y])<.03)seen.delete(a.id);draw()}
+ if(stop&&phase==='go')for(const a of mappedHalls)if(km([a.x,a.y],[stop.x,stop.y])<.03)seen.delete(a.id);draw()}
 $('hand').onclick=()=>auto?(cancel(),manual()):begin();
 $('skip').onclick=()=>{if(!auto)return;if(stop)seen.add(stop.id);else{ringDone=true;ringLeft=0}next();say()};
 $('pace').onclick=()=>{pace=(pace+1)%3;$('pace').textContent='速度：'+PACE[pace][0]};

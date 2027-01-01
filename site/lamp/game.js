@@ -22,7 +22,7 @@ let gold=null,city=null,sceneAsk=0;
 function scene3d(now){
  if(sceneAsk||!ready||!now&&m.getZoom()<13)return;sceneAsk=1;const phone=matchMedia('(pointer:coarse)').matches,low=phone&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3),s=document.createElement('script');s.src='./scene3d.min.js';
  s.onload=()=>{try{gold=LAMP3D.makeSprite({hi:!phone})}catch(e){gold=null}
-  try{city=LAMP3D.makeCity({map:m,halls:activeHalls,models:MODEL,visited:id=>Social.S.on?Math.max(Social.glow(id),displayVisit(id)?.3:0):displayVisit(id)?1:0,low,mid:phone,local:{'13683/7059':'./13683.pbf','13684/7059':'./13684.pbf'}});m.addLayer(city.layer)}catch(e){console.warn(e);city=null}m.triggerRepaint()};
+  try{city=LAMP3D.makeCity({map:m,halls:mappedHalls,models:MODEL,visited:id=>Social.S.on?Math.max(Social.glow(id),displayVisit(id)?.3:0):displayVisit(id)?1:0,low,mid:phone,local:{'13683/7059':'./13683.pbf','13684/7059':'./13684.pbf'}});m.addLayer(city.layer)}catch(e){console.warn(e);city=null}m.triggerRepaint()};
  s.onerror=()=>{sceneAsk=0};document.head.append(s)
 }
 let lampBox=[];
@@ -54,7 +54,7 @@ let grid=null,lightKey='',lightShare=0;
 function coverage(){
  if(!grid){grid=[];const P=coast.coordinates.map(p=>{const R=p[0];let a=180,b=0,c=90,d=0;for(const [x,y] of R){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}return {R,a,b,c,d}});
   for(let y=21.9;y<26.4;y+=.0216)for(let x=118.1;x<122.1;x+=.0236)for(const {R,a,b,c,d} of P){if(x<a||x>b||y<c||y>d)continue;let k=false;for(let i=0,j=R.length-1;i<R.length;j=i++)if((R[i][1]>y)!==(R[j][1]>y)&&x<(R[j][0]-R[i][0])*(y-R[i][1])/(R[j][1]-R[i][1])+R[i][0])k=!k;if(k){grid.push([x,y]);break}}}
- const L=activeHalls.map(a=>[a.x,a.y,reach(a.id)]).filter(q=>q[2]),key=L.map(q=>q[2].toFixed(2)+q[0]).join();if(key===lightKey)return lightShare;lightKey=key;let n=0;
+ const L=mappedHalls.map(a=>[a.x,a.y,reach(a.id)]).filter(q=>q[2]),key=L.map(q=>q[2].toFixed(2)+q[0]).join();if(key===lightKey)return lightShare;lightKey=key;let n=0;
  for(const [x,y] of grid)for(const [u,v,r] of L){const dy=(y-v)*110.9,dx=(x-u)*101.6;if(dx*dx+dy*dy<r*r){n++;break}}return lightShare=n/grid.length}
 const percent=()=>{const p=coverage()*100;return p===0?'0':p<10?p.toFixed(1):Math.round(p)+''};
 // 雲霧：一塊可以接起來的雲紋，跟着地圖走，不會浮在螢幕上滑
@@ -67,7 +67,7 @@ function clear(x,y,r,tilt){pen.save();pen.translate(x,y);pen.scale(1,Math.max(.3
  pen.globalCompositeOperation='source-over';g=pen.createRadialGradient(0,0,r*.55,0,0,r);g.addColorStop(0,'rgba(255,214,96,0)');g.addColorStop(.62,'rgba(255,214,96,.09)');g.addColorStop(1,'rgba(255,214,96,0)');pen.fillStyle=g;pen.fillRect(-r,-r,2*r,2*r);pen.restore()}
 // 貼地飛的時候：只畫前面兩公里半的燈臺，越遠越小，燈臺站在房子頂上
 function street_(w,h){pen.globalCompositeOperation='source-over';clusters=[];dim=[];const o=m.getCenter(),b=m.getBearing()*rad,p=m.getPitch()*rad,F=h*1.5,D0=F*40075017*Math.cos(o.lat*rad)/(512*2**m.getZoom()),cx=o.lng-D0*Math.sin(p)*Math.sin(b)/(111320*Math.cos(o.lat*rad)),cy=o.lat-D0*Math.sin(p)*Math.cos(b)/110574,L=[];
-for(const a of activeHalls){const dx=(a.x-cx)*111320*Math.cos(cy*rad),dy=(a.y-cy)*110574,f=dx*Math.sin(b)+dy*Math.cos(b);if(f<25||f>2500||Math.abs(dx*Math.cos(b)-dy*Math.sin(b))>f*1.2)continue;L.push([f,a])}
+for(const a of mappedHalls){const dx=(a.x-cx)*111320*Math.cos(cy*rad),dy=(a.y-cy)*110574,f=dx*Math.sin(b)+dy*Math.cos(b);if(f<25||f>2500||Math.abs(dx*Math.cos(b)-dy*Math.sin(b))>f*1.2)continue;L.push([f,a])}
 L.sort((q,r)=>r[0]-q[0]);for(const [f,a] of L){const q=m.project([a.x,a.y]),depth=f*Math.sin(p)+D0*Math.cos(p)*Math.cos(p),top=city&&city.hallTop(a.id),up=top?top.H*F/depth*Math.sin(p):0,s=Math.max(.16,Math.min(1.25,190/depth)),lit=displayVisit(a.id)||(Social.S.on&&Social.lamps(a.id));pen.save();pen.translate(q.x,q.y-up);if(lit){const g=pen.createRadialGradient(0,-40*s,4,0,-40*s,110*s);g.addColorStop(0,'rgba(255,214,110,.6)');g.addColorStop(1,'rgba(255,190,70,0)');pen.fillStyle=g;pen.fillRect(-120*s,-160*s,240*s,240*s)}pen.scale(s,s);if(!lit)pen.globalAlpha=.75;siege_(a.id);lamp3d(17,lit?Math.max(1,Social.S.on?Social.lamps(a.id):1):0);pen.restore();const k={x:q.x,y:q.y,a,up:up+90*s};dim.push(k)}pen.globalAlpha=1}
 const siege_=id=>{if(typeof Siege==='object')Siege.lamp(id)};
 let clusters=[],dim=[];function paint(){if(typeof Siege==='object'&&Siege.D){pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,fog.width,fog.height);return}lampBox=[];paint_();if(mode===1&&ready&&typeof Siege==='object')Siege.paint($('map').clientWidth,$('map').clientHeight,m.getZoom());if(mode===1&&ready&&typeof Loot==='object')Loot.after(lampBox)}
@@ -79,7 +79,7 @@ let z=m.getZoom(),lit=[],dark=[];const tilt=Math.cos(m.getPitch()*rad),px=512*2*
 mist(w,h,z);
 // 光圈：照亮的半徑由這個會所的光決定（reach，公里），任何縮放都是同一塊地
 const low=typeof Cruise==='object'&&Cruise.low;if(low)return street_(w,h);
-for(const a of activeHalls){
+for(const a of mappedHalls){
  const {x,y}=m.project([a.x,a.y]),km=reach(a.id),r=Math.max(km?15:0,km*1000*px/Math.cos(a.y*rad));
  if(km&&x>-r&&y>-r&&x<w+r&&y<h+r)clear(x,y,r,tilt);
  if(x<-40||y<-40||x>w+40||y>h+300)continue;if(km||burning(a.id))lit.push([x,y,a]);else dark.push([x,y,a])
@@ -113,7 +113,7 @@ function list(){
 let box=$('list');box.replaceChildren();const norm=s=>s.replaceAll('臺','台').replaceAll('巿','市').trim();
 for(let a of (only?journey().reverse():activeHalls).filter(a=>(!only||displayVisit(a.id))&&norm([...a.names,...a.addr,...Catalog.words(a)].join(' ')).includes(norm($('q').value)))){
 let row=document.createElement('article'),info=document.createElement('small'),nav=document.createElement('a'),fly=document.createElement('button');
-row.textContent=(displayVisit(a.id)?'✦ ':'○ ')+a.names.join('、');info.textContent=a.addr.join('／')+(displayVisit(a.id)?' · '+displayVisit(a.id):'');const allowed=hallActionAllowed(a.id);nav.href=allowed?'https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x:'https://www.google.com/maps/search/?api=1&query='+a.y+','+a.x;nav.textContent=allowed?'導航 ↗':'實景參考位置 ↗';if(!allowed)info.textContent+=' · 現行聚會地點待核，暫停新打卡';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48)};const more=document.createElement('button');more.textContent=allowed?'打卡・禱告':'查看實景與舊紀錄';more.onclick=()=>{$('panel').close();Social.open(a.id)};row.append(info,more,fly,nav);box.append(row)}
+row.textContent=(displayVisit(a.id)?'✦ ':'○ ')+a.names.join('、');info.textContent=a.addr.join('／')+(displayVisit(a.id)?' · '+displayVisit(a.id):'');const allowed=hallActionAllowed(a.id);nav.href=allowed?'https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x:'https://www.google.com/maps/search/?api=1&query='+a.y+','+a.x;nav.textContent=allowed?'導航 ↗':'實景參考位置 ↗';if(!allowed)info.textContent+=' · 現行聚會地點待核，暫停新打卡';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48)};const more=document.createElement('button');more.textContent=allowed?'打卡・禱告':'查看實景與舊紀錄';more.onclick=()=>{$('panel').close();Social.open(a.id)};if(MODEL[a.id]?.noLocation){more.textContent='查看查核資料與舊紀錄';row.append(info,more)}else row.append(info,more,fly,nav);box.append(row)}
 for(const old of halls.filter(a=>DISPLAY_ALIAS[a.id]&&visits[a.id]&&norm([...a.names,...a.addr].join(' ')).includes(norm(q.value)))){const row=document.createElement('article'),info=document.createElement('small'),b=document.createElement('button');row.textContent='歷史記錄 · '+old.names[0];info.textContent='舊編號紀錄保留 · '+visits[old.id]+'（2013門牌整編）';b.textContent='查看歷史記錄';b.onclick=()=>{ panel.close();Social.open(old.id) };row.append(info,b);box.append(row)}if(!box.children.length)box.textContent='沒有符合的據點';box.scrollTop=0}
 $('book').onclick=()=>{endPilot();cancel();summary();list();$('panel').showModal()};$('filter').onclick=()=>{only=!only;$('filter').textContent=only?'顯示全部':'僅看已點亮';list()};$('q').oninput=list;
 // 打過卡就可以看誰也在這裏
@@ -128,7 +128,7 @@ if(watch===null||!$('check').open)return;
 if(!fix)return report(Date.now()-began>15000?'還沒有找到位置。走到窗邊或室外會快一點，也請確認手機的定位是打開的':'正在取得位置…');
 const L=visitHalls.map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d),lim=AREA+Math.min(fix.r,100)*.7,off='（誤差約 '+Math.round(fix.r)+' 公尺）';
 if(fix.r>200){since=0;return report('位置還很粗略'+off+'，正在找更準的。走到窗邊或室外會快一點')}
-const blocked=activeHalls.filter(h=>!hallActionAllowed(h.id)).map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d)[0];if(blocked&&blocked.d<=lim&&blocked.d<=(L[0]?.d??Infinity)){since=0;chosen=null;$('c-pick').hidden=true;return report(blocked.h.names[0]+'：現行聚會地址待核，暫停在此打卡'+off)}
+const blocked=mappedHalls.filter(h=>!hallActionAllowed(h.id)).map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d)[0];if(blocked&&blocked.d<=lim&&blocked.d<=(L[0]?.d??Infinity)){since=0;chosen=null;$('c-pick').hidden=true;return report(blocked.h.names[0]+'：現行聚會地址待核，暫停在此打卡'+off)}
 const near=L.filter(q=>q.d<=lim);if(!near.length){since=0;$('c-pick').hidden=true;return report('離最近的'+L[0].h.names[0]+'還有 '+(L[0].d<1000?Math.round(L[0].d)+' 公尺':(L[0].d/1000).toFixed(1)+' 公里')+off)}
 // 附近不只一處、定位分不出來：讓人自己選
 const same=near.filter(q=>q.d-near[0].d<Math.max(20,fix.r));if(chosen&&!near.some(q=>q.h.id===chosen))chosen=null;
@@ -159,7 +159,7 @@ if(mode!==1)return;if(typeof Route==='object'&&Route.take(e.lngLat))return;if(ty
 let group=clusters.find(k=>Math.hypot(k.x-e.point.x,k.y-e.point.y)<18||(k.up&&Math.abs(k.x-e.point.x)<38&&e.point.y<k.y&&e.point.y>k.y-k.up));
 if(group&&group.members.length>1){cancel();m.flyTo({center:[group.members[0].x,group.members[0].y],zoom:Math.min(19,m.getZoom()+3),duration:1500});return}
 const cold=!group&&dim.find(k=>k.up&&Math.abs(k.x-e.point.x)<38&&e.point.y<k.y+12&&e.point.y>k.y-k.up);if(cold)return Social.open(cold.a.id);
-let near=(group?group.members:activeHalls).map(a=>{let p=m.project([a.x,a.y]);return {a,d:Math.hypot(p.x-e.point.x,p.y-e.point.y)}}).sort((a,b)=>a.d-b.d)[0];
+let near=(group?group.members:mappedHalls).map(a=>{let p=m.project([a.x,a.y]);return {a,d:Math.hypot(p.x-e.point.x,p.y-e.point.y)}}).sort((a,b)=>a.d-b.d)[0];
 if(near.d>20&&!(group&&group.up))return;
 if(!group&&m.getZoom()<11){go(near.a.x,near.a.y,12,30);return}
 Social.open(near.a.id)
@@ -228,4 +228,4 @@ function stars(){const c=$('space'),k=Math.min(2,devicePixelRatio||1),w=c.width=
 function halo(){const e=$('halo');if(m.getZoom()>4.6||$('map').hidden){e.hidden=true;return}e.hidden=false;const c=m.getCenter(),p=m.project(c),R=512*2**m.getZoom()/(2*Math.PI)/Math.cos(c.lat*rad),d=1.5*$('map').clientHeight,q=d*R/Math.sqrt(d*d+2*d*R)/.765;e.style.width=e.style.height=2*q+'px';e.style.transform=`translate(${p.x-q}px,${p.y-q}px)`;$('space').style.transform=`translate(${-Math.sin(c.lng*rad)*3}%,${Math.sin(c.lat*rad)*3}%)`}
 stars();let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;stars()}});
 // 附近的會所：位置只在手機上用一次
-$('nearby').onclick=()=>{$('catalog').close();if(mode!==1)show(1);cancel();tip('正在找附近的會所…');locate((p,first)=>{if(!first)return;const q={x:p.coords.longitude,y:p.coords.latitude},[d,a]=activeHalls.map(h=>[distance(q,h),h]).sort((a,b)=>a[0]-b[0])[0];go(a.x,a.y,16.4,55);tip(a.names[0]+'，離你 '+(d<1000?Math.round(d)+' 公尺':(d/1000).toFixed(1)+' 公里'));const r=route;setTimeout(()=>{if(r===route)Social.open(a.id)},4200)},lost)};
+$('nearby').onclick=()=>{$('catalog').close();if(mode!==1)show(1);cancel();tip('正在找附近的會所…');locate((p,first)=>{if(!first)return;const q={x:p.coords.longitude,y:p.coords.latitude},[d,a]=visitHalls.map(h=>[distance(q,h),h]).sort((a,b)=>a[0]-b[0])[0];go(a.x,a.y,16.4,55);tip(a.names[0]+'，離你 '+(d<1000?Math.round(d)+' 公尺':(d/1000).toFixed(1)+' 公里'));const r=route;setTimeout(()=>{if(r===route)Social.open(a.id)},4200)},lost)};

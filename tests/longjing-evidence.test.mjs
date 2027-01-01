@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {build} from '../site/lampstand/models18.js';import {atlas} from '../site/lampstand/atlas18.js';import * as H from '../functions/api/_lib/halls.js';
+test('Longjing unsupported site retains ID and evidence page but no invented physical model, location, or visit eligibility',async()=>{
+const id='120.562839,24.1930949',data=fs.readFileSync(new URL('../site/lamp/halls.js',import.meta.url),'utf8');const {halls,activeHalls,MODEL,hallActionAllowed,mappedHalls,visitHalls}=new Function(data+';return {halls,activeHalls,MODEL,hallActionAllowed,mappedHalls,visitHalls}')();
+assert.ok(H.HALL_IDS.has(id));assert.equal(H.hallId(id),id);assert.equal(H.hallActionAllowed(id),false);assert.equal(hallActionAllowed(id),false);assert.ok(activeHalls.some(h=>h.id===id));assert.ok(!mappedHalls.some(h=>h.id===id));assert.ok(!visitHalls.some(h=>h.id===id));assert.equal(MODEL[id].noLocation,true);assert.equal(atlas.longjing.noLocation,true);assert.ok(!halls.find(h=>h.id===id).addr[0].includes('49號'));
+const {s}=await build('longjing');assert.equal(s.userData.unverified,true);assert.equal(s.children.length,0);
+const p=fs.readFileSync(new URL('../site/lampstand/hall-longjing.html',import.meta.url),'utf8');assert.ok(p.includes('郵寄地址'));assert.ok(p.includes('2017'));assert.ok(!p.includes('maps/dir'));assert.ok(!p.includes('viewpoint='));assert.ok(!p.includes('viewer20.js'));assert.ok(!p.includes('南社路二段49號'));
+});
