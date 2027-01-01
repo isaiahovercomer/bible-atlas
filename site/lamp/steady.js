@@ -36,6 +36,8 @@ const Steady = (() => {
     if (a || view || again_) { q('welcome').style.visibility = 'hidden'; const t = setInterval(() => { if (!ready) return; clearInterval(t); q('welcome').style.visibility = ''; show(1); cancel(); if (view) m.jumpTo({ center: view.c, zoom: view.z, pitch: view.p, bearing: view.b }); else if (a && !(MODEL[a.id] && MODEL[a.id].noLocation)) m.jumpTo({ center: [a.x, a.y], zoom: 16.2, pitch: 50, bearing: 0 }); if (a) { Social.open(a.id); Social.load().then(Social.refresh, () => {}); } }, 120); }
   }
   addEventListener('pageshow', e => { if (e.persisted) try { sessionStorage.removeItem(FROM); } catch { /* 沒關係 */ } });
+  // 左上角的圖示和名字：回到首頁（地球），不用整頁重載
+  q('brand').onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || !ready) return; e.preventDefault(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (mode !== 0) show(0); };
   q('slow-b').onclick = tap; q('m-again').onclick = () => { q('menu').close(); tap(); };
   return { tap, again, restart, waiting };
 })();

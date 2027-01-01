@@ -139,7 +139,7 @@ since||=Date.now();if(Date.now()-since<STAY)return report((key&&!chosen?'附近�
 if(key&&!chosen)return report('附近不只一處，請選你在的會所');
 if(!hallActionAllowed(a.id)){stop();return report('現行聚會地址待核，暫停在此打卡')}
 stop();let next={...visits,[a.id]:visits[a.id]||new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})};
-try{localStorage.setItem(STORE,JSON.stringify(next))}catch{return report('本機無法儲存，請允許網站儲存資料後重試')}
+try{Social.keep(next)}catch{return report('本機無法儲存，請允許網站儲存資料後重試')}
 visits=next;summary();paint();const done='✦ '+a.names[0]+' 打卡成功';report(done);const turn=session;Social.visit(a.id).then(t=>{report(done+'。'+t);near_(a.id);if(Loot.can(a.id))setTimeout(()=>{if(session===turn&&$('check').open)Loot.open(a.id)},1500)});go(a.x,a.y,16,45)}
 // 一次定位：先給粗的，準的來了再更新
 function locate(ok,no,age=60000){if(!navigator.geolocation)return tip('這個瀏覽器不能定位');let best=Infinity,bad=0;const good=p=>{if(p.coords.accuracy<best){const first=best===Infinity;best=p.coords.accuracy;ok(p,first)}},err=e=>{if(++bad===2&&best===Infinity)no(e)};

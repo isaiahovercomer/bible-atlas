@@ -159,6 +159,17 @@ class Lamp(unittest.TestCase):
         a = put(); g.click('#hall a.mdl'); g.wait_for_url('**/hall-donghai*'); g.click('.h-side button:last-child'); g.click('#hallInfo a:has-text("其他會所模型")'); g.wait_for_url('**/gallery*'); g.click('.h-back'); same(a)
         g2 = self.page(has_touch=True); g2.goto(U + '/lampstand/hall-puli.html'); g2.click('.h-back'); g2.wait_for_function("typeof ready!=='undefined'&&ready&&mode===1&&$('hall').open&&$('hall-in').textContent.includes('埔里')", timeout=60000); self.assertGreater(g2.evaluate('m.getZoom()'), 15)
 
+    def test_footprints_follow_the_account(self):
+        """足跡跟着帳號：登出、換人登入都看不到前一個人的；沒登入時只有這台裝置自己的，可以清掉。左上角的圖示回首頁。"""
+        g = self.page(); HALL = "halls.find(h=>h.model==='fx').id"
+        g.goto(U + '/dev-login?u=足跡甲'); g.wait_for_function('Social.S.me'); g.evaluate("fetch('/api/lamp/log',{method:'POST',body:JSON.stringify({hall:" + HALL + ",kind:'visit'})}).then(()=>Social.load())"); g.wait_for_function('Social.S.me.visits===1&&Object.keys(visits).length===1')
+        g.evaluate("localStorage.setItem('lampstand.tw.visits',JSON.stringify({[" + HALL + "]:'2026/12/31'}))"); g.reload(); g.wait_for_function('Social.S.me'); self.assertIsNone(g.evaluate("localStorage.getItem('lampstand.tw.visits')"))      # 以前混進來的會清掉
+        g.click('#acct'); g.click('#a-out'); g.wait_for_function("Social.S.on&&!Social.S.me&&document.querySelector('#acct').textContent==='登入'", timeout=20000); self.assertEqual(g.evaluate('Object.keys(visits).length'), 0); self.assertIn('我照亮了 0%', g.text_content('#cover')); self.assertIsNone(g.evaluate("localStorage.getItem('lampstand.tw.mine')"))
+        g.goto(U + '/dev-login?u=足跡乙'); g.wait_for_function('Social.S.me'); self.assertEqual(g.evaluate('Object.keys(visits).length'), 0)
+        g.evaluate("fetch('/api/auth/logout',{method:'POST'})"); g.evaluate("localStorage.setItem('lampstand.tw.visits',JSON.stringify({[" + HALL + "]:'2026/12/31'}))"); g.context.clear_cookies(); g.goto(U + '/lamp/'); g.wait_for_function('Social.S.on&&Object.keys(visits).length===1'); self.assertIn('這台裝置照亮了', g.text_content('#cover'))
+        g.click('#enter'); g.wait_for_function('ready&&mode===1', timeout=60000); g.click('#book'); self.assertIn('不屬於哪個帳號', g.inner_text('#me')); g.click('#g-clear'); g.click('#g-clear'); self.assertEqual(g.evaluate('Object.keys(visits).length'), 0); self.assertIsNone(g.evaluate("localStorage.getItem('lampstand.tw.visits')"))
+        g.evaluate("$('panel').close()"); g.click('#brand'); self.assertEqual(g.evaluate('mode'), 0); self.assertTrue(g.is_visible('#welcome')); self.assertEqual(self.er, [])
+
     def test_steady(self):
         """圖資卡住：燈臺照樣出來、有按鈕可以重載；圖形記憶體被收走：自己重開，回到原地。"""
         g = self.page(); stuck = [True]; g.route('**/relief/**', lambda r: None if stuck[0] else r.continue_()); g.route('**/earth/**', lambda r: None if stuck[0] else r.continue_())
