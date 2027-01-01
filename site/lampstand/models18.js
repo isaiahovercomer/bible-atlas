@@ -1,11 +1,12 @@
-import {atlas} from './atlas18.js?v=49';
+import {atlas} from './atlas18.js?v=50';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
-if(id==='daya')return (await import('./daya-audit.js?v=1')).daya()
+if(id==='qingquangang')return (await import('./qingquangang-audit.js?v=1')).qingquangang()
+ if(id==='daya')return (await import('./daya-audit.js?v=1')).daya()
  if(id==='shigang')return (await import('./shigang-audit.js?v=1')).shigang()
  if(id==='houli')return (await import('./houli-audit.js?v=1')).houli()
 if(id==='dongshi')return (await import('./dongshi-audit.js?v=1')).dongshi()
@@ -468,7 +469,8 @@ if(id==='taiping'){
  for(let i=-36;i<=36;i++)block(i*.196,4,5.19,.039,8,.08,'#958d85')
  for(let [word,y,w,h] of [['當信主耶穌',10.85,7.2,1.64],['你和你一家都必得救',8.71,13.83,1.66],['高雄市召會',5.89,11,2.1]])lettering(word,0,y,5.31,w,h,'#ae2835')
  block(0,12.36,-2,24,.23,19,'#5c5955')
- }else if(id==='daya'){
+ }else if(id==='qingquangang')return (await import('./qingquangang-audit.js?v=1')).qingquangang()
+ if(id==='daya'){
  block(0,0,-1,13,15.63,14,'#c7b29d')
  for(let j=0;j<3;j++){
   let y=4.43+j*3.68
