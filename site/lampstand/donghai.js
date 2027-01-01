@@ -34,11 +34,59 @@ export function donghai(interior=false){
    for(let dx of [-w/2,w/2])for(let dy of [0,h])box(x+dx,y+dy,z+.21,.045,.055,.36,grill)
   }
  }
+
+ // The entrance was independently checked in the December 2025 street panorama.
+ // Signs are re-drawn as geometry and text, not sourced image textures; dimensions remain estimates.
+ function streetSign(name,lines,x,y,z,w,h,rotation,vertical){
+  let material=new T.MeshStandardMaterial({color:'#f9f5ec',roughness:.8,side:T.DoubleSide})
+  if(typeof document!=='undefined'){
+   const c=document.createElement('canvas');c.width=vertical?360:1536;c.height=vertical?1536:416;
+   const g=c.getContext('2d');g.fillStyle='#f8f2e8';g.fillRect(0,0,c.width,c.height)
+   g.strokeStyle='#b33e36';g.lineWidth=16;g.strokeRect(8,8,c.width-16,c.height-16)
+   const font=' "DFKai-SB","AR PL UKai TW","Noto Serif TC","Noto Serif CJK TC",serif'
+   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#b33e36'
+   if(vertical){
+    g.font='bold 194px'+font;
+    Array.from(lines[0]).forEach((ch,i)=>g.fillText(ch,c.width/2,130+213*i,280))
+    g.fillRect(8,1160,c.width-16,368);g.fillStyle='#f8f2e8';g.font='bold 78px'+font;
+    g.fillText('東海',180,1261,310);g.fillText('會所',180,1388,310)
+   }else{
+    g.font='bold 220px'+font;Array.from(lines[0]).forEach((ch,i)=>g.fillText(ch,218+i*365,145,310));
+    g.fillRect(90,272,1356,7);g.font='bold 78px'+font;g.fillText(lines[1].split(' ')[0],420,343,690);g.fillText(lines[1].split(' ')[1],1110,343,600)
+   }
+   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;material=new T.MeshStandardMaterial({map:tex,roughness:.86,side:T.DoubleSide})
+  }
+  const face=new T.Mesh(new T.PlaneGeometry(w,h),material)
+  face.name=name;face.userData.lines=lines;face.position.set(x,y,z);face.rotation.y=rotation;s.add(face)
+  const frame=new T.Mesh(new T.BoxGeometry(w+.035,h+.035,.12),new T.MeshStandardMaterial({color:'#a83d34',roughness:.78}))
+  frame.position.copy(face.position);frame.rotation.y=rotation;frame.position.x-=Math.sin(rotation)*.064;frame.position.z-=Math.cos(rotation)*.064;s.add(frame)
+  return face
+ }
+ function entranceLeaf(name,x,z){
+  const g=new T.Group();g.name=name;g.position.set(x,0,z)
+  const silver=new T.MeshStandardMaterial({color:'#9c9c90',roughness:.45,metalness:.42}),dark=new T.MeshStandardMaterial({color:'#333632',roughness:.9})
+  function member(w,h,d,x,y,z,mat=silver){
+   const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m)
+  }
+  member(1.87,2.47,.08,0,1.26,-.07,dark)
+  for(const dx of [-.9,.9])member(.065,2.54,.12,dx,1.27,0)
+  for(const dy of [.04,2.5])member(1.86,.068,.12,0,dy,0)
+  for(let i=0;i<7;i++)member(.028,2.29,.035,-.78+i*.26,1.18,.055)
+  for(let i=0;i<8;i++)member(1.75,.026,.04,0,.17+i*.27,.06)
+  for(let i=0;i<5;i++){
+   const a=-.78+i*.31;
+   const arch=new T.CatmullRomCurve3([new T.Vector3(a,2.09,.08),new T.Vector3(a+.155,2.43,.08),new T.Vector3(a+.31,2.09,.08)])
+   g.add(new T.Mesh(new T.TubeGeometry(arch,10,.016,4,false),silver))
+  }
+  member(.08,.19,.11,name.endsWith('left')?.73:-.73,1.07,.12)
+  s.add(g);return g
+ }
  if(!interior){
   // Rose-tiled block and set-back entrance under the curved, pale green canopy.
   box(1.6,0,-1,13.2,22.8,15.8,tile)
   box(1.6,3.35,7.23,13.2,19.45,.84,tile)
   box(1.6,22.8,-1,13.48,.24,16.3,rose)
+  for(let j=1;j<7;j++)box(1.6,j*3.24,7.7,13.25,.16,.04,'#f3e9dc')
   box(3.1,23,-2,5.7,2.38,6.5,'#d0aaa1')
   box(3.1,25.38,-2,6,.17,6.8,light)
   for(let j=0;j<110;j++)box(1.6,3.4+j*.176,7.66,13.2,.012,.016,'#ae817d')
@@ -65,11 +113,11 @@ export function donghai(interior=false){
   windowBay(-2.6,.12,7.13,3.88,2.66,steel)
   windowBay(2.85,.63,7.12,5.56,2.15,'#a49882')
   for(let x of [-4.8,-.32,5.91,7.88])box(x,0,7.34,.42,3.42,.76,rose)
-  const canopy=new T.CylinderGeometry(.99,.99,12.94,30,1,true,0,Math.PI/2)
-  const hood=mesh(canopy,1.54,2.74,7.47,'#98b097')
+  const canopy=new T.CylinderGeometry(.72,.72,5.2,26,1,true,0,Math.PI/2)
+  const hood=mesh(canopy,5.15,2.58,7.47,'#98b097')
   hood.rotation.z=Math.PI/2
-  for(let i=0;i<10;i++)mesh(new T.TorusGeometry(1.005,.026,6,22,Math.PI/2),-4.85+i*1.43,2.74,7.47,steel).rotation.y=-Math.PI/2
-  box(1.55,2.69,8.47,13,.09,.09,steel)
+  for(let i=0;i<5;i++)mesh(new T.TorusGeometry(.73,.026,6,22,Math.PI/2),2.6+i*1.28,2.58,7.47,steel).rotation.y=-Math.PI/2
+  box(5.15,2.54,8.2,5.2,.09,.09,steel)
   box(3.82,0,8.1,6.31,.48,1.2,'#965f4c')
   for(let i=0;i<95;i++){
    const leaf=mesh(new T.IcosahedronGeometry(.23+(i*7%13)*.013,0),1+(i%19)*.317,.76+.18*Math.sin(i*.77)+(i%5)*.105,8.13+Math.sin(i*1.93)*.31,['#426344','#739051','#375c41','#618044'][i%4])
@@ -82,6 +130,13 @@ export function donghai(interior=false){
    const len=1.41-.13*Math.abs(j)
    for(let sign of [-1,1])box(x+j*.164,y+.79-len/2,8.44,.014,len,.018,light,sign*.62)
   }
+  // Independently identified facade: hand-redrawn signs above the two-leaf lattice door.
+  box(-2.6,0,7.66,4.06,2.63,.23,'#ac7f71')
+  entranceLeaf('donghai-entrance-left',-3.55,7.84)
+  entranceLeaf('donghai-entrance-right',-1.65,7.84)
+  box(-2.6,2.53,7.96,4.34,.24,.61,'#d4caba')
+  streetSign('donghai-street-sign-horizontal',['神愛世人','台中市召會 東海會所'],-1.18,3.78,8.17,8.55,2.08,0,false)
+  streetSign('donghai-street-sign-vertical',['台中市召會','東海會所'],-5.09,7.58,9.15,1.2,5.25,-Math.PI/3,true)
   // Shallow neighbouring elevation for context. Its grilles do not locate the hall.
   box(-9.12,0,1.15,8.22,15.82,13.6,'#af8270')
   for(let j=0;j<5;j++){
