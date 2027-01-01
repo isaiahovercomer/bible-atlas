@@ -113,10 +113,38 @@ export function donghai(interior=false){
   // Local x runs along the diagonal; local +z faces out to the intersection.
   const footprint=new T.Shape()
   footprint.moveTo(-5,-8.9);footprint.lineTo(8.2,-8.9);footprint.lineTo(8.2,7.8)
-  footprint.lineTo(-.55,7.8);footprint.lineTo(-2.9,10.15);footprint.lineTo(-7.35,5.7);footprint.lineTo(-5,3.35);footprint.closePath()
-  const lowGeom=new T.ExtrudeGeometry(footprint,{depth:3.35,bevelEnabled:false})
-  lowGeom.rotateX(Math.PI/2);lowGeom.translate(0,3.35,0)
+  footprint.lineTo(-.55,7.8);footprint.lineTo(-2.9,10.15);footprint.lineTo(-7.35,5.7);footprint.lineTo(-5,3.35)
+  // Left-lane garage (owner correction); dimensions and depth are visual estimates.
+  // A real recess in the ground floor, not a dark rectangle on an opaque wall.
+  footprint.lineTo(-5,-3.65);footprint.lineTo(-2.48,-3.65);footprint.lineTo(-2.48,-7.85);footprint.lineTo(-5,-7.85);footprint.closePath()
+  const lowGeom=new T.ExtrudeGeometry(footprint,{depth:2.68,bevelEnabled:false})
+  lowGeom.rotateX(Math.PI/2);lowGeom.translate(0,2.68,0)
   const lower=mesh(lowGeom,0,0,0,tile);lower.name='donghai-chamfer-ground'
+  // Continue the complete ground floor above the vehicle opening.
+  const lintelShape=new T.Shape()
+  lintelShape.moveTo(-5,-8.9);lintelShape.lineTo(8.2,-8.9);lintelShape.lineTo(8.2,7.8)
+  lintelShape.lineTo(-.55,7.8);lintelShape.lineTo(-2.9,10.15);lintelShape.lineTo(-7.35,5.7);lintelShape.lineTo(-5,3.35);lintelShape.closePath()
+  const lintelGeometry=new T.ExtrudeGeometry(lintelShape,{depth:.67,bevelEnabled:false})
+  lintelGeometry.rotateX(Math.PI/2);lintelGeometry.translate(0,3.35,0)
+  mesh(lintelGeometry,0,0,0,tile).name='donghai-continuous-ground-lintel'
+  const garage=new T.Group();garage.name='donghai-left-garage';garage.position.set(-5.04,0,-5.75);s.add(garage)
+  function garagePart(name,x,y,z,w,h,d,color){
+   const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.86}));m.name=name;m.position.set(x,y+h/2,z);garage.add(m);return m
+  }
+  garagePart('garage-recess-floor',1.18,-.015,0,2.48,.055,4.12,'#aaa79f')
+  garagePart('garage-shadowed-back',2.45,0,0,.075,2.68,4.12,'#54544f')
+  for(const z of [-2.09,2.09])garagePart('garage-side-frame',-.005,0,z,.26,2.68,.20,'#b78979')
+  garagePart('garage-lintel',-.04,2.62,0,.38,.30,4.35,'#aaa69d')
+  garagePart('garage-driveway',-1.12,-.015,0,2.24,.055,4.18,'#a9a89f')
+  // Low sliding window and brick planter observed along the left side close to the sign.
+  const lowWindow=mesh(new T.BoxGeometry(.1,.89,2.9),-5.055,1.36,.85,pane);lowWindow.name='donghai-left-side-window'
+  for(const z of [-.60,.85,2.30])box(-5.13,.90,z,.09,.94,.065,light)
+  for(const y of [.90,1.83])box(-5.13,y,.85,.09,.055,2.98,light)
+  const planter=mesh(new T.BoxGeometry(.52,.43,5.45),-5.39,.215,.25,'#b98071');planter.name='donghai-left-planter'
+  for(let i=0;i<10;i++){const plant=mesh(new T.IcosahedronGeometry(.22+(i%3)*.035,1),-5.48,.54+(i%3)*.08,-2.18+i*.52,['#537147','#729450','#47704b'][i%3]);plant.scale.set(.9,1.3,1)}
+  box(-5.06,2.15,.2,.10,.13,5.7,'#f3e9dc')
+  const sideHood=mesh(new T.CylinderGeometry(.59,.59,3.15,22,1,true,0,Math.PI/2),-5.03,2.54,-2.05,'#9aafa1')
+  sideHood.rotation.x=Math.PI/2;sideHood.rotation.z=Math.PI
   const corner=new T.Group();corner.name='donghai-street-corner';corner.position.set(-5.125,0,7.925);corner.rotation.y=-Math.PI/4;s.add(corner)
   function detail(name,x,y,z,w,h,d,color){
    const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.82}));m.name=name;m.position.set(x,y+h/2,z);corner.add(m);return m
@@ -160,7 +188,8 @@ export function donghai(interior=false){
   street('donghai-lane-side',-10.3,1.4,5.9,28)
   street('donghai-intersection-corner',-9.0,12.0,9.7,8.5)
   box(2.75,.015,10.14,8.3,.065,.15,'#b84b40')
-  box(-7.30,.015,-1.00,.15,.065,13.1,'#b84b40')
+  box(-7.30,.015,.95,.15,.065,9.1,'#b84b40')
+  box(-7.30,.015,-8.35,.15,.065,1.0,'#b84b40')
   // Red-painted curb delineates the chamfered public corner; it follows the face, not a guessed entry route.
   detail('corner-curb',0,-.025,.92,6.6,.075,.14,'#bc4a43')
   for(let x of [-2.5,2.5]){

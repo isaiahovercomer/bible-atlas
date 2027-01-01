@@ -60,3 +60,18 @@ test('sign backing has enough surface separation to prevent distant-view z-fight
  const gap=sign.position.clone().sub(back.position).dot(normal)-back.geometry.parameters.depth/2;
  assert.ok(gap>=.025,'nearly coplanar sign and backing shimmer in street overview');
 });
+test('left lane has a recessed vehicle-width garage opening, not a painted solid wall',()=>{
+ const s=exterior();s.updateMatrixWorld(true);
+ const garage=s.getObjectByName('donghai-left-garage');
+ assert.ok(garage?.isGroup,'missing left-side garage');
+ const p=garage.getWorldPosition(new T.Vector3());
+ assert.ok(p.x < -4.9 && p.z < 3.35);
+ const ray=new T.Raycaster(new T.Vector3(-10,1.1,p.z),new T.Vector3(1,0,0),0,12);
+ const first=ray.intersectObject(s,true).find(hit=>hit.point.x>=-5.2);
+ assert.ok(first && first.point.x > -4,'garage must have a true recess through the exterior wall');
+ const lintel=new T.Raycaster(new T.Vector3(-10,3.05,p.z+4.5),new T.Vector3(1,0,0),0,12).intersectObject(s,true).find(hit=>hit.point.x>=-5.2);
+ assert.ok(lintel && lintel.point.x < -4.9,'upper ground floor must remain continuous next to garage');
+ assert.ok(s.getObjectByName('donghai-left-planter')?.isMesh,'missing low planter along side wall');
+ assert.ok(s.getObjectByName('donghai-left-side-window')?.isMesh,'missing observed low side window');
+ assert.equal(donghai(true).s.getObjectByName('donghai-left-garage'),undefined);
+});
