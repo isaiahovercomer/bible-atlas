@@ -4,12 +4,12 @@ const Catalog = (() => {
   for (const g of tcGroups) for (const id of g.venueIds) { const h = byTc.get(id); if (h) of.set(h.id, [...(of.get(h.id) || []), g]); }
   const big = g => g.region.replace('區', '大區'), words = a => (of.get(a.id) || []).flatMap(g => [g.region, big(g), g.careZone + '照顧區', g.name, num(g.number), g.districts]), line = a => of.has(a.id) ? `<small>${of.get(a.id).map(g => `${big(g)}・${num(g.number)}・${g.careZone}照顧區`).join('／')}</small>` : '';
   const ORDER = ['基隆市', '台北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣', '台中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣', '台南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '台東縣', '澎湖縣', '金門縣', '連江縣'], city = a => { const s = norm(a.addr[0] + ' ' + a.names.join(' ')); return ORDER.map(c => [s.indexOf(c), c]).filter(x => x[0] >= 0).sort((x, y) => x[0] - y[0]).map(x => x[1])[0] || '其他'; }, rank = c => (ORDER.indexOf(c) + 99) % 99;
-  const item = a => `<button class="rk" data-go="${a.id}"><span>${esc(a.names[0])}${MODEL[a.id]?.status === "historical" ? '（舊址待核）' : ''}<small>${esc(a.addr[0])}</small></span><em>${visits[a.id] ? '✦' : ''}${MODEL[a.id] ? '<small>3D 模型</small>' : ''}</em></button>`;
+  const item = a => `<button class="rk" data-go="${a.id}"><span>${esc(a.names[0])}${MODEL[a.id]?.status === "historical" ? '（舊址待核）' : MODEL[a.id]?.status === 'address-unverified' ? '（地址待核）' : ''}<small>${esc(a.addr[0])}</small></span><em>${visits[a.id] ? '✦' : ''}${MODEL[a.id] ? '<small>3D 模型</small>' : ''}</em></button>`;
   let tab = 'model'; const show_ = s => s.replaceAll('台', '臺');
   // 飛到一個會所：模型多大，就退多遠
   function visitHall(id) {
     const a = activeHalls.find(h => h.id === id), M = MODEL[id]; q('catalog').close(); if (mode !== 1) show(1); cancel(); if (!ready) return; const size = M ? Math.max(28, M.w, M.d, M.box ? M.box[1] - M.box[0] : 0, M.box ? M.box[3] - M.box[2] : 0, (M.h || 24) * 1.2) : 36;
-    fly([a.x, a.y], Math.max(16.6, 18.1 - Math.log2(size / 36)), 58, M ? -M.angle - 18 : -18); const r_ = route; setTimeout(() => { if (r_ === route) tip(M?.status === 'historical' ? a.names[0] + '（歷史舊址，現行聚會地址待核）' : a.names[0] + '，點燈臺可以打卡、禱告、看評論'); }, 3600);
+    fly([a.x, a.y], Math.max(16.6, 18.1 - Math.log2(size / 36)), 58, M ? -M.angle - 18 : -18); const r_ = route; setTimeout(() => { if (r_ === route) tip(M?.status === 'historical' ? a.names[0] + '（歷史舊址，現行聚會地址待核）' : M?.status === 'address-unverified' ? a.names[0] + '（此處為已見招牌外觀，現行聚會地址待核）' : a.names[0] + '，點燈臺可以打卡、禱告、看評論'); }, 3600);
   }
   function visitArea(L, whole) {
     q('catalog').close(); if (mode !== 1) show(1); cancel(); if (!ready) return; if (whole) return home(); const X = L.map(a => a.x), Y = L.map(a => a.y);
