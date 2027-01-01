@@ -3,6 +3,7 @@ import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
+if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
  const s=new T.Group(),fx=id==='fx';
 let seed=183;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -992,34 +993,6 @@ if(id==='fulin'){
  for(let i of [-5,5])block(i,0,10.8,.35,3.3,.35,white);
  for(let i=-2;i<=2;i++)block(i*1.6,.2,8.1,.09,3,.12,cream)
  for(let k of [-1,1])for(let i=0;i<3;i++)tree(k*(8+i*4),11,1)
-}else if(id==='xj'){
- const teal='#428e95',metal='#85939b',seam='#284451';
- block(0,0,0,37,88,25,teal);
- for(let k of [-1,1]){
-  for(let i=0;i<22;i++){
-   const y=i*4,col=i%3===1?'#5fa9a9':'#54969e';
-   block(0,y,k*12.56,37,3.9,.16,col);block(k*18.56,y,0,.16,3.9,25,col);
-   block(0,y+3.02,k*12.7,37,.94,.22,'#456877');block(k*18.7,y+3.02,0,.22,.94,25,'#456877');
-   block(0,y,k*12.81,37,.1,.12,seam);block(k*18.81,y,0,.12,.1,25,seam);
-  }
-  for(let j=-10;j<=10;j++)block(j*1.84,0,k*12.84,.075,88,.14,seam);
-  for(let j=-7;j<=7;j++)block(k*18.84,0,j*1.77,.14,88,.075,seam);
-  for(let j of [-1,1])block(j*17.4,0,k*12.95,2.2,89,.7,metal);
-  block(0,81,k*12.98,23,4.7,.42,'#233e51');
-  block(0,86,k*13,37.6,2.9,.51,metal);
-  block(k*13.2,0,13,1.3,11,1.8,stone)
- }
- block(0,88,0,37.6,.9,26,metal);block(-4,89,-2,21,4,11,'#869a99');
- for(let i=0;i<6;i++)block(i*3-11,93,-2,2.2,1,6,'#ced7cf');
- block(0,.04,16,42,.25,7.5,'#b5a397');block(0,10.7,15,40,.45,6,'#8eabaa');
- block(0,.25,13,37,9.9,.42,'#296064');
- for(let i=-10;i<=10;i++)block(i*1.8,.25,13.26,.08,10,.1,seam);
- for(let i of [3.8,6.8,9.5])block(0,i,13.27,37,.1,.09,seam);
- block(4,.3,13.5,5,3.3,.6,'#13242e');
- block(4,.3,15.4,3.3,.02,4.4,'#863641');
- const canopy=new T.Mesh(new T.CylinderGeometry(2.7,2.7,.78,48),new T.MeshStandardMaterial({color:'#125c9e'}));canopy.position.set(4,3.92,13.7);s.add(canopy);
- lettering('信基大樓',4,3.92,16.45,3.55,.66,'#ffffff');
- for(let i of [1.65,6.35])block(i,.3,14.7,.16,3.3,.16,metal)
 }
 else if(id==="nantou"){
 block(0,.3,0,45,34,84,stone);
