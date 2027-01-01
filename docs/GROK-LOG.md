@@ -1,11 +1,23 @@
 ## BTM-0102-01 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2027-01-01T21:36:43Z
-- 結束時間：進行中
-- 部署的提交：待定（main 目前 233059a）
-- 部署環境與編號：Production，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：無
+- 結束時間：2027-01-01T21:40:13Z
+- 部署的提交：b8c4497（main 在指定提交 233059a 之上只多了本任務的開始紀錄；site/ 與 functions/ 與 233059a 相同）
+- 部署環境與編號：Production，78ec4ed0-f6d3-4eda-9ee1-d03db5682d14，https://78ec4ed0.bible-timemap.pages.dev（正式別名 https://bible-timemap.pages.dev）。回滾目標是部署前查到的正式站 ca5dea5a-4060-498f-a3bd-f12e4fd3ecfe（https://ca5dea5a.bible-timemap.pages.dev，來源 4803e97），不是最近一次紀錄的 936fe2f0；部署前線上首頁、scene.js、app.js、/lamp/、/lamp/social.js、/lamp/game.js、/lamp/scene3d.min.js、/lamp/sw.js、/boot.js 與 4803e97 內容相同（只差 CRLF 換行），4803e97 已在 main 裏，沒有會被蓋掉而 repo 沒有的程式；未回滾
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.26.0：通過（HTTP 200，實際看到 `const VERSION = '0.26.0 試作'`）
+  - (2) /app.js 內含 2.16.0：通過（HTTP 200，實際看到 `const VERSION = '2.16.0'`）
+  - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/books、/data/books.json、/data/bk/1971.json、/art.css、/dem/6/38/25.webp、/fonts/fonts.css、/data/p/base.json、/icons/cover-w.webp、/arena 都回 200：通過（皆 HTTP 200；/arena.html 回 308 轉到 /arena，任務已註明轉址是正常的）
+  - (4) 首頁 200 且頁面版本是 v2.16.0：通過（HTTP 200，#ver 實際看到 v2.16.0；內容與本次部署的 site/index.html 相同）
+  - (5) /lamp/ 回 200 且頁尾是 v3.6.0、不可有 /lampstand/collect 連結；指定檔案都回 200；各 API 與轉址：通過（/lamp/ HTTP 200，頁尾 `<small id=ver>v3.6.0`（部署前線上是 v3.5.55），頁面內 /lampstand/collect 出現 0 次，內容與本次部署的 site/lamp/index.html 相同。/lamp/social.js、/lamp/reviews.js、/lamp/catalog.js、/lamp/cruise.js、/lamp/friends.js、/lamp/route.js、/lamp/siege.js、/lamp/qr.js、/people/giant.glb、/people/moves.glb、/lamp/loot.js、/lamp/steady.js、/lamp/foe-big.webp、/lamp/foe-shadow.webp、/lampstand/hall-puli、/lamp/relief/6/53/27.webp、/lamp/scene3d.min.js、/lamp/og.jpg、/lamp/earth/0/0/0.webp 皆 HTTP 200。部署前 /api/lamp/state HTTP 200 JSON，halls 為 `{"120.24197,22.98821":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"120.297394981746,22.628344005266":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"120.5876496,24.180412":{"v":2,"p":1,"n":2,"xp":63,"lamps":2},"120.7211101,24.1702562":{"v":1,"p":0,"n":1,"xp":30,"lamps":1},"121.451714980161,25.165837996251":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"121.473349929542,25.131608147701":{"v":1,"p":0,"n":1,"xp":30,"lamps":1},"121.484415969571,25.087385017":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"121.484877980074,25.076484016644":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"121.495282017391,25.062648009072":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"121.516228980159,25.007630998738":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"121.520103095807,25.051359974337":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"121.530561196399,25.026863778488":{"v":0,"p":1,"n":1,"xp":23,"lamps":1},"121.558796643074,25.032822850641":{"v":0,"p":1,"n":1,"xp":23,"lamps":1}}`；部署後 HTTP 200 JSON，halls 完全相同，會所編號未變，打卡數 v、p、n、xp、lamps 都沒有變少。/api/lamp/route?how=foot&p=120.68156,24.13406;120.67535,24.12473 HTTP 200，JSON 鍵為 km 與 line，line 55 個點，km 1.54。/api/lamp/siege HTTP 200 JSON，鍵含 now、off、foes。未登入 /api/lamp/siege/me、/api/lamp/admin/siege、/api/lamp/me、/api/lamp/friends、/api/lamp/here、/api/lamp/admin/pals 皆 HTTP 401 `{"error":"unauthorized"}`。/lampstand/ HTTP 302 轉到 /lamp/；/lampstand/collect HTTP 302 轉到 https://bible-timemap.pages.dev/lamp/?bag=1。未登入 POST /api/lamp/spin（同源、JSON）HTTP 401 `{"error":"unauthorized"}`。/lampstand/gallery HTTP 200。/lamp/admin HTTP 200；未登入 /api/lamp/admin/overview、/api/lamp/admin/people、/api/lamp/admin/records、/api/lamp/admin/reviews、/api/lamp/admin/siege、/api/lamp/admin/pals、/api/lamp/admin/odd 皆 HTTP 401，POST /api/lamp/admin/drop HTTP 401，皆 `{"error":"unauthorized"}`，沒有回資料）
+  - (6) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET /api/scene/save HTTP 401，內容 `{"error":"unauthorized"}`；未登入 PUT /api/scene/save HTTP 401，內容 `{"error":"unauthorized"}`；/api/auth/google/start HTTP 302 轉到 accounts.google.com；/api/auth/line/start HTTP 302 轉到 access.line.me；/api/auth/me 回 providers.google 與 providers.line 皆 true；/api/config 回 `{"db":true,"google":true,"line":true}`；auth-admin.js 仍含「使用 Google 帳號登入」與「使用 LINE 帳號登入」）
+  - (7) 帶 Origin: https://example.com 的 POST /api/lamp/spin 回 403；/data/p/base.json 的 Cache-Control 只有一組 max-age、沒有 no-cache：通過（HTTP 403，內容 `{"error":"bad_origin"}`；Cache-Control 實際為 `public, max-age=3600, stale-while-revalidate=86400`，只有一組 max-age，沒有 no-cache）
+  - (8) 同一來源一分鐘內查 /api/lamp/route 超過 20 條不同路線時回 429：通過（依任務不實測 429，以免佔用公開服務；只確認一條路線查得到：HTTP 200，JSON 有 line）
+  - (9) main 的 functions/ 裏搜尋不到站長的信箱，部署後 D1 的 users 資料不變：通過（functions/ 共 22 個檔案，搜尋 gmail.com、isaiah、overcomer@ 與信箱格式皆 0 次。D1 bible-timemap-db 的 users 以唯讀 SELECT 部署前後各取一次：筆數 13 → 13，revoked_at 有值 0 → 0，整表內容雜湊 c0ff5cf14ba3db52d401daa9a9f14f8292d2750ecf5e687d77092152e1440af6 前後相同，資料不變）
+  - (10) /lamp/ 的內容含 id=brand，/lamp/social.js 含 lampstand.tw.mine，/lampstand/hall-ui.js 回 200，/lampstand/hall-donghai 和 /lampstand/hall-meide 的內容都含 hall-ui.js，/lamp/?model=hall-donghai 回 200：通過（/lamp/ 含 id=brand；/lamp/social.js HTTP 200 且含 lampstand.tw.mine；/lampstand/hall-ui.js HTTP 200；/lampstand/hall-donghai 與 /lampstand/hall-meide 皆 HTTP 200 且內容含 hall-ui.js；/lamp/?model=hall-donghai HTTP 200）
+  - (11) 未登入 POST /api/lamp/log 回 401、GET /api/lamp/admin/odd 回 401，/lamp/social.js 含 too_far：通過（未登入 POST /api/lamp/log HTTP 401 `{"error":"unauthorized"}`；未登入 GET /api/lamp/admin/odd HTTP 401 `{"error":"unauthorized"}`；/lamp/social.js 含 too_far）
+  - (12) 只讀不改，用 oddOnes 算不合理的打卡：通過（以唯讀 SELECT 讀 lamp_log 裏 kind=visit 的列，id 用 user_id、併過的帳號用 merged_into，交給 functions/api/_lib/lamp-spot.js 的 oddOnes。visit 總筆數 4，不合理的筆數 0。沒有寫出任何人的編號、名字、會所或時間，沒有刪除或修改任何資料）
+- 沒做的事與原因：沒有改環境變數與綁定。沒有回滾，因為首頁與登入檢查都通過。沒有實測 /api/lamp/route 的 429，因為任務寫明不用真的測。以 git archive 取出 b8c4497 完整樹到 /tmp/btm-0102-01-deploy，site/ 共 1664 個檔案，含 index.html，functions/ 共 22 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true 成功，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-0101-05 部署正式站（Production）
