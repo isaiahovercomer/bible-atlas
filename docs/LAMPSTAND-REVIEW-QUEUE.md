@@ -7,7 +7,7 @@
 | 編號 | 模型卡 | 原圖鑑資料 | 本輪複查 |
 |---|---|---|---|
 | 1 | [臺北三會所 · 全時間訓練中心](https://bible-timemap.pages.dev/lampstand/tp.html) | 2025年1月多角街景核對 · 台北市大安區和平東路1段141巷1號 | 已複查；2025-01 兩處街景；側背面、屋頂及尺寸待核 |
-| 2 | [信基大樓 · 臺北六會所](https://bible-timemap.pages.dev/lampstand/xj.html) | 局部相符 · 台北市信義區信義路4段460號5樓之一 | 待本輪逐館複查 |
+| 2 | [信基大樓 · 臺北六會所](https://bible-timemap.pages.dev/lampstand/xj.html) | 多來源核對 · 臺北市信義區信義路4段460號3樓（六會所） | 已複查；2023/2026 街景、2013/2019 相片、官方樓層；側門精確位置及背面待核 |
 | 3 | [忠義訓練中心 · 臺北六十會所](https://bible-timemap.pages.dev/lampstand/zy.html) | 外觀待核 · 台北市北投區中央北路四段280號 | 待本輪逐館複查 |
 | 4 | [新北永和自強會所](https://bible-timemap.pages.dev/lampstand/hall-yonghe.html) | 照片參考 · 永和區自強街32巷9號 | 待本輪逐館複查 |
 | 5 | [東海會所](https://bible-timemap.pages.dev/lampstand/hall-donghai.html) | 第9會所 · 原分組（官方十大區） / 2025年12月街景核實 · 台中市龍井區新興路47巷8號地下室 | 已複查 v3.3.3；車庫精確細節、B1、背面待核 |
