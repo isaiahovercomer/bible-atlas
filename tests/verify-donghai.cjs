@@ -43,6 +43,9 @@ for (const w of [390,1200]){
  assert.equal(await page.locator('footer button').nth(4).getAttribute('aria-pressed'),'true');
  assert.ok((await page.locator('footer small').innerText()).includes('兩側道路'));
  await page.screenshot({path:path.join(out,'donghai-corner-'+w+'.png')});
+ await page.getByRole('button',{name:'左側車庫',exact:true}).click();
+ assert.equal(await page.locator('footer button').nth(5).getAttribute('aria-pressed'),'true');
+ await page.screenshot({path:path.join(out,'donghai-garage-'+w+'.png')});
  await context.close();
  console.log(w+'px: entry, evidence links, B1, WebGL, no overflow passed');
 }
