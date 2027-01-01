@@ -2,7 +2,7 @@
 // 原則：全部預設關閉；要本人打開「看得見我」才會被同在一處的人看到，看人的人自己也要打開；好友要兩邊同意；
 // 位置只留最新一筆、只到約一百公尺；可以選一小時、八小時或一直開着，關閉或到期就刪掉，超過一天沒更新的不給看。好友和系統代理看得到，頁面上有寫明。
 import { LIMIT, clean, today } from './lamp.js';
-import { hallId } from './halls.js';
+import { hallId, hallSpot } from './halls.js';
 export const HERE_MIN = 30, PLACE_MIN = [60, 480], ALWAYS = '9999-12-31T00:00:00.000Z', FRESH = 864e5, MAX = { asks: 30, friends: 300 };
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString(), ABC = 'abcdefghjkmnpqrstuvwxyz23456789', newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => ABC[b % ABC.length]).join('');
 const all = async (db, q, ...b) => (await db.prepare(q).bind(...b).all()).results || [], one = (db, q, ...b) => db.prepare(q).bind(...b).first(), run = (db, q, ...b) => db.prepare(q).bind(...b).run();
@@ -39,7 +39,7 @@ async function friends(db, id) {
   return { code: c.code, stars: await starsOf(db, id), share: { visits: Boolean(c.visits), until: c.until > iso() ? c.until : '', always: c.until === ALWAYS }, asks, list: rows.map(r => ({ code: r.code, name: r.name, stars: r.stars, hidden: Boolean(r.mine_hide), ...(r.visits && !r.hide && { visits: log[r.id] || [] }), ...(!r.hide && r.x != null && r.until > iso() && r.at > iso(-FRESH) && { place: { x: r.x, y: r.y, at: r.at } }) })) };
 }
 // 好友推薦：自己也打開，才看得到別人（看得到的是名字、常去的會所、人氣、共同好友幾位）。離得近的、共同好友多的在前面
-const spot = h => { const p = String(h || '').split(',').map(Number); return p.length === 2 && p.every(Number.isFinite) ? p : null; }, kmTo = (a, b) => a && b ? Math.hypot((a[0] - b[0]) * 101.6, (a[1] - b[1]) * 110.9) : null;
+const spot = hallSpot, kmTo = (a, b) => a && b ? Math.hypot((a[0] - b[0]) * 101.6, (a[1] - b[1]) * 110.9) : null;
 async function suggest(db, id, sort) {
   const me = await one(db, 'SELECT hall FROM lamp_suggest WHERE user_id = ?', id), total = Number(await db.prepare(`SELECT COUNT(*) n FROM lamp_suggest g JOIN users u ON u.id = g.user_id WHERE g.user_id <> ? AND ${OK}`).bind(id).first('n') || 0);
   if (!me) { const h = await one(db, "SELECT hall, COUNT(*) n, MAX(day) d FROM lamp_log WHERE user_id = ? AND kind = 'visit' GROUP BY hall ORDER BY n DESC, d DESC LIMIT 1", id); return { on: false, total, hall: h ? h.hall : '' }; }
