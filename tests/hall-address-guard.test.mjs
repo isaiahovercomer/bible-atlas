@@ -1,12 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as H from '../functions/api/_lib/halls.js';
 import {createMockD1} from './mock_d1.mjs';import {onRequest as log} from '../functions/api/lamp/[[path]].js';import {onRequest as legacy} from '../functions/api/lampstand/visits.js';import {createSessionCookie,signToken} from '../functions/api/_lib/auth.js';import {today} from '../functions/api/_lib/lamp.js';
-const history=['120.6855348,24.1417008','120.7190972,24.3027269','120.79595,24.273202'],alias='120.6426455,24.1042354',real='120.6410593,24.1040476',B='https://bible-timemap.pages.dev';
+const history=['120.6855348,24.1417008','120.7190972,24.3027269','120.79595,24.273202','120.562839,24.1930949','120.6530758,24.3308053'],alias='120.6426455,24.1042354',real='120.6410593,24.1040476',B='https://bible-timemap.pages.dev';
 test('all marked historical/unverified and duplicate-display IDs remain readable but are ineligible for new visit/log; regular sites retain eligibility',()=>{
 const {halls,activeHalls,MODEL,hallActionAllowed,visitHalls}=new Function(fs.readFileSync(new URL('../site/lamp/halls.js',import.meta.url),'utf8')+';return {halls,activeHalls,MODEL,hallActionAllowed,visitHalls}')();
 for(const k of [...history,alias]){assert.ok(H.HALL_IDS.has(k));assert.equal(H.hallId(k),k);assert.ok(halls.some(a=>a.id===k));assert.equal(H.hallActionAllowed(k),false);assert.equal(hallActionAllowed(k),false);assert.ok(!visitHalls.some(a=>a.id===k))}
 for(const k of history){assert.ok(MODEL[k].page);assert.ok(activeHalls.some(a=>a.id===k))}
-assert.equal(H.hallActionAllowed(real),true);assert.equal(hallActionAllowed(real),true);assert.ok(visitHalls.some(a=>a.id===real));assert.equal(visitHalls.length,357);
+assert.equal(H.hallActionAllowed(real),true);assert.equal(hallActionAllowed(real),true);assert.ok(visitHalls.some(a=>a.id===real));assert.equal(visitHalls.length,356);
 const legacySource=fs.readFileSync(new URL('../site/lampstand/halls.js',import.meta.url),'utf8');const legacyGuard=fs.readFileSync(new URL('../site/lampstand/game18.js',import.meta.url),'utf8').split('\n')[0];const oldHalls=new Function(legacySource+';'+legacyGuard+';return {halls,legacyHallActionAllowed}')();for(const k of [...history,alias])assert.equal(oldHalls.legacyHallActionAllowed(oldHalls.halls.find(a=>a.id===k)),false);assert.equal(oldHalls.legacyHallActionAllowed(oldHalls.halls.find(a=>a.id===real)),true)
 });
 test('mock authenticated normal and legacy endpoints reject new actions on blocked sites but preserve previous logs',async()=>{
@@ -23,5 +23,5 @@ for(const hall of [...history,alias]){
 let [,me]=await api('me');for(const hall of [...history,alias])assert.equal(me.halls[hall].first,'2021-01-01');
 let [,visitor]=await old();for(const hall of [...history,alias])assert.equal(visitor.visits[hall],'2021-01-01');
 assert.equal((await api('log',{hall:real,kind:'visit'}))[0],200);
-assert.equal(sql.prepare('SELECT COUNT(*) n FROM lamp_log').get().n,5);
+assert.equal(sql.prepare('SELECT COUNT(*) n FROM lamp_log').get().n,7);
 });
