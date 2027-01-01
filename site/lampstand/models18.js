@@ -5,7 +5,8 @@ if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
-if(id==='tanzi')return (await import('./tanzi-audit.js?v=1')).tanzi()
+if(id==='fengyuan')return (await import('./fengyuan-audit.js?v=1')).fengyuan()
+ if(id==='tanzi')return (await import('./tanzi-audit.js?v=1')).tanzi()
  if(id==='jungong')return (await import('./jungong-audit.js?v=1')).jungong()
  if(id==='renhua')return (await import('./renhua-audit.js?v=1')).renhua()
  if(id==='dali')return (await import('./dali-audit.js?v=1')).dali()
@@ -607,23 +608,6 @@ if(id==='taiping'){
  block(2.38,22.21,9.45,7.66,1.42,.65,slate)
  for(let i=0;i<9;i++)block(2.38,22.3+i*.15,9.84,7.64,.045,.09,'#6c7079')
  lettering('神愛世人',2.38,22.96,9.94,6.94,1.34,'#ffffff')
- }else if(id==='fengyuan'){
- const pink='#be9785',black='#393c3b';
- block(0,0,-1,14,17.6,21,pink)
- for(let i=0;i<43;i++)block(0,i*.41,9.51,14,.018,.024,'#a58174')
- for(let i=1;i<5;i++){
-  for(let x of [-5.5,-3.5,3.6,5.45])block(x,i*3.55+.55,9.54,1.14,1.95,.12,glass)
-  for(let z of [-9,-4,1,6]){block(-7,i*3.55+.6,z,.1,1.92,3.6,black);block(-7.12,i*3.55+.29,z,.5,.28,4.1,cream)}
- }
- block(1,0,9.62,6,3.46,.16,black)
- for(let j=-2;j<=2;j++)block(1+j*1.08,.1,9.73,1,3.14,.12,'#364b51')
- block(1,3.88,11.53,9,.13,4.1,'#92abae')
- for(let j=-4;j<=4;j++)block(1+j,3.71,11.53,.1,.18,4.1,iron)
- for(let z of [9.6,11.6,13.54])block(1,3.7,z,9.2,.2,.16,iron)
- block(-2.35,.25,9.78,.46,2.9,.16,'#ae8750')
- column('台中市召會豐原會所',-4.61,8.24,9.82,.7,7.6,'#e2bc71')
- for(let i=1;i<=4;i++)block(2,i*3.55+.37,9.91,8.59,.22,1.23,'#545b5b')
- block(-5.35,0,11.6,3.24,.6,1.37,'#787f79');for(let x=-6.5;x<-3.8;x+=.51)block(x,.55,11.6,.7,.61,1.13,'#4c704c',leaf)
  }else if(['dajia','sanguang'].includes(id)){
  const green=id==='sanguang',metal=green?'#577461':'#594742',w=green?7.8:6.6;
  const blade=green?-3.65:3.08

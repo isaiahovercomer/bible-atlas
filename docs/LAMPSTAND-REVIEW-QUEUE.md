@@ -24,7 +24,7 @@
 | 16 | [仁化會所](https://bible-timemap.pages.dev/lampstand/hall-renhua.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大里區工業二路39號 |  2025年11月35/41/45三處街景及官方39號門牌；藍白磁磚、銀捲門與獨立銀門、上下白窗籠、屋頂雨棚、雙面深紅/褪橘紅直招。41號相連門面僅對照；側背、室內和尺寸待核。 |
 | 17 | [軍功會所](https://bible-timemap.pages.dev/lampstand/hall-jungong?view=sign) | 第7、15會所 · 地址依台中地圖 / 照片參考 · 台中市北屯區環中東路二段431號 |  2022門廳與正面、2025年5月捲門/11月夜照、12月高架與軍福十路多角街景、官方113衛星及431門牌。六可見層五陽臺、塔招及屋頂四燈、北牆、玻璃正門與捲門。439鄰棟不納入；未攝背側、尺寸及格柵用途待核。 |
 | 18 | [潭子會所](https://bible-timemap.pages.dev/lampstand/hall-tanzi.html) | 第15會所 · 門牌另有來源 / 待查核 · 台中市潭子區勝利十二街87巷43號 |  2012/2018/2022/2024/2025街景及官方43號門牌；青綠門、褪紅門楣、直招、金字；原點偏北15m已校正ID不變。16層住宅僅背景、鄰店非會所，實際使用樓層未核。 |
-| 19 | [豐原會所](https://bible-timemap.pages.dev/lampstand/hall-fengyuan.html) | 第18會所 · 門牌另有來源 / 照片參考 · 台中市豐原區西安街93號 | 待本輪逐館複查 |
+| 19 | [豐原會所](https://bible-timemap.pages.dev/lampstand/hall-fengyuan.html) | 第18會所 · 門牌另有來源 / 照片參考 · 台中市豐原區西安街93號 | 2022、2024、2025多向街景及市府93號門牌；六個可見層、粉褐磚、立體金字、雙塔屋頂、東神愛世人／西耶穌是主雙面白底紅字、入口雨棚與91巷三捲門。定位修正保留ID，法定樓層、尺寸及未攝背面待核。 |
 | 20 | [東勢會所](https://bible-timemap.pages.dev/lampstand/hall-dongshi.html) | 第18會所 · 門牌另有來源 / 照片參考 · 台中市東勢區東坑街119號 | 待本輪逐館複查 |
 | 21 | [后里小區](https://bible-timemap.pages.dev/lampstand/hall-houli.html) | 第18會所 · 門牌有出入 / 待查核 · 421臺中市后里區墩南里公安路一段293號 | 待本輪逐館複查 |
 | 22 | [石岡會所](https://bible-timemap.pages.dev/lampstand/hall-shigang.html) | 第18會所 · 地址依台中地圖 / 待查核 · 422臺中市石岡區萬興里萬興街46巷33號 | 待本輪逐館複查 |
