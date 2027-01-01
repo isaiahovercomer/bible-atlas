@@ -51,7 +51,7 @@
 | 43 | [雙十會所](https://bible-timemap.pages.dev/lampstand/hall-shuangshi.html) | 第30會所 · 官方門牌核對 | 2025年12月40巷雙向及轉角街景、2024年11月38巷公園側；屋頂神愛世人、轉角台中市召會、公園側主耶穌愛你、雙面直招；四層白磁磚共享樓身、弧形陽臺、寬捲門及白柱；門牌核對，背面、尺寸及使用範圍待核 |
 | 44 | [錦平小區](https://bible-timemap.pages.dev/lampstand/hall-jinping.html) | 第14會所 · 官方門牌、政府樓高佐證 | 錦平街16號4樓，戶別未核；中商新村福星公寓大廈共享14層/B2，市府整建審議及2025年12月整建後街景、2023年7月舊西面；白牆、藍灰陽臺、木色直柵、U形中庭及車庫坡道。尺寸、背面與指定入口待核，不標全樓層或虛構會所招牌 |
 | 45 | [富榮小區](https://bible-timemap.pages.dev/lampstand/hall-furong.html) | 第14會所 · 市府門牌 · 台中市東區富仁里富榮街35號 | 2024年11月雙向街景雙面紅字凸招牌、銀灰捲門、紅鐵柵及共享四層可見立面、頂部窗帶；2026/02/15周訊證實小區名稱；實際入口與上層使用、尺寸、背面待核 |
-| 46 | [得榮小區](https://bible-timemap.pages.dev/lampstand/hall-derong.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北屯路48之1號 | 待本輪逐館複查 |
+| 46 | [得榮小區](https://bible-timemap.pages.dev/lampstand/hall-derong.html) | 第14會所 · 現行公開聚會場址待核 | 台北通訊錄與華人教會名錄列舊址；市府確認北屯區北京里48之1號，2020/2024街景與教育局1至4樓資料見其他用途；台中現行名錄未列。保留舊ID，停未核模型、新導航與新打卡 |
 | 47 | [市政會所](https://bible-timemap.pages.dev/lampstand/hall-shizheng.html) | 第16會所 · 門牌另有來源 / 待查核 · 台中市西屯區大容東街90號11樓 | 待本輪逐館複查 |
 | 48 | [基隆市召會](https://bible-timemap.pages.dev/lampstand/hall-keelung.html) | 照片參考 · 基隆市信二路225號 | 待本輪逐館複查 |
 | 49 | [羅東鎮召會](https://bible-timemap.pages.dev/lampstand/hall-luodong.html) | 照片參考 · 宜蘭縣羅東鎮河濱路95號 | 待本輪逐館複查 |
