@@ -1,4 +1,4 @@
-import {atlas} from './atlas18.js?v=36';
+import {atlas} from './atlas18.js?v=37';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()

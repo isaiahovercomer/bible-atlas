@@ -1,6 +1,6 @@
 // 守護金燈臺：巨人和空中的黑影會來攻打已經點亮的燈臺；打卡、禱告、添油、對戰都能退敵。規則在 functions/api/_lib/lamp-siege.js
 const Siege = (() => {
-  const q = s => document.getElementById(s), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), hallOf = new Map(halls.map(h => [h.id, h])), NAME = { small: '小巨人', mid: '巨人', big: '大巨人', shadow: '墮落的天使' }, TOLD = 'lampstand.tw.told', HALF = 12 * 36e5;
+  const q = s => document.getElementById(s), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), hallOf = new Map(halls.map(h => [h.id, displayHallRecord(h)])), NAME = { small: '小巨人', mid: '巨人', big: '大巨人', shadow: '墮落的天使' }, TOLD = 'lampstand.tw.told', HALF = 12 * 36e5;
   const api = async (p, body) => { const r = await fetch('/api/lamp/' + p, { credentials: 'same-origin', ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) }); return [r.status, await r.json()]; };
   let S = { foes: [], life: {}, off: false }, skew = 0, me = null, G = null, D = null, open_ = null, asked = false; const now = () => Date.now() + skew;
   const name = f => (hallOf.get(f.hall) || { names: ['會所'] }).names[0], life = h => S.life[h] ?? 100, here = f => f.arrive <= now(), long = ms => { const h = Math.floor(ms / 36e5 + .2) >= 24 ? Math.floor(ms / 36e5 + .2) : ms / 36e5; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' 分鐘' : h < 24 ? Math.round(h) + ' 小時' : `${Math.floor(h / 24)} 天${Math.round(h % 24) ? ' ' + Math.round(h % 24) + ' 小時' : ''}`; };
