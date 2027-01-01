@@ -49,7 +49,7 @@
 | 41 | [嶺東會所](https://bible-timemap.pages.dev/lampstand/hall-lingdong.html) | 第12會所 · 官方門牌核對 | 2024年10月門面及排水道對岸街景核對；28號招牌、玻璃入口與窄捲門、紅磚騎樓柱、二樓綠窗花、四層共享排屋、陶瓦簷及弧形屋頂女兒牆。2024年12月官方聚會報導；現今聚會時段、上層使用與背面待核 |
 | 42 | [美德會所](https://bible-timemap.pages.dev/lampstand/hall-meide.html) | 第13會所 · 官方門牌核對 | 2025年10月東西街景及281號門牌核對；兩扇寬銀捲門、左側鐵格小門、右橫條門和雨遮、紅白橫招及雙面直招、六層共享樓身、金屬淺斜屋頂；2022年3月開門玻璃門實照；官方地址1樓，上層使用、背面及尺寸待核 |
 | 43 | [雙十會所](https://bible-timemap.pages.dev/lampstand/hall-shuangshi.html) | 第30會所 · 官方門牌核對 | 2025年12月40巷雙向及轉角街景、2024年11月38巷公園側；屋頂神愛世人、轉角台中市召會、公園側主耶穌愛你、雙面直招；四層白磁磚共享樓身、弧形陽臺、寬捲門及白柱；門牌核對，背面、尺寸及使用範圍待核 |
-| 44 | [錦平小區](https://bible-timemap.pages.dev/lampstand/hall-jinping.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北區錦平街16號4樓 | 待本輪逐館複查 |
+| 44 | [錦平小區](https://bible-timemap.pages.dev/lampstand/hall-jinping.html) | 第14會所 · 官方門牌、政府樓高佐證 | 錦平街16號4樓，戶別未核；中商新村福星公寓大廈共享14層/B2，市府整建審議及2025年12月整建後街景、2023年7月舊西面；白牆、藍灰陽臺、木色直柵、U形中庭及車庫坡道。尺寸、背面與指定入口待核，不標全樓層或虛構會所招牌 |
 | 45 | [富榮會所](https://bible-timemap.pages.dev/lampstand/hall-furong.html) | 第14會所 · 地址依台中地圖 / 待查核 · 台中市東區富仁里富榮街35號 | 待本輪逐館複查 |
 | 46 | [得榮小區](https://bible-timemap.pages.dev/lampstand/hall-derong.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北屯路48之1號 | 待本輪逐館複查 |
 | 47 | [市政會所](https://bible-timemap.pages.dev/lampstand/hall-shizheng.html) | 第16會所 · 門牌另有來源 / 待查核 · 台中市西屯區大容東街90號11樓 | 待本輪逐館複查 |

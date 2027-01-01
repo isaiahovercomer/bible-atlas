@@ -1,4 +1,4 @@
-import {atlas} from './atlas18.js?v=69';
+import {atlas} from './atlas18.js?v=70';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;return {s,mats:[]}}
@@ -6,6 +6,7 @@ if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
+if(id==='jinping')return (await import('./jinping-audit.js?v=1')).jinping()
 if(id==='shuangshi')return (await import('./shuangshi-audit.js?v=1')).shuangshi()
 if(id==='meide')return (await import('./meide-audit.js?v=1')).meide()
 if(id==='lingdong')return (await import('./lingdong-audit.js?v=1')).lingdong()
@@ -505,7 +506,8 @@ if(id==='taiping'){
  column('大雅召會',2.78,9.4,9.21,1.49,7.53,'#a33133')
  lettering('聚會所',2.78,4.63,9.21,1.79,.73,'#a33133')
  block(4,15.98,5.2,6.6,.18,7.4,'#545254')
- }else if(id==='shuangshi'){
+ }else if(id==='jinping')return (await import('./jinping-audit.js?v=1')).jinping()
+if(id==='shuangshi'){
  const sand='#c7ad98'
  // Splayed corner, two wings with recessed windows, projecting fascia.
  block(0,0,-2,15,15,11,sand)
