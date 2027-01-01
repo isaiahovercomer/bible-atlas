@@ -45,8 +45,8 @@
 | 37 | [經貿會所](https://bible-timemap.pages.dev/lampstand/hall-jingmao.html) | 第5會所區域 · 公開場址待核 | 2023／2025多角街景無會所標誌，北屯候選門牌與市府西屯資料有出入；2024開展記錄不證明會所現址 |
 | 38 | [興進會所](https://bible-timemap.pages.dev/lampstand/hall-xingjin.html) | 第6會所 · 官方門牌核對25-12雙面直招、2022與2019原色、七層興進龍庭共享樓身、頂部大樓名、兩色磁磚、雨棚、地面商家；單元及入口待核 |
 | 39 | [三光會所](https://bible-timemap.pages.dev/lampstand/hall-sanguang.html) | 第6會所 · 官方名錄及市府地標核對25-12雙側招牌、2020/2022原色、2018-04開門玻璃門、兩捲門、無障礙坡道及五層共享樓身；獨立門牌66未查得、上層用範圍待核 |
-| 40 | [逢甲會所](https://bible-timemap.pages.dev/lampstand/hall-fengjia.html) | 第8會所 · 門牌另有來源 / 門面更新 · 台中市西屯區逢甲路19巷9號 | 待本輪逐館複查 |
-| 41 | [嶺東會所](https://bible-timemap.pages.dev/lampstand/hall-lingdong.html) | 第12會所 · 地址依台中地圖 / 待查核 · 台中市南屯區春社里忠勇路17-60巷28號 | 待本輪逐館複查 |
+| 40 | [逢甲會所](https://bible-timemap.pages.dev/lampstand/hall-fengjia.html) | 第8會所 · 官方門牌核對 | 2024年12月三向街景及政府門牌核對；左側玻璃入口與暗門、褐磚騎樓低牆白欄杆、紅白雙面直招與橫招、四層共享樓身及退縮屋頂露臺；上層使用、背面及尺寸待核 |
+| 41 | [嶺東會所](https://bible-timemap.pages.dev/lampstand/hall-lingdong.html) | 第12會所 · 官方門牌核對 | 2024年10月門面及排水道對岸街景核對；28號招牌、玻璃入口與窄捲門、紅磚騎樓柱、二樓綠窗花、四層共享排屋、陶瓦簷及弧形屋頂女兒牆。2024年12月官方聚會報導；現今聚會時段、上層使用與背面待核 |
 | 42 | [美德會所](https://bible-timemap.pages.dev/lampstand/hall-meide.html) | 第13會所 · 門牌另有來源 / 門面更新 · 台中市北區美德街281號1樓 | 待本輪逐館複查 |
 | 43 | [雙十會所](https://bible-timemap.pages.dev/lampstand/hall-shuangshi.html) | 第14會所 · 門牌另有來源 / 照片參考 · 台中市北區雙十路二段40巷16號 | 待本輪逐館複查 |
 | 44 | [錦平小區](https://bible-timemap.pages.dev/lampstand/hall-jinping.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北區錦平街16號4樓 | 待本輪逐館複查 |
