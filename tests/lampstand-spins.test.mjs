@@ -1,3 +1,4 @@
+import {hallSpot} from '../functions/api/_lib/halls.js'
 import {DatabaseSync} from 'node:sqlite'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -14,7 +15,7 @@ let now=Date.parse('2026-12-31T14:10:00Z');Date.now=()=>now
 let owner='a'
 async function call(action,ticket,hall=halls[0],expected=200){
  const cookie=await signToken({uid:owner,sv:1,exp:now/1000+900},env)
- const request=new Request('https://example.com/api/lampstand/visits',{method:action?'POST':'GET',headers:{Cookie:'btm_session='+cookie,Origin:'https://example.com','Content-Type':'application/json'},body:action?JSON.stringify({action,ticket,hall,account:owner}):undefined})
+ const request=new Request('https://example.com/api/lampstand/visits',{method:action?'POST':'GET',headers:{Cookie:'btm_session='+cookie,Origin:'https://example.com','Content-Type':'application/json'},body:action?JSON.stringify({action,ticket,hall,account:owner,at:{x:hallSpot(hall)[0],y:hallSpot(hall)[1],r:20}}):undefined})
  const result=await onRequest({request,env});assert.equal(result.status,expected);return result.json()
 }
 const start=await call('begin')

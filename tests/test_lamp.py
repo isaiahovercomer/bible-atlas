@@ -54,7 +54,7 @@ class Lamp(unittest.TestCase):
     def test_friends(self):
         at = {'latitude': 24.13406, 'longitude': 120.68156, 'accuracy': 12}; P = []
         for n in ('甲', '乙'):
-            g = self.page(has_touch=True, permissions=['geolocation'], geolocation=at); g.goto(U + '/dev-login?u=朋友' + n); g.wait_for_function('Social.S.me'); g.evaluate("fetch('/api/lamp/log',{method:'POST',body:JSON.stringify({hall:halls.find(h=>h.model==='fx').id,kind:'visit'})}).then(()=>Social.load())"); g.wait_for_function('Social.S.me.visits===1')
+            g = self.page(has_touch=True, permissions=['geolocation'], geolocation=at); g.goto(U + '/dev-login?u=朋友' + n); g.wait_for_function('Social.S.me'); g.evaluate("fetch('/api/lamp/log',{method:'POST',body:JSON.stringify({hall:halls.find(h=>h.model==='fx').id,kind:'visit',at:(h=>({x:h.x,y:h.y,r:20}))(halls.find(h=>h.model==='fx'))})}).then(()=>Social.load())"); g.wait_for_function('Social.S.me.visits===1')
             g.evaluate("Social.open(halls.find(h=>h.model==='fx').id)"); g.click('#h-near'); g.fill('#n-nick', n + '弟兄'); g.click('#n-on'); g.wait_for_selector('#n-off'); P.append(g)
         a, b = P; self.assertIn('甲弟兄', b.inner_text('#near-in')); self.shot(b, 'near'); b.click('[data-star]'); b.wait_for_selector('[data-star]:disabled'); b.click('[data-ask]'); b.wait_for_selector('[data-ask]:disabled')
         a.wait_for_selector('[data-star]', timeout=20000); a.wait_for_function("document.querySelector('.mine').textContent.includes('1')", timeout=20000); self.assertIn('給了你一顆星', a.inner_text('#near-in')); a.evaluate("document.querySelector('#near').close()")
@@ -136,10 +136,10 @@ class Lamp(unittest.TestCase):
         def swipe(dx, dy): b = g.evaluate(box, h); x, y = M['x'] + b['x'] - dx / 2, M['y'] + b['y'] - b['tall'] * .6 - dy / 2; g.mouse.move(x, y); g.mouse.down(); [g.mouse.move(x + dx * i / 8, y + dy * i / 8) for i in range(1, 9)]; g.mouse.up()
         c0 = g.evaluate('m.getCenter().toArray()'); swipe(120, 6); g.wait_for_function('Loot.W&&Loot.W.plan'); self.assertEqual(g.evaluate('m.getCenter().toArray()'), c0); self.assertTrue(g.is_hidden('#wheel')); g.wait_for_function('!Loot.W', timeout=90000); self.assertEqual(g.evaluate('Social.S.me.spins.length'), 0); self.assertFalse(g.locator('dialog[open]').count())
         swipe(8, 90); g.wait_for_timeout(300); self.assertNotEqual(g.evaluate('m.getCenter().toArray()'), c0); self.assertFalse(g.evaluate('Boolean(Loot.W)')); self.assertTrue(g.evaluate('m.dragPan.isEnabled()')); g.evaluate("c=>m.jumpTo({center:c})", c0); g.wait_for_timeout(500)
-        g.evaluate("id=>Social.visit(id)", h); g.wait_for_function('id=>Loot.can(id)', arg=h); g.wait_for_timeout(1200); self.shot(g, 'wheel1'); swipe(120, 4); g.wait_for_function("Loot.W&&Loot.W.state==='spin'"); g.wait_for_timeout(700); self.shot(g, 'wheel2'); g.wait_for_function("Loot.W.state==='drop'", timeout=90000); g.wait_for_timeout(300); self.shot(g, 'wheel3')
+        g.evaluate("id=>fetch('/dev-older').then(()=>{const h=halls.find(h=>h.id===id);return Social.visit(id,{x:h.x,y:h.y,r:20})})", h); g.wait_for_function('id=>Loot.can(id)', arg=h); g.wait_for_timeout(1200); self.shot(g, 'wheel1'); swipe(120, 4); g.wait_for_function("Loot.W&&Loot.W.state==='spin'"); g.wait_for_timeout(700); self.shot(g, 'wheel2'); g.wait_for_function("Loot.W.state==='drop'", timeout=90000); g.wait_for_timeout(300); self.shot(g, 'wheel3')
         g.wait_for_selector('#w-ok', timeout=60000); g.wait_for_timeout(900); self.shot(g, 'wheel4'); self.assertGreaterEqual(g.evaluate('Social.S.me.spins[0].items.length'), 2); g.click('#w-card'); g.wait_for_selector('#card-s[href^="data:image/png"]'); g.wait_for_timeout(800); self.shot(g, 'card'); self.assertFalse(g.evaluate('id=>Loot.can(id)', h)); self.assertTrue(g.is_hidden('#wheel'))
         g.click('#card-b'); g.wait_for_selector('.dex button'); g.wait_for_timeout(500); self.shot(g, 'dex'); self.assertIn('1 / 363', g.inner_text('.sum')); g.click('[data-dex=item]'); self.shot(g, 'dex2')
-        h2 = g.evaluate("halls.find(h=>MODEL[h.id]&&MODEL[h.id].page==='hall-beigang').id"); g.evaluate("id=>Social.visit(id)", h2); g.wait_for_function('id=>Loot.can(id)', arg=h2); g.evaluate('id=>{Loot.open(id)}', h2); g.wait_for_selector('#wheel-go:visible', timeout=60000); g.wait_for_timeout(4500); self.shot(g, 'wheel5'); g.click('#wheel-go'); g.wait_for_selector('#w-ok', timeout=90000); g.click('#w-ok'); g.wait_for_function('!Loot.W', timeout=20000)
+        h2 = g.evaluate("halls.find(h=>MODEL[h.id]&&MODEL[h.id].page==='hall-beigang').id"); g.evaluate("id=>fetch('/dev-older').then(()=>{const h=halls.find(h=>h.id===id);return Social.visit(id,{x:h.x,y:h.y,r:20})})", h2); g.wait_for_function('id=>Loot.can(id)', arg=h2); g.evaluate('id=>{Loot.open(id)}', h2); g.wait_for_selector('#wheel-go:visible', timeout=60000); g.wait_for_timeout(4500); self.shot(g, 'wheel5'); g.click('#wheel-go'); g.wait_for_selector('#w-ok', timeout=90000); g.click('#w-ok'); g.wait_for_function('!Loot.W', timeout=20000)
         g.goto(U + '/lamp/?bag=1'); g.wait_for_selector('#loot[open]'); self.assertEqual(self.er, [])
 
 
@@ -162,13 +162,18 @@ class Lamp(unittest.TestCase):
     def test_footprints_follow_the_account(self):
         """足跡跟着帳號：登出、換人登入都看不到前一個人的；沒登入時只有這台裝置自己的，可以清掉。左上角的圖示回首頁。"""
         g = self.page(); HALL = "halls.find(h=>h.model==='fx').id"
-        g.goto(U + '/dev-login?u=足跡甲'); g.wait_for_function('Social.S.me'); g.evaluate("fetch('/api/lamp/log',{method:'POST',body:JSON.stringify({hall:" + HALL + ",kind:'visit'})}).then(()=>Social.load())"); g.wait_for_function('Social.S.me.visits===1&&Object.keys(visits).length===1')
+        g.goto(U + '/dev-login?u=足跡甲'); g.wait_for_function('Social.S.me'); g.evaluate("fetch('/api/lamp/log',{method:'POST',body:JSON.stringify({hall:" + HALL + ",kind:'visit',at:(h=>({x:h.x,y:h.y,r:20}))(halls.find(h=>h.model==='fx'))})}).then(()=>Social.load())"); g.wait_for_function('Social.S.me.visits===1&&Object.keys(visits).length===1')
         g.evaluate("localStorage.setItem('lampstand.tw.visits',JSON.stringify({[" + HALL + "]:'2026/12/31'}))"); g.reload(); g.wait_for_function('Social.S.me'); self.assertIsNone(g.evaluate("localStorage.getItem('lampstand.tw.visits')"))      # 以前混進來的會清掉
         g.click('#acct'); g.click('#a-out'); g.wait_for_function("Social.S.on&&!Social.S.me&&document.querySelector('#acct').textContent==='登入'", timeout=20000); self.assertEqual(g.evaluate('Object.keys(visits).length'), 0); self.assertIn('我照亮了 0%', g.text_content('#cover')); self.assertIsNone(g.evaluate("localStorage.getItem('lampstand.tw.mine')"))
         g.goto(U + '/dev-login?u=足跡乙'); g.wait_for_function('Social.S.me'); self.assertEqual(g.evaluate('Object.keys(visits).length'), 0)
         g.evaluate("fetch('/api/auth/logout',{method:'POST'})"); g.evaluate("localStorage.setItem('lampstand.tw.visits',JSON.stringify({[" + HALL + "]:'2026/12/31'}))"); g.context.clear_cookies(); g.goto(U + '/lamp/'); g.wait_for_function('Social.S.on&&Object.keys(visits).length===1'); self.assertIn('這台裝置照亮了', g.text_content('#cover'))
         g.click('#enter'); g.wait_for_function('ready&&mode===1', timeout=60000); g.click('#book'); self.assertIn('不屬於哪個帳號', g.inner_text('#me')); g.click('#g-clear'); g.click('#g-clear'); self.assertEqual(g.evaluate('Object.keys(visits).length'), 0); self.assertIsNone(g.evaluate("localStorage.getItem('lampstand.tw.visits')"))
         g.evaluate("$('panel').close()"); g.click('#brand'); self.assertEqual(g.evaluate('mode'), 0); self.assertTrue(g.is_visible('#welcome')); self.assertEqual(self.er, [])
+
+    def test_server_checks_the_spot(self):
+        """位置不對、來不及，伺服器都不收：畫面說明原因，這台裝置也不留足跡。"""
+        g = self.page(); g.goto(U + '/dev-login?u=核對'); g.wait_for_function('Social.S.me'); go = "([n,dy])=>{const h=halls.find(h=>h.names[0].includes(n)&&hallActionAllowed(h.id));return Social.visit(h.id,{x:h.x,y:h.y+dy,r:20})}"
+        ok, why = g.evaluate(go, ['東海會所', .02]); self.assertFalse(ok); self.assertIn('太遠', why); self.assertTrue(g.evaluate(go, ['東海會所', 0])[0]); ok, why = g.evaluate(go, ['高雄', 0]); self.assertFalse(ok); self.assertIn('到不了', why); self.assertEqual(g.evaluate('[Social.S.me.visits,Object.keys(visits).length]'), [1, 1]); self.assertEqual(self.er, [])
 
     def test_steady(self):
         """圖資卡住：燈臺照樣出來、有按鈕可以重載；圖形記憶體被收走：自己重開，回到原地。"""

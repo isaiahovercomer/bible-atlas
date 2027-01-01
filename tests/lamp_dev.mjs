@@ -13,6 +13,7 @@ http.createServer(async (q, r) => {
   const u = new URL(q.url, `http://localhost:${port}`), send = (c, b, h) => { r.writeHead(c, h); r.end(b); };
   if (u.pathname === '/dev-login') { const id = u.searchParams.get('u') || '測試'; add(id); if (id === '站長') sql.prepare("UPDATE users SET email = 'owner@example.com' WHERE id = ?").run(id); return send(302, '', { Location: '/lamp/', 'Set-Cookie': await createSessionCookie({ id, session_version: 1 }, new Request(u), env) }); }
   if (u.pathname === '/api/auth/me') return send(200, '{"isAdmin":false,"identities":[{"provider":"line"}],"providers":{"google":true,"line":true}}', { 'Content-Type': 'application/json' });
+  if (u.pathname === '/dev-older') { sql.exec("UPDATE lamp_log SET at = '2020-01-01T00:00:00.000Z'"); return send(200, '{}'); }
   if (u.pathname === '/api/auth/logout') return send(200, '{}', { 'Set-Cookie': 'btm_session=; Path=/; Max-Age=0' });
   if (u.pathname === '/api/config') return send(200, '{"db":true,"google":true,"line":true}', { 'Content-Type': 'application/json' });
   if (u.pathname.startsWith('/api/lamp/')) { const c = []; for await (const x of q) c.push(x); const R = await lamp({ env, params: { path: u.pathname.slice(10).split('/') }, request: new Request(u, { method: q.method, headers: q.headers, body: c.length ? Buffer.concat(c) : undefined }) }); return send(R.status, Buffer.from(await R.arrayBuffer()), Object.fromEntries(R.headers)); }

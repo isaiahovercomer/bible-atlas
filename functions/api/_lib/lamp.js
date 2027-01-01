@@ -41,7 +41,7 @@ async function tidy(db) {
   if (q.length) await db.batch(q);
 }
 // 記一筆：今天在這裏打卡或禱告
-export const mark = (db, id, hall, kind) => db.prepare("INSERT INTO lamp_log (user_id, hall, day, kind, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, hall, day) DO UPDATE SET kind = 'visit', at = excluded.at WHERE excluded.kind = 'visit'").bind(id, hall, today(), kind, new Date().toISOString()).run();
+export const mark = (db, id, hall, kind, at = new Date().toISOString()) => db.prepare("INSERT INTO lamp_log (user_id, hall, day, kind, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, hall, day) DO UPDATE SET kind = 'visit', at = excluded.at WHERE excluded.kind = 'visit'").bind(id, hall, today(), kind, at).run();
 // 每個會所：打卡次數 v、禱告次數 p、來過或禱告過的人數 n
 export async function hallStats(db, from = '') {
   const { results } = await db.prepare("SELECT hall, SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE day >= ? GROUP BY hall").bind(from).all();

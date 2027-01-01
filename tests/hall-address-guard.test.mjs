@@ -1,3 +1,4 @@
+import {hallSpot} from '../functions/api/_lib/halls.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as H from '../functions/api/_lib/halls.js';
 import {createMockD1} from './mock_d1.mjs';import {onRequest as log} from '../functions/api/lamp/[[path]].js';import {onRequest as legacy} from '../functions/api/lampstand/visits.js';import {createSessionCookie,signToken} from '../functions/api/_lib/auth.js';import {today} from '../functions/api/_lib/lamp.js';
@@ -22,6 +23,6 @@ for(const hall of [...history,alias]){
 }
 let [,me]=await api('me');for(const hall of [...history,alias])assert.equal(me.halls[hall].first,'2021-01-01');
 let [,visitor]=await old();for(const hall of [...history,alias])assert.equal(visitor.visits[hall],'2021-01-01');
-assert.equal((await api('log',{hall:real,kind:'visit'}))[0],200);
+assert.equal((await api('log',{hall:real,kind:'visit',at:{x:hallSpot(real)[0],y:hallSpot(real)[1],r:20}}))[0],200);
 assert.equal(sql.prepare('SELECT COUNT(*) n FROM lamp_log').get().n,10);
 });

@@ -11,11 +11,12 @@
 // GET  /api/lamp/here|friends|friend/who?code=；POST here { on, hall, nick }、star { code }、friend/ask|answer|remove|hide|newcode、share { visits, minutes }、place { x, y }（需登入，見 _lib/lamp-friends.js）
 // GET  /api/lamp/siege → 正在進攻的、各燈臺的狀況（公開）；siege/me → 我的油和體力；POST siege/oil { hall }、siege/duel { foe }、siege/score { foe, hits }；admin/siege（系統代理：GET 看、POST { off } 開關）
 import { SESSION_COOKIE, clearCookie, isSecureRequest, jsonResponse, resolveActiveUser } from '../_lib/auth.js';
-import { allReviews, dropRecord, overview, pals as palList, persons, records } from '../_lib/lamp-admin.js';
+import { odd, allReviews, dropRecord, overview, pals as palList, persons, records } from '../_lib/lamp-admin.js';
 import { HALL_IDS, hallId, hallActionAllowed } from '../_lib/halls.js';
 import * as F from '../_lib/lamp-friends.js';
 import { SIEGE, SIEGE_POSTS, act, adminField, afterLog, field, pause, giveOil, wallet, winsOf } from '../_lib/lamp-siege.js';
 import { spin, spins } from '../_lib/lamp-loot.js';
+import { checkSpot } from '../_lib/lamp-spot.js';
 import { over, source } from '../_lib/gate.js';
 import { HOW, readPoints, route } from '../_lib/lamp-route.js';
 import { LIMIT, RULE, clean, dropReview, mark, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
@@ -45,7 +46,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (p.hidden) { const a = await resolveActiveUser(request, env); if (!a.isAdmin) return jsonResponse({ error: 'not_found' }, 404); }
     return new Response(Uint8Array.from(atob(p.data), c => c.charCodeAt(0)), { headers: { 'Content-Type': p.type, 'Cache-Control': p.hidden ? 'no-store' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } });
   }
-  const GETS = ['siege/me', 'me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/pals', 'admin/records', 'admin/reviews'], POSTS = [...SIEGE_POSTS, 'spin', 'admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
+  const GETS = ['siege/me', 'me', 'people', 'reviews', 'reported', 'admin/overview', 'admin/people', 'admin/pals', 'admin/records', 'admin/odd', 'admin/reviews'], POSTS = [...SIEGE_POSTS, 'spin', 'admin/drop', 'review/hide', 'log', 'name', 'review', 'review/delete', 'review/restore', 'report'];
   const pals = F.GETS.includes(path) || F.POSTS.includes(path);
   if (path === 'admin/siege') (method === 'POST' ? POSTS : GETS).push(path);
   if (!pals && !GETS.includes(path) && !POSTS.includes(path)) return jsonResponse({ error: 'not_found' }, 404);
@@ -61,7 +62,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (!me.admin) return jsonResponse({ error: 'forbidden' }, 403); const u = url.searchParams;
     if (path === 'admin/siege' && method === 'GET') return jsonResponse(await adminField(db));
     if (path === 'admin/overview') await F.ensureFriends(db);
-    if (path === 'admin/overview') return jsonResponse(await overview(db)); if (path === 'admin/pals') { await F.ensureFriends(db); return jsonResponse(await palList(db)); } if (path === 'admin/people') return jsonResponse(await persons(db)); if (path === 'admin/records') return jsonResponse(await records(db, u)); if (path === 'admin/reviews') return jsonResponse(await allReviews(db, u));
+    if (path === 'admin/overview') return jsonResponse(await overview(db)); if (path === 'admin/pals') { await F.ensureFriends(db); return jsonResponse(await palList(db)); } if (path === 'admin/odd') return jsonResponse({ list: await odd(db) }); if (path === 'admin/people') return jsonResponse(await persons(db)); if (path === 'admin/records') return jsonResponse(await records(db, u)); if (path === 'admin/reviews') return jsonResponse(await allReviews(db, u));
   }
   const id = auth.user.id, name = auth.user.display_name || '';
   if (pals && method === 'GET') { const [c, d] = await F.social(db, id, path, method, null, url); return jsonResponse(d, c); }
@@ -94,7 +95,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const won = await winsOf(db, id), before = await personLog(db, id, won), had = before.halls[hall] && before.halls[hall].today;
   if (had === 'visit' || had === kind) return jsonResponse({ error: 'already_today', kind: had, me: { name, ...before } }, 409);
   if (kind === 'pray' && before.prayedToday >= RULE.prayDay) return jsonResponse({ error: 'pray_limit', limit: RULE.prayDay }, 429);
-  await mark(db, id, hall, kind); const siege = await afterLog(db, id, hall, kind);
+  const spot = kind === 'visit' ? await checkSpot(db, id, hall, body.at) : {}; if (spot.error) return jsonResponse({ error: spot.error, from: spot.from, me: { name, ...before } }, 422);
+  await mark(db, id, hall, kind, spot.at); const siege = await afterLog(db, id, hall, kind);
   const log = await personLog(db, id, await winsOf(db, id)), s = await db.prepare("SELECT SUM(kind = 'visit') v, SUM(kind = 'pray') p, COUNT(DISTINCT user_id) n FROM lamp_log WHERE hall = ?").bind(hall).first();
   return jsonResponse({ ok: true, siege, gain: log.xp - before.xp, up: log.level > before.level, me: { name, ...log }, hall: dress({ v: s.v, p: s.p, n: s.n }) });
 }

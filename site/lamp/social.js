@@ -27,24 +27,27 @@ const Social = (() => {
     try { S.providers = await (await fetch('/api/config')).json(); } catch {}
     const [c, d] = await api('me').catch(() => [0]); if (c === 200) { takeMe(d); flush(); } else if (c) { S.me = null; guest(); card(); if (typeof Friends === 'object') Friends.invite(); }
   }
-  async function send(hall, kind) {
+  // 伺服器不收這次打卡的原因
+  const NO = { no_position: '沒有收到位置，請再按一次打卡', old_position: '位置是之前的，請在現場再打一次', rough_position: '位置太粗略，走到窗邊或室外再試一次', too_far: '你的位置離這個會所太遠', too_fast: '離你上一次打卡太遠，這麼短的時間到不了' };
+  async function send(hall, kind, at) {
     if(!hallActionAllowed(hall))return [400,{error:'hall_address_unverified'}];
-    const [c, d] = await api('log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hall, kind }) }); if (c === 401) { S.me = null; guest(); card(); }
+    const [c, d] = await api('log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hall, kind, at }) }); if (c === 401) { S.me = null; guest(); card(); }
     if (d.me) takeMe(d.me); if (d.hall) { S.halls[hall] = d.hall; redraw(); if (kind === 'visit') setTimeout(() => ignite(hall), 3600); } return [c, d];
   }
-  async function flush() { for (const x of read()) { if(!hallActionAllowed(x.hall)||x.who&&x.who!==S.me?.name)continue; const [c] = await send(x.hall, 'visit').catch(() => [0]); if (c === 200 || c === 409 || c === 400) write(read().filter(y => y.hall !== x.hall)); } }
-  // 到現場打卡：定位在本機比對過了才會呼叫；只送會所編號，不送位置
-  async function visit(id) {
-    if(!hallActionAllowed(id))return '現行聚會地址待核，暫停新增打卡';
-    if (!S.on || !S.me) { const a = read(); if (!a.some(x => x.hall === id)) write([...a, { hall: id, day: day() }]); return S.on ? '今天登入的話，這次打卡會加到這個會所的光裏' : '連上網路後會補記'; }
-    try { const [c, d] = await send(id, 'visit'); if (c === 200) return `經驗值 +${d.gain}${d.up ? '，升到第 ' + d.me.level + ' 級' : ''}。這個會所亮了 ${d.hall.lamps} 盞燈${typeof Siege === 'object' ? Siege.logged(id, d.siege) : ''}`; if (c === 409) return '今天已經在這裏打過卡了，明天再來'; } catch {} write([...read().filter(x => x.hall !== id), { hall: id, day: day(), ...(S.me && { who: S.me.name }) }]); return '連上網路後會補記';
+  async function flush() { for (const x of read()) { if(!hallActionAllowed(x.hall)||x.who&&x.who!==S.me?.name)continue; const [c, d] = await send(x.hall, 'visit', x.at).catch(() => [0]); if (c === 422) tip(`${hallOf.get(x.hall)?.names[0] || '會所'}：補記沒有成功。${NO[d.error] || ''}`); if (c === 200 || c === 409 || c === 400 || c === 422) write(read().filter(y => y.hall !== x.hall)); } }
+  // 到現場打卡：手機先比對，再把這一次的位置交給伺服器核對；伺服器核對完就丟掉，不存。回 [有沒有算, 說明]
+  async function visit(id, at) {
+    if(!hallActionAllowed(id))return [false,'現行聚會地址待核，暫停新增打卡'];
+    if (!S.on || !S.me) { const a = read(); if (!a.some(x => x.hall === id)) write([...a, { hall: id, day: day(), at }]); return [true, S.on ? '今天登入的話，這次打卡會加到這個會所的光裏' : '連上網路後會補記']; }
+    try { const [c, d] = await send(id, 'visit', at && { x: at.x, y: at.y, r: at.r });      // 當場送的用伺服器的時間，不怕手機的鐘不準
+      if (c === 422) return [false, NO[d.error] || '這次沒有算，請再試一次']; if (c === 200) return [true, `經驗值 +${d.gain}${d.up ? '，升到第 ' + d.me.level + ' 級' : ''}。這個會所亮了 ${d.hall.lamps} 盞燈${typeof Siege === 'object' ? Siege.logged(id, d.siege) : ''}`]; if (c === 409) return [true, '今天已經在這裏打過卡了，明天再來']; } catch {} write([...read().filter(x => x.hall !== id), { hall: id, day: day(), at, ...(S.me && { who: S.me.name }) }]); return [true, '連上網路後會補記'];
   }
   const visitedToday = id => S.me ? (S.me.halls[id] || {}).today === 'visit' : read().some(x => x.hall === id);
 
   // ---- 登入與護照 ----
   const NAME = { line: 'LINE', google: 'Google' }, start = (k, link) => `/api/auth/${k}/start?${link ? 'mode=link&' : ''}next=${encodeURIComponent('/lamp/')}`;
   // 右上角的帳號：登入、綁定另一種登入、登出
-  function badge() { const b = q('acct'); b.hidden = !S.on; b.classList.toggle('in', !!S.me); b.innerHTML = S.me ? `<i>${S.me.level}</i><span>${esc(S.me.name || '我的帳號')}</span>` : '登入'; const L = Object.values(S.halls), pc = percent(), M = S.me, mine = M ? Object.values(M.halls).filter(h => h.v + h.p).length : journey().length; q('cover').innerHTML = `${!M && mine ? '這台裝置' : '我'}照亮了 <b>${pc}%</b>${mine ? `・${mine} 處` : ''}<i><u style="width:${Math.min(100, pc)}%"></u></i>`; q('tally').textContent = mine ? `${M ? '我' : '這台裝置'}照亮了臺灣 ${pc}%` : '臺灣還在霧裏，去打卡或禱告，霧就散開'; if (mine && M) q('tally').append(document.createElement('br'), `我打卡 ${M.visits} 次・禱告 ${M.prays} 次`); if (S.on && L.length) q('tally').append(document.createElement('br'), `大家一起點亮 ${L.length} 座燈臺`); }
+  function badge() { const b = q('acct'); b.hidden = !S.on; b.classList.toggle('in', !!S.me); b.innerHTML = S.me ? `<i>${S.me.level}</i><span>${esc(S.me.name || '我的帳號')}</span>` : '登入'; const L = Object.values(S.halls), pc = percent(), M = S.me, mine = M ? M.places : journey().length, pray = M ? Object.values(M.halls).filter(h => h.p && !h.v).length : 0, been = [mine ? `到過 ${mine} 處` : '', pray ? `禱告 ${pray} 處` : ''].filter(Boolean).join('・'); q('cover').innerHTML = `${!M && mine ? '這台裝置' : '我'}照亮了 <b>${pc}%</b>${been ? `<small>${been}</small>` : ''}<i><u style="width:${Math.min(100, pc)}%"></u></i>`; q('tally').textContent = mine || pray ? `${M ? '我' : '這台裝置'}照亮了臺灣 ${pc}%` : '臺灣還在霧裏，去打卡或禱告，霧就散開'; if ((mine || pray) && M) q('tally').append(document.createElement('br'), `我打卡 ${M.visits} 次・禱告 ${M.prays} 次`); if (S.on && L.length) q('tally').append(document.createElement('br'), `大家一起點亮 ${L.length} 座燈臺`); }
   async function account() {
     const e = q('account-in'); if (!q('account').open) q('account').showModal(); if (!S.me) { e.innerHTML = `<p>登入後，打卡和禱告才會算進大家共用的光，換手機護照也還在。</p>${signIn()}<small style="display:block;margin-top:10px">和「聖經之旅」是同一個帳號。</small>`; return; }
     e.innerHTML = '<p>正在讀取…</p>'; let d = {}; try { d = await (await fetch('/api/auth/me')).json(); } catch {} if (!S.me) return account(); const has = new Set((d.identities || []).map(x => x.provider)), can = d.providers || S.providers;

@@ -1,6 +1,7 @@
 import {resolveActiveUser,signToken,verifyToken,jsonResponse as reply} from '../_lib/auth.js';
 import {hallId,HALL_IDS,hallActionAllowed} from '../_lib/halls.js';
 import {ensure,mark,personLog} from '../_lib/lamp.js';
+import {checkSpot} from '../_lib/lamp-spot.js';
 // 和 /lamp/ 共用同一份打卡記錄（lamp_log）。留着這個介面，是給還開着舊版 /lampstand/ 地圖的人用。
 const family='WITH RECURSIVE family(id) AS (SELECT ? UNION SELECT u.id FROM users u JOIN family f ON u.merged_into=f.id)'
 // 新的一次掉好幾件，舊頁面只認得五種、一次一件
@@ -39,7 +40,8 @@ export async function onRequest({request:r,env}){
    if(!drop)return reply({error:'missing_visit'},409)
   }else{
   if(input.action!=='finish'||proof?.kind!=='lamp'||proof.owner!==owner||proof.hall!==hall||!(now-proof.at>=10000&&now-proof.at<=70000))return reply({error:'dwell'},422);
-  await mark(db,owner,hall,'visit')
+  const spot=await checkSpot(db,owner,hall,input.at,now);if(spot.error)return reply({error:spot.error},422)
+  await mark(db,owner,hall,'visit',spot.at)
   permit=await signToken({kind:'lamp-spin',owner,hall,day,exp:Math.floor(now/1000)+120},env)
   }
  }

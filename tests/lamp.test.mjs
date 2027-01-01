@@ -1,10 +1,12 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { createMockD1 } from './mock_d1.mjs'; import { onRequest } from '../functions/api/lamp/[[path]].js'; import { createSessionCookie } from '../functions/api/_lib/auth.js'; import { HALL_IDS, hallActionAllowed } from '../functions/api/_lib/halls.js'; import { RULE, lampsOf, personXp, since, today } from '../functions/api/_lib/lamp.js';
+import { createMockD1 } from './mock_d1.mjs'; import { onRequest } from '../functions/api/lamp/[[path]].js'; import { createSessionCookie } from '../functions/api/_lib/auth.js'; import { HALL_IDS, hallActionAllowed } from '../functions/api/_lib/halls.js'; import { hallSpot } from '../functions/api/_lib/halls.js'; import { RULE, lampsOf, personXp, since, today } from '../functions/api/_lib/lamp.js';
 const B = 'https://bible-timemap.pages.dev', IDS = [...HALL_IDS].filter(hallActionAllowed), NOW = '2026-12-31T00:00:00Z';
 const { OWNER, print } = await import('../functions/api/_lib/owner.js'); OWNER.print = print('owner@example.com');
 const env = () => ({ DB: createMockD1(), SESSION_SECRET: 'test-btm-session-secret-at-least-32-chars-long!' });
 async function user(e, id) { e.DB.sqlite.prepare("INSERT INTO users (id, provider, provider_sub, display_name, created_at, last_login_at, last_active_at) VALUES (?, 'line', ?, ?, ?, ?, ?)").run(id, id, '名' + id, NOW, NOW, NOW); return (await createSessionCookie({ id, session_version: 1 }, new Request(B), e)).split(';')[0]; }
-const call = async (e, path, cookie = '', body = null, extra = {}) => { const r = await onRequest({ env: e, params: { path: path.split('?')[0].split('/') }, request: new Request(`${B}/api/lamp/${path}`, { method: body ? 'POST' : 'GET', headers: { ...(cookie && { Cookie: cookie }), ...extra }, body: body && JSON.stringify(body) }) }); return [r.status, await r.json()]; };
+// 測試裏的打卡都當作真的在場；前面的打卡往前挪一天的時間，不受「來不及」限制（要測限制的自己帶 at）
+const there = h => { const p = hallSpot(h) || [0, 0]; return { x: p[0], y: p[1], r: 20 }; };
+const call = async (e, path, cookie = '', body = null, extra = {}) => { if (path === 'log' && body && body.kind === 'visit' && !('at' in body)) { body = { ...body, at: there(body.hall) }; try { e.DB.sqlite.exec("UPDATE lamp_log SET at = '2020-01-01T00:00:00.000Z' WHERE kind = 'visit'"); } catch { /* 表還沒建 */ } } const r = await onRequest({ env: e, params: { path: path.split('?')[0].split('/') }, request: new Request(`${B}/api/lamp/${path}`, { method: body ? 'POST' : 'GET', headers: { ...(cookie && { Cookie: cookie }), ...extra }, body: body && JSON.stringify(body) }) }); return [r.status, await r.json()]; };
 
 test('沒登入只看得到合計，不能記', async () => { const e = env(); assert.deepEqual((await call(e, 'state'))[1].halls, {}); assert.equal((await call(e, 'me'))[0], 401); assert.equal((await call(e, 'log', '', { hall: IDS[0], kind: 'visit' }))[0], 401); });
 test('每人每會所每天一次；禱告可以升成打卡，打卡不能變回禱告', async () => {
@@ -131,4 +133,19 @@ test('轉動金燈臺：要今天打過卡、一天一次、掉一到五件、�
   await call(e, 'log', a, { hall: h, kind: 'pray' }); assert.equal((await call(e, 'spin', a, { hall: h }))[0], 409); await call(e, 'log', a, { hall: h, kind: 'visit' }); const oil0 = (await call(e, 'siege/me', a))[1].oil;
   const [c, d] = await call(e, 'spin', a, { hall: h }); assert.equal(c, 200); assert.equal(d.spins.length, 1); assert.ok(d.drop.items.length >= 2); assert.equal((await call(e, 'siege/me', a))[1].oil - oil0, d.drop.items.filter(k => k === 'oil').length);
   const [, d2] = await call(e, 'spin', a, { hall: h }); assert.deepEqual(d2.drop, d.drop); assert.equal(d2.spins.length, 1); assert.equal((await call(e, 'spin', a, { hall: 'x' }))[0], 400); assert.equal((await call(e, 'me', a))[1].spins.length, 1);
+});
+
+test('打卡要在場：沒有位置、太遠、太粗略、放太久的都不收；位置不存', async () => {
+  const e = env(), a = await user(e, 'a'), h = IDS[0], p = there(h), go = (at, hall = h) => call(e, 'log', a, { hall, kind: 'visit', at }), why = async at => { const [c, d] = await go(at); assert.equal(c, 422); return d.error; };
+  assert.equal(await why(null), 'no_position'); assert.equal(await why({ x: 'a', y: 1, r: 1 }), 'no_position'); assert.equal(await why({ ...p, y: p.y + .01 }), 'too_far'); assert.equal(await why({ ...p, r: 900 }), 'rough_position'); assert.equal(await why({ ...p, t: Date.now() - 3 * 864e5 }), 'old_position'); assert.equal((await call(e, 'me', a))[1].visits, 0);
+  assert.equal((await go({ ...p, y: p.y + .0006 }))[0], 200); assert.ok(!e.DB.sqlite.prepare('SELECT * FROM lamp_log').all().some(r => JSON.stringify(r).includes('"x"')));
+  // 禱告不必到場
+  assert.equal((await call(e, 'log', a, { hall: IDS[9], kind: 'pray' }))[0], 200);
+});
+test('同一個人不能短時間在兩地打卡；舊記錄查得出來，從舊版抄來的不誤判', async () => {
+  const { tooFast, oddOnes, km } = await import('../functions/api/_lib/lamp-spot.js'), far = IDS.find(x => km(hallSpot(IDS[0]), hallSpot(x)) > 120), e = env(), a = await user(e, 'a'), b = await user(e, 'b'), o = await user(e, 'o'); e.DB.sqlite.prepare("UPDATE users SET email = 'owner@example.com' WHERE id = 'o'").run();
+  assert.equal((await call(e, 'log', a, { hall: IDS[0], kind: 'visit', at: there(IDS[0]) }))[0], 200); const [c, d] = await call(e, 'log', a, { hall: far, kind: 'visit', at: there(far) }); assert.equal(c, 422); assert.equal(d.error, 'too_fast'); assert.equal((await call(e, 'log', b, { hall: far, kind: 'visit', at: there(far) }))[0], 200);
+  e.DB.sqlite.prepare("UPDATE lamp_log SET at = ? WHERE user_id = 'a'").run(new Date(Date.now() - 4 * 36e5).toISOString()); assert.equal((await call(e, 'log', a, { hall: far, kind: 'visit', at: there(far) }))[0], 200); assert.equal(tooFast(IDS[0], 0, far, 36e5 * .1), true);
+  assert.deepEqual((await call(e, 'admin/odd', o))[1].list, []); assert.equal((await call(e, 'admin/odd', a))[0], 403); e.DB.sqlite.prepare("UPDATE lamp_log SET at = ? WHERE user_id = 'a'").run(new Date().toISOString()); const L = (await call(e, 'admin/odd', o))[1].list; assert.equal(L.length, 1); assert.equal(L[0].uid, 'a');
+  const at = '2026-12-31T04:00:00.000Z'; assert.deepEqual(oddOnes([{ id: 'x', hall: IDS[0], at }, { id: 'x', hall: far, at }]), []);
 });
