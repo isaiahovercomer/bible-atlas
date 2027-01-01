@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="lives.css"><link rel="stylesheet" href="lives-page.css">
 </head>
 <body class="lvpage">
-<header id="hd"><a id="home" href="./"></a><h1></h1><button id="lang"></button></header>
+<header id="hd"><a id="home" href="./"></a><h1></h1><form class="reader-search-entry" action="search.html" method="get" role="search"><label for="reader-query">搜尋文集</label><input id="reader-query" name="q" type="search" maxlength="200" required placeholder="搜尋文集"><button type="submit">搜尋</button></form><button id="lang"></button></header>
 <div id="mode" role="group"></div>
 <main><div id="lmap" role="application"></div><section id="say" aria-live="polite"></section><button id="full"></button></main>
 <section id="time"><div id="ctl"><button id="tp"></button><output id="tt"></output><button id="tn"></button><button id="tg"></button><button id="zo">−</button><button id="zi">＋</button><button id="tf"></button></div><canvas id="line" tabindex="0" role="slider"></canvas></section>

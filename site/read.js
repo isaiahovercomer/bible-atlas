@@ -1,3 +1,5 @@
+import { parseQuery, positiveTerms } from './search-query.js';
+import { renderParagraph } from './reader-highlight.js';
 'use strict';
 (async () => {
  const $ = id => document.getElementById(id), params = new URLSearchParams(location.search), b = params.get('b') || '', a = params.get('a'), box = $('reader');
@@ -16,18 +18,14 @@
   const r=await fetch('/api/content/article?id='+encodeURIComponent(a),{cache:'no-store'});
   if(r.status===401){const lock=el('section','',box);lock.className='locked';el('p','登入後閱讀',lock);const buttons=el('div','',lock);buttons.className='login';for(const [provider,label] of [['google','Google 登入'],['line','LINE 登入']]){const x=el('a',label,buttons);x.href='/api/auth/'+provider+'/start?next='+encodeURIComponent(location.pathname+location.search)}return}
   if(r.status===404){el('p','這一篇還沒有放入',box);return}if(!r.ok)throw Error();const article=await r.json();const doc=el('div','',box);doc.className='doc';
-  for(const p of article.paragraphs || []){
+  let terms=[];try{terms=positiveTerms(parseQuery(params.get('q')||''));}catch{}
+  const target=/^\d+$/.test(params.get('p')||'')?Number(params.get('p')):-1;
+  for(const [index,p] of (article.paragraphs || []).entries()){
    const tag=({heading:'h3',para:'p',quote:'blockquote',pre:'pre',list:'div',table:'div'})[p.type]||'p';
    const node=el(tag,'',doc), text=typeof p.text === 'string' ? p.text : '';
-   const refs=(Array.isArray(p.refs) ? p.refs : []).filter(x=>typeof x==='string' && x.length).sort((x,y)=>y.length-x.length);
-   let pos=0;
-   while(pos<text.length){
-    let at=text.length, match='';
-    for(const ref of refs){const i=text.indexOf(ref,pos);if(i>=0 && (i<at || (i===at && ref.length>match.length))){at=i;match=ref}}
-    node.append(document.createTextNode(text.slice(pos,at)));
-    if(!match)break;
-    const mark=el('span',match,node);mark.className='vr';pos=at+match.length;
-   }
+   if(index===target) node.id='search-paragraph';
+   renderParagraph(document,node,text,p.refs,terms);
   }
+  document.getElementById('search-paragraph')?.scrollIntoView({block:'center'});
  }catch(e){box.replaceChildren();el('p','目前無法載入，請稍後再試。',box)}
 })();
