@@ -21,7 +21,7 @@
 | 13 | [樹仁會所／霧峰會所](https://bible-timemap.pages.dev/lampstand/hall-wufeng.html) | 第17會所 · 門牌另有來源 / 照片參考 · 台中市霧峰區樹仁路89號 | 2024/2025街景＋2026現場照片核實：霧峰名稱、圓角五層可見、兩側及東側金字、弧形主招與鐵格門。法定層數、室內、未攝後側及尺寸待核。 |
 | 14 | [吉峰會所](https://bible-timemap.pages.dev/lampstand/hall-jifeng.html) | 第17會所 · 門牌另有來源 / 照片參考 · 台中市霧峰區吉峰東路78之5號 |  2014街景、2026雙實照與官方門牌；舊點偏約410m，校正座標保留ID；紅白雙招與入口、雨棚核對。背側及尺寸待核。 |
 | 15 | [大里會所](https://bible-timemap.pages.dev/lampstand/hall-dali.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大里區中興路二段110巷26號 |  2025年11月街景、2020招牌近照、2018歷史街景及官方門牌；26號米褐排屋與24號深灰鄰房分離；灰雙捲門、綠雨棚、花形窗籠、左緣紅白直招。側背及尺寸待核。 |
-| 16 | [仁化會所](https://bible-timemap.pages.dev/lampstand/hall-renhua.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大里區工業二路39號 | 待本輪逐館複查 |
+| 16 | [仁化會所](https://bible-timemap.pages.dev/lampstand/hall-renhua.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大里區工業二路39號 |  2025年11月35/41/45三處街景及官方39號門牌；藍白磁磚、銀捲門與獨立銀門、上下白窗籠、屋頂雨棚、雙面深紅/褪橘紅直招。41號相連門面僅對照；側背、室內和尺寸待核。 |
 | 17 | [軍功會所](https://bible-timemap.pages.dev/lampstand/hall-jungong?view=sign) | 第7、15會所 · 地址依台中地圖 / 照片參考 · 台中市北屯區環中東路二段431號 | 待本輪逐館複查 |
 | 18 | [潭子會所](https://bible-timemap.pages.dev/lampstand/hall-tanzi.html) | 第15會所 · 門牌另有來源 / 待查核 · 台中市潭子區勝利十二街87巷43號 | 待本輪逐館複查 |
 | 19 | [豐原會所](https://bible-timemap.pages.dev/lampstand/hall-fengyuan.html) | 第18會所 · 門牌另有來源 / 照片參考 · 台中市豐原區西安街93號 | 待本輪逐館複查 |
