@@ -3,7 +3,8 @@
   'use strict';
   const qs = new URLSearchParams(location.search), $ = s => document.querySelector(s), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let zh = (qs.get('l') || get('ba.lang') || navigator.language || 'zh').toLowerCase().startsWith('zh'); const T = (a, b) => zh ? a : b;
-  const load = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
+  const unpack = (o, p) => { if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) if (o[i] && typeof o[i] === 'object') o[i] = unpack(o[i], p); return o; } const L = o['~']; if (L) { const r = new Array(L.length / 2); let x = 0, y = 0; for (let i = 0; i < L.length; i += 2) r[i / 2] = [(x += L[i]) / p, (y += L[i + 1]) / p]; return r; } for (const k in o) if (o[k] && typeof o[k] === 'object') o[k] = unpack(o[k], p); return o; };
+  const load = n => fetch(`data/${n === 'lives' ? '' : 'p/'}${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); }).then(d => n === 'lives' ? d : unpack(d.d, d.p));
   let D, base, world; try { [D, base, world] = await Promise.all([load('lives'), load('base'), load('world')]); } catch (e) { $('#say').innerHTML = `<button class="nee">${T('載入沒有成功，請檢查網路，再重新整理。', 'It did not load. Check the connection and reload.')}</button>`; return; }
   const X = window.LIVES.core(D), esc = X.esc, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), pn = k => X.pl(k)[zh ? 'zh' : 'en'], wide = () => matchMedia('(min-width:900px)').matches;
   let mode = X.WHO.includes(qs.get('w')) ? qs.get('w') : 'both', tab = ['stay', 'works', 'both'].includes(qs.get('tab')) ? qs.get('tab') : null, lf = '', px = innerWidth < 700 ? 58 : 74, playing = 0, sel = null;

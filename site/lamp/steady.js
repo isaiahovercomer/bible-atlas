@@ -8,14 +8,16 @@ const Steady = (() => {
   }
   // 只把圖資丟掉重抓；卡住的連線會一起取消
   function again() { if (!m || !m.style) return; const S = m.style.sourceCaches || {}; for (const k in S) if (S[k].getSource().type !== 'geojson') S[k].clearTiles(); since = Date.now(); m.triggerRepaint(); for (const k in S) try { S[k].update(m.transform, m.terrain); } catch { /* 下一次畫面會補 */ } }
-  function tap() { if (!navigator.onLine) return tip('現在沒有網路，連上以後會自己載入'); if (!m || !ready || bad() || Date.now() - tapped < 20000) return restart(); tapped = Date.now(); tries = 0; again(); tip('正在重新載入圖資…'); }
+  function tap() { if (fresh) return restart(); if (!navigator.onLine) return tip('現在沒有網路，連上以後會自己載入'); if (!m || !ready || bad() || Date.now() - tapped < 20000) return restart(); tapped = Date.now(); tries = 0; again(); tip('正在重新載入圖資…'); }
   const bad = () => { try { return m.painter.context.gl.isContextLost(); } catch { return false; } };
   const waiting = () => { const S = m.style && m.style.sourceCaches; if (!S) return false; for (const k in S) for (const t of Object.values(S[k]._tiles)) if (t.state === 'loading' || t.state === 'errored' && t.aborted !== true && k === 'relief') return true; return false; };
   // 圖形記憶體被收走：先等系統自己還回來，還回來或三秒還沒有，都重開，因為貼圖和立體模型都要重新放進去
   function gone() { if (held) return; held = true; const go_ = () => { if (document.hidden) return document.addEventListener('visibilitychange', go_, { once: true }); let n = []; try { n = JSON.parse(sessionStorage.getItem('lampstand.tw.again') || '[]').filter(t => Date.now() - t < 120000); } catch { /* 沒關係 */ } if (n.length >= 2) { held = false; lost = 1; return show_('地圖畫面中斷了'); } try { sessionStorage.setItem('lampstand.tw.again', JSON.stringify([...n, Date.now()])); } catch { /* 沒關係 */ } restart(); }; setTimeout(go_, 600); }
   const show_ = t => { q('slow').hidden = !t; if (t && q('slow-t').textContent !== t) q('slow-t').textContent = t; };
+  // 出了新版：放一顆按鈕，不打斷正在看的人
+  let fresh = false; if (navigator.serviceWorker) { const had = Boolean(navigator.serviceWorker.controller), on = () => { if (fresh) return; fresh = true; show_('有新版本'); q('slow-b').textContent = '更新'; }; navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'fresh') on(); }); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) on(); }); }
   setInterval(() => {
-    if (document.hidden) { since = 0; return; } if (lost) return; if (!m) return; if (!m._steady) { m._steady = true; m.getCanvas().addEventListener('webglcontextlost', gone); } if (bad()) return gone();
+    if (document.hidden) { since = 0; return; } if (lost || fresh) return; if (!m) return; if (!m._steady) { m._steady = true; m.getCanvas().addEventListener('webglcontextlost', gone); } if (bad()) return gone();
     if (mode !== 1 || typeof Cruise === 'object' && Cruise.S.open) return show_(''); if (!navigator.onLine) return show_('');
     if (!waiting()) { since = 0; tries = 0; return show_(''); } since ||= Date.now(); const s = Date.now() - since; if (s > 6000) show_('圖資載入比較慢'); if (s > 15000 && tries < 3) { tries++; again(); }
   }, 1000);

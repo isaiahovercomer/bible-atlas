@@ -1,7 +1,7 @@
 /* 聖經之旅 The Bible Journey（原名：聖經史地時間軸） */
 (async function () {
 'use strict';
-const VERSION = '2.15.1';
+const VERSION = '2.16.0';
 // Just after an update the page can arrive in its old form with the new program (or the other way round): fetch both again.
 if (!document.getElementById('btn-3d') || !document.getElementById('ver').textContent.includes('v' + VERSION)) {
   let n = 0; try { n = +sessionStorage.getItem('ba.retry') || 0; sessionStorage.setItem('ba.retry', n + 1); } catch (e) { n = 9; }
@@ -12,14 +12,19 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- data ----------
+// 座標存成和上一點的差（scripts/speed/pack.py），讀進來還原
+const unpack = (o, p) => { if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) if (o[i] && typeof o[i] === 'object') o[i] = unpack(o[i], p); return o; } const L = o['~']; if (L) { const r = new Array(L.length / 2); let x = 0, y = 0; for (let i = 0; i < L.length; i += 2) r[i / 2] = [(x += L[i]) / p, (y += L[i + 1]) / p]; return r; } for (const k in o) if (o[k] && typeof o[k] === 'object') o[k] = unpack(o[k], p); return o; };
+const PACKED = new Set(['base', 'world', 'polities']);
 async function load(name) {
   if (window.BA_DATA) return window.BA_DATA[name];
-  const r = await fetch(`data/${name}.json`, { credentials: 'same-origin' });
-  return r.json();
+  const r = await fetch(`data/${PACKED.has(name) ? 'p/' : ''}${name}.json`, { credentials: 'same-origin' }); if (!r.ok) throw new Error('load ' + name);
+  const d = await r.json(); return PACKED.has(name) ? unpack(d.d, d.p) : d;
 }
 const BT = window.BOOT; if (BT) { BT.plan([['data', '地圖和歷史資料', 'the map and its history', 4], ['map', '地圖', 'the map', 1]]); BT.tick('app'); }
 const got = p => p.then(d => { if (BT) BT.tick('data'); return d; });
-let first4; try { first4 = await Promise.all([got(load('core')), got(load('places')), got(load('polities')), got(load('base'))]); } catch (e) { if (BT) BT.fail(); throw e; }
+// 樣式表不擋開場畫面，所以在這裏等它到齊
+const dressed = Promise.all([...document.querySelectorAll('link[data-css]')].map(l => l.sheet && l.rel === 'stylesheet' ? 0 : new Promise(ok => { const t = setInterval(() => { if (l.sheet && l.rel === 'stylesheet') { clearInterval(t); ok(); } }, 30); setTimeout(() => { clearInterval(t); ok(); }, 15000); })));
+let first4; try { first4 = await Promise.all([got(load('core')), got(load('places')), got(load('polities')), got(load('base')), dressed]); } catch (e) { if (BT) BT.fail(); throw e; }
 const [core, PLACES, pol, base] = first4;
 const { eras: ERAS, books: BOOKS, events: EVENTS, routes: ROUTES, people: PEOPLE } = core;
 const PL = new Map(PLACES.map(p => [p.id, p]));
@@ -614,7 +619,7 @@ async function setView(three) {
   if (three) {
     b.disabled = true; toast(t('g_load'));
     try { globe = await (globeP || (globeP = script('globe.js').then(() => window.BAGlobe(API)))); }
-    catch (e) { globeP = null; globe = null; console.error(e); toast(t('g_fail')); b.disabled = false; return; }
+    catch (e) { globeP = null; globe = null; console.error(e); toast(t('g_fail')); b.disabled = false; showRelief(); return; }
     b.disabled = false; $('#toast').hidden = true;
     const c = map.getCenter(); map.closePopup();
     document.body.classList.add('v3'); globe.show(c.lat, c.lng, map.getZoom()); cam = globe.cam; render();
@@ -860,9 +865,9 @@ if (i0 >= 0 && EVENTS[i0].y === S.year) {
 }
 if ('serviceWorker' in navigator && /github\.io$|pages\.dev$/.test(location.hostname)) {
   const had = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  // a newer version took over while this page was open: show it right away
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+  let reloaded = false; const renew = () => { if (reloaded) return; if (window.BOOT && BOOT.open) { reloaded = true; location.reload(); return; } if (document.getElementById('newer')) return; const b = document.createElement('button'); b.id = 'newer'; b.textContent = lang === 'zh' ? '有新版本，點一下更新' : 'New version: tap to update'; b.onclick = () => { reloaded = true; location.reload(); }; document.body.append(b); };
+  // 開着的時候換了新版：還在開場畫面就直接換，已經在看就放一顆按鈕，不打斷
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) renew(); }); navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'fresh') renew(); });
   const registerSW = () => navigator.serviceWorker.register('sw.js').catch(() => {});
   const later = () => { if ('requestIdleCallback' in window) requestIdleCallback(registerSW, { timeout: 2500 }); else setTimeout(registerSW, 1200); };
   if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
@@ -874,14 +879,14 @@ const API = window.BA = {
   get lang() { return lang; }, get cam() { return cam; }, get globe() { return globe; }, get pols() { return activePol; }, get regs() { return activeReg; }, get routes() { return activeRoutes; }
 };
 if (window.SHOT) { const b = SHOT.button(); b.id = 'btn-shot'; $('main').append(b); SHOT.set({ title: () => `${t('title')}　${fmtY(S.year)}${S.ev && !(lives && !lives.el.hidden) ? '　' + nm(S.ev) : ''}`, repaint: () => { if (globe && globe.on) globe.map.triggerRepaint(); }, bare: '#top,#tl,#card,#panel,#btn-play,#btn-3d,#lives,#tour,#btn-back,.maplibregl-control-container,.leaflet-control-container' }); }
-showRelief();
 // The globe is what one sees first. The flat map is for those who chose it, for phones without WebGL, and when there is no connection.
 const asked = qs.get('v'), pref = (() => { try { return localStorage.getItem('ba.view'); } catch (e) { return null; } })(), can3 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
 const want3 = can3 && (asked === '3' || (asked !== '2' && pref !== '2' && navigator.onLine !== false && (navigator.deviceMemory || 4) > 2));
+if (!want3) showRelief();                      // 先開地球的人，平面地圖的地形等切過去再拿，不搶線路
 const ready3 = (async () => {
   if (!want3) return; if (BT) BT.plan([['globe', '3D 地球', 'the globe', 1]]);
   await Promise.race([setView(true), new Promise(f => setTimeout(f, 14000))]); if (BT) BT.tick('globe');
-  if (globe && globe.on && !['y', 'p', 'e', 'r', 'c', 't', 'w', 'country'].some(k => qs.get(k))) { globe.intro(BT && BT.open); if (BT && BT.open) { BT.say(lang === 'zh' ? '正在鋪設地形' : 'Laying out the land'); await Promise.race([new Promise(f => globe.map.once('idle', f)), new Promise(f => setTimeout(f, 5000))]); BT.say(null); } }
+  if (globe && globe.on && !['y', 'p', 'e', 'r', 'c', 't', 'w', 'country'].some(k => qs.get(k))) { globe.intro(BT && BT.open); if (BT && BT.open) { BT.say(lang === 'zh' ? '正在鋪設地形' : 'Laying out the land'); await Promise.race([new Promise(f => globe.map.once('idle', f)), new Promise(f => setTimeout(f, 'serviceWorker' in navigator && navigator.serviceWorker.controller ? 250 : 1400))]); BT.say(null); } }
 })();
 if (window.BABridge) { bridge = window.BABridge(API); API.bridge = bridge; if (S.ev) renderCard(); }
 if (BT) BT.tick('map');

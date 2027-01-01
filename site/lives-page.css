@@ -1,4 +1,3 @@
-@font-face{font-family:"BTM Ming";src:url(fonts/scene-ming.woff2) format("woff2");font-display:swap}
 :root{--serif:"BTM Ming","Noto Serif TC","Songti TC",Georgia,serif;--ink:#23292d;--ink2:#53606a;--line:#d5dee3;--paper:#f3f6f7}
 *{box-sizing:border-box}html,body{height:100%;margin:0}button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 body{display:grid;height:100dvh;grid-template:"hd" auto "mode" auto "main" minmax(0,1fr) "time" auto "tabs" auto/minmax(0,1fr);background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}

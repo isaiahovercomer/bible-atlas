@@ -21,12 +21,20 @@
 <meta property="og:site_name" content="聖經之旅">
 <meta property="og:locale" content="zh_TW">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/scene-ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="boot.js" as="script" fetchpriority="high">
+<link rel="preload" href="icons/cover-p.webp" as="image" media="(max-aspect-ratio:1/1)" fetchpriority="high">
+<link rel="preload" href="icons/cover-w.webp" as="image" media="(min-aspect-ratio:1/1)" fetchpriority="high">
+<link rel="preload" href="data/core.json" as="fetch" type="application/json" crossorigin fetchpriority="low">
+<link rel="preload" href="data/places.json" as="fetch" type="application/json" crossorigin fetchpriority="low">
+<link rel="preload" href="data/p/polities.json" as="fetch" type="application/json" crossorigin fetchpriority="low">
+<link rel="preload" href="data/p/base.json" as="fetch" type="application/json" crossorigin fetchpriority="low">
+<link rel="preload" href="fonts/fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<script>(function(){var v=null,q=new URLSearchParams(location.search).get("v");try{v=localStorage.getItem("ba.view")}catch(e){}if(q!=="2"&&(q==="3"||v!=="2")&&(navigator.deviceMemory||4)>2)[["vendor/maplibre-gl.js","script"],["vendor/maplibre-gl.css","style"],["data/p/world.json","fetch"],["globe.js?v=2.16.0","script"]].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.href=f[0];l.as=f[1];l.fetchPriority="low";if(f[1]==="fetch")l.crossOrigin="";document.head.append(l)})})()</script>
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<!--INLINE:vendor/leaflet.css--><link rel="stylesheet" href="vendor/leaflet.css"><!--/INLINE-->
-<!--INLINE:style.css--><link rel="stylesheet" href="style.css"><!--/INLINE-->
-<!--INLINE:auth-admin.css--><link rel="stylesheet" href="auth-admin.css"><!--/INLINE-->
+<!--INLINE:vendor/leaflet.css--><link rel="preload" href="vendor/leaflet.css" as="style" data-css onload="this.onload=null;this.rel='stylesheet'"><!--/INLINE-->
+<!--INLINE:style.css--><link rel="preload" href="style.css" as="style" data-css onload="this.onload=null;this.rel='stylesheet'"><!--/INLINE-->
+<!--INLINE:auth-admin.css--><link rel="preload" href="auth-admin.css" as="style" data-css onload="this.onload=null;this.rel='stylesheet'"><!--/INLINE-->
 <meta name="twitter:title" content="聖經之旅｜恢復本聖經實境探索">
 <meta name="twitter:description" content="恢復本聖經實境探索：拖動時間軸，看聖經的歷史在地圖上展開；走進創世記的 3D 現場，認識從亞當到保羅的人物。">
 </head>
@@ -88,7 +96,7 @@
   </div>
   <div id="chips"></div>
   <div id="bar"><div id="segs"></div><canvas id="ticks"></canvas><div id="cursor"></div></div>
-  <div id="ver"><span id="range"></span><span>v2.15.1</span></div>
+  <div id="ver"><span id="range"></span><span>v2.16.0</span></div>
 </footer>
 <dialog id="about"></dialog>
 <dialog id="tree"></dialog>
