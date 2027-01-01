@@ -1,12 +1,21 @@
 ## BTM-0101-03 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2027-01-01T10:22:18Z
-- 結束時間：進行中
-- 部署的提交：待確認
-- 部署環境與編號：Production，尚未部署
-- 檢查結果：尚未檢查
-- 沒做的事與原因：無
-- 需要站長處理的事：無
+- 結束時間：2027-01-01T10:29:08Z
+- 部署的提交：9780032（main 在指定提交 211a0f0 之上只多了本任務的開始紀錄；site/ 與 functions/ 與 211a0f0 相同）
+- 部署環境與編號：Production，ff666894-399e-4037-a8e3-75c91c50f2be，https://ff666894.bible-timemap.pages.dev（正式別名 https://bible-timemap.pages.dev）。回滾目標是部署前查到的正式站 fe4fc50c-ec5e-4378-a86e-c0ac0700f142（https://fe4fc50c.bible-timemap.pages.dev，來源 d236dd0），不是最近一次紀錄的 bbee3814；部署前比對過線上 scene.js、lamp/halls.js 與 d236dd0 內容相同（只差換行符號），d236dd0 已在 main 裏，沒有會被蓋掉而 repo 沒有的程式；未回滾
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.26.0：通過（HTTP 200，實際看到 `const VERSION = '0.26.0 試作'`）
+  - (2) /app.js 內含 2.16.0：通過（HTTP 200，實際看到 `const VERSION = '2.16.0'`；部署前線上是 2.15.1）
+  - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/books、/data/books.json、/data/bk/1971.json、/art.css、/dem/6/38/25.webp、/fonts/fonts.css、/data/p/base.json、/icons/cover-w.webp、/arena 都回 200：通過（皆 HTTP 200；/arena.html 回 308 轉到 /arena，任務已註明是正常的）
+  - (4) 首頁 200 且頁面版本是 v2.16.0：通過（HTTP 200，#ver 實際看到 v2.16.0；部署前線上是 v2.15.1）
+  - (5) /lamp/ 回 200 且頁尾是 v3.4.0、不可有 /lampstand/collect 連結；指定檔案都回 200；各 API 與轉址：通過（/lamp/ HTTP 200，頁尾 `id=ver>v3.4.0`（部署前線上是 v3.3.37），頁面內 /lampstand/collect 出現 0 次。/lamp/social.js、/lamp/reviews.js、/lamp/catalog.js、/lamp/cruise.js、/lamp/friends.js、/lamp/route.js、/lamp/siege.js、/lamp/qr.js、/people/giant.glb、/people/moves.glb、/lamp/loot.js、/lamp/steady.js、/lamp/foe-big.webp、/lamp/foe-shadow.webp、/lampstand/hall-puli、/lamp/relief/6/53/27.webp、/lamp/scene3d.min.js、/lamp/og.jpg、/lamp/earth/0/0/0.webp 皆 HTTP 200。部署前 /api/lamp/state HTTP 200 JSON，halls 為 `{"120.5876496,24.180412":{"v":2,"p":1,"n":2,"xp":63,"lamps":2},"120.7211101,24.1702562":{"v":1,"p":0,"n":1,"xp":30,"lamps":1}}`；部署後 HTTP 200 JSON，halls 完全相同，會所編號未變，打卡數 v、p、n、xp、lamps 都沒有變少。/api/lamp/route?how=foot&p=120.68156,24.13406;120.67535,24.12473 HTTP 200，JSON 鍵為 km 與 line，line 55 個點，km 1.54。/api/lamp/siege HTTP 200 JSON，鍵為 now、off、foes、life。未登入 /api/lamp/siege/me、/api/lamp/admin/siege、/api/lamp/me、/api/lamp/friends、/api/lamp/here、/api/lamp/admin/pals 皆 HTTP 401 `{"error":"unauthorized"}`。/lampstand/ HTTP 302 轉到 https://bible-timemap.pages.dev/lamp/；/lampstand/collect HTTP 302 轉到 https://bible-timemap.pages.dev/lamp/?bag=1。未登入 POST /api/lamp/spin（同源、JSON）HTTP 401 `{"error":"unauthorized"}`。/lampstand/gallery HTTP 200。/lamp/admin HTTP 200；未登入 /api/lamp/admin/overview、/api/lamp/admin/people、/api/lamp/admin/records、/api/lamp/admin/reviews 皆 HTTP 401，POST /api/lamp/admin/drop HTTP 401，皆 `{"error":"unauthorized"}`，沒有回資料）
+  - (6) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET 與 PUT /api/scene/save 皆 HTTP 401 `{"error":"unauthorized"}`；/api/auth/google/start HTTP 302 轉到 accounts.google.com；/api/auth/line/start HTTP 302 轉到 access.line.me；/api/auth/me 回 providers.google 與 providers.line 皆 true；/api/config 回 `{"db":true,"google":true,"line":true}`；auth-admin.js 仍含「使用 Google 帳號登入」與「使用 LINE 帳號登入」）
+  - (7) 帶 Origin: https://example.com 的 POST /api/lamp/spin 回 403；/data/p/base.json 的 Cache-Control 只有一組 max-age、沒有 no-cache：通過（HTTP 403 `{"error":"bad_origin"}`；Cache-Control 實際是 `public, max-age=3600, stale-while-revalidate=86400`，只有一個 Cache-Control 標頭）
+  - (8) /api/lamp/route 一條路線查得到：通過（同 (5)，HTTP 200 且有 line；依任務指示沒有實測超過 20 條的 429）
+  - (9) main 的 functions/ 裏搜尋不到站長的信箱，部署後 D1 的 users 資料不變：通過（藉着 functions/api/_lib/owner.js 的指紋比對確認所搜尋的信箱就是站長的信箱；functions/ 共 21 個檔案，搜尋到 0 次，原文不記在此。D1 bible-timemap-db 的 users 以唯讀 SELECT 部署前後各取一次：筆數 11 → 11，revoked 0 → 0，整表內容雜湊 dbcf7765dfedc27a → dbcf7765dfedc27a，完全相同）
+- 沒做的事與原因：沒有改環境變數與綁定，沒有套用 migrations，沒有寫入 D1（任務禁止）。沒有回滾，因為首頁與登入檢查都通過。沒有實測 (8) 的 429，任務註明不用測以免佔用公開服務。以 git archive 取出 9780032 完整樹到 /tmp/btm-0101-03/deploy，site/ 共 1438 個檔案，含 index.html，functions/ 共 21 個檔案在部署目錄根旁，未用 rsync；從該目錄根使用 /workspace/recovery-transcript/worker/node_modules/.bin/wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true（另加 --commit-hash 標上 9780032），輸出有 Uploading Functions bundle。npx wrangler 因 /node_modules/.cache 權限問題不能用，所以改用上述 wrangler 並把快取指到 /tmp。
+- 需要站長處理的事：部署前一小時內正式站約每 8～10 分鐘就有一次新部署（最近一次 fe4fc50c 來源 d236dd0，從 CRLF 換行的工作目錄部署），若有其他自動部署仍在從較舊的提交部署，可能會把這次的 v2.16.0／v3.4.0 蓋回去，請確認是否需要停掉。
 
 ## BTM-0101-02 部署正式站（Production）
 - 狀態：完成
