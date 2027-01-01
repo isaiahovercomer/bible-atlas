@@ -33,10 +33,10 @@
 | 25 | [神岡小區／神崗會所](https://bible-timemap.pages.dev/lampstand/hall-shengang.html) | 第19會所 · 門牌另有來源 / 待查核 · 台中市神岡區社口街218號 | 待本輪逐館複查 |
 | 26 | [科園會所](https://bible-timemap.pages.dev/lampstand/hall-keyuan.html) | 第9、10會所 · 門牌另有來源 / 照片參考 · 台中市西屯區福強街117號B1 | 待本輪逐館複查 |
 | 27 | [沙鹿會所](https://bible-timemap.pages.dev/lampstand/hall-shalu.html) | 第20會所 · 門牌有出入 / 照片參考 · 台中市沙鹿區南陽路203號 | 待本輪逐館複查 |
-| 28 | [大肚會所](https://bible-timemap.pages.dev/lampstand/hall-dadu.html) | 第20會所 · 門牌另有來源 / 門面更新 · 台中市大肚區自由路490號 | 待本輪逐館複查 |
-| 29 | [梧棲會所](https://bible-timemap.pages.dev/lampstand/hall-wuqi.html) | 第20會所 · 門牌另有來源 / 待查核 · 台中市梧棲區建國北街31巷25號 | 待本輪逐館複查 |
-| 30 | [龍井會所](https://bible-timemap.pages.dev/lampstand/hall-longjing.html) | 第20會所 · 地址依台中地圖 / 待查核 · 台中市龍井區龍泉里南社路二段49號 | 待本輪逐館複查 |
-| 31 | [清水會所](https://bible-timemap.pages.dev/lampstand/hall-qingshui.html) | 第21會所 · 門牌另有來源 / 門面更新 · 台中市清水區學園街31號 | 待本輪逐館複查 |
+| 28 | [大肚會所](https://bible-timemap.pages.dev/lampstand/hall-dadu.html) | 第20會所 · 門牌另有來源 / 門面更新 · 台中市大肚區自由路490號 | 已核2026-01／2020-11，490號單戶、紅白牌、南面待核，PR #52 |
+| 29 | [梧棲會所](https://bible-timemap.pages.dev/lampstand/hall-wuqi.html) | 第20會所 · 門牌另有來源 / 待查核 · 台中市梧棲區建國北街31巷25號 | 已核2024-09／2019-04，25號、兩側招牌、綠玻璃棚、背面待核，PR #53 |
+| 30 | [龍井會所](https://bible-timemap.pages.dev/lampstand/hall-longjing.html) | 第20會所 · 地址依台中地圖 / 待查核 · 台中市龍井區龍泉里南社路二段49號 | 歷史2016–17有據，現址待核；撤除無據模型與地圖位置，PR #55 |
+| 31 | [清水會所](https://bible-timemap.pages.dev/lampstand/hall-qingshui.html) | 第21會所 · 門牌另有來源 / 門面更新 · 台中市清水區學園街31號 | 已核2024-09雙側及2022-07，31號、雙直招、屋頂橫牌、綠弧棚、鄰房分開；背面尺寸待核 |
 | 32 | [大甲會所](https://bible-timemap.pages.dev/lampstand/hall-dajia.html) | 第21會所 · 門牌另有來源 / 門面更新 · 台中市大甲區光明路197號 | 待本輪逐館複查 |
 | 33 | [育英會所](https://bible-timemap.pages.dev/lampstand/hall-yuying.html) | 第21會所 · 門牌另有來源 / 待查核 · 台中市大甲區育英路280號9樓 | 待本輪逐館複查 |
 | 34 | [外埔小區](https://bible-timemap.pages.dev/lampstand/hall-waipu.html) | 第21會所 · 地址依台中地圖 / 待查核 · 台中市外埔區大同里甲后路三段999巷30號 | 待本輪逐館複查 |
