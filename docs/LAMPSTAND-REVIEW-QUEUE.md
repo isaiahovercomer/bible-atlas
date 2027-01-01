@@ -41,7 +41,7 @@
 | 33 | [育英會所](https://bible-timemap.pages.dev/lampstand/hall-yuying.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大甲區育英路280號9樓 | 已核2026-05四角外觀及2016-08鄰店舊招，官方280號9樓；16層公共外觀、中庭、拱門，單元與內部待核，不標整層 |
 | 34 | [外埔小區](https://bible-timemap.pages.dev/lampstand/hall-waipu.html) | 第22會所 · 臺中市外埔區，公開地址待核 | 2011開始聚會、2026-12仍有紀錄；現址無佐證，不繪住宅、不提供定位 |
 | 35 | [槺榔小區](https://bible-timemap.pages.dev/lampstand/hall-kanglang.html) | 第21會所 · 臺中市清水區，公開地址待核 | 2023、2026-12有聚會紀錄；原概略點無街景，現址無佐證，不繪虛構建築、不提供定位 |
-| 36 | [長安會所](https://bible-timemap.pages.dev/lampstand/hall-changan.html) | 第5會所 · 門牌另有來源 / 待查核 · 台中市西屯區中清西二街45巷2號 | 待本輪逐館複查 |
+| 36 | [長安會所](https://bible-timemap.pages.dev/lampstand/hall-changan.html) | 第5會所 · 官方門牌核對25-10雙向街景，正面雙捲門、右側兩面直招、五層共享樓身、屋頂與鄰通道；使用樓層和背面待核 |
 | 37 | [經貿會所](https://bible-timemap.pages.dev/lampstand/hall-jingmao.html) | 第5會所 · 地址依台中地圖 / 待查核 · 台中市北屯區新平里中平路423號 | 待本輪逐館複查 |
 | 38 | [興進會所](https://bible-timemap.pages.dev/lampstand/hall-xingjin.html) | 第6會所 · 門牌另有來源 / 待查核 · 台中市北區興進路72號5樓 | 待本輪逐館複查 |
 | 39 | [三光會所](https://bible-timemap.pages.dev/lampstand/hall-sanguang.html) | 第6會所 · 門牌另有來源 / 門面更新 · 台中市北屯區三光北二街66號 | 待本輪逐館複查 |
