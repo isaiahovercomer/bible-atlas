@@ -22,7 +22,7 @@ const server=spawn('python',['-X','utf8','tests/serve.py',String(port)],{cwd:roo
    await page.locator('footer button').nth(i).click();assert.equal(await page.locator('footer button').nth(i).getAttribute('aria-pressed'),'true');
    await page.screenshot({path:path.join(out,'gc-view-'+i+'-'+w+'.png')});
    if(w===1200&&i===0&&process.env.DONGHAI_RENDER_PREVIEW==='1'){
-    const raw=await page.locator('canvas').evaluate(el=>el.toDataURL('image/webp',.90));assert.ok(raw.startsWith('data:image/webp;base64,'));
+    const raw=await page.locator('canvas').evaluate(el=>{const cv=document.createElement('canvas');cv.width=el.width;cv.height=el.height;const g=cv.getContext('2d');g.drawImage(el,0,0);g.fillStyle='#193244';g.fillRect(22,22,440,102);g.fillStyle='#fff5df';g.font='bold 31px Microsoft JhengHei,sans-serif';g.fillText('干城會所｜歷史舊址',44,64);g.font='24px Microsoft JhengHei,sans-serif';g.fillStyle='#ffda9a';g.fillText('現行聚會地址待核實',44,103);return cv.toDataURL('image/webp',.90)});assert.ok(raw.startsWith('data:image/webp;base64,'));
     const data=Buffer.from(raw.split(',')[1],'base64');assert.ok(data.length>20000);fs.writeFileSync(path.join(root,'site/lampstand/preview-gancheng.webp'),data);
    }
   }

@@ -57,7 +57,8 @@ export function gancheng(context=false,mapAligned=false){
  lettering('gc-main-english','THE CHURCH IN TAICHUNG',-17.1,11.22,10.48,4.04,.26,'#e0d8cc',S);
  // Across-road panorama xOODG6NTl2zdu9gEQEuMYg confirms all four characters.
  lettering('gc-left-visible-text','神愛世人',-12.53,11.91,10.42,4.08,.77,'#ad807c',S);
- // The small text on the lower left remains too faded to assert.
+ // 2025-06-07 Wikimedia close-up confirms the faded left lower band, historical address label.
+ lettering('gc-left-floor-line','台中市召會 干城會所4F',-12.53,11.22,10.48,4.04,.26,'#e3dad0',S);
  for(const x of [-13.9,-18.0,-16.3]){box('gc-hall-window-ac',x,12.43,9.95,.74,.55,.64,'#b7b8b0',S);box('gc-hall-ac-front',x,12.50,10.28,.54,.39,.05,'#707672',S)}
  // Roofline ladder and older mounting structures observed, no interior rooftop claim.
  for(const x of [-25,-45,1]){for(let i=0;i<2;i++)rod('gc-roof-ladder-rail',[x-.18+i*.36,18.4,9.52],[x-.18+i*.36,22.45,9.52],.035,rust);for(let i=0;i<13;i++)rod('gc-ladder-rung',[x-.18,18.4+i*.32,9.52],[x+.18,18.4+i*.32,9.52],.025,rust)}
