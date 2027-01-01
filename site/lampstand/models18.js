@@ -1,11 +1,12 @@
-import {atlas} from './atlas18.js?v=48';
+import {atlas} from './atlas18.js?v=49';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
-if(id==='shigang')return (await import('./shigang-audit.js?v=1')).shigang()
+if(id==='daya')return (await import('./daya-audit.js?v=1')).daya()
+ if(id==='shigang')return (await import('./shigang-audit.js?v=1')).shigang()
  if(id==='houli')return (await import('./houli-audit.js?v=1')).houli()
 if(id==='dongshi')return (await import('./dongshi-audit.js?v=1')).dongshi()
  if(id==='fengyuan')return (await import('./fengyuan-audit.js?v=1')).fengyuan()
