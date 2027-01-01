@@ -1,7 +1,7 @@
 import {atlas} from './atlas18.js?v=30';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
-if(id==='donghai')return (await import('./donghai.js?v=29')).donghai()
+if(id==='donghai')return (await import('./donghai.js?v=30')).donghai()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
  const s=new T.Group(),fx=id==='fx';
 let seed=183;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
