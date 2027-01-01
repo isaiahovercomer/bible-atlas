@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { createHash } from 'node:crypto'; import { execSync } from 'node:child_process';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 import { over, source } from '../functions/api/_lib/gate.js'; import { isOwner, print, sha256 } from '../functions/api/_lib/owner.js'; import { onRequest } from '../functions/api/lamp/[[path]].js';
 const d1 = () => { const q = new DatabaseSync(':memory:'), w = (s, b = []) => ({ bind: (...p) => w(s, p), async first() { return q.prepare(s).get(...b) || null; }, async run() { q.prepare(s).run(...b); return {}; }, async all() { return { results: q.prepare(s).all(...b) }; } }); return { q, prepare: s => w(s) }; };
 const from = ip => new Request('https://x.dev/api/lamp/route?how=foot&p=120.68,24.13;120.67,24.12', { headers: { 'cf-connecting-ip': ip } });
@@ -17,5 +17,5 @@ test('路線查詢：一分鐘第二十一次回 429', async () => {
 test('系統代理的信箱不在程式碼裏，只有指紋', () => {
   for (const s of ['', 'abc', '聖經之旅', 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(200)]) assert.equal(sha256(s), createHash('sha256').update(s).digest('hex'));
   assert.equal(print(' A@b.C '), print('a@b.c')); for (const v of [null, undefined, '', {}, 'someone@example.com']) assert.equal(isOwner(v), false);
-  const hit = execSync("git grep -hoiE '[a-z0-9._]+@gmail\\.com' -- functions tests site/*.js site/lamp || true").toString().trim().split('\n').filter(Boolean); assert.deepEqual(hit.filter(isOwner), []);
+  let hits = ''; try { hits = execFileSync('git', ['grep', '-hoiE', '[a-z0-9._]+@gmail\\.com', '--', 'functions', 'tests', 'site/*.js', 'site/lamp'], { encoding: 'utf8' }); } catch (e) { if (e.status !== 1) throw e; } const hit = hits.trim().split(/\r?\n/).filter(Boolean); assert.deepEqual(hit.filter(isOwner), []);
 });
