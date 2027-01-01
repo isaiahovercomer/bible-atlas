@@ -16,17 +16,22 @@ import { HALL_IDS, hallId, hallActionAllowed } from '../_lib/halls.js';
 import * as F from '../_lib/lamp-friends.js';
 import { SIEGE, SIEGE_POSTS, act, adminField, afterLog, field, pause, giveOil, wallet, winsOf } from '../_lib/lamp-siege.js';
 import { spin, spins } from '../_lib/lamp-loot.js';
+import { over, source } from '../_lib/gate.js';
 import { HOW, readPoints, route } from '../_lib/lamp-route.js';
 import { LIMIT, RULE, clean, dropReview, mark, ensure, hallStats, hallXp, isMine, lampsOf, people, personLog, reviews, saveReview, since, starStats, today } from '../_lib/lamp.js';
 
 const dress = s => { const xp = hallXp(s); return { ...s, xp, lamps: lampsOf(xp) }; };
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const db = env.DB, path = [].concat(params.path || []).join('/'), method = request.method.toUpperCase(), url = new URL(request.url);
   if (!db) return jsonResponse({ error: 'no_db' }, 503);
   if (path === 'route' && method === 'GET') {      // 飛行路線（公開）：?p=經度,緯度;經度,緯度&how=foot|car
     const P = readPoints(url.searchParams.get('p')), how = url.searchParams.get('how'); if (!P || !HOW[how]) return jsonResponse({ error: 'bad_request' }, 400);
-    const r = await route(P, how); return jsonResponse(r, r.error ? r.error === 'no_route' ? 404 : 503 : 200, r.error ? {} : { 'Cache-Control': 'public, max-age=86400' });
+    // 問過的路線先拿存好的，不算次數；新的：同一個來源一分鐘 20 次、一天 400 次（同一間會所的無線網路會算在一起），全站一天 5000 次，免得把人家的公開服務用壞
+    const store = globalThis.caches && caches.default, key = new Request(`${url.origin}/api/lamp/route?how=${how}&p=${P.map(p => p.join()).join(';')}`), had = store && await store.match(key); if (had) return had;
+    const who = await source(request, env), wait = await over(db, who, [['way1', 60, 20], ['way2', 86400, 400]]) || await over(db, 'all', [['way3', 86400, 5000]]); if (wait) return jsonResponse({ error: 'too_many', wait }, 429, { 'Retry-After': String(wait) });
+    const r = await route(P, how), out = jsonResponse(r, r.error ? r.error === 'no_route' ? 404 : 503 : 200, r.error ? {} : { 'Cache-Control': 'public, max-age=86400' });
+    if (store && !r.error) { const put = store.put(key, out.clone()); if (waitUntil) waitUntil(put); else await put; } return out;
   }
   await ensure(db);
   if (path === 'state' && method === 'GET') {

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+const { OWNER, print } = await import('../functions/api/_lib/owner.js'); OWNER.print = print('owner@example.com');
 
 const ROOT = new URL('../', import.meta.url);
 const LIB = '';
@@ -33,7 +34,7 @@ test('GEM28: owner keeps owner status after unlinking Google, and cannot be revo
   const env = { DB: createMockD1(), SESSION_SECRET: 'test-session-secret-at-least-32-chars-long!' };
   // Owner signs in with LINE first using a different LINE email, then links Google.
   const line = await upsertOAuthUser(env, { provider: 'line', providerSub: 'l-owner', email: 'line-owner@example.com', displayName: 'Owner LINE' });
-  const linked = await linkOAuthIdentity(env, line.user.id, { provider: 'google', providerSub: 'g-owner', email: 'Isaiah.Overcomer@gmail.com', displayName: 'Isaiah' });
+  const linked = await linkOAuthIdentity(env, line.user.id, { provider: 'google', providerSub: 'g-owner', email: 'Owner@Example.com', displayName: 'Isaiah' });
   assert.equal(linked.ok, true);
   const ids = async () => (await env.DB.prepare('SELECT * FROM user_identities WHERE user_id = ?').bind(line.user.id).all()).results;
   let row = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(line.user.id).first();

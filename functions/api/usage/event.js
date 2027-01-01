@@ -8,6 +8,7 @@ import {
   recordUsageEvent,
   resolveActiveUser,
 } from '../_lib/auth.js';
+import { over } from '../_lib/gate.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -24,6 +25,10 @@ export async function onRequestPost(context) {
   if (auth.status !== 'active') {
     return jsonResponse({ error: 'unauthorized' }, 401);
   }
+
+  // 一個帳號一分鐘 90 筆、一天 3000 筆：正常使用碰不到，擋的是亂灌紀錄的程式
+  const wait = await over(env.DB, auth.user.id, [['use1', 60, 90], ['use2', 86400, 3000]]);
+  if (wait) return jsonResponse({ error: 'too_many' }, 429, { 'Retry-After': String(wait) });
 
   let body;
   try {

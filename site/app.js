@@ -273,12 +273,16 @@ function refreshLabels() {
   if (globe && globe.on) return;
   const z = map.getZoom(), b = map.getBounds().pad(.15), pane = map.getPane('labels');
   const boxes = [], html = [];
+  // 圖釘先佔位置；地名放不下就換一邊：右、左、下、上
+  if (S.layers.pin) for (const g of pinGroups()) { const q = map.latLngToLayerPoint([g.lat, g.lon]); boxes.push([q.x - 20, q.y - 55, q.x + 20, q.y - 14]); }
   const put = (lat, lon, text, cls, w, h, center, style) => {
     const pt = map.latLngToLayerPoint([lat, lon]);
-    const x0 = center ? pt.x - w / 2 : pt.x + 6, y0 = pt.y - h / 2;
-    for (const q of boxes) if (x0 < q[2] && x0 + w > q[0] && y0 < q[3] && y0 + h > q[1]) return false;
+    const gap = /hot/.test(cls) ? 13 : 6, mid = pt.x - w / 2, at = center ? [[mid, 0], [mid, 22], [mid, -22]] : [[pt.x + gap, 0], [pt.x - gap - w, 0], [mid, gap + 10], [mid, -gap - 10]];
+    const ok = at.find(([x, dy]) => { const y = pt.y + dy - h / 2; return !boxes.some(q => x < q[2] && x + w > q[0] && y < q[3] && y + h > q[1]); });
+    if (!ok) return false;
+    const [x0, dy] = ok, y0 = pt.y + dy - h / 2;
     boxes.push([x0, y0, x0 + w, y0 + h]);
-    html.push(`<span class="lb ${cls}" style="left:${Math.round(center ? pt.x : pt.x + 6)}px;top:${Math.round(pt.y)}px;${style || ''}">${esc(text)}</span>`);
+    html.push(`<span class="lb ${cls}" style="left:${Math.round(center ? pt.x : x0)}px;top:${Math.round(pt.y + dy)}px;${style || ''}">${esc(text)}</span>`);
     return true;
   };
   const tw = s => lang === 'zh' ? s.length * 14 + 4 : s.length * 7.4 + 6;
@@ -299,7 +303,7 @@ function refreshLabels() {
       gPts.addLayer(mk); shownPlaces.push(p);
     }
     let n = 0;
-    for (const p of cand) { if (n > 130) break; if (lang === 'zh' && !p.zh) continue; const s = nm(p); if (put(p.y, p.x, s, 'pl' + (p.n >= 40 || hot.has(p.id) ? ' big' : ''), tw(s), 15, false)) n++; }
+    for (const p of cand) { if (n > 130) break; if (lang === 'zh' && !p.zh) continue; const s = nm(p); if (put(p.y, p.x, s, 'pl' + (p.n >= 40 || hot.has(p.id) ? ' big' : '') + (hot.has(p.id) ? ' hot' : ''), tw(s), 15, false)) n++; }
   }
   if (z >= 5) { let n = 0; for (const r of activeReg) { if (n > 14) break; if (b.contains([r.c[1], r.c[0]]) && !activePol.some(p => p.zh === r.zh) && put(r.c[1], r.c[0], nm(r), 'region', tw(nm(r)), 14, true)) n++; } }
   if (S.layers.modern) for (const c of base.borders) if (b.contains([c.y, c.x])) put(c.y, c.x, lang === 'zh' ? c.zh : c.en, 'modern', tw(lang === 'zh' ? c.zh : c.en), 12, true);
@@ -385,7 +389,7 @@ function render(full) {
   if (full) showChip();
 }
 const srcLinks = ks => (ks || []).map(k => SRC[k]).filter(Boolean).map(s => `<a class="ref" href="${esc(s[s.length - 1])}" target="_blank" rel="noopener">${esc(lang === 'zh' || s.length < 3 ? s[0] : s[1])}</a>`).join(t('sep'));
-let SCENES = []; fetch('scenes/index.json').then(r => r.json()).then(d => { SCENES = d; if (S.ev) renderCard(); drawPins(); }).catch(() => {});
+let SCENES = []; fetch('scenes/index.json').then(r => r.json()).then(d => { SCENES = d; if (S.ev) renderCard(); drawPins(); refreshLabels(); }).catch(() => {});
 // ---------- a pin on the map for every scene one can walk into; those that would overlap share one ----------
 const gPin = L.layerGroup().addTo(map);
 const sceneDone = () => { try { return (JSON.parse(localStorage.getItem('ba.scene.v1')) || {}).done || {}; } catch (e) { return {}; } };
