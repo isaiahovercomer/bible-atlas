@@ -22,62 +22,85 @@ const Loot = (() => {
   const load3d = () => new Promise(ok => { if (typeof LAMP3D === 'object') return ok(true); if (typeof scene3d === 'function') scene3d(true); let n = 0; const t = setInterval(() => { if (typeof LAMP3D === 'object' || n++ > 80) { clearInterval(t); ok(typeof LAMP3D === 'object'); } }, 100); });
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch { /* 不能震動就算了 */ } }, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---- 在主畫面上轉 ----
+  // ---- 直接在地圖上轉 ----
+  // 手指放在地圖上的金燈臺左右撥，就原地繞中軸轉；今天在那裏打過卡、還沒轉過的，停下來就掉出物品。
   // 放手時多快，就照那個速度一路慢下來，剛好停在正面；每過一根枝子，手機輕輕震一下，燈臺也跟着微微晃
-  const POW = 3.1, TAU = Math.PI * 2; let W = null;
-  function plan(angle, w) { const T0 = Math.min(6.2, 3.6 + Math.abs(w) * .1), far = w * T0 / POW, to = Math.round((angle + far) / TAU) * TAU, d = Math.abs(to - angle) < TAU ? Math.sign(w) * TAU + Math.round(angle / TAU) * TAU - angle : to - angle; return { from: angle, d, T: Math.abs(d * POW / w), t: 0 }; }
-  async function open(id) {
-    const a = hallAt(id); if (!a || W) return; if (done(id) || !can(id)) return got(id) ? card(id) : book();
-    for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (mode !== 1) show_map(); stopAll();
-    const box = q('wheel'), cv = q('wheel-c'); W = { id, angle: 0, w: 0, hold: null, plan: null, state: 'load', wob: [0, 0, 0, 0], peg: 0, t: 0, in: 0, shake: 0 }; const my = W;
-    q('wheel-n').textContent = a.names[0]; q('wheel-m').textContent = '左右撥動金燈臺'; q('wheel-go').disabled = true; q('wheel-out').hidden = true; q('wheel-ui').hidden = false; q('drops').replaceChildren(); box.hidden = false; $('map').closest('main').classList.add('wheeling'); if (ready && m.getZoom() < 14) go(a.x, a.y, 16, 45);
-    const three = await load3d(); if (W !== my) return; try { my.G = three ? LAMP3D.makeWheel(cv, { hi: true }) : null; } catch { my.G = null; }
-    if (!my.G) q('wheel-c').classList.add('flat'); my.state = 'wait'; q('wheel-go').disabled = false; fit(); let last = performance.now();
-    (function frame(now) { if (W !== my) return; const dt = Math.min(.04, Math.max(.001, (now - last) / 1000)); last = now; tick(my, dt); requestAnimationFrame(frame); })(last);
-  }
-  const show_map = () => show(1), stopAll = () => { endPilot(); cancel(); };
-  function fit() { if (W && W.G) { const r = q('wheel').getBoundingClientRect(); W.G.size(r.width, r.height, r.height < 420 ? .72 : .6, r.height < 420 ? .6 : .44); } } addEventListener('resize', () => setTimeout(fit, 80));
+  const POW = 3.1, TAU = Math.PI * 2, SPUN = 'lampstand.tw.spun'; let W = null, boxes = [], told = 0, knows = false; try { knows = Boolean(localStorage.getItem(SPUN)); } catch { /* 沒關係 */ }
+  function plan(angle, w) { const T0 = Math.min(6.2, 3.6 + Math.abs(w) * .1), far = w * T0 / POW, to = Math.round((angle + far) / TAU) * TAU, d = Math.abs(to - angle) < TAU * .6 ? Math.sign(w) * TAU + Math.round(angle / TAU) * TAU - angle : to - angle; return { from: angle, d, T: Math.abs(d * POW / w), t: 0 }; }
+  const hold = id => { if (W && W.id === id) { if (W.state === 'out') W.state = 'wait'; return W; } if (W) W = null; W = { id, angle: 0, w: 0, finger: false, plan: null, state: 'wait', wob: [0, 0], peg: 0, t: 0, grow: 0, big: 0, sparks: [] }; const my = W; let last = performance.now(); requestAnimationFrame(function frame(now) { if (W !== my) return; const dt = Math.min(.04, Math.max(.001, (now - last) / 1000)); last = now; tick(my, dt); if (W === my) requestAnimationFrame(frame); else paint(); }); return W; };
   function tick(D, dt) {
-    D.t += dt; D.in = Math.min(1, D.in + dt / .7); const before = D.angle;
-    if (D.plan) { const p = D.plan; p.t += dt; const u = Math.min(1, p.t / p.T); D.angle = p.from + p.d * (1 - (1 - u) ** POW); D.w = p.d * POW / p.T * (1 - u) ** (POW - 1); if (u >= 1) { D.plan = null; D.w = 0; D.rest = 0; D.angle = Math.round(D.angle / TAU) * TAU; D.end && D.end(); } }
-    else if (D.state === 'wait' && D.hold === null) D.angle += (Math.sin(D.t * .9) * .32 - D.angle) * Math.min(1, dt * 2.2);
+    D.t += dt; D.grow += (D.big - D.grow) * Math.min(1, dt * 7); let still = !D.finger && !D.plan;
+    if (D.plan) { const p = D.plan; p.t += dt; const u = Math.min(1, p.t / p.T); D.angle = p.from + p.d * (1 - (1 - u) ** POW); D.w = p.d * POW / p.T * (1 - u) ** (POW - 1); if (u >= 1) { D.plan = null; D.w = 0; D.rest = 0; D.angle = 0; D.peg = 0; const f = D.end; D.end = null; f && f(); } }
+    else if (!D.finger && D.state !== 'spin') { const aim = D.asked && D.state === 'wait' ? Math.sin(D.t * 1.6) * .3 : 0; D.angle += (aim - D.angle) * Math.min(1, dt * 4); }
     // 停下來以後輕輕回擺兩下
-    let sway = 0; if (D.rest !== undefined) { D.rest += dt; sway = .07 * Math.exp(-D.rest * 3.2) * Math.sin(D.rest * 15); }
-    // 過枝子：一格一格的感覺，越慢越明顯
-    const step = Math.PI / 7, k = Math.floor(D.angle / step); if (k !== D.peg) { D.peg = k; const s = Math.abs(D.w); if (D.state === 'spin' && s > .15) { const now = performance.now(); if (now - (D.buzzed || 0) > 65) { D.buzzed = now; buzz(s > 6 ? 7 : 12); } const f = calm() ? 0 : .035 + .09 * Math.min(1, s / 12); D.wob[2] += (Math.random() - .5) * f * 2; D.wob[3] += (Math.random() - .5) * f * 2; } }
-    const o = D.wob; for (const i of [0, 1]) { o[i + 2] += (-o[i] * 420 - o[i + 2] * 13) * dt; o[i] += o[i + 2] * dt; }
-    const e = 1 - (1 - D.in) ** 3; if (D.G) D.G.draw({ angle: D.angle + sway, speed: (D.angle - before) / dt, tiltX: o[0], tiltZ: o[1], lift: (1 - e) * 26, scale: .8 + .2 * e, t: D.t, dt }); else q('wheel-c').style.transform = `scaleX(${Math.cos(D.angle).toFixed(3)})`;
+    D.sway = 0; if (D.rest !== undefined) { D.rest += dt; D.sway = .08 * Math.exp(-D.rest * 3) * Math.sin(D.rest * 14); }
+    const k = Math.floor(D.angle / (Math.PI / 7)); if (k !== D.peg) { D.peg = k; const s = Math.abs(D.w); if ((D.plan || D.finger) && s > .15) { const now = performance.now(); if (now - (D.buzzed || 0) > 65) { D.buzzed = now; buzz(s > 6 ? 7 : 12); } if (!calm()) D.wob[1] += (Math.random() - .5) * (.12 + .5 * Math.min(1, s / 12)); } }
+    const o = D.wob; o[1] += (-o[0] * 420 - o[1] * 13) * dt; o[0] += o[1] * dt;
+    if (!calm() && D.plan && Math.abs(D.w) > 4 && Math.random() < Math.abs(D.w) * dt * 3.5) spark(D, (Math.random() < .7 ? 3 : 2) * (Math.random() < .5 ? -1 : 1), 0);
+    for (const p of D.sparks) { p.vy += 190 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= dt / p.l; } D.sparks = D.sparks.filter(p => p.a > 0);
+    if (D.state === 'out' && still && D.grow < .02 && !D.sparks.length || D.state === 'wait' && still && !D.asked && !D.end && Math.abs(D.angle) < .004 && (D.rest === undefined || D.rest > 1.6)) { W = null; return; }
+    paint();
   }
-  async function turn(w) {
-    const D = W; if (!D || D.state !== 'wait') return; D.state = 'spin'; D.rest = undefined; q('wheel-go').disabled = true; q('wheel-m').textContent = '轉動中…'; buzz(20);
-    const v = Math.sign(w || 1) * Math.min(24, Math.max(13, Math.abs(w)) + Math.random() * 3), ask = fetch('/api/lamp/spin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hall: D.id }) }).then(async r => [r.status, await r.json()], () => [0, {}]).catch(() => [0, {}]);
-    D.plan = plan(D.angle, v); if (calm()) D.plan.T = .5; const stopped = new Promise(ok => { D.end = ok; }), [c, d] = (await Promise.all([ask, stopped]))[0]; if (W !== D) { if (c === 200 && me()) me().spins = d.spins; return; }
-    if (c !== 200) { D.state = 'wait'; q('wheel-go').disabled = false; q('wheel-m').textContent = c === 401 ? '請先登入' : c === 409 ? '要今天在這裏打過卡，才可以轉' : '沒有連上，再轉一次'; return; }
-    if (me()) me().spins = d.spins; if (typeof Siege === 'object') Siege.load(); D.state = 'drop'; q('wheel-m').textContent = ''; buzz([30, 45, 55]); if (D.G) D.G.burst(70); await drops(D, known(d.drop.items)); if (W === D) result(D, d.drop);
+  const spark = (D, j, up) => { const c = Math.cos(D.angle), r = up ? 60 + Math.random() * 70 : 26; D.sparks.push({ x: j * 16 * c, y: -104, vx: (Math.random() - .5) * r * 2 - (up ? 0 : D.w * j * 1.6 * Math.sin(D.angle)), vy: -(20 + Math.random() * (up || 36)), a: 1, l: .5 + Math.random() * .6 }); };
+  const boxOf = id => boxes.find(b => b.id === id);
+  // 放手：今天可以轉的就跟伺服器要結果，其他的只是轉着玩
+  function turn(w) {
+    const D = W; if (!D || D.state !== 'wait') return; const prize = can(D.id), v = Math.sign(w || 1) * Math.min(24, Math.max(prize ? 13 : 5, Math.abs(w)) + (prize ? Math.random() * 3 : 0)); D.rest = undefined; D.asked = false; D.plan = plan(D.angle, v); if (calm()) D.plan.T = .5; if (!knows) { knows = true; try { localStorage.setItem(SPUN, '1'); } catch { /* 沒關係 */ } }
+    if (!prize) { D.end = () => { if (Date.now() - told < 40000) return; told = Date.now(); tip(!me() ? '登入後到會所打卡，就能轉出物品' : done(D.id) ? '這裏今天轉過了，明天打卡再來' : '到這個會所現場打卡，就能轉出物品'); }; return; }
+    D.state = 'spin'; D.big = Math.max(D.big, .7); buzz(20); top_(D); q('wheel').classList.add('busy'); q('wheel-ui').hidden = true; win(D);
+  }
+  async function win(D) {
+    const ask = fetch('/api/lamp/spin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hall: D.id }) }).then(async r => [r.status, await r.json()]).catch(() => [0, {}]), stopped = new Promise(ok => { D.end = ok; }), [c, d] = (await Promise.all([ask, stopped]))[0];
+    if (c === 200 && me()) me().spins = d.spins; if (W !== D) return;
+    if (c !== 200) { D.state = 'wait'; tip(c === 401 ? '請先登入' : c === 409 ? '要今天在這裏打過卡，才可以轉' : '沒有連上，再轉一次'); q('wheel').classList.remove('busy'); return ready_(D); }
+    if (typeof Siege === 'object') Siege.load(); D.state = 'drop'; buzz([30, 45, 55]); if (!calm()) for (let i = 0; i < 46; i++) spark(D, Math.round(Math.random() * 6 - 3), 90); await drops(D, known(d.drop.items)); if (W === D) result(D, d.drop);
+  }
+  function top_(D) { q('wheel-n').textContent = hallAt(D.id).names[0]; q('wheel-out').hidden = true; q('drops').replaceChildren(); q('wheel').hidden = false; $('map').closest('main').classList.add('wheeling'); }
+  function ready_(D) { D.asked = true; q('wheel-ui').hidden = false; q('wheel-m').textContent = '左右撥動金燈臺'; }
+  // 從按鈕來的：飛到那裏，燈臺在地圖上放大，等人撥
+  async function open(id) {
+    const a = hallAt(id); if (!a || W && W.state !== 'wait' && W.state !== 'out') return; if (done(id) || !can(id)) return got(id) ? card(id) : book();
+    for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (mode !== 1) show(1); endPilot(); cancel(); if (!ready) await new Promise(ok => m.once('load', ok)); go(a.x, a.y, 17, 52); await load3d(); W = null; const D = hold(id); D.big = .7; top_(D); ready_(D); m.triggerRepaint();
   }
   // 物品從燈上掉下來，彈兩下，落在座前
   async function drops(D, items) {
-    const box = q('wheel').getBoundingClientRect(), floor = box.height * (box.height < 420 ? .74 : .635), n = items.length, gap = Math.min(76, (box.width - 40) / n), all = []; q('wheel-ui').hidden = true;
+    const box = q('wheel').getBoundingClientRect(), b = boxOf(D.id) || { x: box.width / 2, y: box.height * .5, u: 1.6, tall: 170 }, floor = Math.max(150, Math.min(box.height - 230, b.y + 26)), n = items.length, gap = Math.min(76, (box.width - 40) / n), mid = Math.max(gap * n / 2 + 10, Math.min(box.width - gap * n / 2 - 10, b.x)), all = [];
     items.forEach((k, i) => {
-      const el = document.createElement('div'); el.className = 'drop'; el.innerHTML = art(k); q('drops').append(el); const j = Math.round((i + .5) / n * 6 - 3), from = D.G ? D.G.lampAt(j) : [box.width / 2 + j * 24, box.height * .25], x1 = box.width / 2 + (i - (n - 1) / 2) * gap, F = [];
+      const el = document.createElement('div'); el.className = 'drop'; el.innerHTML = art(k); q('drops').append(el); const j = Math.round((i + .5) / n * 6 - 3), from = [b.x + j * 16 * b.u, Math.min(floor - 40, b.y - b.tall)], x1 = mid + (i - (n - 1) / 2) * gap, F = [];
       if (calm()) { el.style.transform = `translate(${x1}px,${floor}px)`; return; }
       // 真的拋物線：先往上一點，落地彈回四成、一成五
       const g = 2100, up = 330, h = floor - from[1], t1 = (up + Math.sqrt(up * up + 2 * g * h)) / g, v1 = (g * t1 - up) * .4, t2 = 2 * v1 / g, v2 = v1 * .42, t3 = 2 * v2 / g, T = t1 + t2 + t3, spin = (i % 2 ? -1 : 1) * 400;
       for (let s = 0; s <= 40; s++) { const t = s / 40 * T, y = t < t1 ? from[1] - up * t + g * t * t / 2 : t < t1 + t2 ? floor - v1 * (t - t1) + g * (t - t1) ** 2 / 2 : floor - v2 * (t - t1 - t2) + g * (t - t1 - t2) ** 2 / 2, u = 1 - (1 - t / T) ** 1.7; F.push({ transform: `translate(${from[0] + (x1 - from[0]) * u}px,${Math.min(floor, y)}px) rotate(${spin * (1 - u)}deg) scale(${.55 + .45 * Math.min(1, t / .3)})`, opacity: Math.min(1, t / .08) }); }
-      all.push(el.animate(F, { duration: T * 1000, delay: i * 190, fill: 'both', easing: 'linear' }).finished); setTimeout(() => { buzz(GEAR[k][1] > 1 ? 35 : 14); D.wob[2] += .05; }, (i * .19 + t1) * 1000);
+      all.push(el.animate(F, { duration: T * 1000, delay: i * 190, fill: 'both', easing: 'linear' }).finished); setTimeout(() => { buzz(GEAR[k][1] > 1 ? 35 : 14); D.wob[1] += .25; }, (i * .19 + t1) * 1000);
     }); await Promise.all(all).catch(() => {}); await new Promise(ok => setTimeout(ok, 350));
   }
   function result(D, r) {
     const a = hallAt(D.id), n = rows().filter(x => x.hall === a.id).length, first = n === 1 && (me().halls[a.id] || {}).v === 1, L = known(r.items), c = L.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {}); q('wheel-out').innerHTML = `<button class="mini" id="w-card" aria-label="看${E(a.names[0])}的圖卡"><img src="${pic(a.id)}" alt=""${MODEL[a.id] ? '' : ' class="own"'}></button><div><b>${first ? '收下新圖卡' : '再訪這個會所'}</b><small>${E(a.names[0])}</small><p>${Object.entries(c).map(([k, x]) => `<span class="r${GEAR[k][1]}">${GEAR[k][0]}${x > 1 ? ' ×' + x : ''}</span>`).join('')}</p></div><div class="row"><button class="btn gold" id="w-ok">收下</button><button class="btn" id="w-dex">看圖鑑</button></div>`; q('wheel-out').hidden = false;
     q('w-ok').onclick = close; q('w-dex').onclick = () => { close(); book(); }; q('w-card').onclick = () => { close(); card(a.id); };
   }
-  function close() { const D = W; W = null; if (D && D.G) D.G.dispose(); const old = q('wheel-c'), fresh = old.cloneNode(false); fresh.removeAttribute('style'); fresh.classList.remove('flat'); old.replaceWith(fresh); hands(fresh); q('wheel').hidden = true; $('map').closest('main').classList.remove('wheeling'); q('drops').replaceChildren(); paint(); }
-  function hands(c) {
-    let x0 = 0, x = 0, t = 0, v = 0, at = 0; c.onpointerdown = e => { if (!W || W.state !== 'wait' || !e.isPrimary) return; W.hold = e.pointerId; c.setPointerCapture(e.pointerId); x0 = x = e.clientX; t = e.timeStamp; v = 0; at = W.angle; };
-    c.onpointermove = e => { if (!W || W.hold !== e.pointerId) return; const dt = Math.max(1, e.timeStamp - t) / 1000, k = 5.2 / Math.min(420, c.clientWidth); v = v * .6 + (e.clientX - x) * k / dt * .4; x = e.clientX; t = e.timeStamp; W.angle = at + (x - x0) * k; W.w = v; };
-    c.onpointerup = c.onpointercancel = e => { if (!W || W.hold !== e.pointerId) return; W.hold = null; if (e.timeStamp - t > 120) v = 0; if (Math.abs(v) > 1.5 || Math.abs(x - x0) > 60) turn(v || Math.sign(x - x0)); };
+  function close() { if (W) { W.state = 'out'; W.big = 0; W.asked = false; W.finger = false; } q('wheel').hidden = true; q('wheel').classList.remove('busy'); $('map').closest('main').classList.remove('wheeling'); q('drops').replaceChildren(); paint(); }
+  q('wheel-go').onclick = () => turn(16); q('wheel-x').onclick = close; addEventListener('keydown', e => { if (e.key === 'Escape' && !q('wheel').hidden) close(); });
+
+  // 地圖畫金燈臺的時候來問：轉到幾度、放大多少、歪多少
+  const now_ = id => W && W.id === id ? W : null, angle = id => { const D = now_(id); return D ? D.angle + D.sway : can(id) && !calm() ? nod() : 0; }, scale = id => { const D = now_(id); return D ? 1 + D.grow : 1; }, tilt = id => { const D = now_(id); return D ? D.wob[0] * .6 : 0; };
+  const nod = () => { const t = performance.now() / 1000 % 4; return t < 1.6 ? Math.sin(t / 1.6 * TAU) * .55 * Math.sin(t / 1.6 * Math.PI) : 0; };
+  // 畫完以後：火星；可以轉的那座上面有提示
+  function after(L) {
+    boxes = L; if (typeof Cruise === 'object' && Cruise.S.open) return; const D = W && boxOf(W.id) ? W : null;
+    if (D) { const b = boxOf(D.id); pen.save(); pen.translate(b.x, b.y); pen.scale(b.u, b.u); for (const p of D.sparks) { pen.globalAlpha = Math.min(1, p.a * 1.5); pen.fillStyle = p.a > .6 ? '#fff3c0' : '#ffb52e'; pen.beginPath(); pen.arc(p.x, p.y * (b.tall / b.u / 104), 1.1 + p.a * .8, 0, 7); pen.fill(); } pen.restore(); pen.globalAlpha = 1; }
+    if (W) return; const w = $('map').clientWidth, h = $('map').clientHeight; for (const b of L) if (can(b.id)) hint(b, '左右撥，轉出物品', true);
+    if (!knows && !L.some(b => can(b.id))) { const b = L.filter(b => b.lit && b.x > 90 && b.x < w - 90 && b.y > 200 && b.y < h - 20).sort((p, q) => Math.hypot(p.x - w / 2, p.y - h / 2) - Math.hypot(q.x - w / 2, q.y - h / 2))[0]; if (b) hint(b, '左右撥，可以轉', false); }
   }
-  hands(q('wheel-c')); q('wheel-go').onclick = () => turn(16); q('wheel-x').onclick = close; addEventListener('keydown', e => { if (!W) return; if (e.key === 'Escape') close(); });
+  function hint(b, text, gold_) { const y = b.y - b.tall - 34; pen.save(); pen.font = '600 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif'; const w = pen.measureText(text).width + 62, x = Math.max(w / 2 + 6, Math.min($('map').clientWidth - w / 2 - 6, b.x)); pen.translate(x, y); pen.shadowColor = '#3a260040'; pen.shadowBlur = 8; pen.fillStyle = gold_ ? '#ffd062' : '#fffffff2'; pen.beginPath(); pen.roundRect(-w / 2, -16, w, 32, 16); pen.fill(); pen.shadowBlur = 0; pen.fillStyle = '#5a3a00'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(text, 0, 1); const s = calm() ? 0 : Math.sin(performance.now() / 300) * 2; pen.strokeStyle = '#8a5b00'; pen.lineWidth = 2.2; pen.lineCap = pen.lineJoin = 'round'; for (const k of [-1, 1]) { const e = k * (w / 2 - 14) + k * s; pen.beginPath(); pen.moveTo(e - k * 5, -5); pen.lineTo(e, 0); pen.lineTo(e - k * 5, 5); pen.stroke(); } pen.restore(); }
+  setInterval(() => { if (document.hidden || W || mode !== 1 || !boxes.length || calm() || document.querySelector('dialog[open]')) return; if (boxes.some(b => can(b.id)) && performance.now() / 1000 % 4 < 1.7) paint(); }, 40);
+
+  // 手勢：碰到金燈臺先等一下，看是左右撥（轉燈臺）還是上下拖（照樣移動地圖）
+  { const el = $('map'); let g = null; const at = e => { const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return boxes.filter(b => Math.abs(x - b.x) < Math.max(46, 74 * b.u) && y > b.y - b.tall - 22 && y < b.y + 20).sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x))[0]; };
+    const free = () => { if (g && g.lock) m.dragPan.enable(); g = null; };
+    el.addEventListener('pointerdown', e => { if (g) { if (W) W.finger = false; free(); return; } if (!e.isPrimary || e.button || mode !== 1 || !ready || typeof Cruise === 'object' && Cruise.S.open || typeof Siege === 'object' && Siege.D || e.target.closest('button,a')) return; if (W && W.state !== 'wait' && W.state !== 'out') return; const b = at(e); if (!b) return; g = { id: b.id, p: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, v: 0, k: 1 / Math.max(46, 50 * b.u), lock: m.dragPan.isEnabled(), kind: '' }; if (g.lock) m.dragPan.disable(); }, true);
+    addEventListener('pointermove', e => { if (!g || g.p !== e.pointerId) return; const dx = e.clientX - g.x0, dy = e.clientY - g.y0; if (!g.kind) { if (Math.hypot(dx, dy) < 7) return; g.kind = Math.abs(dx) > Math.abs(dy) ? 'spin' : 'pan'; if (g.kind === 'spin') { cancel(); endPilot(); const D = hold(g.id); D.finger = true; D.rest = undefined; D.plan = null; D.end = null; g.a = D.angle; } }
+      if (g.kind === 'pan') { m.panBy([g.x - e.clientX, g.y - e.clientY], { duration: 0 }); g.x = e.clientX; g.y = e.clientY; return; } if (!W || W.id !== g.id) return; const dt = Math.max(1, e.timeStamp - g.t) / 1000; if (dt > .004) { g.v = g.v * .55 + (e.clientX - g.x) * g.k / dt * .45; g.x = e.clientX; g.t = e.timeStamp; } W.angle = g.a + dx * g.k; W.w = g.v; });
+    const up = e => { if (!g || g.p !== e.pointerId) return; const k = g; free(); if (k.kind !== 'spin' || !W || W.id !== k.id) return; W.finger = false; if (e.timeStamp - k.t > 130) k.v = 0; const dx = e.clientX - k.x0; if (Math.abs(k.v) > 1.2 || Math.abs(dx) > 50) turn(k.v || Math.sign(dx) * 5); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }
 
   // ---- 圖卡 ----
   function card(id) {
@@ -108,5 +131,5 @@ const Loot = (() => {
     for (const d of R.querySelectorAll('details')) { fill(d); d.ontoggle = () => fill(d); }
   }
   if (new URLSearchParams(location.search).has('bag')) { let n = 0; const t = setInterval(() => { if (me() || n++ > 12) { clearInterval(t); book(); } }, 250); }
-  return { open, book, card, can, done, got, close, get W() { return W; } };
+  return { open, book, card, can, done, got, close, angle, scale, tilt, after, get W() { return W; }, get boxes() { return boxes; } };
 })();
