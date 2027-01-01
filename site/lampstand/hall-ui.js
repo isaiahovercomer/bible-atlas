@@ -3,7 +3,7 @@
    模型程式用 'footer button' 的次序認按鈕，所以底下的按鈕不可以換次序，也不可以多放或少放。 */
 (() => {
   const d = document, $ = s => d.querySelector(s), make = (t, a = {}, ...k) => { const e = Object.assign(d.createElement(t), a); e.append(...k); return e; };
-  const slug = location.pathname.split('/').pop().replace(/\.html$/, ''), home = '/lamp/?model=' + encodeURIComponent(slug);
+  const slug = location.pathname.split('/').pop().replace(/\.html$/, ''), home = '/lamp/?model=' + encodeURIComponent(d.body.dataset.mapModel || slug);
   const css = t => d.head.append(make('style', { textContent: t }));
   // 從地圖點進來的，直接退回去，地圖還停在原處；別處來的（分享的連結、圖庫），開地圖並找到這一處
   let came = false; try { const r = new URL(d.referrer); came = r.origin === location.origin && /^\/lamp\/?(index\.html)?$/.test(r.pathname) && history.length > 1; } catch { /* 直接打開的 */ }
@@ -19,7 +19,7 @@
 
   // ---- 分類搬移 ----
   const title = $('header h1'), addr = $('header b'), proof = $('#showEvidence'), tools = $('#shareTools'), status = $('#status'), note = $('footer small');
-  const out = [], own = []; header.querySelectorAll('a').forEach(a => { if (a.closest('dialog')) return; const u = new URL(a.href); if (u.origin === location.origin) { if (/gallery/.test(u.pathname)) own.push(a); else a.remove(); } else out.push(a); });
+  const out = [], own = [], related = []; header.querySelectorAll('a').forEach(a => { if (a.closest('dialog')) return; const u = new URL(a.href); if (u.origin === location.origin) { if (a.hasAttribute('data-related-model')) related.push(a); else if (/gallery/.test(u.pathname)) own.push(a); else a.remove(); } else out.push(a); });
   const sheet = make('dialog', { id: 'hallInfo' }); sheet.setAttribute('aria-label', '這個模型的資料');
   const close = make('button', { type: 'button', className: 'h-close', textContent: '關閉', onclick: () => sheet.close() }), part = (name, ...k) => k.length ? sheet.append(make('h3', { textContent: name }), make('div', { className: 'h-list' }, ...k)) : 0;
   const row = (e, t, s) => { e.removeAttribute('style'); e.className = 'h-row'; e.replaceChildren(make('span', { textContent: t }), make('i', { textContent: s })); return e; };
@@ -27,6 +27,7 @@
   const WHAT = t => /街景/.test(t) ? '在 Google 地圖看實地的街道' : /照片/.test(t) ? '在 Google 地圖看這裏的照片' : '在 Google 地圖看這個位置';
   if (proof) { const was = proof.onclick; proof.onclick = e => { sheet.close(); was && was.call(proof, e); }; part('根據甚麼作的', row(proof, '實景佐證', '哪些核對過，哪些是推估')); }
   part('到外面看實地', ...out.map(a => { const t = a.textContent.replace('↗', '').trim(); return row(a, (t === '地圖' ? '地圖位置' : t) + ' ↗', WHAT(t)); }));
+  part('同會所的其他會址', ...related.map(a => row(a, a.textContent.replace('↗','').trim(), '獨立街面3D及地圖位置')));
   part('看別座', row(own[0] || make('a', { href: './gallery.html' }), '其他會所模型', '建築對照簿，一座一座看'));
   const url = ($('link[rel=canonical]') || {}).href || location.href, name = ($('meta[property="og:title"]') || {}).content || d.title;
   const toast = make('output', { className: 'h-toast' }); toast.setAttribute('role', 'status'); let timer; const pop = t => { toast.textContent = t; clearTimeout(timer); timer = setTimeout(() => { toast.textContent = ''; }, 1900); };
