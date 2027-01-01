@@ -143,6 +143,11 @@ class Lamp(unittest.TestCase):
         g.goto(U + '/lamp/?bag=1'); g.wait_for_selector('#loot[open]'); self.assertEqual(self.er, [])
 
 
+    def test_slow_frames(self):
+        """街圖的設定還沒備妥，啟動就先跑了（分頁在背景、手機很慢時會這樣）：照樣要做完，迷霧和燈臺要畫得出來。"""
+        g = self.page(); g.add_init_script("{const t=setInterval(()=>{let M;try{M=(0,eval)('m')}catch{return}if(!M)return;clearInterval(t);const o=M.getSource.bind(M);M.getSource=k=>{const r=o(k);if(k==='ofm'&&r)r.tiles=undefined;return r}},5)}")
+        g.goto(U + '/lamp/'); g.wait_for_function('ready', timeout=20000); g.click('#enter'); g.wait_for_function("$('fog').width>300&&dim.length+clusters.length>0&&!!m.getLayer('streets')", timeout=20000); self.assertEqual(self.er, [])
+
     def test_steady(self):
         """圖資卡住：燈臺照樣出來、有按鈕可以重載；圖形記憶體被收走：自己重開，回到原地。"""
         g = self.page(); stuck = [True]; g.route('**/relief/**', lambda r: None if stuck[0] else r.continue_()); g.route('**/earth/**', lambda r: None if stuck[0] else r.continue_())

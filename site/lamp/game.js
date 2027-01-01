@@ -1,7 +1,7 @@
 function streets(){
  const lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/16384)))/rad,lon=x=>x*360/16384-180;
  m.addSource('taichung',{type:'vector',tiles:[new URL('./',location.href).href+'{x}.pbf'],minzoom:14,maxzoom:14,bounds:[lon(13683.001),lat(7059.999),lon(13684.999),lat(7059.001)],attribution:'© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles'});
- m.addLayer({id:'streets',type:'line',source:'taichung','source-layer':'transportation',minzoom:14,layout:{visibility:navigator.onLine&&!m.getSource('ofm').tiles[0].includes('/none/')?'none':'visible'},paint:{'line-color':'#92bfc2','line-opacity':.78,'line-width':['interpolate',['linear'],['zoom'],14,1,18,9]}});
+ m.addLayer({id:'streets',type:'line',source:'taichung','source-layer':'transportation',minzoom:14,layout:{visibility:navigator.onLine&&!m.getSource('ofm').serialize().tiles[0].includes('/none/')?'none':'visible'},paint:{'line-color':'#92bfc2','line-opacity':.78,'line-width':['interpolate',['linear'],['zoom'],14,1,18,9]}});
  m.addLayer({id:'houses',type:'fill-extrusion',source:'taichung','source-layer':'building',minzoom:14,paint:{'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,'#f3ede0',24,'#e6e2d8',80,'#cfdde4'],'fill-extrusion-opacity':.94}});
 }
 function lampLine(z){
