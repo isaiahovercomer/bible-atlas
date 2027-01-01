@@ -143,6 +143,13 @@ class Lamp(unittest.TestCase):
         g.goto(U + '/lamp/?bag=1'); g.wait_for_selector('#loot[open]'); self.assertEqual(self.er, [])
 
 
+    def test_steady(self):
+        """圖資卡住：燈臺照樣出來、有按鈕可以重載；圖形記憶體被收走：自己重開，回到原地。"""
+        g = self.page(); stuck = [True]; g.route('**/relief/**', lambda r: None if stuck[0] else r.continue_()); g.route('**/earth/**', lambda r: None if stuck[0] else r.continue_())
+        g.goto(U + '/lamp/'); g.click('#enter'); g.wait_for_function('ready', timeout=15000); g.evaluate("cancel();m.jumpTo({center:[120.6,24.1],zoom:8})"); g.wait_for_selector('#slow:visible', timeout=15000); stuck[0] = False; g.click('#slow-b'); g.wait_for_selector('#slow', state='hidden', timeout=20000); self.assertFalse(g.evaluate('Steady.waiting()'))
+        g.evaluate("m.jumpTo({zoom:8.4});window.mark=1;m.getCanvas().getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()"); g.wait_for_function("!window.mark&&typeof ready!=='undefined'&&ready&&m.getZoom()>8.3", timeout=60000); self.assertEqual(g.evaluate('mode'), 1)
+        g.click('#more'); self.assertTrue(g.is_visible('#m-again'))
+
 
 class Siege(Lamp):
     """敵人攻打金燈臺：彈窗、半天一次、守護卡、禱告、對戰、後台開關。另開一台伺服器，不影響別的測試。"""

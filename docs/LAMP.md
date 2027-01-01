@@ -76,3 +76,7 @@ MapLibre 畫每一層時會用 `gl.depthRange` 縮小深度範圍。畫影子圖
 - `/lampstand/` 和 `/lampstand/collect` 都轉到 `/lamp/`；`/lampstand/hall-*` 和 `gallery` 是模型頁，照舊。另一條線加了會所模型以後，跑 `node scripts/lamp/halls.mjs` 和 `bash scripts/lamp/build.sh` 才會進到地圖。
 
 敵人的大小：`foes.js` 的 `big()` 在地圖上放大五倍（最高約畫面三分之一），對戰時是一倍。縮放 14.5 以下用 `site/lamp/foe-*.webp`（從同一個立體模型拍的）。
+
+## 圖資卡住和空白（3.3）
+
+`site/lamp/steady.js`：每秒看一次還有沒有圖在等；`again()` 丟掉圖磚重抓（卡住的連線一起取消），`restart()` 整頁重開並回到原地（sessionStorage）。收到 `webglcontextlost` 就重開，兩分鐘最多兩次。`boot()` 不再只等 `load`，樣式好了以後最多等 3.5 秒。
