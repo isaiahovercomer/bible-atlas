@@ -1,12 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-<<<<<<< HEAD
 import { createMockD1 } from './mock_d1.mjs'; import { onRequest } from '../functions/api/lamp/[[path]].js'; import { createSessionCookie } from '../functions/api/_lib/auth.js'; import { HALL_IDS, hallActionAllowed } from '../functions/api/_lib/halls.js'; import { RULE, lampsOf, personXp, since, today } from '../functions/api/_lib/lamp.js';
 const B = 'https://bible-timemap.pages.dev', IDS = [...HALL_IDS].filter(hallActionAllowed), NOW = '2026-12-31T00:00:00Z';
-=======
-import { createMockD1 } from './mock_d1.mjs'; import { onRequest } from '../functions/api/lamp/[[path]].js'; import { createSessionCookie } from '../functions/api/_lib/auth.js'; import { HALL_IDS } from '../functions/api/_lib/halls.js'; import { RULE, lampsOf, personXp, since, today } from '../functions/api/_lib/lamp.js';
 const { OWNER, print } = await import('../functions/api/_lib/owner.js'); OWNER.print = print('owner@example.com');
-const B = 'https://bible-timemap.pages.dev', IDS = [...HALL_IDS], NOW = '2026-12-31T00:00:00Z';
->>>>>>> 4099392 (次數上限、系統代理的信箱改成指紋、地名讓開圖釘)
 const env = () => ({ DB: createMockD1(), SESSION_SECRET: 'test-btm-session-secret-at-least-32-chars-long!' });
 async function user(e, id) { e.DB.sqlite.prepare("INSERT INTO users (id, provider, provider_sub, display_name, created_at, last_login_at, last_active_at) VALUES (?, 'line', ?, ?, ?, ?, ?)").run(id, id, '名' + id, NOW, NOW, NOW); return (await createSessionCookie({ id, session_version: 1 }, new Request(B), e)).split(';')[0]; }
 const call = async (e, path, cookie = '', body = null, extra = {}) => { const r = await onRequest({ env: e, params: { path: path.split('?')[0].split('/') }, request: new Request(`${B}/api/lamp/${path}`, { method: body ? 'POST' : 'GET', headers: { ...(cookie && { Cookie: cookie }), ...extra }, body: body && JSON.stringify(body) }) }); return [r.status, await r.json()]; };
