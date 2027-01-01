@@ -1,10 +1,11 @@
-import {atlas} from './atlas18.js?v=38';
+import {atlas} from './atlas18.js?v=39';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
+if(id==='wufeng')return (await import('./wufeng-audit.js?v=1')).wufeng(false,true)
 if(id==='taiping')return (await import('./taiping-audit.js?v=1')).taiping(false,true)
 if(id==='rende')return (await import('./rende-audit.js?v=1')).rende()
 if(id==='fx')return (await import('./fuxing-audit.js?v=2')).fuxing()
@@ -429,7 +430,8 @@ if(id==='fulin'){
  block(-4,11,8.74,4.32,6.58,.19,'#362a29')
  column('台中市召會',-3.1,14.23,8.86,1.25,6.1,cream);block(-6.93,11,6,.25,6.58,4.6,'#362a29');column('台中市召會',-7.11,14.3,6,1.25,6.1,cream,true)
  lettering('沙鹿會所',-5,14.23,8.86,1.14,5.76,cream,true)
- }else if(id==='taiping'){
+ }else if(id==='wufeng')return (await import('./wufeng-audit.js?v=1')).wufeng(false,true)
+if(id==='taiping'){
  block(0,0,-2,19,15.4,15,'#d3c4b3')
  for(let i=0;i<4;i++){
   block(0,i*3.8+.9,5.56,18,1.96,.12,glass)
