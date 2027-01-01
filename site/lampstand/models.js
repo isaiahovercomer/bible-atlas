@@ -2,6 +2,7 @@ import {atlas} from './atlas.js';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;return {s,mats:[]}}
+if(id==='meide')return (await import('./meide-audit.js?v=1')).meide()
 if(id==='lingdong')return (await import('./lingdong-audit.js?v=1')).lingdong()
 if(id==='fengjia')return (await import('./fengjia-audit.js?v=1')).fengjia()
 if(id==='sanguang')return (await import('./sanguang-audit.js?v=1')).sanguang()
