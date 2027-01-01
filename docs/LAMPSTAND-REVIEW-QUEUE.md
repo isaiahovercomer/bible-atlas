@@ -14,7 +14,7 @@
 | 6 | [臺中復興大樓](https://bible-timemap.pages.dev/lampstand/fx.html) | 第1會所 · 門牌另有來源 / 局部相符 · 台中市南區復興路三段479號 | 待本輪逐館複查 |
 | 7 | [干城會所](https://bible-timemap.pages.dev/lampstand/hall-gancheng.html) | 第1會所 · 地址依台中地圖 / 待查核 · 台中市中區公園路2-4-40及44號 | 待本輪逐館複查 |
 | 8 | [中興會所](https://bible-timemap.pages.dev/lampstand/hall-zhongxing.html) | 第2、3會所 · 門牌另有來源 / 門面更新 · 台中市南區學府路2號2樓 | 已複查；2025-10學府路、2024-10復新街及實照，12F良星大樓2F會所，側門2F牌及凹入停車區；室內、背側、尺寸待核 |
-| 9 | [樂群會所](https://bible-timemap.pages.dev/lampstand/hall-lequn.html) | 第4會所 · 門牌另有來源 / 待查核 · 台中市西區樂群街162號7樓 | 待本輪逐館複查 |
+| 9 | [樂群會所](https://bible-timemap.pages.dev/lampstand/hall-lequn.html) | 第4會所 · 門牌另有來源 / 待查核 · 台中市西區樂群街162號7樓 | 已複查；2024-10樂群街156/164、2025-10貴和街47、衛星與實照，7樓召會高處直招；162號專戶門、背側與尺寸待核 |
 | 10 | [烏日會所](https://bible-timemap.pages.dev/lampstand/hall-wuri.html) | 第4會所 · 門牌另有來源 / 待查核 · 台中市烏日區仁德街116巷24號 | 待本輪逐館複查 |
 | 11 | [仁德會所](https://bible-timemap.pages.dev/lampstand/hall-rende.html) | 第4會所 · 地址依台中地圖 / 待查核 · 台中市烏日區仁德里信義街105巷60號 | 待本輪逐館複查 |
 | 12 | [太平會所](https://bible-timemap.pages.dev/lampstand/hall-taiping.html) | 第11會所 · 門牌另有來源 / 門面更新 · 台中市太平區中山路二段477巷55號 | 待本輪逐館複查 |

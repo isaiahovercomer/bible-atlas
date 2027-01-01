@@ -5,6 +5,7 @@ import earcut from 'earcut';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { build as buildHall } from './models18.js';
+import { plotContains } from './plot.js';
 
 const NIGHT = false;      // 白天不點街燈
 const Z = 14, N = 2 ** Z, EARTH = 40075016.686, rad = Math.PI / 180;
@@ -151,9 +152,9 @@ export function makeCity({ map, halls, models = {}, visited, src = 'ofm', local 
         for (const q of polys) { const f = q.r[0]; let x = 0, y = 0; for (const p of f) { x += p.x; y += p.y; } q.x = x / f.length; q.y = y / f.length; q.own = q.x >= 0 && q.y >= 0 && q.x < size && q.y < size; if (area(f) < 0) f.reverse(); for (const h of q.r.slice(1)) if (area(h) > 0) h.reverse(); if (!q.own) continue; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of f) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); } for (let i = Math.floor((x0 - 6) / GS); i <= Math.floor((x1 + 6) / GS); i++) for (let j = Math.floor((y0 - 6) / GS); j <= Math.floor((y1 + 6) / GS); j++) { const k = i + ',' + j; (grid.get(k) || grid.set(k, []).get(k)).push(q); } }
     const hit = (x, y) => (grid.get(Math.floor(x / GS) + ',' + Math.floor(y / GS)) || []).find(q => inside(q.r[0], x, y));
     // 有 3D 模型的會所：擺上模型，那塊地上原來的房子和補的房子都不畫
-    const plots = []; for (const h of hallHere) { const M = models[h.a.id]; if (!M) continue; try { const f = await hallModel(M.id), o = new THREE.Group(), a = M.angle * rad, b = M.box || [-M.w / 2, M.w / 2, -M.d / 2, M.d / 2]; f.s.rotation.y = a; o.rotation.x = Math.PI / 2; o.add(f.s); const at = new THREE.Group(); at.add(o); at.position.set(h.x, h.y, 0); at.userData = { hall: h.a.id, glow: f.glow, spot: [h.x, h.y] }; g.add(at); h.model = f; plots.push({ x: h.x, y: h.y, c: Math.cos(a), s: Math.sin(a), b }); T.halls.push({ id: h.a.id, H: M.h ? Math.min(f.H, M.h + 6) : f.H, x: h.x, y: h.y }); } catch (e) { console.warn('會所模型沒有載入', M.id, e.message); } }
+    const plots = []; for (const h of hallHere) { const M = models[h.a.id]; if (!M) continue; try { const f = await hallModel(M.id), o = new THREE.Group(), a = M.angle * rad, b = M.box || [-M.w / 2, M.w / 2, -M.d / 2, M.d / 2]; f.s.rotation.y = a; o.rotation.x = Math.PI / 2; o.add(f.s); const at = new THREE.Group(); at.add(o); at.position.set(h.x, h.y, 0); at.userData = { hall: h.a.id, glow: f.glow, spot: [h.x, h.y] }; g.add(at); h.model = f; plots.push({ x: h.x, y: h.y, c: Math.cos(a), s: Math.sin(a), b, ring: M.plot }); T.halls.push({ id: h.a.id, H: M.h ? Math.min(f.H, M.h + 6) : f.H, x: h.x, y: h.y }); } catch (e) { console.warn('會所模型沒有載入', M.id, e.message); } }
     // 平面座標轉到模型自己的方向：東是 x，南是 z
-    const onPlot = (x, y, pad) => plots.some(p => { const dx = x - p.x, dz = -(y - p.y), u = dx * p.c - dz * p.s, v = dx * p.s + dz * p.c; return u > p.b[0] - pad && u < p.b[1] + pad && v > p.b[2] - pad && v < p.b[3] + pad; });
+    const onPlot = (x, y, pad) => plots.some(p => { const dx = x - p.x, dz = -(y - p.y), u = dx * p.c - dz * p.s, v = dx * p.s + dz * p.c; if(p.ring) return plotContains(p.ring,u,v,pad); return u > p.b[0] - pad && u < p.b[1] + pad && v > p.b[2] - pad && v < p.b[3] + pad; });
     const walls = builder(), signs = [], cars = [], tanks = [], hallMeshes = [];
     for (const h of hallHere) { if (h.model) { const own = hit(h.x, h.y); if (own) own.own = false; continue; } let q = hit(h.x, h.y); if (!q) { let bd = 14; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const c of grid.get(Math.floor(h.x / GS + i) + ',' + Math.floor(h.y / GS + j)) || []) for (const p of c.r[0]) { const d = Math.hypot(p.x - h.x, p.y - h.y); if (d < bd) { bd = d; q = c; } } } h.q = q; if (q) q.hall = h; }
     const houses = [], used = new Set();
