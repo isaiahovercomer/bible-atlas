@@ -6,3 +6,8 @@ compatibility_date = "2026-11-25"
 binding = "DB"
 database_name = "bible-timemap-db"
 database_id = "94786f23-4b82-4140-bf68-12c9e3668949"
+
+# 此私有 bucket 尚未建立；上線前須先取得同意並依 docs/READER.md 作業。
+[[r2_buckets]]
+binding = "CONTENT"
+bucket_name = "bible-timemap-reader-content"
