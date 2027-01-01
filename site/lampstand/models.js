@@ -2,6 +2,7 @@ import {atlas} from './atlas.js';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;return {s,mats:[]}}
+if(id==='xingjin')return (await import('./xingjin-audit.js?v=1')).xingjin()
 if(id==='changan')return (await import('./changan-audit.js?v=1')).changan()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
  const s=new T.Group(),fx=id==='fx';
