@@ -1,4 +1,4 @@
-import {atlas} from './atlas18.js?v=76';
+import {atlas} from './atlas18.js?v=77';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;return {s,mats:[]}}
@@ -12,6 +12,8 @@ if(id==='shizheng')return (await import('./shizheng-audit.js?v=1')).shizheng()
 if(id==='meidi')return (await import('./meidi-audit.js?v=1')).meidi()
 if(id==='taipei-two')return (await import('./taipei-two.js?v=1')).taipeiTwo()
 if(id==='taipei-four')return (await import('./taipei-four.js?v=1')).taipeiFour()
+if(id==='newtaipei-king')return (await import('./newtaipei-one.js?v=1')).newTaipeiKing()
+if(id==='newtaipei-minsheng')return (await import('./newtaipei-one.js?v=1')).newTaipeiMinsheng()
 if(id==='shuangshi')return (await import('./shuangshi-audit.js?v=1')).shuangshi()
 if(id==='meide')return (await import('./meide-audit.js?v=1')).meide()
 if(id==='lingdong')return (await import('./lingdong-audit.js?v=1')).lingdong()
