@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../site/vendor/three/three.module.min.js';
+import { build } from '../site/lampstand/models18.js';
+test('Taipei three map model includes street-observed red parapet lettering, real stair and separate gates',async()=>{
+ const {s}=await build('tp');
+ s.updateMatrixWorld(true);
+ const sign=s.getObjectByName('tp-stair-sign');
+ assert.ok(sign?.isMesh,'red stair-parapet lettering missing');
+ assert.equal(sign.userData.text,'神愛世人');
+ const stair=s.getObjectByName('tp-exterior-stair');assert.ok(stair?.isGroup);
+ assert.ok(stair.children.length>=12,'need real rising stair treads');
+ const stairBounds=new T.Box3().setFromObject(stair);
+ assert.ok(stairBounds.max.y-stairBounds.min.y>2,'stair must rise a full exterior level');
+ const vehicle=s.getObjectByName('tp-vehicle-gate'),ped=s.getObjectByName('tp-pedestrian-gate');
+ assert.ok(vehicle?.isGroup&&ped?.isGroup,'separate vehicle and pedestrian gates missing');
+ assert.ok(new T.Box3().setFromObject(vehicle).getSize(new T.Vector3()).x>new T.Box3().setFromObject(ped).getSize(new T.Vector3()).x*2);
+ assert.ok(vehicle.position.z>sign.position.z&&ped.position.z>sign.position.z,'boundary gates must be streetward of the stairs');
+ assert.ok(s.getObjectByName('tp-tower')?.isMesh && s.getObjectByName('tp-plaque-upper')?.isMesh && s.getObjectByName('tp-plaque-lower')?.isMesh);
+ assert.equal(s.getObjectByName('tp-neighbor-left'),undefined,'map model cannot merge neighbors into hall');
+});

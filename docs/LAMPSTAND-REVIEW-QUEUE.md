@@ -1,0 +1,74 @@
+# 既有會所逐館實景複查清單（2027-01-01）
+
+本表從目前模型圖鑑 66 張既有模型卡盤點，不代表 66 個獨立有效地址或全部完成；包含示意據點、共址及地址待核項。舊版資料標籤只作線索，不能當作本輪驗收。
+
+每館必須先核對官方地址、多角度實景、入口和車庫、招牌和文字、立面／樓高／道路及鄰房，再看桌面和手機真實渲染、專屬圖卡、地圖連結；未攝入部分明確標記。不得因通過程式測試即標示實景完成。優先臺北、新北，繼續臺中與全臺既有模型。
+
+| 編號 | 模型卡 | 原圖鑑資料 | 本輪複查 |
+|---|---|---|---|
+| 1 | [臺北三會所 · 全時間訓練中心](https://bible-timemap.pages.dev/lampstand/tp.html) | 2025年1月多角街景核對 · 台北市大安區和平東路1段141巷1號 | 已複查；2025-01 兩處街景；側背面、屋頂及尺寸待核 |
+| 2 | [信基大樓 · 臺北六會所](https://bible-timemap.pages.dev/lampstand/xj.html) | 局部相符 · 台北市信義區信義路4段460號5樓之一 | 待本輪逐館複查 |
+| 3 | [忠義訓練中心 · 臺北六十會所](https://bible-timemap.pages.dev/lampstand/zy.html) | 外觀待核 · 台北市北投區中央北路四段280號 | 待本輪逐館複查 |
+| 4 | [新北永和自強會所](https://bible-timemap.pages.dev/lampstand/hall-yonghe.html) | 照片參考 · 永和區自強街32巷9號 | 待本輪逐館複查 |
+| 5 | [東海會所](https://bible-timemap.pages.dev/lampstand/hall-donghai.html) | 第9會所 · 原分組（官方十大區） / 2025年12月街景核實 · 台中市龍井區新興路47巷8號地下室 | 已複查 v3.3.3；車庫精確細節、B1、背面待核 |
+| 6 | [臺中復興大樓](https://bible-timemap.pages.dev/lampstand/fx.html) | 第1會所 · 門牌另有來源 / 局部相符 · 台中市南區復興路三段479號 | 待本輪逐館複查 |
+| 7 | [干城會所](https://bible-timemap.pages.dev/lampstand/hall-gancheng.html) | 第1會所 · 地址依台中地圖 / 待查核 · 台中市中區公園路2-4-40及44號 | 待本輪逐館複查 |
+| 8 | [中興會所](https://bible-timemap.pages.dev/lampstand/hall-zhongxing.html) | 第2、3會所 · 門牌另有來源 / 門面更新 · 台中市南區學府路2號2樓 | 待本輪逐館複查 |
+| 9 | [樂群會所](https://bible-timemap.pages.dev/lampstand/hall-lequn.html) | 第4會所 · 門牌另有來源 / 待查核 · 台中市西區樂群街162號7樓 | 待本輪逐館複查 |
+| 10 | [烏日會所](https://bible-timemap.pages.dev/lampstand/hall-wuri.html) | 第4會所 · 門牌另有來源 / 待查核 · 台中市烏日區仁德街116巷24號 | 待本輪逐館複查 |
+| 11 | [仁德會所](https://bible-timemap.pages.dev/lampstand/hall-rende.html) | 第4會所 · 地址依台中地圖 / 待查核 · 台中市烏日區仁德里信義街105巷60號 | 待本輪逐館複查 |
+| 12 | [太平會所](https://bible-timemap.pages.dev/lampstand/hall-taiping.html) | 第11會所 · 門牌另有來源 / 門面更新 · 台中市太平區中山路二段477巷55號 | 待本輪逐館複查 |
+| 13 | [樹仁會所／霧峰會所](https://bible-timemap.pages.dev/lampstand/hall-wufeng.html) | 第17會所 · 門牌另有來源 / 照片參考 · 台中市霧峰區樹仁路89號 | 待本輪逐館複查 |
+| 14 | [吉峰會所](https://bible-timemap.pages.dev/lampstand/hall-jifeng.html) | 第17會所 · 門牌另有來源 / 照片參考 · 台中市霧峰區吉峰東路78之5號 | 待本輪逐館複查 |
+| 15 | [大里會所](https://bible-timemap.pages.dev/lampstand/hall-dali.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大里區中興路二段110巷26號 | 待本輪逐館複查 |
+| 16 | [仁化會所](https://bible-timemap.pages.dev/lampstand/hall-renhua.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大里區工業二路39號 | 待本輪逐館複查 |
+| 17 | [軍功會所](https://bible-timemap.pages.dev/lampstand/hall-jungong?view=sign) | 第7、15會所 · 地址依台中地圖 / 照片參考 · 台中市北屯區環中東路二段431號 | 待本輪逐館複查 |
+| 18 | [潭子會所](https://bible-timemap.pages.dev/lampstand/hall-tanzi.html) | 第15會所 · 門牌另有來源 / 待查核 · 台中市潭子區勝利十二街87巷43號 | 待本輪逐館複查 |
+| 19 | [豐原會所](https://bible-timemap.pages.dev/lampstand/hall-fengyuan.html) | 第18會所 · 門牌另有來源 / 照片參考 · 台中市豐原區西安街93號 | 待本輪逐館複查 |
+| 20 | [東勢會所](https://bible-timemap.pages.dev/lampstand/hall-dongshi.html) | 第18會所 · 門牌另有來源 / 照片參考 · 台中市東勢區東坑街119號 | 待本輪逐館複查 |
+| 21 | [后里小區](https://bible-timemap.pages.dev/lampstand/hall-houli.html) | 第18會所 · 門牌有出入 / 待查核 · 421臺中市后里區墩南里公安路一段293號 | 待本輪逐館複查 |
+| 22 | [石岡會所](https://bible-timemap.pages.dev/lampstand/hall-shigang.html) | 第18會所 · 地址依台中地圖 / 待查核 · 422臺中市石岡區萬興里萬興街46巷33號 | 待本輪逐館複查 |
+| 23 | [大雅會所](https://bible-timemap.pages.dev/lampstand/hall-daya.html) | 第19會所 · 門牌另有來源 / 照片參考 · 台中市大雅區中山北路171號 | 待本輪逐館複查 |
+| 24 | [清泉崗會所](https://bible-timemap.pages.dev/lampstand/hall-qingquangang.html) | 第19會所 · 門牌另有來源 / 待查核 · 台中市大雅區仁愛西路1號 | 待本輪逐館複查 |
+| 25 | [神岡小區／神崗會所](https://bible-timemap.pages.dev/lampstand/hall-shengang.html) | 第19會所 · 門牌另有來源 / 待查核 · 台中市神岡區社口街218號 | 待本輪逐館複查 |
+| 26 | [科園會所](https://bible-timemap.pages.dev/lampstand/hall-keyuan.html) | 第9、10會所 · 門牌另有來源 / 照片參考 · 台中市西屯區福強街117號B1 | 待本輪逐館複查 |
+| 27 | [沙鹿會所](https://bible-timemap.pages.dev/lampstand/hall-shalu.html) | 第20會所 · 門牌有出入 / 照片參考 · 台中市沙鹿區南陽路203號 | 待本輪逐館複查 |
+| 28 | [大肚會所](https://bible-timemap.pages.dev/lampstand/hall-dadu.html) | 第20會所 · 門牌另有來源 / 門面更新 · 台中市大肚區自由路490號 | 待本輪逐館複查 |
+| 29 | [梧棲會所](https://bible-timemap.pages.dev/lampstand/hall-wuqi.html) | 第20會所 · 門牌另有來源 / 待查核 · 台中市梧棲區建國北街31巷25號 | 待本輪逐館複查 |
+| 30 | [龍井會所](https://bible-timemap.pages.dev/lampstand/hall-longjing.html) | 第20會所 · 地址依台中地圖 / 待查核 · 台中市龍井區龍泉里南社路二段49號 | 待本輪逐館複查 |
+| 31 | [清水會所](https://bible-timemap.pages.dev/lampstand/hall-qingshui.html) | 第21會所 · 門牌另有來源 / 門面更新 · 台中市清水區學園街31號 | 待本輪逐館複查 |
+| 32 | [大甲會所](https://bible-timemap.pages.dev/lampstand/hall-dajia.html) | 第21會所 · 門牌另有來源 / 門面更新 · 台中市大甲區光明路197號 | 待本輪逐館複查 |
+| 33 | [育英會所](https://bible-timemap.pages.dev/lampstand/hall-yuying.html) | 第21會所 · 門牌另有來源 / 待查核 · 台中市大甲區育英路280號9樓 | 待本輪逐館複查 |
+| 34 | [外埔小區](https://bible-timemap.pages.dev/lampstand/hall-waipu.html) | 第21會所 · 地址依台中地圖 / 待查核 · 台中市外埔區大同里甲后路三段999巷30號 | 待本輪逐館複查 |
+| 35 | [槺瑯小區](https://bible-timemap.pages.dev/lampstand/hall-kanglang.html) | 第21會所 · 僅有概略位置 / 待查核 · 台中市清水區槺榔里中央路附近（座標點） | 待本輪逐館複查 |
+| 36 | [長安會所](https://bible-timemap.pages.dev/lampstand/hall-changan.html) | 第5會所 · 門牌另有來源 / 待查核 · 台中市西屯區中清西二街45巷2號 | 待本輪逐館複查 |
+| 37 | [經貿會所](https://bible-timemap.pages.dev/lampstand/hall-jingmao.html) | 第5會所 · 地址依台中地圖 / 待查核 · 台中市北屯區新平里中平路423號 | 待本輪逐館複查 |
+| 38 | [興進會所](https://bible-timemap.pages.dev/lampstand/hall-xingjin.html) | 第6會所 · 門牌另有來源 / 待查核 · 台中市北區興進路72號5樓 | 待本輪逐館複查 |
+| 39 | [三光會所](https://bible-timemap.pages.dev/lampstand/hall-sanguang.html) | 第6會所 · 門牌另有來源 / 門面更新 · 台中市北屯區三光北二街66號 | 待本輪逐館複查 |
+| 40 | [逢甲會所](https://bible-timemap.pages.dev/lampstand/hall-fengjia.html) | 第8會所 · 門牌另有來源 / 門面更新 · 台中市西屯區逢甲路19巷9號 | 待本輪逐館複查 |
+| 41 | [嶺東會所](https://bible-timemap.pages.dev/lampstand/hall-lingdong.html) | 第12會所 · 地址依台中地圖 / 待查核 · 台中市南屯區春社里忠勇路17-60巷28號 | 待本輪逐館複查 |
+| 42 | [美德會所](https://bible-timemap.pages.dev/lampstand/hall-meide.html) | 第13會所 · 門牌另有來源 / 門面更新 · 台中市北區美德街281號1樓 | 待本輪逐館複查 |
+| 43 | [雙十會所](https://bible-timemap.pages.dev/lampstand/hall-shuangshi.html) | 第14會所 · 門牌另有來源 / 照片參考 · 台中市北區雙十路二段40巷16號 | 待本輪逐館複查 |
+| 44 | [錦平小區](https://bible-timemap.pages.dev/lampstand/hall-jinping.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北區錦平街16號4樓 | 待本輪逐館複查 |
+| 45 | [富榮會所](https://bible-timemap.pages.dev/lampstand/hall-furong.html) | 第14會所 · 地址依台中地圖 / 待查核 · 台中市東區富仁里富榮街35號 | 待本輪逐館複查 |
+| 46 | [得榮小區](https://bible-timemap.pages.dev/lampstand/hall-derong.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北屯路48之1號 | 待本輪逐館複查 |
+| 47 | [市政會所](https://bible-timemap.pages.dev/lampstand/hall-shizheng.html) | 第16會所 · 門牌另有來源 / 待查核 · 台中市西屯區大容東街90號11樓 | 待本輪逐館複查 |
+| 48 | [基隆市召會](https://bible-timemap.pages.dev/lampstand/hall-keelung.html) | 照片參考 · 基隆市信二路225號 | 待本輪逐館複查 |
+| 49 | [羅東鎮召會](https://bible-timemap.pages.dev/lampstand/hall-luodong.html) | 照片參考 · 宜蘭縣羅東鎮河濱路95號 | 待本輪逐館複查 |
+| 50 | [苗栗市召會](https://bible-timemap.pages.dev/lampstand/hall-miaoli.html) | 照片參考 · 苗栗市府東路67號 | 待本輪逐館複查 |
+| 51 | [屏東市召會](https://bible-timemap.pages.dev/lampstand/hall-pingtung.html) | 照片參考 · 屏東縣屏東市北平路36號 | 待本輪逐館複查 |
+| 52 | [東港鎮召會](https://bible-timemap.pages.dev/lampstand/hall-donggang.html) | 照片參考 · 屏東縣東港鎮興農里中正路3段99之8號 | 待本輪逐館複查 |
+| 53 | [馬公市召會](https://bible-timemap.pages.dev/lampstand/hall-magong.html) | 照片參考 · 澎湖縣馬公市樹德路26號 | 待本輪逐館複查 |
+| 54 | [金城鎮召會](https://bible-timemap.pages.dev/lampstand/hall-kinmen.html) | 照片參考 · 金門縣金城鎮西海路三段13號 | 待本輪逐館複查 |
+| 55 | [埔里鎮召會第一聚會所](https://bible-timemap.pages.dev/lampstand/hall-puli.html) | 照片參考 · 南投縣埔里鎮西安路1段519號 | 待本輪逐館複查 |
+| 56 | [關山鎮召會](https://bible-timemap.pages.dev/lampstand/hall-guanshan.html) | 照片參考 · 台東縣關山鎮和平路136之6號 | 待本輪逐館複查 |
+| 57 | [民雄鄉召會一會所](https://bible-timemap.pages.dev/lampstand/hall-minxiong.html) | 照片參考 · 嘉義縣民雄鄉建國路二段185之4號 | 待本輪逐館複查 |
+| 58 | [北港鎮召會](https://bible-timemap.pages.dev/lampstand/hall-beigang.html) | 照片參考 · 雲林縣北港鎮民樂路196巷3號 | 待本輪逐館複查 |
+| 59 | [新竹仁愛會所](https://bible-timemap.pages.dev/lampstand/hall-renai.html) | 照片參考 · 新竹市仁愛街68巷3號 | 待本輪逐館複查 |
+| 60 | [臺南裕忠會所](https://bible-timemap.pages.dev/lampstand/hall-yuzhong.html) | 照片參考 · 台南市東區裕和路197號 | 待本輪逐館複查 |
+| 61 | [花蓮一會所](https://bible-timemap.pages.dev/lampstand/hall-hualien.html) | 照片參考 · 花蓮市明禮路3號 | 待本輪逐館複查 |
+| 62 | [高雄新盛會所](https://bible-timemap.pages.dev/lampstand/hall-xinsheng.html) | 照片參考 · 高雄市前金區新盛二街60號 | 待本輪逐館複查 |
+| 63 | [草屯鎮召會 · 虎山路](https://bible-timemap.pages.dev/lampstand/hall-caotun.html) | 待查核 · 南投縣草屯鎮虎山路687號 | 待本輪逐館複查 |
+| 64 | [臺東長安會所](https://bible-timemap.pages.dev/lampstand/hall-changan-east.html) | 外觀待核 · 台東市長安街222號 | 待本輪逐館複查 |
+| 65 | [草屯富林美地會所 · 概念示意](https://bible-timemap.pages.dev/lampstand/hall-fulin.html) | 待查核 · 南投縣草屯鎮 · 新址待核 | 待本輪逐館複查 |
+| 66 | [中部相調中心](https://bible-timemap.pages.dev/lampstand/nantou.html) | 外觀待核 · 南投市學藝路35號 | 待本輪逐館複查 |

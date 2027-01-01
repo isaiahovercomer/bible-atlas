@@ -2,6 +2,7 @@ import {atlas} from './atlas18.js?v=30';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
+if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
  const s=new T.Group(),fx=id==='fx';
 let seed=183;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -1072,47 +1073,6 @@ if(fx){
  const letters=new T.Mesh(new T.PlaneGeometry(14.4,3.6),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
  letters.position.set(0,42.1,-8+k*7.59);if(k<0)letters.rotation.y=Math.PI;s.add(letters)
  }
-}else if(id==='tp'){
- const tile='#f6f3ee',brown='#956867';
- block(-2,0,-2,16,24,22,tile);
- block(-2,24,-2,16,.45,22,cream);
- for(let k of [-1,1])for(let i=0;i<6;i++)for(let j=-10;j<9;j+=4)block(-2+k*8.03,1+3.72*i,j,.12,1.9,1.8,glass);
- for(let i=0;i<4;i++){
- const y=6.2+4.1*i;
- block(-6.25,y,9.1,5.5,4.1,.22,brown);
- block(-6.25,y+1.1,9.26,5.5,1.95,.12,'#51616c');
- block(-6.25,y+2.35,9.34,5.5,.07,.1,iron);
- block(-.35,y+1,9.1,4.6,2.55,.24,'#53616b');
- block(-.35,y+1,9.27,.12,2.55,.1,tile);
- block(-.35,y+.24,10.32,5.6,.22,2.64,tile);
- block(-.35,y+.4,11.94,3.9,1.36,.2,tile);
- for(let k of [-1,1]){
- block(-.35+k*2.75,y+.42,10.25,.18,1.33,1.95,tile);
- block(-.35+k*2.36,y+.4,11.59,1.13,1.36,.19,tile,cube,k*.72)
- }
- }
- for(let i=0;i<=5;i++)block(-9+i*1.1,5.8,9.52,.2,16.6,.82,tile);
- block(-3,4.7,10.65,15,1.25,3.7,tile);
- for(let i=0;i<24;i++){
- block(rand()*14-9,24.35,rand()*3+5,1.15,.7+rand()*.85,1.25,'#355337',leaf);
- block(-10+i*.56,5.9,12,.52,.25+rand()*.25,.4,'#738549',leaf)
- }
- block(5.25,0,9,5.45,33,6,tile);
- block(5.25,0,12.51,3.39,33,1.04,tile);
- for(let k of [-1,1])block(5.25+k*2.2,0,12.48,1.46,33,.13,tile,cube,k*.785);
- lettering('耶穌是主',5.25,27.7,13.1,1.85,9,'#b27333',true);
- block(-2.5,.2,9.21,9,3.3,.3,'#fff2c9');
- for(let i=0;i<4;i++)block(-6.3+i*2.5,.22,9.44,1.18,2.95,.08,i<2?'#c5935a':'#445463');
- for(let i=0;i<3;i++)block(-5.7+i*3,3.27,9.56,1.2,.12,.08,'#fffce1');
- block(-2.5,.2,9.85,9,.36,1,'#eed6a9');
- for(let i of [-6.1,-2.5,-.7,1.1])block(i,1,10,1.8,.055,.08,iron);
- block(-1.6,.4,10.13,.075,2.54,.12,iron);
- const pane=new T.Mesh(new T.PlaneGeometry(9,2.85),new T.MeshBasicMaterial({color:0xffe9b7,opacity:.35,transparent:true}));pane.position.set(-2.5,1.67,9.89);s.add(pane);
- for(let i=0;i<6;i++)block(-7+i*1.8,.2,9.95,.105,3.3,.15,iron);
- block(-2.5,2.95,9.92,9,.085,.16,iron);
- block(-2.5,3.5,9.84,9.5,1.12,.35,'#423932');
- lettering('臺北市召會第三聚會所',-2.5,4.05,10.06,9,1.01,'#ffcb6c');
- for(let i=0;i<4;i++)block(-8.45,.18+i*.18,11.9-i*.72,2.45,.2,.8,cream);
 }
 if(fx){
  for(let k of [-1,1])facade(11*k,10,13,19,6,k===1?'#985f50':'#c99880',4);
