@@ -17,7 +17,7 @@
 | 9 | [樂群會所](https://bible-timemap.pages.dev/lampstand/hall-lequn.html) | 第4會所 · 門牌另有來源 / 待查核 · 台中市西區樂群街162號7樓 | 已複查；2024-10樂群街156/164、2025-10貴和街47、衛星與實照，7樓召會高處直招；162號專戶門、背側與尺寸待核 |
 | 10 | [烏日會所](https://bible-timemap.pages.dev/lampstand/hall-wuri.html) | 第4會所 · 舊門牌仁德街116巷24號 | 2013-09-25官方門牌整編為仁德會所60號；舊ID留作歷史紀錄，地圖不另計。 |
 | 11 | [仁德會所](https://bible-timemap.pages.dev/lampstand/hall-rende.html) | 第4會所 · 台中市烏日區仁德里信義街105巷60號 | 2022、2024街景及官方地址核對；雨棚雙色招牌、神愛世人、右側外梯、60門牌、弧形白格柵窗。58/62號不納入。背面、法定層數和尺寸待核。 |
-| 12 | [太平會所](https://bible-timemap.pages.dev/lampstand/hall-taiping.html) | 第11會所 · 門牌另有來源 / 門面更新 · 台中市太平區中山路二段477巷55號 | 待本輪逐館複查 |
+| 12 | [太平會所](https://bible-timemap.pages.dev/lampstand/hall-taiping.html) | 第11會所 · 門牌另有來源 / 門面更新 · 台中市太平區中山路二段477巷55號 | 2018/2026公園側、2025-12後側55號實景複查；正面塔柱、前後招牌、後側車庫與白門、綠雨棚。法定樓層/尺寸及室內待核。 |
 | 13 | [樹仁會所／霧峰會所](https://bible-timemap.pages.dev/lampstand/hall-wufeng.html) | 第17會所 · 門牌另有來源 / 照片參考 · 台中市霧峰區樹仁路89號 | 待本輪逐館複查 |
 | 14 | [吉峰會所](https://bible-timemap.pages.dev/lampstand/hall-jifeng.html) | 第17會所 · 門牌另有來源 / 照片參考 · 台中市霧峰區吉峰東路78之5號 | 待本輪逐館複查 |
 | 15 | [大里會所](https://bible-timemap.pages.dev/lampstand/hall-dali.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大里區中興路二段110巷26號 | 待本輪逐館複查 |
