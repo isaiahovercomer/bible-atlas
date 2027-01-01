@@ -1,0 +1,48 @@
+import * as T from '../vendor/three/three.module.min.js';
+// Taipei 28: 2025-06 three street views, official 12 address and municipal 5R/6R/7R surveyed context.
+export function taipeiTwentyeight(context=false){
+const s=new T.Group();s.userData={roofSurveyed:false,footprintSurveyed:false,publicFrontageVerified:true,unitVerified:false,groundOnly:false,registeredFloors:3,visibleLevels:3};const m=new Map(),geo=new T.BoxGeometry(1,1,1),cream='#e8e8e2',brick='#625e58',edge='#9b675b',metal='#a09c90',dark='#353f47',red='#a14e48',white='#eee8dc',brown='#807468',glass='#515b5b';
+function mat(color){if(!m.has(color))m.set(color,new T.MeshStandardMaterial({color,roughness:.86}));return m.get(color)}
+function group(n,p=s){let o=new T.Group();o.name=n;p.add(o);return o}
+const tiles=new Map();function tile(c,w,h){if(typeof document==='undefined')return mat(c);let key=c+'_'+w+'_'+h;if(tiles.has(key))return tiles.get(key);const cv=document.createElement('canvas');cv.width=cv.height=256;let g=cv.getContext('2d');g.fillStyle=c===brick?'#b89984':'#aaa693';g.fillRect(0,0,256,256);for(let x=0;x<32;x++)for(let y=0;y<32;y++){g.fillStyle=c===brick?['#a96f5c','#a26b58','#b17b66'][(x+y*3)%3]:['#c7c3b2','#c0bdad','#d0c9b8'][(x*7+y)%3];g.fillRect(x*8+.45,y*8+.45,7.1,7.1)}let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(Math.max(.4,w/2.1),Math.max(.4,h/2.1));t.anisotropy=4;let a=new T.MeshStandardMaterial({map:t,roughness:.85});tiles.set(key,a);return a}
+function box(n,x,y,z,w,h,d,c,p=s){let o=new T.Mesh(geo,mat(c));o.name=n;o.position.set(x,y+h/2,z);o.scale.set(w,h,d);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function rod(n,a,b,r,c,p=s){let A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),o=new T.Mesh(new T.CylinderGeometry(r,r,v.length(),7),mat(c));o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());o.name=n;p.add(o);return o}
+function letters(n,t,x,y,z,w,h,ink,p=s,vert=false){let a=new T.MeshBasicMaterial({color:ink});if(typeof document!=='undefined'){let cv=document.createElement('canvas');cv.width=Math.max(32,Math.ceil(w*220));cv.height=Math.max(32,Math.ceil(h*220));let g=cv.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.floor(Math.min(cv.width*.94/(vert?1:t.length),cv.height*.89/(vert?t.length:1)))+'px "DFKai-SB","Microsoft JhengHei",serif';g.fillStyle=ink;if(n==='nt26-north-scripture'||n==='nt26-south-scripture'){g.font='bold '+Math.floor(Math.min(cv.height*.87,cv.width*.91/t.length))+'px Microsoft JhengHei,Microsoft JhengHei,serif';for(let i=0;i<t.length;i++)g.fillText(t[i],cv.width*(.02+.96*(i+.5)/t.length),cv.height*.5)}else for(let i=0;i<(vert?t.length:1);i++)g.fillText(vert?t[i]:t,cv.width/2,cv.height*(vert?(i+.5)/t.length:.5));let tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;a=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false})}let o=new T.Mesh(new T.PlaneGeometry(w,h),a);o.name=n;o.position.set(x,y,z);o.userData.text=t;p.add(o);return o}
+function emblem(n,x,y,z,r,ink,p=s){let q=group(n,p);q.position.set(x,y,z);for(let rad of [r,r*.82])q.add(new T.Mesh(new T.TorusGeometry(rad,.014,8,44),mat(ink)));for(let i=0;i<6;i++){let a=i*Math.PI/3;let o=new T.Mesh(new T.TorusGeometry(r*.22,.009,7,14),mat(ink));o.position.set(r*.47*Math.cos(a),r*.47*Math.sin(a),.009);q.add(o)}return q}
+
+
+
+
+const W=8.4,Dep=14.8,F=Dep/2,H=15.6,TowerH=19.6,stone='#bdbcb4',steel='#989b97',green='#8bc0a7',ink='#e9dfc4',redSign='#a83e3e',paneColor='#364d50';
+s.userData={registeredHostLevels:5,visibleLevels:5,documentedTowerLevels:[6,7],unitVerified:false,publicFrontageVerified:true,roofSurveyed:false,footprintSurveyed:false,streetDate:'2025-06'};
+const P=group('t28-5R-host',s);P.userData.exclusiveHallVerified=false;
+function tiled(n,x,y,z,w,h,d,c=stone,p=P){const o=box(n,x,y,z,w,h,d,c,p);if(typeof document!=='undefined'){const key='t28_'+c+'_'+w+'_'+h;if(!tiles.has(key)){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#868782';g.fillRect(0,0,256,256);for(let j=0;j<32;j++)for(let i=-1;i<16;i++){g.fillStyle=c===stone?['#d4d5d2','#c9cdcc','#d0d0ca'][(i+32+j*3)%3]:c;g.fillRect(i*16+(j%2)*8+.6,j*8+.55,14.9,6.95)}const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(Math.max(.4,w/2.1),Math.max(.4,h/2.1));tx.anisotropy=4;tiles.set(key,new T.MeshStandardMaterial({map:tx,roughness:.85}));}o.material=tiles.get(key)}return o}
+tiled('t28-shared-main-mass',-.65,0,-.35,6.8,H,Dep-.7);
+function window(n,x,y,z,w,h,p=P,cols=3){let q=group(n,p);box('t28-dark-glass',x,y,z,w,h,.08,paneColor,q);for(let i=0;i<=cols;i++)box('t28-window-frame',x-w/2+i*w/cols,y,z+.06,.046,h,.06,steel,q);for(let yy of [y,y+h*.63,y+h-.04])box('t28-window-frame',x,yy,z+.06,w,.045,.06,steel,q);return q}
+const L=group('t28-recessed-east-bays',P);const R=group('t28-front-balcony-bays',P);
+for(let i=0;i<4;i++){let y=3.36+i*3.03;window('t28-recessed-east-window',-2.82,y+.58,F-.45,1.88,1.75,L,2);box('t28-recessed-east-black-sill',-2.82,y+.15,F-.37,2.0,.37,.12,'#343f43',L);box('t28-east-canopy',-2.82,y+2.63,F-.10,2.14,.085,.68,green,L);
+ window('t28-front-glazing',-.42,y+.62,F+.14,2.40,1.73,R,3);tiled('t28-balcony-white-sill',-.42,y+.05,F+.11,2.53,.55,.20,stone,R);box('t28-dark-balcony-belt',-.42,y+.55,F+.22,2.52,.27,.1,'#3d4a4d',R);let cn=group('t28-green-canopy',R);box('t28-green-roof',-.42,y+2.52,F+.48,2.77,.08,1.0,green,cn);for(let j=0;j<5;j++)box('t28-canopy-metal-rib',-1.73+j*.65,y+2.61,F+.48,.055,.05,1.0,'#648879',cn);box('t28-canopy-front-edge',-.42,y+2.52,F+.99,2.77,.075,.055,steel,cn);}
+const tower=group('t28-stair-tower',P);tiled('t28-tower-mass',2.85,0,F-2.20,2.26,TowerH,4.25,stone,tower);
+box('t28-tower-roof-cap',2.85,TowerH,F-2.2,2.47,.14,4.42,'#a4a599',tower);
+window('t28-tower-vertical-glazing',3.10,3.86,F-.028,1.13,14.0,tower,2);for(let i=0;i<8;i++)box('t28-tower-window-crossbar',3.10,4.15+i*1.69,F+.035,1.16,.075,.08,'#626d70',tower);
+// Sign box projects from tower, opposite street views establish east and west faces.
+const V=group('t28-two-sided-tower-sign',tower);V.position.set(2.28,8.66,F+1.22);box('t28-white-projecting-case',0,0,0,.18,5.05,1.15,'#e5e0db',V);for(let y of [.25,4.8])box('t28-sign-bracket',0,y,-.94,.12,.1,1.08,steel,V);
+for(let [side,a,txt] of [['east',-Math.PI/2,'耶穌是主'],['west',Math.PI/2,'神愛世人']]){let q=group('t28-'+side+'-face',V);q.rotation.y=a;q.position.x=Math.sign(a)*.096;letters('t28-'+side+'-scripture',txt,0,2.53,.014,1.06,4.83,'#9b3235',q,true)}
+const B=group('t28-ground-frontage',s);
+box('t28-front-awning',-.30,3.10,F+.50,8.0,.17,1.66,'#a2a298',B);
+const sign=group('t28-red-name-sign',B);
+box('t28-red-panel',-.35,3.35,F+1.04,7.80,1.17,.14,redSign,sign);for(let x of [-4.22,-2.27,-.32,1.63,3.52])box('t28-sign-panel-seam',x,3.35,F+1.12,.018,1.17,.018,'#823a39',sign);
+letters('t28-photo-name','台北市教會',-1.34,3.94,F+1.13,5.43,1.04,ink,sign);letters('t28-name-top','第二十八',2.55,4.20,F+1.13,2.06,.48,ink,sign);letters('t28-name-bottom','聚會所',2.55,3.69,F+1.13,2.06,.46,ink,sign);
+for(let x of [-3.25,-1,.98,3.04]){rod('t28-red-sign-light-arm',[x,4.55,F+.76],[x,4.95,F+.50],.04,'#975d48',sign);box('t28-small-sign-light',x,4.94,F+.47,.24,.065,.18,'#beb29e',sign)}
+function shutter(n,x,w){let q=group(n,B);box('t28-shutter-silver',x,.20,F+.25,w,2.85,.13,'#717372',q);for(let j=0;j<38;j++)box('t28-rolling-shutter-rib',x,.23+j*.073,F+.33,w,.031,.032,'#b2b1a9',q)}
+shutter('t28-left-shutter-behind-ac',-1.96,4.36);shutter('t28-right-shutter',1.66,2.85);
+let rack=group('t28-six-ac-rack',B);for(let x of [-3.48,-1.98,-.48])rod('t28-ac-rack-upright',[x-.67,.20,F+.73],[x-.67,3.07,F+.73],.033,'#85867b',rack);for(let y of [.45,1.76])box('t28-rack-horizontal',-1.98,y,F+.74,4.65,.10,.68,'#87897e',rack);
+for(let row=0;row<2;row++)for(let col=0;col<3;col++){let x=-3.48+col*1.50,y=.48+row*1.30,q=group('t28-ac-unit',rack);box('t28-offwhite-ac-case',x,y,F+.65,1.24,1.01,.49,'#deddd3',q);box('t28-ac-vent-dark',x-.15,y+.10,F+.91,.77,.79,.025,'#4e5553',q);for(let k=0;k<10;k++)box('t28-ac-louver',x-.15,y+.12+k*.077,F+.94,.79,.033,.055,'#c6c8be',q);box('t28-ac-blue-mark',x+.47,y+.61,F+.92,.20,.26,.021,'#3e6485',q);box('t28-corrugated-ac-cover',x,y+1.03,F+.67,1.34,.045,.66,'#929591',q);for(let k=0;k<11;k++)box('t28-ac-cover-ridge',x-.61+k*.122,y+1.07,F+.67,.045,.025,.66,'#b8b9af',q)}
+tiled('t28-shutter-right-number-post',3.41,0,F+.30,.42,3.1,.55,stone,B);box('t28-green-number-plate',3.41,1.01,F+.60,.32,.25,.035,'#b3d2ba',B);letters('t28-address','12',3.41,1.13,F+.63,.29,.18,'#3e7569',B);
+box('t28-threshold-step',1.68,0,F+.68,3.0,.17,.60,'#b6a793',B);let ramp=box('t28-ramp',1.68,-.05,F+1.28,1.19,.10,1.16,'#757e85',B);ramp.rotation.x=.16;
+let C=group('t28-neighbor-context',s);C.visible=context;C.userData.isHall=false;
+let D=group('t28-shared-side-door',C);D.userData.isHall=false;tiled('t28-vestibule-wall',4.65,0,F-.14,1.76,3.1,.55,stone,D);box('t28-dark-shared-entrance',4.65,.10,F+.15,1.12,2.31,.12,'#473b35',D);box('t28-side-canopy',4.65,2.81,F+.51,1.76,.13,.80,'#a09e93',D);
+for(let [x,c] of [[-7.1,'#b69b8c'],[7.8,'#c2beae']]){let q=group('t28-neighbor-residence',C);q.userData.isHall=false;tiled('t28-neighbor-mass',x,0,-.25,5.6,15.6,Dep-.4,c,q);for(let fl=0;fl<4;fl++){let y=3.4+fl*3.0;window('t28-neighbor-window',x,y+.6,F+.06,4.0,1.66,q,4);box('t28-neighbor-balcony-edge',x,y+.05,F+.33,4.3,.45,.65,c,q);for(let j=0;j<13;j++)box('t28-neighbor-grille',x-1.95+j*.325,y+.5,F+.56,.035,1.66,.055,'#9ea29b',q)}}
+box('t28-lane-surface',0,-.07,F+3.9,20,.07,6.8,'#737a7c',C);
+return {s,w:W,d:Dep,h:TowerH,footprint:[W,Dep]};
+}
