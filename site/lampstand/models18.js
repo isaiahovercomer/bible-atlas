@@ -1,4 +1,4 @@
-import {atlas} from './atlas18.js?v=58';
+import {atlas} from './atlas18.js?v=64';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;return {s,mats:[]}}
@@ -6,6 +6,9 @@ if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
+if(id==='xingjin')return (await import('./xingjin-audit.js?v=1')).xingjin()
+if(id==='changan')return (await import('./changan-audit.js?v=1')).changan()
+if(id==='yuying')return (await import('./yuying-audit.js?v=1')).yuying()
 if(id==='dajia')return (await import('./dajia-audit.js?v=1')).dajia()
 if(id==='qingshui')return (await import('./qingshui-audit.js?v=1')).qingshui()
 if(id==='wuqi')return (await import('./wuqi-audit.js?v=1')).wuqi()

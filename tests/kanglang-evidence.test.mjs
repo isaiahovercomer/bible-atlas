@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {build} from '../site/lampstand/models18.js';import {atlas} from '../site/lampstand/atlas18.js';import * as H from '../functions/api/_lib/halls.js';
+test('Kanglang active group has meeting record but no public venue evidence: no invented model or navigation',async()=>{
+const id='120.5448611,24.2654113',data=fs.readFileSync(new URL('../site/lamp/halls.js',import.meta.url),'utf8');const {halls,activeHalls,MODEL,hallActionAllowed,mappedHalls,visitHalls}=new Function(data+';return {halls,activeHalls,MODEL,hallActionAllowed,mappedHalls,visitHalls}')();
+assert.ok(H.HALL_IDS.has(id));assert.equal(H.hallId(id),id);assert.equal(H.hallActionAllowed(id),false);assert.equal(hallActionAllowed(id),false);assert.ok(activeHalls.some(h=>h.id===id));assert.ok(!mappedHalls.some(h=>h.id===id));assert.ok(!visitHalls.some(h=>h.id===id));assert.equal(MODEL[id].noLocation,true);assert.equal(atlas.kanglang.noLocation,true);assert.ok(!halls.find(h=>h.id===id).addr[0].includes('中央路附近'));
+const legacy=await import('../site/lampstand/models.js');for(const k of ['kanglang','longjing']){const old=await legacy.build(k);assert.equal(old.s.userData.unverified,true);assert.equal(old.s.children.length,0)}
+const {s}=await build('kanglang');assert.equal(s.userData.unverified,true);assert.equal(s.children.length,0);
+const p=fs.readFileSync(new URL('../site/lampstand/hall-kanglang.html',import.meta.url),'utf8');assert.ok(p.includes('仍有聚會紀錄'));assert.ok(p.includes('槺榔'));assert.ok(p.includes('社區活動中心'));assert.ok(p.includes('2026'));assert.ok(!p.includes('maps/dir'));assert.ok(!p.includes('viewpoint='));assert.ok(!p.includes('viewer20.js'));assert.ok(!p.includes('中央路附近（座標點）'));
+});
