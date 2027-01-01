@@ -1,4 +1,4 @@
-import {atlas} from './atlas18.js?v=60';
+import {atlas} from './atlas18.js?v=61';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;return {s,mats:[]}}
