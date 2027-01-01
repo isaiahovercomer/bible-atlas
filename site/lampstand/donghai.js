@@ -37,7 +37,7 @@ export function donghai(interior=false){
 
  // The entrance was independently checked in the December 2025 street panorama.
  // Signs are re-drawn as geometry and text, not sourced image textures; dimensions remain estimates.
- function streetSign(name,lines,x,y,z,w,h,rotation,vertical){
+ function streetSign(name,lines,x,y,z,w,h,rotation,vertical,parent=s){
   let material=new T.MeshStandardMaterial({color:'#f9f5ec',roughness:.8,side:T.DoubleSide})
   if(typeof document!=='undefined'){
    const c=document.createElement('canvas');c.width=vertical?360:1536;c.height=vertical?1536:416;
@@ -57,12 +57,12 @@ export function donghai(interior=false){
    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;material=new T.MeshStandardMaterial({map:tex,roughness:.86,side:T.DoubleSide})
   }
   const face=new T.Mesh(new T.PlaneGeometry(w,h),material)
-  face.name=name;face.userData.lines=lines;face.position.set(x,y,z);face.rotation.y=rotation;s.add(face)
+  face.name=name;face.userData.lines=lines;face.position.set(x,y,z);face.rotation.y=rotation;parent.add(face)
   const frame=new T.Mesh(new T.BoxGeometry(w+.035,h+.035,.12),new T.MeshStandardMaterial({color:'#a83d34',roughness:.78}))
-  frame.position.copy(face.position);frame.rotation.y=rotation;frame.position.x-=Math.sin(rotation)*.064;frame.position.z-=Math.cos(rotation)*.064;s.add(frame)
+  frame.position.copy(face.position);frame.rotation.y=rotation;frame.position.x-=Math.sin(rotation)*.10;frame.position.z-=Math.cos(rotation)*.10;parent.add(frame)
   return face
  }
- function entranceLeaf(name,x,z){
+ function entranceLeaf(name,x,z,parent=s){
   const g=new T.Group();g.name=name;g.position.set(x,0,z)
   const silver=new T.MeshStandardMaterial({color:'#9c9c90',roughness:.45,metalness:.42}),dark=new T.MeshStandardMaterial({color:'#333632',roughness:.9})
   function member(w,h,d,x,y,z,mat=silver){
@@ -79,11 +79,11 @@ export function donghai(interior=false){
    g.add(new T.Mesh(new T.TubeGeometry(arch,10,.016,4,false),silver))
   }
   member(.08,.19,.11,name.endsWith('left')?.73:-.73,1.07,.12)
-  s.add(g);return g
+  parent.add(g);return g
  }
  if(!interior){
   // Rose-tiled block and set-back entrance under the curved, pale green canopy.
-  box(1.6,0,-1,13.2,22.8,15.8,tile)
+  box(1.6,3.35,-1,13.2,19.45,15.8,tile)
   box(1.6,3.35,7.23,13.2,19.45,.84,tile)
   box(1.6,22.8,-1,13.48,.24,16.3,rose)
   for(let j=1;j<7;j++)box(1.6,j*3.24,7.7,13.25,.16,.04,'#f3e9dc')
@@ -109,46 +109,71 @@ export function donghai(interior=false){
    if(j===4||j===2||j===5)ac(3.31,y+.32,8.05)
    box(1.6,y+.07,7.69,13.25,.06,.08,'#bc9389')
   }
-  box(1.6,0,6.96,13.14,3.37,.22,'#ad8175')
-  windowBay(-2.6,.12,7.13,3.88,2.66,steel)
-  windowBay(2.85,.63,7.12,5.56,2.15,'#a49882')
-  for(let x of [-4.8,-.32,5.91,7.88])box(x,0,7.34,.42,3.42,.76,rose)
-  const canopy=new T.CylinderGeometry(.72,.72,5.2,26,1,true,0,Math.PI/2)
-  const hood=mesh(canopy,5.15,2.58,7.47,'#98b097')
-  hood.rotation.z=Math.PI/2
-  for(let i=0;i<5;i++)mesh(new T.TorusGeometry(.73,.026,6,22,Math.PI/2),2.6+i*1.28,2.58,7.47,steel).rotation.y=-Math.PI/2
-  box(5.15,2.54,8.2,5.2,.09,.09,steel)
-  box(3.82,0,8.1,6.31,.48,1.2,'#965f4c')
-  for(let i=0;i<95;i++){
-   const leaf=mesh(new T.IcosahedronGeometry(.23+(i*7%13)*.013,0),1+(i%19)*.317,.76+.18*Math.sin(i*.77)+(i%5)*.105,8.13+Math.sin(i*1.93)*.31,['#426344','#739051','#375c41','#618044'][i%4])
-   leaf.rotation.x=i*.76
+  // Chamfered public corner entrance, backed by two perpendicular street faces.
+  // Local x runs along the diagonal; local +z faces out to the intersection.
+  const footprint=new T.Shape()
+  footprint.moveTo(-5,-8.9);footprint.lineTo(8.2,-8.9);footprint.lineTo(8.2,7.8)
+  footprint.lineTo(-.55,7.8);footprint.lineTo(-2.9,10.15);footprint.lineTo(-7.35,5.7);footprint.lineTo(-5,3.35);footprint.closePath()
+  const lowGeom=new T.ExtrudeGeometry(footprint,{depth:3.35,bevelEnabled:false})
+  lowGeom.rotateX(Math.PI/2);lowGeom.translate(0,3.35,0)
+  const lower=mesh(lowGeom,0,0,0,tile);lower.name='donghai-chamfer-ground'
+  const corner=new T.Group();corner.name='donghai-street-corner';corner.position.set(-5.125,0,7.925);corner.rotation.y=-Math.PI/4;s.add(corner)
+  function detail(name,x,y,z,w,h,d,color){
+   const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.82}));m.name=name;m.position.set(x,y+h/2,z);corner.add(m);return m
   }
-  for(let x of [-4.16,-1.14])box(x,.09,7.3,.055,2.48,.07,light)
-  for(let x of [-2.74,-2.53])box(x,.92,7.35,.045,.49,.08,light)
-  for(let i=0;i<4;i++)box(-2.63,.02,7.72+i*.27,3.88,.04,.032,light)
-  for(let y of [4.07,7.23])for(let x of [-11.91,-9.13])for(let j=-6;j<=6;j++){
-   const len=1.41-.13*Math.abs(j)
-   for(let sign of [-1,1])box(x+j*.164,y+.79-len/2,8.44,.014,len,.018,light,sign*.62)
-  }
-  // Independently identified facade: hand-redrawn signs above the two-leaf lattice door.
-  box(-2.6,0,7.66,4.06,2.63,.23,'#ac7f71')
-  entranceLeaf('donghai-entrance-left',-3.55,7.84)
-  entranceLeaf('donghai-entrance-right',-1.65,7.84)
-  box(-2.6,2.53,7.96,4.34,.24,.61,'#d4caba')
-  streetSign('donghai-street-sign-horizontal',['神愛世人','台中市召會 東海會所'],-1.18,3.78,8.17,8.55,2.08,0,false)
-  streetSign('donghai-street-sign-vertical',['台中市召會','東海會所'],-5.09,7.58,9.15,1.2,5.25,-Math.PI/3,true)
-  // Shallow neighbouring elevation for context. Its grilles do not locate the hall.
-  box(-9.12,0,1.15,8.22,15.82,13.6,'#af8270')
-  for(let j=0;j<5;j++){
-   const y=j*3.16
-   for(let x of [-11.91,-9.13,-6.42]){
-    windowBay(x,y+.94,8.04,2.31,1.71,j<2?x===-6.42&&j?steel:light:null)
-    if(j===1||j===3)ac(x,y+.11,8.36)
+  // Pink tiled diagonal entrance surround, dark terracotta tile band and pale metal lintel.
+  detail('corner-wall',0,0,.075,6.32,3.22,.16,'#bf9182')
+  for(let i=0;i<22;i++)detail('corner-tile-vertical',-3.1+i*.295,0,.169,.013,3.22,.012,'#74594f')
+  for(let i=0;i<17;i++)detail('corner-tile-horizontal',0,.04+i*.19,.17,6.3,.014,.012,'#74594f')
+  detail('terracotta-band',0,2.65,.19,6.37,.46,.15,'#a55742')
+  for(let i=0;i<24;i++)detail('terracotta-grout',-3.1+i*.27,2.65,.271,.014,.46,.012,'#513c37')
+  for(let i=0;i<4;i++)detail('terracotta-grout-row',0,2.67+i*.13,.271,6.35,.014,.012,'#513c37')
+  entranceLeaf('donghai-entrance-left',-.95,.29,corner)
+  entranceLeaf('donghai-entrance-right',.95,.29,corner)
+  detail('awning',0,2.54,.48,4.32,.24,.65,'#d7cebd')
+  streetSign('donghai-street-sign-horizontal',['神愛世人','台中市召會 東海會所'],0,3.73,.56,6.45,1.65,0,false,corner)
+  // Red short return panel is connected to the white horizontal sign; emblem not reproduced.
+  detail('donghai-corner-sign-return',-3.23,2.905,.04,.13,1.65,1.17,'#b33e36')
+  streetSign('donghai-street-sign-vertical',['台中市召會','東海會所'],-2.83,6.72,.68,1.08,4.74,-Math.PI/6,true,corner)
+  for(let y of [5.18,8.2])detail('vertical-sign-bracket',-2.83,y,-.68,.10,.11,2.55,'#65625a')
+  // Side wall: a smaller group of inset windows, cream horizontal bands and open lane.
+  for(let j=0;j<110;j++)box(-5.014,3.4+j*.176,-2.45,.018,.012,12.6,'#ae817d')
+  for(let j=0;j<=50;j++)box(-5.016,3.38,-8.75+j*.252,.02,19.42,.012,'#ba918e')
+  for(let j=1;j<7;j++){
+   const y=j*3.24;box(-5.025,y,-2.5,.04,.15,12.7,'#f3e9dc')
+   for(let z of [-3.8,.7]){
+    box(-5.05,y+1.05,z,.07,1.14,1.64,pane);box(-5.105,y+1.02,z,.055,.04,1.72,light)
+    box(-5.105,y+1.03,z,.03,1.18,.05,light)
    }
-   box(-9.12,y+2.92,8.04,8.3,.12,.38,'#867261')
   }
-  box(-2.5,.01,10.6,23,.05,4.8,'#898989')
-  box(-2.5,.07,8.82,23,.06,.3,'#676e6a')
+  // Front face begins to the right of the diagonal. Do not place a second entrance on the straight wall.
+  box(3.82,0,7.7,8.75,3.34,.16,'#ad8175')
+  windowBay(3.1,.63,7.81,5.56,2.15,'#a49882')
+  for(let x of [1.13,5.91,7.88])box(x,0,7.84,.42,3.42,.38,rose)
+  const canopy=new T.CylinderGeometry(.72,.72,5.2,26,1,true,0,Math.PI/2)
+  const hood=mesh(canopy,5.15,2.58,7.84,'#98b097');hood.rotation.z=Math.PI/2
+  for(let i=0;i<5;i++)mesh(new T.TorusGeometry(.73,.026,6,22,Math.PI/2),2.6+i*1.28,2.58,7.84,steel).rotation.y=-Math.PI/2
+  // Streets turn at the entrance, with a visible gap before the neighboring building.
+  const street=(name,x,z,w,d,base=false)=>{const m=mesh(new T.BoxGeometry(w,.08,d),x,base?-.12:-.035,z,base?'#b2b0a5':'#727980');m.name=name;return m}
+  street('donghai-street-base',-2.5,2,39,36,true)
+  street('donghai-lane-front',1.45,13.2,31,6.1)
+  street('donghai-lane-side',-10.3,1.4,5.9,28)
+  street('donghai-intersection-corner',-9.0,12.0,9.7,8.5)
+  box(2.75,.015,10.14,8.3,.065,.15,'#b84b40')
+  box(-7.30,.015,-1.00,.15,.065,13.1,'#b84b40')
+  // Red-painted curb delineates the chamfered public corner; it follows the face, not a guessed entry route.
+  detail('corner-curb',0,-.025,.92,6.6,.075,.14,'#bc4a43')
+  for(let x of [-2.5,2.5]){
+   detail('planter',x,.015,.54,.5,.39,.42,'#a69075')
+   for(let i=0;i<5;i++){const leaf=new T.Mesh(new T.IcosahedronGeometry(.16+i*.012),new T.MeshStandardMaterial({color:['#496340','#729450','#47704b'][i%3]}));leaf.position.set(x+(i%3-1)*.12,.45+i*.07,.55+Math.sin(i)*.12);corner.add(leaf)}
+  }
+  // Across the lane only: simplified context mass, explicitly not the hall.
+  const neighbor=mesh(new T.BoxGeometry(5.3,15.82,10.5),-16.0,7.91,.5,'#d4c7b5');neighbor.name='donghai-neighbor-across-lane'
+  for(let j=0;j<5;j++)for(let z of [-3,0,3]){
+   box(-13.315,j*3.16+.94,z,.12,1.71,2.1,pane)
+   box(-13.20,j*3.16+.94,z,.055,1.72,.05,light)
+   for(let dz=-.9;dz<=.9;dz+=.18)box(-13.13,j*3.16+.94,z+dz,.035,1.72,.025,light)
+  }
  }else{
   // Cutaway study of the room in the location photograph. No exterior route is implied.
   const wall='#ece2c9',leg='#657273',chair='#34404a'

@@ -1,5 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js'
-import {donghai} from './donghai.js?v=29'
+import {donghai} from './donghai.js?v=30'
 import {controls} from './controls20.js'
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,460),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 document.body.prepend(r.domElement)
@@ -12,10 +12,11 @@ const front=donghai().s,room=donghai(true).s
 scene.add(front,room,sky,sun)
 const buttons=[...document.querySelectorAll('footer button')]
 const views=[
- ['outside',-.32,.2,[-2.48,12,1],30,35,'國度大廈 B1 會所；招牌與門面據2025年12月街景重建。尺寸、背面、鄰房仍為推估。'],
- ['entry',-.53,.10,[-1.9,5.2,8.0],10.2,11.3,'2025年12月街景核實：神愛世人橫招、直式會所招牌、雙扇金屬門。地下室動線未核。'],
+ ['outside',-.78,.23,[-2.48,12,1],28,31,'國度大廈 B1 會所；招牌與門面據2025年12月街景重建。尺寸、背面、鄰房仍為推估。'],
+ ['entry',-.77,.10,[-5.0,5.0,8.0],8.2,10.0,'2025年12月街景核實：斜向兩巷交會的轉角入口，橫招紅色包角、直招及雙扇金屬門。尺寸為推估。'],
  ['room',.45,.53,[.55,1,0],16.6,14,'依聚會照片繪製 B1 剖視。桌椅、投影牆與拉門為示意，非實測平面圖。'],
- ['roof',0,1.55,[-2.5,12,1],27,31,'屋頂配置與相鄰建築輪廓為推估。']
+ ['roof',-.78,1.55,[-2.5,12,1],27,31,'屋頂配置與相鄰建築輪廓為推估。'],
+ ['corner',-.88,.57,[-5.5,5.4,7.0],19,18,'從街口斜角看實體切角、兩側道路與隔街鄰房；道路寬度、建物輪廓為視覺推估。']
 ]
 let yaw,pitch,idx
 function draw(){
