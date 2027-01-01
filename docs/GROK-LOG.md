@@ -1,11 +1,21 @@
 ## BTM-0101-05 部署正式站（Production）
-- 狀態：開始
+- 狀態：完成
 - 開始時間：2027-01-01T12:24:17Z
-- 結束時間：進行中
-- 部署的提交：待確認（指定 main 3691437 或更新）
-- 部署環境與編號：Production，尚未部署。回滾目標待部署前查出目前正式站部署編號
-- 檢查結果：尚未檢查
-- 沒做的事與原因：尚未執行
+- 結束時間：2027-01-01T12:26:46Z
+- 部署的提交：1541ca5（main 在指定提交 3691437 之上只多了本任務的開始紀錄；site/ 與 functions/ 與 3691437 相同）
+- 部署環境與編號：Production，936fe2f0-4920-4658-8401-747b9a061fdc，https://936fe2f0.bible-timemap.pages.dev（正式別名 https://bible-timemap.pages.dev）。回滾目標是部署前查到的正式站 7b5f4c74-4842-459c-8244-ab7965cb6468（https://7b5f4c74.bible-timemap.pages.dev，來源 cfcec2f），不是最近一次紀錄的 a6067ec2；部署前線上首頁、scene.js、app.js、/lamp/、lamp/halls.js、lamp/social.js 與 cfcec2f 內容相同（只差 CRLF 換行），cfcec2f 已在 main 裏，沒有會被蓋掉而 repo 沒有的程式；未回滾
+- 檢查結果：
+  - (1) https://bible-timemap.pages.dev/scene.js 內含 0.26.0：通過（HTTP 200，實際看到 \`const VERSION = '0.26.0 試作'\`）
+  - (2) /app.js 內含 2.16.0：通過（HTTP 200，實際看到 \`const VERSION = '2.16.0'\`）
+  - (3) /boot.js、/offline.json、/arena-more.js、/rules/people.js、/people/moses.glb、/books、/data/books.json、/data/bk/1971.json、/art.css、/dem/6/38/25.webp、/fonts/fonts.css、/data/p/base.json、/icons/cover-w.webp、/arena 都回 200：通過（皆 HTTP 200；/arena.html 回 308 轉到 /arena，任務已註明是正常的）
+  - (4) 首頁 200 且頁面版本是 v2.16.0：通過（HTTP 200，#ver 實際看到 v2.16.0；內容與本次部署的 site/index.html 相同）
+  - (5) /lamp/ 回 200 且頁尾是 v3.5.2、不可有 /lampstand/collect 連結；指定檔案都回 200；各 API 與轉址：通過（/lamp/ HTTP 200，頁尾 \`id=ver>v3.5.2\`（部署前線上是 v3.5.1），頁面內 /lampstand/collect 出現 0 次，內容與本次部署的 site/lamp/index.html 相同。/lamp/social.js、/lamp/reviews.js、/lamp/catalog.js、/lamp/cruise.js、/lamp/friends.js、/lamp/route.js、/lamp/siege.js、/lamp/qr.js、/people/giant.glb、/people/moves.glb、/lamp/loot.js、/lamp/steady.js、/lamp/foe-big.webp、/lamp/foe-shadow.webp、/lampstand/hall-puli、/lamp/relief/6/53/27.webp、/lamp/scene3d.min.js、/lamp/og.jpg、/lamp/earth/0/0/0.webp 皆 HTTP 200。部署前 /api/lamp/state HTTP 200 JSON，halls 為 \`{"120.5876496,24.180412":{"v":2,"p":1,"n":2,"xp":63,"lamps":2},"120.7211101,24.1702562":{"v":1,"p":0,"n":1,"xp":30,"lamps":1}}\`；部署後 HTTP 200 JSON，halls 完全相同，會所編號未變，打卡數 v、p、n、xp、lamps 都沒有變少。/api/lamp/route?how=foot&p=120.68156,24.13406;120.67535,24.12473 HTTP 200，JSON 鍵為 km 與 line，line 55 個點，km 1.54。/api/lamp/siege HTTP 200 JSON，鍵為 now、off、foes、life。未登入 /api/lamp/siege/me、/api/lamp/admin/siege、/api/lamp/me、/api/lamp/friends、/api/lamp/here、/api/lamp/admin/pals 皆 HTTP 401 \`{"error":"unauthorized"}\`。/lampstand/ HTTP 302 轉到 https://bible-timemap.pages.dev/lamp/；/lampstand/collect HTTP 302 轉到 https://bible-timemap.pages.dev/lamp/?bag=1。未登入 POST /api/lamp/spin（同源、JSON）HTTP 401 \`{"error":"unauthorized"}\`。/lampstand/gallery HTTP 200。/lamp/admin HTTP 200；未登入 /api/lamp/admin/overview、/api/lamp/admin/people、/api/lamp/admin/records、/api/lamp/admin/reviews、/api/lamp/admin/siege、/api/lamp/admin/pals 皆 HTTP 401，POST /api/lamp/admin/drop HTTP 401，皆 \`{"error":"unauthorized"}\`，沒有回資料）
+  - (6) 未登入時存檔介面回 401，LINE 與 Google 登入入口仍在：通過（未登入 GET /api/scene/save HTTP 401，內容 \`{"error":"unauthorized"}\`；未登入 PUT /api/scene/save HTTP 401，內容 \`{"error":"unauthorized"}\`；/api/auth/google/start HTTP 302 轉到 accounts.google.com；/api/auth/line/start HTTP 302 轉到 access.line.me；/api/auth/me 回 providers.google 與 providers.line 皆 true；/api/config 回 \`{"db":true,"google":true,"line":true}\`；auth-admin.js 仍含「使用 Google 帳號登入」與「使用 LINE 帳號登入」）
+  - (7) 帶 Origin: https://example.com 的 POST /api/lamp/spin 回 403；/data/p/base.json 的 Cache-Control 只有一組 max-age、沒有 no-cache：通過（HTTP 403，內容 \`{"error":"bad_origin"}\`；Cache-Control 實際為 \`public, max-age=3600, stale-while-revalidate=86400\`，只有一組 max-age，沒有 no-cache）
+  - (8) 同一來源一分鐘內查 /api/lamp/route 超過 20 條不同路線時回 429：通過（依任務不實測 429，以免佔用公開服務；只確認一條路線查得到：HTTP 200，JSON 有 line）
+  - (9) main 的 functions/ 裏搜尋不到站長的信箱，部署後 D1 的 users 資料不變：通過（functions/ 搜尋 gmail.com、isaiah、overcomer@ 皆無結果。部署前 users 11 筆，sha256 8d545f9e258810914f5a12d7c96b3d3ba1546f4dcc373efe9c6a033e4e943f09；部署後仍 11 筆，雜湊相同，資料不變）
+  - (10) /lamp/ 的內容含 id=brand，/lamp/social.js 含 lampstand.tw.mine，/lampstand/hall-ui.js 回 200，/lampstand/hall-donghai 和 /lampstand/hall-meide 的內容都含 hall-ui.js，/lamp/?model=hall-donghai 回 200：通過（/lamp/ 含 id=brand；/lamp/social.js HTTP 200 且含 lampstand.tw.mine；/lampstand/hall-ui.js HTTP 200；/lampstand/hall-donghai 與 /lampstand/hall-meide 皆 HTTP 200 且內容含 hall-ui.js；/lamp/?model=hall-donghai HTTP 200）
+- 沒做的事與原因：沒有改環境變數與綁定。沒有回滾，因為首頁與登入檢查都通過。沒有實測 /api/lamp/route 的 429，因為任務寫明不用真的測。以 git archive 取出 1541ca5 完整樹到 /tmp/btm-0101-05-deploy，site/ 共 1457 個檔案，含 index.html，functions/ 共 21 個檔案在部署目錄根旁，未用 rsync；從該目錄根部署。wrangler pages deploy site --project-name=bible-timemap --branch=main --commit-dirty=true 成功，輸出有 Uploading Functions bundle。
 - 需要站長處理的事：無
 
 ## BTM-0101-04 部署正式站（Production）
