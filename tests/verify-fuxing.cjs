@@ -18,15 +18,15 @@ const server=spawn('python',['-X','utf8','tests/serve.py',String(port)],{cwd:roo
   let rect=await dialog.boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=w+1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),w);
   await page.screenshot({path:path.join(out,'fx-evidence-'+w+'.png')});
   await dialog.getByRole('button',{name:'關閉'}).click();
-  for(let i of [0,2,3,4,5]){
+  for(let i of [0,2,3,4,5,6,7]){
    await page.locator('footer button').nth(i).click();assert.equal(await page.locator('footer button').nth(i).getAttribute('aria-pressed'),'true');
    await page.screenshot({path:path.join(out,'fx-view-'+i+'-'+w+'.png')});
-   if(w===1200&&i===0&&process.env.DONGHAI_RENDER_PREVIEW==='1'){
-    const raw=await page.locator('canvas').evaluate(el=>{const cv=document.createElement('canvas');cv.width=el.width;cv.height=el.height;const g=cv.getContext('2d');g.drawImage(el,0,0);g.fillStyle='#193244';g.fillRect(22,22,440,102);g.fillStyle='#fff5df';g.font='bold 31px Microsoft JhengHei,sans-serif';g.fillText('臺中復興大樓',44,64);g.font='24px Microsoft JhengHei,sans-serif';g.fillStyle='#ffda9a';g.fillText('2025實景・原創3D模型',44,103);return cv.toDataURL('image/webp',.90)});assert.ok(raw.startsWith('data:image/webp;base64,'));
-    const data=Buffer.from(raw.split(',')[1],'base64');assert.ok(data.length>20000);fs.writeFileSync(path.join(root,'site/lampstand/preview-fx.webp'),data);
+   if(w===1200&&[0,6,7].includes(i)&&process.env.DONGHAI_RENDER_PREVIEW==='1'){
+    const raw=await page.locator('canvas').evaluate((el,i)=>{const cv=document.createElement('canvas');cv.width=el.width;cv.height=el.height;const g=cv.getContext('2d');g.drawImage(el,0,0);g.fillStyle='#193244';g.fillRect(22,22,440,102);g.fillStyle='#fff5df';g.font='bold 31px Microsoft JhengHei,sans-serif';g.fillText(i===6?'耶穌是主｜街側':i===7?'神愛世人｜鐵路側':'臺中復興大樓',44,64);g.font='24px Microsoft JhengHei,sans-serif';g.fillStyle='#ffda9a';g.fillText(i===7?'2023實景・紅褐書法字／白密豎格':'2025實景・紅褐書法字／白密豎格',44,103);return cv.toDataURL('image/webp',.90)},i);assert.ok(raw.startsWith('data:image/webp;base64,'));
+    const data=Buffer.from(raw.split(',')[1],'base64');assert.ok(data.length>20000);fs.writeFileSync(path.join(root,'site/lampstand/'+(i===6?'preview-fx-front-sign.webp':i===7?'preview-fx-rear-sign.webp':'preview-fx.webp')),data);
    }
   }
-  await page.getByRole('button',{name:'夜景',exact:true}).click();assert.equal(await page.locator('footer button').nth(6).innerText(),'日景');
-  assert.deepEqual(errors,[]);await context.close();console.log(w+'px: 6 views, night toggle, evidence links, no overflow/errors passed');
+  await page.getByRole('button',{name:'夜景',exact:true}).click();assert.equal(await page.locator('footer button').nth(8).innerText(),'日景');
+  assert.deepEqual(errors,[]);await context.close();console.log(w+'px: 8 views, night toggle, evidence links, no overflow/errors passed');
  }
 }catch(e){console.error(e);process.exitCode=1}finally{if(browser)await browser.close();server.kill()}})();

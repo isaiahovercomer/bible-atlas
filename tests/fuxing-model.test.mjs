@@ -5,6 +5,14 @@ test('Fuxing preserves 13 aboveground floors, recessed iron gate and distinct fr
  assert.equal(s.getObjectByName('fx-front-roof-text')?.userData.text,'耶穌是主');
  assert.equal(s.getObjectByName('fx-rear-roof-text')?.userData.text,'神愛世人');
  assert.ok(s.getObjectByName('fx-front-roof-text').position.z>s.getObjectByName('fx-rear-roof-text').position.z);
+ for(const [side,asset,colour] of [['front','kai1.png','#965047'],['rear','kai0.png','#a35d53']]){
+  const roof=s.getObjectByName('fx-'+side+'-roof-sign');assert.ok(roof?.isGroup);
+  assert.equal(roof.userData.letterAsset,asset);assert.equal(roof.userData.letterColor,colour);
+  assert.ok(roof.userData.width>=14&&roof.userData.width<=17&&roof.userData.height>=4.8);
+  const bars=[],lights=[];roof.traverse(o=>{if(o.name==='fx-roof-sign-grid-post')bars.push(o);if(o.name==='fx-roof-sign-lamp')lights.push(o)});
+  assert.ok(bars.length>=40);assert.equal(lights.length,4);
+  assert.ok(s.getObjectByName('fx-'+side+'-roof-text')?.userData.letterColor===colour);
+ }
  assert.equal(s.getObjectByName('fx-gate-name')?.userData.text,'台中市召會');
  assert.ok(s.getObjectByName('fx-gate-leaf-left'));assert.ok(s.getObjectByName('fx-gate-leaf-right'));
  assert.ok(s.getObjectByName('fx-address')?.userData.text==='479');assert.ok(s.getObjectByName('fx-projecting-sign'));
