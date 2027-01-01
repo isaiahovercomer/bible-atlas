@@ -1,10 +1,11 @@
-import {atlas} from './atlas18.js?v=30';
+import {atlas} from './atlas18.js?v=31';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
+if(id==='yonghe')return (await import('./yonghe-audit.js?v=1')).yonghe()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
  const s=new T.Group(),fx=id==='fx';
 let seed=183;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -461,31 +462,6 @@ if(id==='fulin'){
  for(let i=-36;i<=36;i++)block(i*.196,4,5.19,.039,8,.08,'#958d85')
  for(let [word,y,w,h] of [['當信主耶穌',10.85,7.2,1.64],['你和你一家都必得救',8.71,13.83,1.66],['高雄市召會',5.89,11,2.1]])lettering(word,0,y,5.31,w,h,'#ae2835')
  block(0,12.36,-2,24,.23,19,'#5c5955')
- }else if(id==='yonghe'){
- const red='#8a4840',sill='#693934'
- block(0,0,-1,24,20.75,12,red)
- for(let j=0;j<110;j++)block(0,j*.188,5.01,24,.012,.018,sill)
- for(let j=0;j<5;j++){
-  const y=4.42+j*3.27
-  for(let x of [-9,-3,3,9]){
-   block(x,y,5.12,4.97,j===0?2.17:1.63,.2,'#302d30')
-   for(let i=-2;i<=2;i++)block(x+i*.963,y+.09,5.26,.87,j===0?1.97:1.45,.09,'#454347')
-  }
-  if(j!==0)for(let x of (j>2?[-7,2,9]:[9])){
-   block(x,y-.32,5.6,1.19,.92,1.11,'#99968c')
-   block(x,y+.61,5.6,1.51,.13,1.43,'#277449')
-  }
- }
- block(0,0,5.17,23,3.39,.42,'#29292a')
- for(let x of [-11,-5,1,7,11])block(x,0,6,.56,3.34,1.61,sill)
- block(0,3.22,5.85,24,1.16,1.67,red)
- lettering('新北市召會永和會所',-2.8,3.79,6.75,11.5,.97,cream)
- for(let j=0;j<4;j++){
-  block(-12.31,6.3+j*3.25,5.5,2.5,3,2.9,cream)
-  lettering('神愛世人'[3-j],-12.31,7.8+j*3.25,6.99,1.94,2,'#913533')
- }
- for(let j=-11;j<=11;j++)block(j,20.75,4.9,.052,1.1,.06,iron)
- block(0,21.81,4.9,23,.067,.09,iron)
  }else if(id==='daya'){
  block(0,0,-1,13,15.63,14,'#c7b29d')
  for(let j=0;j<3;j++){
