@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {build} from '../site/lampstand/models18.js';import {atlas} from '../site/lampstand/atlas18.js';import fs from 'node:fs';
+test('Jungong actual six visible levels, roof/tower signage, north wall, glass entry and shutter option',async()=>{
+ const {s}=await build('jungong');let rows=0,lamps=0,levels=0;s.traverse(o=>{if(o.name==='jg-balcony-row')rows++;if(o.name==='jg-roof-sign-light')lamps++;if(o.name==='jg-visible-level')levels++});assert.equal(rows,5);assert.equal(levels,6);assert.equal(lamps,4);
+ for(const [n,t] of [['jg-tower-title','台中市召會'],['jg-tower-hall','軍功會所'],['jg-roof-scripture','神愛世人'],['jg-address','431']])assert.equal(s.getObjectByName(n)?.userData.text,t,n);
+ for(const n of ['jg-glass-entry','jg-entry-canopy','jg-optional-shutter','jg-north-recessed-windows','jg-north-west-panel','jg-left-pedestrian-door','jg-rooftop-garden'])assert.ok(s.getObjectByName(n),n);assert.equal(s.getObjectByName('jg-optional-shutter').visible,false);assert.equal(s.getObjectByName('jg-context'),undefined);
+ const {halls,MODEL}=new Function(fs.readFileSync(new URL('../site/lamp/halls.js',import.meta.url),'utf8')+';return {halls,MODEL}')();const id='120.7211101,24.1702562';assert.equal(halls.find(h=>h.id===id).model,'jungong');assert.equal(MODEL[id].angle,-90);assert.equal(atlas.jungong.n,6);
+});
