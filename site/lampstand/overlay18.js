@@ -1,5 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js';
-import {build} from './models18.js?v=41';
+import {build} from './models18.js?v=42';
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
 const camera=new T.Camera(),scene=new T.Scene(),sun=new T.DirectionalLight(0xffe8c8,2.5);
 sun.position.set(-55,90,65);scene.add(sun,new T.HemisphereLight(0xe4f2ff,0xdfc3ab,1.85));
