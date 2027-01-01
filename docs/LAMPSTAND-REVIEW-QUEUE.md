@@ -48,7 +48,7 @@
 | 40 | [逢甲會所](https://bible-timemap.pages.dev/lampstand/hall-fengjia.html) | 第8會所 · 官方門牌核對 | 2024年12月三向街景及政府門牌核對；左側玻璃入口與暗門、褐磚騎樓低牆白欄杆、紅白雙面直招與橫招、四層共享樓身及退縮屋頂露臺；上層使用、背面及尺寸待核 |
 | 41 | [嶺東會所](https://bible-timemap.pages.dev/lampstand/hall-lingdong.html) | 第12會所 · 官方門牌核對 | 2024年10月門面及排水道對岸街景核對；28號招牌、玻璃入口與窄捲門、紅磚騎樓柱、二樓綠窗花、四層共享排屋、陶瓦簷及弧形屋頂女兒牆。2024年12月官方聚會報導；現今聚會時段、上層使用與背面待核 |
 | 42 | [美德會所](https://bible-timemap.pages.dev/lampstand/hall-meide.html) | 第13會所 · 官方門牌核對 | 2025年10月東西街景及281號門牌核對；兩扇寬銀捲門、左側鐵格小門、右橫條門和雨遮、紅白橫招及雙面直招、六層共享樓身、金屬淺斜屋頂；2022年3月開門玻璃門實照；官方地址1樓，上層使用、背面及尺寸待核 |
-| 43 | [雙十會所](https://bible-timemap.pages.dev/lampstand/hall-shuangshi.html) | 第14會所 · 門牌另有來源 / 照片參考 · 台中市北區雙十路二段40巷16號 | 待本輪逐館複查 |
+| 43 | [雙十會所](https://bible-timemap.pages.dev/lampstand/hall-shuangshi.html) | 第30會所 · 官方門牌核對 | 2025年12月40巷雙向及轉角街景、2024年11月38巷公園側；屋頂神愛世人、轉角台中市召會、公園側主耶穌愛你、雙面直招；四層白磁磚共享樓身、弧形陽臺、寬捲門及白柱；門牌核對，背面、尺寸及使用範圍待核 |
 | 44 | [錦平小區](https://bible-timemap.pages.dev/lampstand/hall-jinping.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北區錦平街16號4樓 | 待本輪逐館複查 |
 | 45 | [富榮會所](https://bible-timemap.pages.dev/lampstand/hall-furong.html) | 第14會所 · 地址依台中地圖 / 待查核 · 台中市東區富仁里富榮街35號 | 待本輪逐館複查 |
 | 46 | [得榮小區](https://bible-timemap.pages.dev/lampstand/hall-derong.html) | 第14會所 · 門牌另有來源 / 待查核 · 台中市北屯路48之1號 | 待本輪逐館複查 |
