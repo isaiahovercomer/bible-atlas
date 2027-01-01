@@ -14,6 +14,7 @@
 | 4b | [臺北四會所](https://bible-timemap.pages.dev/lampstand/hall-taipei-four.html) | 南京西路18巷16號 | 2025年5月14、16號街景兩面招牌、玻璃雨棚、圍欄、金屬門；2021年8月相片；市府段一小段053營0766與航照白色L形屋頂。背面、車庫與鄰棟歸屬待核 |
 | 4c | [國王會所](https://bible-timemap.pages.dev/lampstand/hall-newtaipei-king.html) | 新北板橋民生路二段232號4樓之1 | 新北一會所官方連結、高力4F/9F、2025年5月正側街景、航照。青灰圓窗、國王大廈招牌及鐵窗；會所獨立招牌未證實 |
 | 4d | [民生會所](https://bible-timemap.pages.dev/lampstand/hall-newtaipei-minsheng.html) | 新北板橋民生路二段228號2樓，3樓總執事室 | 更正原105名稱但保留ID；官方雙地址及政府名錄；2025年5月、2019年1月雙面招牌和實景，航照雙紅頂；內部及背面待核 |
+| 4e | [臺北五會所](https://bible-timemap.pages.dev/lampstand/hall-taipei-five.html) | 永吉路200巷42號（政府名錄1樓） | 2025年10月與4月三個街景雙面直招及橫牌、兩側捲門、玻璃窗和半圓欄，建管永吉段二小段061松山五0084及5R，灰色屋面；上層歸屬與背面待核 |
 | 5 | [東海會所](https://bible-timemap.pages.dev/lampstand/hall-donghai.html) | 第9會所 · 原分組（官方十大區） / 2025年12月街景核實 · 台中市龍井區新興路47巷8號地下室 | 已複查 v3.3.3；車庫精確細節、B1、背面待核 |
 | 6 | [臺中復興大樓](https://bible-timemap.pages.dev/lampstand/fx.html) | 第1會所 · 臺中市南區復興路三段479號 | 2025兩街景及入口近照、2023鐵路側核對，13F/B2、雙面屋頂字（2025街景及2023鐵路原圖放大再核；紅褐書法、密白豎格、四燈架）、門額、鐵門、獨立招牌與雨棚。未攝側牆、實測尺寸及地下室待核。 |
 | 7 | [干城會所](https://bible-timemap.pages.dev/lampstand/hall-gancheng.html) | 第1會所 · 地址依台中地圖 / 待查核 · 台中市中區公園路2-4-40及44號 | 歷史舊址已複查；2025年6月近照作者標為舊址；官方桌面舊目錄仍列、手機與全臺目錄未列、2026週訊僅小區統計。現行聚會地址待核（非現址驗收）。 |
