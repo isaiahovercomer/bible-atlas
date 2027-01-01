@@ -4,6 +4,7 @@ export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
+if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
  const s=new T.Group(),fx=id==='fx';
 let seed=183;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -965,34 +966,6 @@ if(id==='fulin'){
  block(-w*.24,height+2.77,-d*.2,w*.32+.4,.21,d*.32+.4,cream);
  for(let j=0;j<3;j++)block(w*.2,height+.32,-d*.25+j*2,1.6,1.55,1.55,'#a5b3b4')
  }
-}else
- if(id==='zy'){
- const white='#f1eee1',slate='#405661';
- block(0,0,0,40,16.8,14,white);
- for(let i=0;i<5;i++){
-  let y=i*3.35;
-  for(let k of [-1,1]){
-   for(let j=-4;j<=4;j++){
-    let x=j*4.28;
-    block(x,y+.7,k*7.08,3.78,2.2,.19,glass);
-    for(let n=-1;n<=1;n++)block(x+n*.96,y+.7,k*7.22,.07,2.2,.07,cream);
-    block(x,y+2.32,k*7.23,3.8,.09,.09,white);
-    block(x,y+3,k*7.46,4.29,.25,1.05,white)
-   }
-   for(let j=-1;j<=1;j++)block(k*20,y+.8,j*3.6,.14,2,2.45,glass)
-  }
- }
- for(let k of [-1,1]){
-  block(k*18,16.8,0,4.8,3.05,9,white);
-  block(k*18,19.85,0,5,.28,9.2,'#bbb9ae')
- }
- block(0,16.8,0,31.5,.45,14.4,slate);
- for(let i=-15;i<=15;i++)block(i,17.25,0,.055,.1,14.4,'#728897');
- block(0,.06,10,38,.2,6,'#c3b7a3');
- block(0,0,7.5,10,3.3,1,glass);block(0,3.2,9,12,.37,4.8,white);
- for(let i of [-5,5])block(i,0,10.8,.35,3.3,.35,white);
- for(let i=-2;i<=2;i++)block(i*1.6,.2,8.1,.09,3,.12,cream)
- for(let k of [-1,1])for(let i=0;i<3;i++)tree(k*(8+i*4),11,1)
 }
 else if(id==="nantou"){
 block(0,.3,0,45,34,84,stone);

@@ -127,7 +127,7 @@ window.LampLoot=(()=>{
    try{el('save').href=card.toDataURL('image/png');el('save').download=a.names[0]+(demo?'試轉':'探訪')+'.png'}catch{el('save').hidden=true}
   }
   paint(false)
-  if(a.model){img.onload=()=>paint(true);img.src=({fx:'fx5.jpg',tp:'preview-tp.webp?v=1',zy:'zy0.jpg',xj:'preview-xj.webp?v=1',nantou:'nt.jpg'})[a.model]||'preview-'+a.model+'.webp'}
+  if(a.model){img.onload=()=>paint(true);img.src=({fx:'fx5.jpg',tp:'preview-tp.webp?v=1',zy:'preview-zy.webp?v=1',xj:'preview-xj.webp?v=1',nantou:'nt.jpg'})[a.model]||'preview-'+a.model+'.webp'}
  }
  function book(rows,halls){
   const all=new Map(halls.map(h=>[h.id,h])),latest=new Map(rows.map(r=>[r.hall,r]))
