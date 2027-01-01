@@ -38,7 +38,7 @@
 | 30 | [龍井會所](https://bible-timemap.pages.dev/lampstand/hall-longjing.html) | 第20會所 · 地址依台中地圖 / 待查核 · 台中市龍井區龍泉里南社路二段49號 | 歷史2016–17有據，現址待核；撤除無據模型與地圖位置，PR #55 |
 | 31 | [清水會所](https://bible-timemap.pages.dev/lampstand/hall-qingshui.html) | 第21會所 · 門牌另有來源 / 門面更新 · 台中市清水區學園街31號 | 已核2024-09雙側及2022-07，31號、雙直招、屋頂橫牌、綠弧棚、鄰房分開；背面尺寸待核 |
 | 32 | [大甲會所](https://bible-timemap.pages.dev/lampstand/hall-dajia.html) | 第22會所 · 門牌另有來源 / 門面更新 · 台中市大甲區光明路197號 | 已核2026-05雙側、2022及2019；197單戶四層、雙面直招、白鐵皮、藍棚窗與右側門，鄰戶分開；背面尺寸待核 |
-| 33 | [育英會所](https://bible-timemap.pages.dev/lampstand/hall-yuying.html) | 第21會所 · 門牌另有來源 / 待查核 · 台中市大甲區育英路280號9樓 | 待本輪逐館複查 |
+| 33 | [育英會所](https://bible-timemap.pages.dev/lampstand/hall-yuying.html) | 第22會所 · 門牌另有來源 / 待查核 · 台中市大甲區育英路280號9樓 | 已核2026-05四角外觀及2016-08鄰店舊招，官方280號9樓；16層公共外觀、中庭、拱門，單元與內部待核，不標整層 |
 | 34 | [外埔小區](https://bible-timemap.pages.dev/lampstand/hall-waipu.html) | 第21會所 · 地址依台中地圖 / 待查核 · 台中市外埔區大同里甲后路三段999巷30號 | 待本輪逐館複查 |
 | 35 | [槺瑯小區](https://bible-timemap.pages.dev/lampstand/hall-kanglang.html) | 第21會所 · 僅有概略位置 / 待查核 · 台中市清水區槺榔里中央路附近（座標點） | 待本輪逐館複查 |
 | 36 | [長安會所](https://bible-timemap.pages.dev/lampstand/hall-changan.html) | 第5會所 · 門牌另有來源 / 待查核 · 台中市西屯區中清西二街45巷2號 | 待本輪逐館複查 |
