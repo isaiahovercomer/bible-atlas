@@ -1,10 +1,11 @@
-import {atlas} from './atlas18.js?v=32';
+import {atlas} from './atlas18.js?v=33';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=1')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
 if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
+if(id==='zhongxing')return (await import('./zhongxing-audit.js?v=1')).zhongxing(false,true)
 if(id==='taipei-one')return (await import('./taipei-one.js?v=1')).taipeiOne()
 if(id==='yonghe')return (await import('./yonghe-audit.js?v=1')).yonghe()
 if(!['fx','tp','nantou','zy','xj'].includes(id)&&!Object.hasOwn(atlas,id))throw Error('未知會所');
