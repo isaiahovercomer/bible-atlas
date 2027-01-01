@@ -15,6 +15,7 @@ import {
   recordUsageEvent,
   upsertOAuthUser,
 } from '../functions/api/_lib/auth.js';
+const { OWNER, print } = await import('../functions/api/_lib/owner.js'); OWNER.print = print('owner@example.com');
 
 const MIGRATION_SQL = readFileSync(
   new URL('../migrations/0001_auth_usage.sql', import.meta.url),
@@ -443,7 +444,7 @@ test('5. Admin Console: owner-only access (including linked LINE login), merged_
   const r403 = await adminHandler({ request: makeReq('/api/admin/overview', { cookie: regCookie }), env });
   assert.equal(r403.status, 403);
 
-  // Owner logs in via LINE (no email on LINE), then links Google isaiah.overcomer@gmail.com
+  // Owner logs in via LINE (no email on LINE), then links Google owner@example.com
   const ownerLine = await upsertOAuthUser(env, {
     provider: 'line',
     providerSub: 'l-owner',
@@ -454,7 +455,7 @@ test('5. Admin Console: owner-only access (including linked LINE login), merged_
   const ownerLinked = await linkOAuthIdentity(env, ownerLine.user.id, {
     provider: 'google',
     providerSub: 'g-owner',
-    email: 'ISAIAH.OVERCOMER@GMAIL.COM',
+    email: 'OWNER@EXAMPLE.COM',
     displayName: 'Isaiah Google',
   });
   assert.equal(ownerLinked.ok, true);
@@ -637,7 +638,7 @@ test('6. Project config, routes, _worker.js removal, sw.js, headers, and fronten
   assert.ok(routes.exclude.includes('/*.js'));
 
   const sw = readFileSync(new URL('site/sw.js', root), 'utf8');
-  assert.match(sw, /ba-2\.15\.1/);
+  assert.match(sw, /ba-2\.16\.0/);
   assert.match(sw, /auth-admin\.css/);
   assert.match(sw, /auth-admin\.js/);
   assert.match(sw, /url\.pathname\.startsWith\(['"]\/api\/['"]\)/);
@@ -647,7 +648,7 @@ test('6. Project config, routes, _worker.js removal, sw.js, headers, and fronten
   assert.match(headers, /https:\/\/\*\.line-scdn\.net/);
 
   const indexHtml = readFileSync(new URL('site/index.html', root), 'utf8');
-  assert.match(indexHtml, /v2\.15\.1/);
+  assert.match(indexHtml, /v2\.16\.0/);
   assert.match(indexHtml, /auth-admin\.css/);
   assert.match(indexHtml, /auth-admin\.js/);
 

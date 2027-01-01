@@ -2,6 +2,10 @@
 (() => {
   'use strict';
   const URL_ = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+  // 常看的範圍用自己烘好的小檔（scripts/speed/dem.py），離得近、只有三分之一大；其他地方再向 AWS 拿
+  const AREAS = [[0, 3, -180, -85, 180, 85], [4, 5, -22, 5, 75, 56], [6, 6, -11, 21, 62, 48], [7, 9, 33.8, 29.2, 36.6, 33.9]], tx = (lo, z) => Math.floor((lo + 180) / 360 * 2 ** z), ty = (la, z) => Math.floor((1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * 2 ** z);
+  const own = (z, x, y) => AREAS.some(([a, b, w, s, e, n]) => z >= a && z <= b && x >= tx(w, z) && x <= tx(e, z) && y >= ty(n, z) && y <= ty(s, z)), base_ = new URL('dem/', document.baseURI).href, ours = /^https?:/.test(base_) && !window.BA_DATA;
+  const pull = async (z, x, y) => { if (ours && own(z, x, y)) try { const r = await fetch(`${base_}${z}/${x}/${y}.webp`); if (r.ok) return r; } catch (e) { /* 改向原站拿 */ } return fetch(URL_(z, x, y)); };
   const N = 256, cache = new Map();
   const lon = (z, x) => x / 2 ** z * 360 - 180;
   const lat = (z, y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
@@ -9,7 +13,7 @@
   function elevation(z, x, y) {
     const k = z + '/' + x + '/' + y;
     if (cache.has(k)) return cache.get(k);
-    const p = fetch(URL_(z, x, y)).then(r => { if (!r.ok) throw new Error('dem ' + r.status); return r.blob(); }).then(createImageBitmap).then(im => {
+    const p = pull(z, x, y).then(r => { if (!r.ok) throw new Error('dem ' + r.status); return r.blob(); }).then(createImageBitmap).then(im => {
       const c = document.createElement('canvas'); c.width = c.height = N;
       const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, N, N);
       const d = g.getImageData(0, 0, N, N).data, e = new Float32Array(N * N);

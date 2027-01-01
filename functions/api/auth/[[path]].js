@@ -124,8 +124,9 @@ async function exchangeGoogleCode(code, redirectUri, env) {
   return {
     provider: 'google',
     providerSub: String(info.sub),
-    email: info.email || null,
-    displayName: info.name || info.given_name || info.email || 'Google User',
+    // 沒有驗證過的信箱不採用：系統代理的身分是看信箱認的
+    email: info.email_verified === true || info.email_verified === 'true' ? info.email || null : null,
+    displayName: info.name || info.given_name || 'Google User',
     avatarUrl: info.picture || null,
   };
 }

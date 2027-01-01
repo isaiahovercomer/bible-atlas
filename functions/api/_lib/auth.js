@@ -1,9 +1,10 @@
 // Bible Timemap (聖經之旅) — Authentication, Multi-Provider Identity Linking & Usage Tracking Library
 // Cloudflare Pages Functions + D1 + Web Crypto HMAC-SHA256
 
+import { isOwner } from './owner.js';
+
 export const SESSION_COOKIE = 'btm_session';
 export const STATE_COOKIE = 'btm_oauth_state';
-export const OWNER_ADMIN_EMAIL = 'isaiah.overcomer@gmail.com';
 export const SESSION_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
 export const STATE_TTL_SEC = 60 * 10; // 10 minutes
 
@@ -185,7 +186,7 @@ export function normalizeEmail(email) {
 }
 
 export function isOwnerEmail(email) {
-  return normalizeEmail(email) === OWNER_ADMIN_EMAIL.toLowerCase();
+  return isOwner(email);
 }
 
 export function isUserOwner(user, identities = []) {
@@ -833,8 +834,8 @@ export async function unlinkOAuthIdentity(env, currentUserId, provider) {
   // GEM28: 站長鎖定——若此帳號是站長（users.email 或任一綁定身分的 email 為站長信箱），
   // 解除綁定前先把站長信箱保留在 users.email，避免解除 Google 綁定後失去站長身分。
   if (isUserOwner(user, identities) && !isOwnerEmail(user.email)) {
-    await db.prepare('UPDATE users SET email = ? WHERE id = ?').bind(OWNER_ADMIN_EMAIL, currentUserId).run();
-    user.email = OWNER_ADMIN_EMAIL;
+    user.email = normalizeEmail(identities.find(i => isOwnerEmail(i.email)).email);
+    await db.prepare('UPDATE users SET email = ? WHERE id = ?').bind(user.email, currentUserId).run();
   }
   const now = new Date().toISOString();
 

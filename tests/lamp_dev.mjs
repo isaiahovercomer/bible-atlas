@@ -2,6 +2,7 @@
 // 本機試用「看見金燈臺」：node tests/lamp_dev.mjs [埠]。記錄放在記憶體裏；/dev-login?u=名字 直接登入（只有這個測試伺服器有）
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
 import { createMockD1 } from './mock_d1.mjs'; import { onRequest as lamp } from '../functions/api/lamp/[[path]].js'; import { createSessionCookie } from '../functions/api/_lib/auth.js'; import { HALL_IDS } from '../functions/api/_lib/halls.js'; import { ensure, today } from '../functions/api/_lib/lamp.js';
+const { OWNER, print } = await import('../functions/api/_lib/owner.js'); OWNER.print = print('owner@example.com');
 const S = fileURLToPath(new URL('../site/', import.meta.url)), env = { DB: createMockD1(), SESSION_SECRET: 'test-btm-session-secret-at-least-32-chars-long!' }, port = +process.argv[2] || 8820, sql = env.DB.sqlite, T = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', webmanifest: 'application/manifest+json' };
 const add = id => sql.prepare("INSERT OR IGNORE INTO users (id, provider, provider_sub, display_name, created_at, last_login_at, last_active_at) VALUES (?, 'line', ?, ?, '', '', '')").run(id, id, id);
 await ensure(env.DB); ['溫馨的弟兄', '小麥', '常旅客'].forEach((n, i) => { add('p' + i); sql.prepare('INSERT INTO lamp_people VALUES (?, ?, 1)').run('p' + i, n); });
@@ -10,7 +11,7 @@ if (process.env.SIEGE) { const { ensureSiege } = await import('../functions/api/
 const csp = fs.readFileSync(S + '_headers', 'utf8').split('/lamp/*')[1].match(/\n  Content-Security-Policy: (.*)/)[1];
 http.createServer(async (q, r) => {
   const u = new URL(q.url, `http://localhost:${port}`), send = (c, b, h) => { r.writeHead(c, h); r.end(b); };
-  if (u.pathname === '/dev-login') { const id = u.searchParams.get('u') || '測試'; add(id); if (id === '站長') sql.prepare("UPDATE users SET email = 'isaiah.overcomer@gmail.com' WHERE id = ?").run(id); return send(302, '', { Location: '/lamp/', 'Set-Cookie': await createSessionCookie({ id, session_version: 1 }, new Request(u), env) }); }
+  if (u.pathname === '/dev-login') { const id = u.searchParams.get('u') || '測試'; add(id); if (id === '站長') sql.prepare("UPDATE users SET email = 'owner@example.com' WHERE id = ?").run(id); return send(302, '', { Location: '/lamp/', 'Set-Cookie': await createSessionCookie({ id, session_version: 1 }, new Request(u), env) }); }
   if (u.pathname === '/api/auth/me') return send(200, '{"isAdmin":false,"identities":[{"provider":"line"}],"providers":{"google":true,"line":true}}', { 'Content-Type': 'application/json' });
   if (u.pathname === '/api/auth/logout') return send(200, '{}', { 'Set-Cookie': 'btm_session=; Path=/; Max-Age=0' });
   if (u.pathname === '/api/config') return send(200, '{"db":true,"google":true,"line":true}', { 'Content-Type': 'application/json' });

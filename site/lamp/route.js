@@ -16,7 +16,7 @@ const Route = (() => {
   function take(l) { if (!pickMap) return false; pickMap = false; const p = { x: l.lng, y: l.lat }, near = mappedHalls.map(a => [distance(p, a), a]).sort((a, b) => a[0] - b[0])[0]; put(near[0] < 60 ? hall(near[1]) : { ...p, name: `地圖上的點（${near[1].names[0]}附近）` }); return true; }
   async function go_() {
     if (P.some(p => !p)) return draw('先把每一站都選好'); let km = 0; for (let i = 1; i < P.length; i++) { const d = distance(P[i - 1], P[i]); if (d < 15) return draw('有兩站在同一個地方，換一個看看'); km += d / 1000; } if (km > 450) return draw('這條路線太長了，請短一點'); busy = true; draw();
-    let d = null; try { const r = await fetch(`/api/lamp/route?how=${how}&p=${P.map(p => p.x.toFixed(5) + ',' + p.y.toFixed(5)).join(';')}`); d = await r.json(); if (!r.ok) throw d; } catch (e) { busy = false; return draw(e && e.error === 'no_route' ? '這幾個地點之間找不到路，換一個看看' : navigator.onLine ? '現在規劃不了路線，過一會兒再試' : '要連上網路才能規劃路線'); }
+    let d = null; try { const r = await fetch(`/api/lamp/route?how=${how}&p=${P.map(p => p.x.toFixed(5) + ',' + p.y.toFixed(5)).join(';')}`); d = await r.json(); if (!r.ok) throw d; } catch (e) { busy = false; return draw(e && e.error === 'no_route' ? '這幾個地點之間找不到路，換一個看看' : e && e.error === 'too_many' ? e.wait > 120 ? '今天規劃的路線很多了，明天再試' : '規劃得太快了，等一分鐘再試' : navigator.onLine ? '現在規劃不了路線，過一會兒再試' : '要連上網路才能規劃路線'); }
     busy = false; if (d.line.length < 2) return draw('這幾個地點之間找不到路，換一個看看'); q('route').close(); const e = P[P.length - 1]; Cruise.fly(d.line, `飛往 ${e.name}`, e.name); return d;
   }
   // 附近走一圈：離畫面中央最近的四處，照順時針排，繞回第一處

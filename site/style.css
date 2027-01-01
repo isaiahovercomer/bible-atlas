@@ -269,7 +269,6 @@ button,.tab,.tb,#layers label,#speed{min-height:44px}
 .scenebtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:9px;background:#b2512e;color:#ffffff;text-decoration:none;font-weight:600;font-size:14.5px}.scenebtn small{font-weight:400;opacity:.85;font-size:12px}.scenebtn:hover{filter:brightness(1.08)}
 
 /* ---------- v2.0: mist, charcoal and terracotta. The map fills the page; everything else floats on it as frosted cards ---------- */
-@font-face{font-family:"BTM Ming";src:url(fonts/scene-ming.woff2) format("woff2");font-display:swap}
 :root{--ink:#2b3135;--ink2:#53606a;--paper:#fbfcfd;--paper2:#edf2f5;--line:#d9e2e7;--sea:#b7ccd5;--accent:#b2522e;--gold:#4a6b7d;--blue:#93b1c2;--dark:#34393d;--glass:rgba(251,253,254,.84);--glass2:rgba(251,253,254,.93);--sh:0 1px 2px rgba(38,52,62,.06),0 10px 30px rgba(38,52,62,.13);--r:18px;--top:118px;--bot:170px;--serif:"BTM Ming","Noto Serif TC","Songti TC","PMingLiU",Georgia,serif}
 body{display:block;background:var(--sea);position:relative}
 main{position:absolute;inset:0;display:block;overflow:hidden}
@@ -522,7 +521,6 @@ body.clean #top,body.clean #tl,body.clean #btn-play,body.clean #card,body.clean 
 [data-theme=night] .row.on{background:#31404a}[data-theme=night] #toast{background:#dfe7eb;color:#1a2329}
 
 /* ---------- 2.12.0 美術：地圖保持明亮，按下去會動的東西用夜色和燈色，和封面、現場同一套。設計見 docs/ART.md ---------- */
-@font-face{font-family:"BTM Kai";src:url(fonts/scene-kai.woff2) format("woff2");font-display:swap}
 :root{--accent:#8a5210;--dark:#1b2946;--r:8px;--ink:#1d2740;--ink2:#515c70;--gold:#8a5210;--night:#16223c;--lamp:#f0c676;--kai:"BTM Kai","Noto Serif TC","Songti TC",Georgia,serif}
 #title{font-family:var(--kai);font-weight:700}#title::before{background:var(--lamp);box-shadow:0 0 0 4px rgba(240,198,118,.35)}
 #btn-play,#btn-play:hover{background:linear-gradient(180deg,#22335a,#111b31);border-radius:8px;color:#fff6e2;box-shadow:inset 0 0 0 1px rgba(240,198,118,.65),0 14px 34px rgba(14,22,42,.45)}#btn-play::after{border-radius:8px;border-color:var(--lamp)}#btn-play .ic{border-radius:6px;background:var(--lamp);color:#2b1a08}#btn-play .nd{fill:#2b1a08}#btn-play b{font-family:var(--kai)}
@@ -533,3 +531,5 @@ body.clean #top,body.clean #tl,body.clean #btn-play,body.clean #card,body.clean 
 .dlg{border-radius:10px}.dlg .close,.jump button,.cards button{border-radius:6px}.hero{border-radius:8px}.hero b,.arena b,.dlg h2,.dlg h3{font-family:var(--kai);font-weight:700}.hero span{background:linear-gradient(180deg,rgba(14,22,40,0) 20%,rgba(14,22,40,.88))}.hero small{color:#ffe2a6;letter-spacing:0}.hero i{background:var(--lamp);color:#2b1a08;border-radius:5px;padding:9px 20px;font-weight:700}
 .arena{border-radius:8px;background:linear-gradient(100deg,#2b3f6b,#16223c);box-shadow:inset 0 0 0 1px rgba(240,198,118,.35)}.arena.books{padding-left:18px;min-height:78px}.arena.lives .fs i{box-shadow:0 0 0 2px var(--lamp)}
 .cards.pics h4{grid-column:1/-1;margin:14px 0 2px;font:700 19px/1.4 var(--kai)}
+/* 開着的時候出了新版 */
+#newer{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:900;min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:var(--lamp);color:#2b1a08;font:600 15px/1.4 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;box-shadow:0 8px 26px rgba(14,22,42,.35);cursor:pointer}

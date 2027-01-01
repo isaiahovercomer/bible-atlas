@@ -1,6 +1,4 @@
 /* 書報頁：架構照「青草地上」（分類、收合的目錄、搜尋、內容頁、底下的工具列），顏色用本站的夜與燈。 */
-@font-face{font-family:"BTM Kai";src:url(fonts/scene-kai.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"BTM Ming";src:url(fonts/scene-ming.woff2) format("woff2");font-display:swap}
 :root{--kai:"BTM Kai","Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;--ming:"BTM Ming","Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;--night:#141f36;--lamp:#f0c676;--ink:#1d2740;--ink2:#566074;--paper:#f7f7f4;--sheet:#fff;--line:#dcdfe3;--nee:#0b6a66;--lee:#8a2a61;--w:var(--nee);--fs:17px}
 [data-w=lee]{--w:var(--lee)}[data-w=nee]{--w:var(--nee)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}a{color:inherit}:focus-visible{outline:3px solid #1b5e9b;outline-offset:2px}

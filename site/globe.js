@@ -22,7 +22,7 @@ window.BAGlobe = async function (A) {
       sky: { 'sky-color': '#b9cbd6', 'horizon-color': '#eef2f4', 'fog-color': '#eef2f4', 'fog-ground-blend': .8, 'sky-horizon-blend': .6, 'horizon-fog-blend': .5, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .55, 4, .35, 6, 0] },
       sources: {
         land: src([F(A.base.land)].concat(world ? [F(world.land)] : [])), lakes: src(A.base.lakes.map(l => F(l.g))), rivers: src(A.base.rivers.map(r => F(r.g, { k: r.k }))),
-        dem, dem2: dem, pol: src(), roads: src(), modern: src(A.base.borders.map(c => F(c.g))), route: src(), ends: src(), pts: src(), names: src(), hot: src()
+        dem, dem2: dem, pol: src(), roads: src(), modern: src(A.base.borders.map(c => F(c.g))), route: src(), ends: src(), pts: src(), names: src(), hot: src(), pinb: src()
       },
       layers: [
         { id: 'sea', type: 'background', paint: { 'background-color': '#a5c0cb' } },
@@ -41,9 +41,11 @@ window.BAGlobe = async function (A) {
         { id: 'ends', type: 'circle', source: 'ends', paint: { 'circle-radius': 5, 'circle-color': ['case', ['get', 'z'], '#fff', '#b2522e'], 'circle-stroke-color': ['case', ['get', 'z'], '#b2522e', '#fff'], 'circle-stroke-width': 2 } },
         { id: 'halo', type: 'circle', source: 'hot', paint: { 'circle-radius': 15, 'circle-color': '#b2522e', 'circle-opacity': .28 } },
         { id: 'hot', type: 'circle', source: 'hot', paint: { 'circle-radius': 7, 'circle-color': '#b2522e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } },
-        { id: 'polT', type: 'symbol', source: 'names', minzoom: 0, filter: ['>=', ['zoom'], ['get', 'm']], layout: { 'text-field': ['get', 'n'], 'text-font': BOLD, 'text-size': ['match', ['get', 'k'], 'realm', 15.5, 'region', 12, 13], 'text-letter-spacing': ['match', ['get', 'k'], 'realm', .12, 0], 'symbol-sort-key': ['get', 'o'], 'text-max-width': 9, 'text-padding': 3 }, paint: { 'text-color': ['get', 'c'], ...halo } },
-        { id: 'ptsT', type: 'symbol', source: 'pts', filter: ['>=', ['zoom'], ['get', 'm']], layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['case', ['get', 'b'], 13.5, 12], 'text-anchor': 'left', 'text-offset': [.6, 0], 'text-justify': 'left', 'symbol-sort-key': ['get', 'o'], 'text-padding': 1 }, paint: { 'text-color': '#33261c', ...halo } },
-        { id: 'hotT', type: 'symbol', source: 'hot', layout: { 'text-field': ['get', 'n'], 'text-font': BOLD, 'text-size': 14.5, 'text-anchor': 'left', 'text-offset': [.8, 0], 'text-justify': 'left', 'text-optional': true }, paint: { 'text-color': '#7c3218', ...halo } }
+        { id: 'polT', type: 'symbol', source: 'names', minzoom: 0, filter: ['>=', ['zoom'], ['get', 'm']], layout: { 'text-field': ['get', 'n'], 'text-font': BOLD, 'text-size': ['match', ['get', 'k'], 'realm', 15.5, 'region', 12, 13], 'text-letter-spacing': ['match', ['get', 'k'], 'realm', .12, 0], 'symbol-sort-key': ['get', 'o'], 'text-max-width': 9, 'text-padding': 3, 'text-variable-anchor': ['center', 'top', 'left', 'right', 'bottom'], 'text-radial-offset': 1.2, 'text-justify': 'auto' }, paint: { 'text-color': ['get', 'c'], ...halo } },
+        { id: 'ptsT', type: 'symbol', source: 'pts', filter: ['>=', ['zoom'], ['get', 'm']], layout: { 'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['case', ['get', 'b'], 13.5, 12], 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .6, 'text-justify': 'auto', 'symbol-sort-key': ['get', 'o'], 'text-padding': 1 }, paint: { 'text-color': '#33261c', ...halo } },
+        { id: 'hotT', type: 'symbol', source: 'hot', layout: { 'text-field': ['get', 'n'], 'text-font': BOLD, 'text-size': 14.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': .8, 'text-justify': 'auto', 'text-optional': true }, paint: { 'text-color': '#7c3218', ...halo } },
+        // 圖釘是疊在地圖上面的按鈕，引擎看不到它：在同一個位置放一張透明的圖佔住，地名就會自己讓開
+        { id: 'pinb', type: 'symbol', source: 'pinb', layout: { 'icon-image': 'pinb', 'icon-anchor': 'bottom', 'icon-offset': [0, -14], 'icon-allow-overlap': true, 'icon-padding': 0 } }
       ]
     }
   });
@@ -52,6 +54,7 @@ window.BAGlobe = async function (A) {
   map.touchPitch.enable();
   const fold = () => { const a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.removeAttribute('open'); a.classList.remove('maplibregl-compact-show'); } }; fold(); map.once('idle', fold);
   await new Promise((ok, no) => { map.once('style.load', ok); setTimeout(() => no(new Error('globe timeout')), 25000); });
+  map.addImage('pinb', { width: 38, height: 40, data: new Uint8Array(38 * 40 * 4) });
   map.on('error', () => {});       // a missing elevation tile must not disturb the page
   const vis = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   const SKY = map.getStyle().sky;
@@ -118,7 +121,7 @@ window.BAGlobe = async function (A) {
     if ((f = map.queryRenderedFeatures(e.point, { layers: ['pol'] })[0])) G.cam.popup(e.lngLat.lat, e.lngLat.lng, A.polHtml(A.pols[f.properties.i]));
   });
   let pins = [];
-  G.pins = l => { pins.forEach(m => m.remove()); pins = l.map(g => { const e = document.createElement('button'); e.className = 'pinw'; e.innerHTML = g.html; e.setAttribute('aria-label', g.label); e.onclick = v => { v.stopPropagation(); g.open(); }; return new M.Marker({ element: e, anchor: 'bottom', offset: [0, 3] }).setLngLat([g.lon, g.lat]).addTo(map); }); };
+  G.pins = l => { map.getSource('pinb').setData(FC(l.map(g => F(pt(g.lon, g.lat))))); pins.forEach(m => m.remove()); pins = l.map(g => { const e = document.createElement('button'); e.className = 'pinw'; e.innerHTML = g.html; e.setAttribute('aria-label', g.label); e.onclick = v => { v.stopPropagation(); g.open(); }; return new M.Marker({ element: e, anchor: 'bottom', offset: [0, 3] }).setLngLat([g.lon, g.lat]).addTo(map); }); };
   map.on('zoomend', () => { if (G.on) A.drawPins(); });
   map.on('dragstart', e => { if (e.originalEvent) A.tuck(); });
   for (const id of ['hot', 'pts', 'route']) { map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; }); }
