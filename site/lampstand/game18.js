@@ -1,4 +1,5 @@
 const legacyHallActionAllowed=a=>typeof HALL_ACTION_BLOCKED==='object'&&!Object.hasOwn(HALL_ACTION_BLOCKED,a.id);
+const legacyNoLocation=a=>typeof HALL_NO_LOCATION==='object'&&HALL_NO_LOCATION.includes(a.id);
 function streets(){
  const lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/16384)))/rad,lon=x=>x*360/16384-180;
  m.addSource('taichung',{type:'vector',tiles:[new URL('./',location.href).href+'{x}.pbf'],minzoom:14,maxzoom:14,bounds:[lon(13683.001),lat(7059.999),lon(13684.999),lat(7059.001)],attribution:'© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles'});
@@ -56,7 +57,7 @@ function renderCatalog(){
  box.replaceChildren();const ids=new Set();let total=0;
  function item(loc){
  const b=document.createElement('button');b.textContent=(visits[loc.a.id]?'✦ ':'')+loc.label;
- b.onclick=()=>{$('catalog').close();visitModel(loc)};
+ b.onclick=()=>{$('catalog').close();if(legacyNoLocation(loc.a))location.href=modelURL(loc.id);else visitModel(loc)};
  let sub=document.createElement('small');sub.textContent=loc.a.addr[0];b.append(sub);box.append(b)
  }
  function heading(t,color){let h=document.createElement('h3');h.textContent=t;h.style.color=color;box.append(h)}
@@ -91,6 +92,7 @@ function installModels(){
  $('exitModel').onclick=()=>{previewHall=null;cancel();paint()};
 }
 function visitModel(loc){
+if(legacyNoLocation(loc.a)){location.href=modelURL(loc.id);return}
  cancel();previewHall=loc;const {a,id,angle,zoom}=loc;
  $('detail').href=modelURL(id);$('detail').textContent=loc.label+' · 詳看 ↗';
  m.flyTo({center:[a.x,a.y],pitch:56,bearing:-angle-18,zoom:zoom+(id==='xj'?-.60:id==='fx'?-.24:.02)+Math.min(0,Math.log2(Math.min(innerWidth/390,Math.max(.3,(innerHeight-175)/660)))),duration:2800,offset:[0,Math.min(115,innerHeight*.12)]})
@@ -98,7 +100,7 @@ function visitModel(loc){
 function paintModel(w,h,z){
  const bar=$('modelBar');
  if(!projection||z<15.8){bar.hidden=true;return}
- const loc=(previewHall?[previewHall,...landmarks]:landmarks).find(({a})=>{if(!visits[a.id]&&previewHall?.a!==a)return false;const p=m.project([a.x,a.y]);return p.x>=-60&&p.x<w+60&&p.y>=-40&&p.y<h+100});
+ const loc=(previewHall?[previewHall,...landmarks]:landmarks).find(({a})=>{if(legacyNoLocation(a)||!visits[a.id]&&previewHall?.a!==a)return false;const p=m.project([a.x,a.y]);return p.x>=-60&&p.x<w+60&&p.y>=-40&&p.y<h+100});
  if(!loc){bar.hidden=true;return}
  if(!renderHall){
  if(!loadingHall){loadingHall=true;import('./overlay18.js?v=30').then(module=>{renderHall=module.renderModel;m.triggerRepaint()}).catch(()=>{ tip('模型載入失敗，請連網後重試')})}
@@ -118,7 +120,7 @@ const w=$('map').clientWidth,h=$('map').clientHeight;
 if(fog.width!==w||fog.height!==h){fog.width=w;fog.height=h}
 pen.clearRect(0,0,w,h);pen.fillStyle='rgba(0,4,12,'+(0.48+0.52*Math.min(1,Math.max(0,(m.getZoom()-7)/2)))+')';pen.fillRect(0,0,w,h);
 let z=m.getZoom(),lit=[];
-for(let a of halls){
+for(let a of halls){if(legacyNoLocation(a))continue;
 let {x,y}=m.project([a.x,a.y]),r=Math.max(23,1000*512*2**z/(40075017*Math.cos(a.y*rad)));
 if(x< -r||y< -r||x>w+r||y>h+r)continue;if(visits[a.id]){lit.push([x,y,a]);let g=pen.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'black');g.addColorStop(.34,'black');g.addColorStop(1,'transparent');pen.globalCompositeOperation='destination-out';pen.fillStyle=g;pen.fillRect(x-r,y-r,r*2,r*2);pen.globalCompositeOperation='source-over'}
 else if(x>=0&&x<w&&y>=0&&y<h){pen.fillStyle='#7690a6';pen.beginPath();pen.arc(x,y,z>10?3:1.2,0,7);pen.fill()}
@@ -173,10 +175,10 @@ rows.sort((a,b)=>dist.get(a)-dist.get(b))
 let box=$('list');box.replaceChildren();const norm=s=>s.replaceAll('臺','台').replace(/台北(市召會)?(60|6|3)會所/g,(_,c,n)=>'台北市召會'+({60:'六十',6:'六',3:'三'})[n]+'會所').replaceAll('巿','市').trim();
 for(let a of rows.filter(a=>(!only||visits[a.id])&&norm([...a.names,...a.addr,...groupsOf(a).map(groupText),landmarks.find(l=>l.a===a)?.label||''].join(' ')).includes(norm($('q').value)))){
 let row=document.createElement('article'),info=document.createElement('small'),nav=document.createElement('a'),fly=document.createElement('button');
-row.textContent=(visits[a.id]?'✦ ':'○ ')+a.names.join('、');let d=dist.get(a);info.textContent=(d==null?'':'距地圖中心 '+(d<1000?Math.round(d)+' 公尺':(d/1000).toFixed(1)+' 公里')+' · ')+a.addr.join('／')+(visits[a.id]?' · '+visits[a.id]:'');const allowed=legacyHallActionAllowed(a);nav.href=allowed?'https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x:'https://www.google.com/maps/search/?api=1&query='+a.y+','+a.x;nav.textContent=allowed?'導航 ↗':'實景參考位置 ↗';if(!allowed)info.textContent+=' · 現行聚會地址待核，暫停新打卡';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48);if(!allowed)tip('現行聚會地址待核，僅供實景參考',5200);else if(!visits[a.id])tip('尚未點亮 · 登入後到會所定位打卡',5200)};if(a.tc)info.textContent=groupsOf(a).map(h=>h.region.replace('區','大區')+' · '+hallTitle(h)+' · '+h.careZone+'照顧區').join('／')+' ｜ '+info.textContent;row.append(info,fly,nav);
+row.textContent=(visits[a.id]?'✦ ':'○ ')+a.names.join('、');let d=legacyNoLocation(a)?null:dist.get(a);info.textContent=(d==null?'':'距地圖中心 '+(d<1000?Math.round(d)+' 公尺':(d/1000).toFixed(1)+' 公里')+' · ')+a.addr.join('／')+(visits[a.id]?' · '+visits[a.id]:'');const allowed=legacyHallActionAllowed(a);nav.href=allowed?'https://www.google.com/maps/dir/?api=1&destination='+a.y+','+a.x:'https://www.google.com/maps/search/?api=1&query='+a.y+','+a.x;nav.textContent=allowed?'導航 ↗':'實景參考位置 ↗';if(!allowed)info.textContent+=' · 現行聚會地址待核，暫停新打卡';nav.target='_blank';nav.rel='noopener';fly.textContent=visits[a.id]?'飛往燈臺':'查看位置';fly.disabled=!ready;fly.onclick=()=>{$('panel').close();go(a.x,a.y,16,48);if(!allowed)tip('現行聚會地址待核，僅供實景參考',5200);else if(!visits[a.id])tip('尚未點亮 · 登入後到會所定位打卡',5200)};if(a.tc)info.textContent=groupsOf(a).map(h=>h.region.replace('區','大區')+' · '+hallTitle(h)+' · '+h.careZone+'照顧區').join('／')+' ｜ '+info.textContent;if(legacyNoLocation(a)){const link=document.createElement('a');link.href=modelURL(a.model);link.textContent='場址查核資料 ↗';row.append(info,link)}else row.append(info,fly,nav);
 const locationModel=landmarks.find(l=>l.a===a);
-if(locationModel){const model=document.createElement('a');model.href=modelURL(locationModel.id);model.textContent='3D 外觀推估';row.append(model);fly.textContent='飛往模型';fly.onclick=()=>{$('panel').close();visitModel(locationModel)}}
-if(visits[a.id]){
+if(locationModel&&!legacyNoLocation(a)){const model=document.createElement('a');model.href=modelURL(locationModel.id);model.textContent='3D 外觀推估';row.append(model);fly.textContent='飛往模型';fly.onclick=()=>{$('panel').close();visitModel(locationModel)}}
+if(visits[a.id]&&!legacyNoLocation(a)){
  const orbit=document.createElement('button'),street=document.createElement('a');
  orbit.textContent='環繞';orbit.disabled=!ready;orbit.onclick=()=>orbitHall(a);
  street.textContent='附近街景 ↗';street.target='_blank';street.rel='noopener noreferrer';
@@ -384,7 +386,7 @@ function installHallLayer(){
  m.on('idle',()=>{
   const features=[];
   if(mode===1&&m.getZoom()>=15){
-   const bounds=m.getBounds(),points=journey().filter(a=>bounds.contains([a.x,a.y]));
+   const bounds=m.getBounds(),points=journey().filter(a=>!legacyNoLocation(a)&&bounds.contains([a.x,a.y]));
    if(points.length){
     const layers=['houses','buildings'].filter(k=>m.getLayer(k)&&m.getLayoutProperty(k,'visibility')!=='none');
     for(const f of layers.flatMap(k=>m.querySourceFeatures(k==='houses'?'taichung':'blocks',{sourceLayer:'building'}))){

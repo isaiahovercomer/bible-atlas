@@ -59,7 +59,7 @@ const Loot = (() => {
   function ready_(D) { D.asked = true; q('wheel-ui').hidden = false; q('wheel-m').textContent = '左右撥動金燈臺'; }
   // 從按鈕來的：飛到那裏，燈臺在地圖上放大，等人撥
   async function open(id) {
-    const a = hallAt(id); if (!a || W && W.state !== 'wait' && W.state !== 'out') return; if (done(id) || !can(id)) return got(id) ? card(id) : book();
+    const a = hallAt(id); if(a&&!hallActionAllowed(id))return got(id)?card(id):tip('現行場址待核，暫停轉動金燈臺');if (!a || W && W.state !== 'wait' && W.state !== 'out') return; if (done(id) || !can(id)) return got(id) ? card(id) : book();
     for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (mode !== 1) show(1); endPilot(); cancel(); if (!ready) await new Promise(ok => m.once('load', ok)); go(a.x, a.y, 17, 52); await load3d(); W = null; const D = hold(id); D.big = .7; top_(D); ready_(D); m.triggerRepaint();
   }
   // 物品從燈上掉下來，彈兩下，落在座前

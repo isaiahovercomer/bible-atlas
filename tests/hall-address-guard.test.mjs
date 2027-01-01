@@ -6,7 +6,7 @@ test('all marked historical/unverified and duplicate-display IDs remain readable
 const {halls,activeHalls,MODEL,hallActionAllowed,visitHalls}=new Function(fs.readFileSync(new URL('../site/lamp/halls.js',import.meta.url),'utf8')+';return {halls,activeHalls,MODEL,hallActionAllowed,visitHalls}')();
 for(const k of [...history,alias]){assert.ok(H.HALL_IDS.has(k));assert.equal(H.hallId(k),k);assert.ok(halls.some(a=>a.id===k));assert.equal(H.hallActionAllowed(k),false);assert.equal(hallActionAllowed(k),false);assert.ok(!visitHalls.some(a=>a.id===k))}
 for(const k of history){assert.ok(MODEL[k].page);assert.ok(activeHalls.some(a=>a.id===k))}
-assert.equal(H.hallActionAllowed(real),true);assert.equal(hallActionAllowed(real),true);assert.ok(visitHalls.some(a=>a.id===real));assert.equal(visitHalls.length,358);
+assert.equal(H.hallActionAllowed(real),true);assert.equal(hallActionAllowed(real),true);assert.ok(visitHalls.some(a=>a.id===real));assert.equal(visitHalls.length,357);
 const legacySource=fs.readFileSync(new URL('../site/lampstand/halls.js',import.meta.url),'utf8');const legacyGuard=fs.readFileSync(new URL('../site/lampstand/game18.js',import.meta.url),'utf8').split('\n')[0];const oldHalls=new Function(legacySource+';'+legacyGuard+';return {halls,legacyHallActionAllowed}')();for(const k of [...history,alias])assert.equal(oldHalls.legacyHallActionAllowed(oldHalls.halls.find(a=>a.id===k)),false);assert.equal(oldHalls.legacyHallActionAllowed(oldHalls.halls.find(a=>a.id===real)),true)
 });
 test('mock authenticated normal and legacy endpoints reject new actions on blocked sites but preserve previous logs',async()=>{
