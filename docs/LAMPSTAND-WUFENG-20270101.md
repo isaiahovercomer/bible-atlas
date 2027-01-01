@@ -1,0 +1,5 @@
+# 霧峰會所（樹仁會所）逐館複查
+- 官方桌面 https://www.churchintaichung.org/meeting_place.html 樹仁、手機 https://www.churchintaichung.org/phone/index_phone_meeting_place.html 霧峰，同樹仁路89號。2026-11-21實訪 CCNDA https://www.ccnda.org/2026/11/201585 依招牌改名霧峰，保留樹仁為別名。國家文化記憶庫 https://tcmb.culture.tw/zh-tw/detail?id=247242&indexCode=Culture_Place 記載1999震後舊建物拆除、2002重建，定位與原ID同。兩名稱搜尋同一ID。
+- https://church.oursweb.net/church_pics/815852_01.jpeg 2026-11-21實照及2024年6月街景 qbR1-PEOgBEXA6WkvrMr_Q、NcdKTdyIGf_Z5ttRFIJi3g：樹仁路×育智街轉角、米褐小磚、灰水平帶、曲面窗、頂層弧形退縮陽臺／雙圓柱／白屋頂欄杆；左金字耶穌是主、右神愛世人、紅白弧形主招台中市召會／THE CHURCH IN TAICHUNG 霧峰會所，黑寬鐵格門、兩側狹格門、西側紅白直招。
+- 2025-11 pano sS1kk84Uc2HuNvF18NaqNw (24.0621862,120.6971355, heading300 pitch15)：育智街東側淡色窄牆長金字神愛世人／台中市召會霧峰會所。與正面兩個金字位置不同，須單獨建模。旁邊灰色住商／車庫歸屬未確定，不列為會所。
+- 衛星圖 https://www.google.com/maps/@?api=1&map_action=map&center=24.062333,120.6969241&zoom=20&basemap=satellite 確認東北象限圓角向西南，yaw315°近估，原ID120.6969241,24.062333不變。模型相對錨點偏移近估。可見五層非宣稱法定層數；未攝後側、尺寸、室內及屋頂設備待核；來源照片連結不轉載。
