@@ -1,3 +1,4 @@
+const hallRegistry=require('./hall-registry-expectations.json');
 const {chromium}=require('playwright-core'),{spawn}=require('node:child_process'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),port=9057,base='http://127.0.0.1:'+port,id='121.592851226028,25.081957399418';
 const server=spawn(process.execPath,['tests/lamp_dev.mjs',String(port)],{cwd:root,stdio:'ignore',windowsHide:true});
@@ -6,7 +7,7 @@ const server=spawn(process.execPath,['tests/lamp_dev.mjs',String(port)],{cwd:roo
  browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROME,headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const context=await browser.newContext({viewport:{width:390,height:780},locale:'zh-TW',hasTouch:true,serviceWorkers:'block'}),page=await context.newPage(),err=[];page.on('pageerror',e=>err.push(e.message));
  await page.goto(base+'/lamp/');await page.waitForFunction('Social.S.on',{},{timeout:45000});
- const result=await page.evaluate(i=>({h:halls.find(x=>x.id===i),model:MODEL[i],count:halls.length}),id);assert.equal(result.count,364);assert.equal(result.h.x,121.5928543);assert.equal(result.h.y,25.0820322);assert.equal(result.h.model,'taipei-fortyfive');assert.equal(result.model.angle,148);assert.equal(result.model.img,'preview-taipei-fortyfive.webp?v=1');
+ const result=await page.evaluate(i=>({h:halls.find(x=>x.id===i),model:MODEL[i],count:halls.length}),id);assert.equal(result.count,hallRegistry.ids.length);assert.equal(result.h.x,121.5928543);assert.equal(result.h.y,25.0820322);assert.equal(result.h.model,'taipei-fortyfive');assert.equal(result.model.angle,148);assert.equal(result.model.img,'preview-taipei-fortyfive.webp?v=1');
  await page.getByText('進入臺灣').first().click();await page.waitForFunction('ready',{},{timeout:60000});
  await page.locator('#cat').click();await page.locator('#cat-q').fill('四十五會所');await page.locator('[data-go="'+id+'"]').click();
  await page.waitForFunction(i=>city&&[...city.tiles.values()].some(t=>t.g&&t.g.children.some(m=>m.userData.hall===i)),id,{timeout:90000});
