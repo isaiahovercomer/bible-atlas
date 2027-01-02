@@ -1,4 +1,4 @@
-import {atlas} from './atlas18.js?v=154';
+import {atlas} from './atlas18.js?v=155';
 import * as T from '../vendor/three/three.module.min.js';
 export async function build(id){
 if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;return {s,mats:[]}}
@@ -89,6 +89,8 @@ if(id==='taipei-five')return (await import('./taipei-five.js?v=1')).taipeiFive()
  if(id==='newtaipei-sanhe')return (await import('./newtaipei-sanhe.js?v=1')).newtaipeiSanhe()
  if(id==='newtaipei-xinshi')return (await import('./newtaipei-xinshi.js?v=1')).newtaipeiXinshi()
  if(id==='newtaipei-changgeng')return (await import('./newtaipei-changgeng.js?v=1')).newtaipeiChanggeng()
+ if(id==='newtaipei-bali')return (await import('./newtaipei-bali.js?v=1')).newtaipeiBali()
+ if(id==='newtaipei-bali-longxing')return (await import('./newtaipei-bali.js?v=1')).newtaipeiBaliLongxing()
  if(id==='newtaipei-luzhou-zhongzheng')return (await import('./newtaipei-luzhou.js?v=1')).newtaipeiLuzhouZhongzheng()
  if(id==='newtaipei-bairen')return (await import('./newtaipei-bairen.js?v=1')).newtaipeiBairen()
  if(id==='newtaipei-bairen-central')return (await import('./newtaipei-bairen.js?v=1')).newtaipeiBairenCentral()
