@@ -175,6 +175,12 @@ class Lamp(unittest.TestCase):
         g = self.page(); g.goto(U + '/dev-login?u=核對'); g.wait_for_function('Social.S.me'); go = "([n,dy])=>{const h=halls.find(h=>h.names[0].includes(n)&&hallActionAllowed(h.id));return Social.visit(h.id,{x:h.x,y:h.y+dy,r:20})}"
         ok, why = g.evaluate(go, ['東海會所', .02]); self.assertFalse(ok); self.assertIn('太遠', why); self.assertTrue(g.evaluate(go, ['東海會所', 0])[0]); ok, why = g.evaluate(go, ['高雄', 0]); self.assertFalse(ok); self.assertIn('到不了', why); self.assertEqual(g.evaluate('[Social.S.me.visits,Object.keys(visits).length]'), [1, 1]); self.assertEqual(self.er, [])
 
+    def test_share_and_film(self):
+        """會所模型的分享：LINE、Facebook 的連結對；環景影片作得出來、整整十秒；關掉就停，畫面回到原來的樣子。"""
+        g = self.page(); g.goto(U + '/lampstand/hall-puli.html?share=1'); g.wait_for_selector('#hallShare[open]', timeout=60000); self.assertNotIn('share=', g.url); L = g.evaluate("[...document.querySelectorAll('#hallShare a')].map(a=>a.href)"); self.assertTrue(any('social-plugins.line.me/lineit/share?url=https%3A%2F%2Fbible-timemap.pages.dev%2Flampstand%2Fhall-puli' in x for x in L)); self.assertTrue(any('facebook.com/sharer/sharer.php?u=https%3A%2F%2Fbible-timemap.pages.dev%2Flampstand%2Fhall-puli' in x for x in L))
+        size = "[hallFilm.canvas.width,hallFilm.canvas.height,+hallFilm.camera.fov.toFixed(2)]"; was = g.evaluate(size); g.click('.h-film button'); g.wait_for_function("document.querySelector('.h-film progress')?.value>.05", timeout=60000); g.click('#hallShare .h-close'); g.wait_for_function(f"JSON.stringify({size})==={__import__('json').dumps(__import__('json').dumps(was, separators=(',', ':')))}", timeout=20000)
+        g.click('.h-side button:first-child'); g.click('.h-film button'); g.wait_for_selector('.h-film video', timeout=240000); g.wait_for_function("document.querySelector('.h-film video').duration>0"); self.assertAlmostEqual(g.evaluate("document.querySelector('.h-film video').duration"), 10, delta=.1); self.assertIn('.mp4', g.get_attribute('.h-film a[download]', 'download')); self.assertEqual(g.evaluate(size), was); self.assertEqual(self.er, [])
+
     def test_steady(self):
         """圖資卡住：燈臺照樣出來、有按鈕可以重載；圖形記憶體被收走：自己重開，回到原地。"""
         g = self.page(); stuck = [True]; g.route('**/relief/**', lambda r: None if stuck[0] else r.continue_()); g.route('**/earth/**', lambda r: None if stuck[0] else r.continue_())

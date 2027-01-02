@@ -87,4 +87,5 @@ document.querySelectorAll('footer button').forEach((b,i)=>b.onclick=()=>{if(i!==
  draw()
 });
 
+window.hallBox=[[-58,0,-52],[58,42,52]];      // 環景影片只繞主建築，不算周圍的山林和街屋
 nav.resize();
