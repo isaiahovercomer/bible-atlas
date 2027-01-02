@@ -50,11 +50,26 @@ export function taipeiThree(context=false){
  const tower=box('tp-tower',4.75,0,7.98,4.9,29.0,7.3,tile)
  for(let y=.45;y<29;y+=.25)box('tp-tower-tile-horizontal',4.75,y,11.64,4.88,.012,.014,'#b9bdb5')
  for(let x=2.4;x<7.2;x+=.21)box('tp-tower-tile-vertical',x,0,11.65,.012,28.98,.012,'#c3c5bc')
- // Earlier model's upper lettering retained; the 2025 image confirms vertical lettering but not every glyph.
- sign('tp-tower-lettering','耶穌是主',4.75,25.9,11.67,1.32,4.5,'#8b7960',true)
- box('tp-plaque-upper',4.75,2.93,11.67,2.0,.59,.065,'#4a382a')
- box('tp-plaque-lower',4.75,2.05,11.67,2.0,.59,.065,'#4a382a')
- for(let j=0;j<2;j++)for(let i=0;i<3;i++)box('tp-plaque-detail',4.75,2.15+j*.88+i*.14,11.71,1.68,.04,.02,'#c4a770')
+ // West-facing bronze scripture; the tower's north narrow side has a brown band.
+ sign('tp-tower-lettering','耶穌是主',4.75,25.9,11.67,1.32,4.5,'#8d7448',true)
+ box('tp-tower-north-band',2.28,10.2,8.34,.065,18.3,1.64,'#766457')
+ function plaque(name,zh,en,y){
+  box('tp-plaque-'+name,4.75,y,11.67,2.45,.85,.065,'#383029')
+  let m=new T.MeshBasicMaterial({color:'#bc9e68'})
+  if(typeof document!=='undefined'){
+   const cv=document.createElement('canvas');cv.width=1400;cv.height=460;const g=cv.getContext('2d')
+   g.fillStyle='#30291f';g.fillRect(0,0,1400,460)
+   g.strokeStyle='#af8e54';g.lineWidth=12;g.strokeRect(20,20,1360,420)
+   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#d4b36c'
+   g.font='bold 96px "Noto Serif CJK TC","Microsoft JhengHei",serif';g.fillText(zh,700,123,1310)
+   g.font='bold 67px Georgia,serif';en.forEach((v,i)=>g.fillText(v,700,251+i*90,1260))
+   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;m=new T.MeshBasicMaterial({map:t})
+  }
+  const f=new T.Mesh(new T.PlaneGeometry(2.39,.79),m);f.name='tp-plaque-'+name+'-text'
+  f.userData.text=zh;f.userData.english=en.join(' / ');f.position.set(4.75,y+.425,11.714);s.add(f)
+ }
+ plaque('upper','臺灣福音工作全時間訓練中心',['Taiwan Gospel Work','Full Time Training Center'],2.89)
+ plaque('lower','臺北市召會第三聚會所',['The Church in Taipei','Meeting Hall 3'],1.91)
  // The exterior stair rises from left to the elevated entrance; red lettering on the landing parapet.
  const stair=new T.Group();stair.name='tp-exterior-stair';s.add(stair)
  for(let i=0;i<16;i++)box('tp-stair-tread',-8.6+i*.44,.08,10.08,.46,(i+1)*.19,2.5,'#c9c9bf',stair)
@@ -79,18 +94,18 @@ export function taipeiThree(context=false){
   }
   return g
  }
- for(const x of [-9.8,-4.8,-2.45,3.8,5.05,9.6]){
-  box('tp-boundary-pier',x,0,17.2,.69,2.05,.72,concrete)
-  box('tp-pier-cap',x,2.05,17.2,.83,.13,.86,'#9c9d97')
-  if([-4.8,-2.45,3.8,5.05].includes(x))box('tp-pier-lantern',x,2.18,17.2,.22,.30,.22,iron)
+ // Viewed from the west street: auxiliary gate, wide vehicle gate, pedestrian gate, long fence.
+ for(const x of [-9.8,-7.35,-6.64,-.35,.38,2.67,9.6]){
+  box('tp-boundary-pier',x,0,17.2,.60,2.05,.72,concrete)
+  box('tp-pier-cap',x,2.05,17.2,.76,.13,.86,'#9c9d97')
+  if([-.35,.38,2.67].includes(x))box('tp-pier-lantern',x,2.18,17.2,.22,.30,.22,iron)
  }
- gate('tp-pedestrian-gate',-3.62,1.75,17.2)
- gate('tp-vehicle-gate',.69,5.55,17.2)
- gate('tp-left-fence',-7.3,4.35,17.2);gate('tp-right-fence',7.34,3.9,17.2)
- for(const [x,w] of [[-7.3,4.35],[7.34,3.9]]){
-  box('tp-boundary-stone-base',x,0,17.2,w,.38,.56,concrete)
-  for(let i=0;i<Math.floor(w/.4);i++)box('tp-hedge',x-w/2+.23+i*.4,.4,16.57,.5,.7,.75,['#476b3b','#6b824b'][i%2])
- }
+ gate('tp-auxiliary-gate',-8.56,1.68,17.2)
+ gate('tp-vehicle-gate',-3.50,5.55,17.2)
+ gate('tp-pedestrian-gate',1.52,1.75,17.2)
+ gate('tp-right-fence',6.10,6.22,17.2)
+ box('tp-boundary-stone-base',6.10,0,17.2,6.22,.38,.56,concrete)
+ for(let i=0;i<15;i++)box('tp-hedge',3.22+i*.4,.4,16.57,.5,.7,.75,['#476b3b','#6b824b'][i%2])
  for(let i=0;i<12;i++)box('tp-roof-planting',-9.35+i*1.02,24.15,7.6,1.0,.42,.9,'#4f6c3d')
  if(context){
   box('tp-context-ground',0,-.28,0,65,.11,61,'#b5b7b0');
