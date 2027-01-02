@@ -1,7 +1,7 @@
 /* 頁面、程式、資料都先給存下來的，打開不用等網路；背後再看主機有沒有新版，有就整批換好，告訴頁面（app.js 會出現「有新版本」）。
    一批裏的檔案一定同一版：不是一個一個換。每次發版仍要改 V。
    另有「離線包」（offline.js 下載到 ba-offline）：更新版本時不會被清掉，只補有變的檔案。設計見 docs/OFFLINE.md。 */
-const V = 'ba-2.16.0', PACK = 'ba-offline';
+const V = 'ba-2.17.0', PACK = 'ba-offline';
 const CORE = ['./', 'index.html', 'style.css', 'auth-admin.css', 'app.js', 'auth-admin.js', 'relief.js', 'globe.js', 'play.js', 'offline.js', 'boot.js', 'shot.js', 'bridge.js', 'scene-far.js', 'data/country.json', 'vendor/modern-screenshot.js', 'lives.html', 'lives.css', 'lives-page.css', 'lives.js', 'lives-page.js', 'data/lives.json', 'books.html', 'books.css', 'books.js', 'data/books.json', 'art.css', 'icons/cover-p.webp', 'fonts/fonts.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'data/core.json', 'data/places.json', 'data/p/polities.json', 'data/p/base.json', 'data/p/world.json', 'data/tours.json', 'data/chap.json', 'data/photos.json', 'data/names.json', 'icons/favicon.svg'];
 const ROOT = new URL('./', self.location.href).pathname, RCV = /\/(rcv-(?:zh|en)\/\w+\/\d+\.json)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(path => c.add(new Request(path, { cache: 'no-cache' })).catch(() => {})))).then(() => self.skipWaiting())); });

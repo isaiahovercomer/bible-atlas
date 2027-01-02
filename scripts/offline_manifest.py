@@ -2,7 +2,7 @@
 創世記的恢復本經文在 interlinear-bible 網站上，用 _rcv-zh/Gen/N.json 這樣的名字存。"""
 import hashlib, json, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/site'; out = []
-SKIP = re.compile(r'^(_|lamp/|dem/|data/(?:base|world|polities)\.json|lampstand/|admin|offline\.json|sw\.js|auth-admin\.(?!js|css)|icons/og|vendor/three/LICENSE|.*\.txt$)')
+SKIP = re.compile(r'^(_|lamp/|data/(?:base|world|polities)\.json|lampstand/|admin|offline\.json|sw\.js|auth-admin\.(?!js|css)|icons/og|vendor/three/LICENSE|.*\.txt$)')
 for d, _, fs in os.walk(S):
     for f in fs:
         p = os.path.relpath(os.path.join(d, f), S).replace(os.sep, '/')

@@ -9,14 +9,28 @@
   const N = 256, cache = new Map();
   const lon = (z, x) => x / 2 ** z * 360 - 180;
   const lat = (z, y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+  // 高度藏在顏色裏（紅色差一格就是 256 公尺）：有些手機瀏覽器會在畫布讀出來的顏色加雜訊，平地就冒出尖塔，所以能不經過畫布就不經過
+  async function pixels(im) {
+    if (typeof VideoFrame !== 'undefined' && im.width === N && im.height === N) try { const f = new VideoFrame(im, { timestamp: 0 }); try { if (/^(RGB|BGR)/.test(f.format || '')) { const d = new Uint8ClampedArray(N * N * 4), flip = f.format.startsWith('BGR'); await f.copyTo(d, { rect: { x: 0, y: 0, width: N, height: N }, layout: [{ offset: 0, stride: N * 4 }] }); if (flip) for (let i = 0; i < d.length; i += 4) { const t = d[i]; d[i] = d[i + 2]; d[i + 2] = t; } return d; } } finally { f.close(); } } catch (e) { /* 改用畫布 */ }
+    const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, N, N); return g.getImageData(0, 0, N, N).data;
+  }
+  // 自己寫 PNG（不壓縮），一樣不經過畫布
+  const CRC = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
+  function png(px) {
+    const s = N * 3 + 1, raw = s * N, z = new Uint8Array(raw + 6 + 5 * Math.ceil(raw / 65535)); z[0] = 120; z[1] = 1; let o = 2, a = 1, b = 0;
+    const src = new Uint8Array(raw); for (let j = 0; j < N; j++) src.set(px.subarray(j * N * 3, (j + 1) * N * 3), j * s + 1);
+    for (let p = 0; p < raw; p += 65535) { const n = Math.min(65535, raw - p); z[o] = p + n >= raw ? 1 : 0; z[o + 1] = n & 255; z[o + 2] = n >> 8; z[o + 3] = ~n & 255; z[o + 4] = ~n >> 8 & 255; z.set(src.subarray(p, p + n), o + 5); o += 5 + n; }
+    for (const v of src) { a = (a + v) % 65521; b = (b + a) % 65521; } new DataView(z.buffer).setUint32(o, (b << 16 | a) >>> 0);
+    const chunk = (t, d) => { const u = new Uint8Array(d.length + 12), v = new DataView(u.buffer); v.setUint32(0, d.length); for (let i = 0; i < 4; i++) u[4 + i] = t.charCodeAt(i); u.set(d, 8); let c = -1; for (let i = 4; i < d.length + 8; i++) c = CRC[(c ^ u[i]) & 255] ^ c >>> 8; v.setUint32(d.length + 8, (c ^ -1) >>> 0); return u; };
+    const H = new Uint8Array(13), h = new DataView(H.buffer); h.setUint32(0, N); h.setUint32(4, N); H[8] = 8; H[9] = 2;
+    return new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', H), chunk('IDAT', z), chunk('IEND', new Uint8Array(0))]).arrayBuffer();
+  }
   // Elevations of one tile. The sea floor is raised to 0; the Jordan valley and the Dead Sea keep their depth.
   function elevation(z, x, y) {
     const k = z + '/' + x + '/' + y;
     if (cache.has(k)) return cache.get(k);
-    const p = pull(z, x, y).then(r => { if (!r.ok) throw new Error('dem ' + r.status); return r.blob(); }).then(createImageBitmap).then(im => {
-      const c = document.createElement('canvas'); c.width = c.height = N;
-      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, N, N);
-      const d = g.getImageData(0, 0, N, N).data, e = new Float32Array(N * N);
+    const p = pull(z, x, y).then(r => { if (!r.ok) throw new Error('dem ' + r.status); return r.blob(); }).then(b => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })).then(pixels).then(d => {
+      const e = new Float32Array(N * N);
       const w = lon(z, x), dx = (lon(z, x + 1) - w) / N, n = lat(z, y), dy = (lat(z, y + 1) - n) / N;
       for (let j = 0, i = 0; j < N; j++) {
         const la = n + dy * j, rift = la > 30.3 && la < 33.4;
@@ -40,11 +54,9 @@
     for (let j = 0, i = 0; j < N; j++) for (let q = 0; q < N; q++, i++) e[i] = p[(oy + (j >> 1)) * N + ox + (q >> 1)]; return e;
   }
   async function encoded(z, x, y) {
-    const e = await height(z, x, y), c = document.createElement('canvas'); c.width = c.height = N;
-    const g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data;
-    for (let i = 0; i < e.length; i++) { const v = e[i] + 32768; d[i * 4] = v >> 8; d[i * 4 + 1] = v & 255; d[i * 4 + 2] = (v % 1) * 256; d[i * 4 + 3] = 255; }
-    g.putImageData(im, 0, 0);
-    return new Promise((ok, no) => c.toBlob(b => b ? b.arrayBuffer().then(ok, no) : no(new Error('png')), 'image/png'));
+    const e = await height(z, x, y), d = new Uint8Array(N * N * 3);
+    for (let i = 0; i < e.length; i++) { const v = e[i] + 32768; d[i * 3] = v >> 8; d[i * 3 + 1] = v & 255; d[i * 3 + 2] = (v % 1) * 256; }
+    return png(d);
   }
   // Hill shading: light from the north-west, drawn as brown shadow and white light on a transparent tile.
   const TINT = [[-430, 185, 195, 164], [0, 198, 209, 178], [180, 214, 211, 174], [500, 230, 199, 158], [1000, 219, 166, 124], [1900, 201, 138, 100], [3200, 226, 211, 198], [4600, 246, 243, 239]];
