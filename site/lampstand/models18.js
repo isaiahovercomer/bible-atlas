@@ -5,7 +5,7 @@ if(atlas[id]?.noLocation){const s=new T.Group();s.userData.unverified=true;retur
 if(id==='donghai')return (await import('./donghai.js?v=31')).donghai()
 if(id==='tp')return (await import('./taipei-three.js?v=2')).taipeiThree()
 if(id==='xj')return (await import('./xinji.js?v=1')).xinji()
-if(id==='zy')return (await import('./zhongyi.js?v=1')).zhongyi()
+if(id==='zy')return (await import('./zhongyi.js?v=2')).zhongyi()
 if(id==='jinping')return (await import('./jinping-audit.js?v=1')).jinping()
 if(id==='furong')return (await import('./furong-audit.js?v=1')).furong()
 if(id==='shizheng')return (await import('./shizheng-audit.js?v=1')).shizheng()
