@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {build} from '../site/lampstand/models18.js';
+test('Taipei 88 models verified 15 entrance and bilingual name, both two-line scriptures and separates residential host',async()=>{
+ const {s}=await build('taipei-eightyeight');const o=n=>s.getObjectByName(n);assert.equal(s.userData.streetDate,'2025-02');assert.equal(s.userData.photoDate,'2025-08');assert.equal(s.userData.roofScriptureVerified,false);assert.equal(s.userData.garageVerified,false);assert.equal(s.userData.floorExtentVerified,false);
+ assert.equal(o('t88-name').userData.text,'台北市召會第八十八聚會所');assert.equal(o('t88-english').userData.text,'THE CHURCH IN TAIPEI');assert.equal(o('t88-hall-number').userData.text,'HALL 88');assert.equal(o('t88-scripture-front-top').userData.text,'耶穌');assert.equal(o('t88-scripture-front-bottom').userData.text,'是主');assert.equal(o('t88-scripture-reverse-top').userData.text,'神愛');assert.equal(o('t88-scripture-reverse-bottom').userData.text,'世人');assert.ok(o('t88-pedestrian-door')&&o('t88-doorplate-15')&&o('t88-rolling-shutter'));assert.equal(o('t88-residential-host').userData.isHall,false);
+});
