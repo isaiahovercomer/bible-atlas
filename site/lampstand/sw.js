@@ -1,4 +1,4 @@
-const pack='seen-pack',run='seen-run',key='hallviewer-v220',files=['./hall-ui.js','./13683.pbf','./13684.pbf','./relief.png','./gl.js','./gl.css','./halls.js','./192.png','./512.png','./manifest.webmanifest'];
+const pack='seen-pack',run='seen-run',key='hallviewer-v221',files=['./hall-ui.js','./13683.pbf','./13684.pbf','./relief.png','./gl.js','./gl.css','./halls.js','./192.png','./512.png','./manifest.webmanifest'];
 // 這裏只存外框；不要把模型加進來：一打開就全部下載，會和正在看的那一座搶網路。想先存的人用地圖上的「預先下載」（scripts/lamp/pack.mjs 產生清單）
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hallviewer-')&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()));
