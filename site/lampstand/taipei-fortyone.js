@@ -1,0 +1,48 @@
+import * as T from '../vendor/three/three.module.min.js';
+// Taipei 41 Minsheng 141 2F; dated 2025 street and 2022 / 2017 evidence.
+export function taipeiFortyone(context=false){
+const s=new T.Group();s.userData={roofSurveyed:false,footprintSurveyed:false,publicFrontageVerified:true,unitVerified:false,groundOnly:false,registeredFloors:3,visibleLevels:3};const m=new Map(),geo=new T.BoxGeometry(1,1,1),cream='#e8e8e2',brick='#625e58',edge='#9b675b',metal='#a09c90',dark='#353f47',red='#a14e48',white='#eee8dc',brown='#807468',glass='#515b5b';
+function mat(color){if(!m.has(color))m.set(color,new T.MeshStandardMaterial({color,roughness:.86}));return m.get(color)}
+function group(n,p=s){let o=new T.Group();o.name=n;p.add(o);return o}
+const tiles=new Map();function tile(c,w,h){if(typeof document==='undefined')return mat(c);let key=c+'_'+w+'_'+h;if(tiles.has(key))return tiles.get(key);const cv=document.createElement('canvas');cv.width=cv.height=256;let g=cv.getContext('2d');g.fillStyle=c===brick?'#b89984':'#aaa693';g.fillRect(0,0,256,256);for(let x=0;x<32;x++)for(let y=0;y<32;y++){g.fillStyle=c===brick?['#a96f5c','#a26b58','#b17b66'][(x+y*3)%3]:['#c7c3b2','#c0bdad','#d0c9b8'][(x*7+y)%3];g.fillRect(x*8+.45,y*8+.45,7.1,7.1)}let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(Math.max(.4,w/2.1),Math.max(.4,h/2.1));t.anisotropy=4;let a=new T.MeshStandardMaterial({map:t,roughness:.85});tiles.set(key,a);return a}
+function box(n,x,y,z,w,h,d,c,p=s){let o=new T.Mesh(geo,mat(c));o.name=n;o.position.set(x,y+h/2,z);o.scale.set(w,h,d);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function rod(n,a,b,r,c,p=s){let A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),o=new T.Mesh(new T.CylinderGeometry(r,r,v.length(),7),mat(c));o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());o.name=n;p.add(o);return o}
+function letters(n,t,x,y,z,w,h,ink,p=s,vert=false){let a=new T.MeshBasicMaterial({color:ink});if(typeof document!=='undefined'){let cv=document.createElement('canvas');cv.width=Math.max(32,Math.ceil(w*220));cv.height=Math.max(32,Math.ceil(h*220));let g=cv.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.floor(Math.min(cv.width*.94/(vert?1:t.length),cv.height*.89/(vert?t.length:1)))+'px "DFKai-SB","Microsoft JhengHei",serif';g.fillStyle=ink;if(n==='nt26-north-scripture'||n==='nt26-south-scripture'){g.font='bold '+Math.floor(Math.min(cv.height*.87,cv.width*.91/t.length))+'px Microsoft JhengHei,Microsoft JhengHei,serif';for(let i=0;i<t.length;i++)g.fillText(t[i],cv.width*(.02+.96*(i+.5)/t.length),cv.height*.5)}else for(let i=0;i<(vert?t.length:1);i++)g.fillText(vert?t[i]:t,cv.width/2,cv.height*(vert?(i+.5)/t.length:.5));let tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;a=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false})}let o=new T.Mesh(new T.PlaneGeometry(w,h),a);o.name=n;o.position.set(x,y,z);o.userData.text=t;p.add(o);return o}
+function emblem(n,x,y,z,r,ink,p=s){let q=group(n,p);q.position.set(x,y,z);for(let rad of [r,r*.82])q.add(new T.Mesh(new T.TorusGeometry(rad,.014,8,44),mat(ink)));for(let i=0;i<6;i++){let a=i*Math.PI/3;let o=new T.Mesh(new T.TorusGeometry(r*.22,.009,7,14),mat(ink));o.position.set(r*.47*Math.cos(a),r*.47*Math.sin(a),.009);q.add(o)}return q}
+
+
+
+
+
+
+const R=s,W=22,D=19,F=9.5,H=38.6,pale='#e5e4dc',silv='#aeb8b2',redInk='#b34e50',gray='#82847e',glass2='#71807d';s.userData={sharedHost:true,publicFrontageVerified:true,hallFloor:2,unitVerified:false,roofSurveyed:false,visibleLevelsApprox:12,registeredFloors:null,streetDate:'2025-05 / 2022-03 / 2017-06'};
+box('t41-public-ground-base',0,-.13,1.1,22,.12,21.2,'#b7b2a8',R);
+const P=group('t41-white-host',R);P.userData.isHall=false;
+const V=group('t41-recessed-141-wing',P);
+function pane(n,x,y,z,w,h,p=P,mode=0){box(n,x,y,z,w,h,.08,mode===4?'#76565d':glass2,p);box('t41-window-frame',x,y,z+.065,w+.12,.055,.08,silv,p);box('t41-window-frame',x,y+h,z+.065,w+.12,.055,.08,silv,p);for(let j=0;j<4;j++)box('t41-window-mullion',x-w/2+j*w/3,y,z+.065,.055,h,.075,silv,p);if(mode%3===1){box('t41-concrete-projecting-balcony',x,y-.40,z+.33,w+.35,.34,.72,pale,p);box('t41-balcony-base-panel',x,y-.05,z+.68,w+.17,.50,.08,gray,p)}if(mode%3===2){box('t41-iron-cage-floor',x,y-.06,z+.32,w+.12,.10,.64,gray,p);for(let j=0;j<9;j++)box('t41-iron-cage',x-w/2+j*w/8,y,z+.65,.035,h,.035,silv,p);for(let k=0;k<3;k++)box('t41-iron-cage-cross',x,y+k*h/2,z+.66,w,.035,.035,silv,p);if(mode!==5)box('t41-green-awning',x,y+h+.10,z+.36,w+.20,.095,.76,'#75a58b',p)}}
+box('t41-white-main-residential-mass',1.6,0,-.8,18.8,H,D-1.6,pale,P);
+box('t41-left-projecting-white-wing',-7.4,0,1.45,7.2,H+.55,20.5,pale,P);
+const FF=7.9,LF=11.7;
+for(let f=2;f<12;f++){let y=3.7+(f-1)*3.12;for(let [i,x,w] of [[0,-2.1,3.2],[1,1.85,3.25],[2,6.65,5.0]]){let mode=(i+f)%6;pane('t41-recessed-upper-glazing',x,y,FF+.05,w,1.67,V,mode);if((i+f)%3===0)box('t41-aircon-unit',x+w*.26,y-.07,FF+.30,.72,.55,.49,'#cccfc7',V)}pane('t41-west-wing-window-stack',-7.4,y,LF+.02,2.4,1.62,P,f%3);if(f%2===0)pane('t41-west-wing-small-window',-9.5,y+.10,LF+.02,.93,1.45,P,0)}
+let side=group('t41-left-side',P);side.position.set(-3.83,0,0);side.rotation.y=Math.PI/2;for(let f=1;f<12;f++){let y=3.7+(f-1)*3.12;pane('t41-return-wall-window',-4.1,y,.015,1.50,1.40,side,f%3)}
+box('t41-roof-parapet-front',1.6,H,FF-.04,18.8,.38,.25,pale,P);box('t41-roof-parapet-back',1.6,H,-9.2,18.8,.38,.25,pale,P);box('t41-roof-left-small-raised-mass',-7.4,H,2.4,4.6,.95,5.8,pale,P);
+const E=group('t41-second-floor-public-facade',R);E.userData.isHall=true;const Z=FF+.12;
+for(let [i,x,w] of [[0,-2.15,2.95],[1,1.9,3.2],[2,5.7,3.0]]){box('t41-second-floor-bank-neutral-window',x,3.65,Z,w,2.0,.08,'#546963',E);for(let j=0;j<4;j++)box('t41-second-floor-cream-window-frame',x-w/2+j*w/3,3.65,Z+.07,.082,2.0,.055,pale,E)}
+box('t41-white-horizontal-name-board',2.4,5.6,Z+.24,12.9,.86,.33,'#e8e7e1',E);letters('t41-hall-name','台北市召會 第四十一聚會所',1.86,6.03,Z+.43,12.1,.79,redInk,E);
+box('t41-right-white-vertical-board',8.2,2.4,Z+.30,1.48,3.25,.39,'#e8e6df',E);letters('t41-right-scripture','神愛世人',8.2,4.02,Z+.511,1.30,3.02,redInk,E,true);
+box('t41-faded-red-sign',9.68,2.37,Z+.28,1.15,3.30,.22,'#b77d78',E);letters('t41-faded-white-lettering','愛芳鄰 平安喜樂',9.68,4.01,Z+.404,.64,3.04,'#e2d8d3',E,true);
+const Entry=group('t41-recessed-141-entry',E);Entry.userData={publicEntrance:true,interiorUnverified:true};
+box('t41-entry-shadow',8.20,0,Z+.01,1.64,2.52,.19,'#4b5350',Entry);box('t41-entry-stone-frame-left',7.31,0,Z+.15,.20,2.55,.25,'#b8b3a5',Entry);box('t41-entry-stone-frame-right',9.09,0,Z+.15,.20,2.55,.25,'#b8b3a5',Entry);box('t41-entry-double-glass',8.20,.07,Z+.16,1.40,2.30,.075,'#596b66',Entry);for(let x of [7.58,8.20,8.82])box('t41-entry-metal-frame',x,.05,Z+.22,.075,2.36,.065,'#b3aca0',Entry);for(let x of [8.05,8.35])rod('t41-door-handles',[x,.85,Z+.27],[x,1.54,Z+.27],.025,'#bcb7ac',Entry);box('t41-entry-canopy',8.2,2.38,Z+.49,1.95,.16,1.00,'#bfb7a9',Entry);
+const Bank=group('t41-bank-context',R);Bank.userData.isHall=false;
+box('t41-bank-red-horizontal',2.0,2.58,Z+.24,10.65,.66,.3,'#a34348',Bank);letters('t41-bank-name','上海商業儲蓄銀行',2.0,3.0,Z+.417,9.45,.45,'#e8e7df',Bank);box('t41-bank-glass-door',-.5,.08,Z+.13,3.9,2.47,.09,'#4b605a',Bank);box('t41-bank-frosted-window',4.3,.17,Z+.16,3.5,2.0,.11,'#c9d0ca',Bank);letters('t41-bank-door-number','141',2.42,1.87,Z+.23,.59,.31,'#a58a58',Bank);
+for(let x of [-2.4,-1.1,.2,1.43])box('t41-bank-door-grid',x,.05,Z+.22,.065,2.5,.07,'#b5b3a0',Bank);
+box('t41-left-black-fashion-store',-7.4,2.83,LF+.24,7.15,.68,.26,'#333b3d',Bank);letters('t41-left-MOMA','MOMA',-7.4,3.18,LF+.40,4.1,.43,'#e3e2df',Bank);box('t41-left-store-glass',-7.4,.1,LF+.15,6.6,2.65,.07,'#66685f',Bank);
+pane('t41-west-wing-second-floor-window',-7.4,3.75,LF+.03,4.2,1.9,P,0);
+const N=group('t41-neighbor-context',R);N.userData.isHall=false;
+if(context){const N2=group('t41-east-dark-neighbor',N);N2.userData.isHall=false;box('t41-dark-tiled-neighbor',17.5,0,-.3,13.0,47.6,17.7,'#55585a',N2);for(let j=1;j<15;j++){let y=j*3.13;for(let x of [14.3,20.7]){box('t41-neighbor-dark-window',x,y+1.0,8.59,4.75,1.6,.09,'#485859',N2);box('t41-neighbor-gray-sill',x,y+.4,8.76,5.1,.42,.35,'#777a7c',N2);for(let k=0;k<4;k++)box('t41-neighbor-window-frame',x-2+k*1.34,y+1,8.67,.06,1.6,.08,'#9ba1a0',N2)}}
+box('t41-neighbor-blue-watchshop',15.4,2.9,8.95,8.9,.70,.35,'#3b6e9e',N2);letters('t41-neighbor-shop-name','寶鴻堂鐘表',15.4,3.24,9.16,7.7,.49,'#e1e3df',N2);box('t41-watch-shop-glass',15.4,.05,8.88,8.1,2.9,.08,'#57605b',N2);
+const Q=group('t41-forecourt-public-kiosk',N);Q.position.set(-4.9,0,15.0);box('t41-cream-kiosk-shutter',0,0,0,3.7,2.65,2.0,'#c8c4b4',Q);for(let j=0;j<22;j++)box('t41-shutter-rib',0,.10+j*.112,1.03,3.6,.03,.04,'#9b9f95',Q);const hood=new T.Mesh(new T.CylinderGeometry(1.98,1.98,2.3,24,1,false,-Math.PI/2,Math.PI),mat('#679278'));hood.rotation.x=-Math.PI/2;hood.scale.z=.25;hood.position.set(0,2.65,0);Q.add(hood);
+box('t41-blue-green-billboard',-1.9,.35,14.7,5.8,2.4,.10,'#315e64',N);box('t41-bank-standing-red-sign',3.7,.55,14.8,.60,2.9,.55,'#a14349',N);letters('t41-bank-standing-lettering','上海商業儲蓄銀行',3.7,2.0,15.095,.42,2.55,'#e4e2da',N,true);
+for(let x of [2.3,4.7,6.0]){box('t41-forecourt-planter',x,.0,12.8,2.1,.42,1.6,'#bebaae',N);box('t41-low-hedge',x,.42,12.8,1.9,.54,1.40,'#708c4d',N)}
+box('t41-forecourt-pavement',1.5,-.14,13.2,25.1,.12,9.7,'#b8b3a8',N);for(let x of [-9.5,-4.5,.5,5.5,10.5])box('t41-pavement-red-grid',x,-.005,15.1,.085,.015,6.4,'#a68176',N);}
+return {s}}
