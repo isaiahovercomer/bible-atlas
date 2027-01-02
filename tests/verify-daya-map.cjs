@@ -1,3 +1,4 @@
+const hallRegistry=require('./hall-registry-expectations.json');
 const {chromium}=require('playwright-core'),{spawn}=require('node:child_process'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),port=8863,base='http://127.0.0.1:'+port,id='120.6469432,24.2185557';
 const server=spawn(process.execPath,['tests/lamp_dev.mjs',String(port)],{cwd:root,stdio:'ignore',windowsHide:true});
@@ -6,7 +7,7 @@ const server=spawn(process.execPath,['tests/lamp_dev.mjs',String(port)],{cwd:roo
  browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROME,headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const context=await browser.newContext({viewport:{width:390,height:780},locale:'zh-TW',hasTouch:true,serviceWorkers:'block'}),page=await context.newPage(),err=[];page.on('pageerror',e=>err.push(e.message));
  await page.goto(base+'/lamp/');await page.waitForFunction('Social.S.on',{},{timeout:45000});
- const result=await page.evaluate(i=>({h:halls.find(x=>x.id===i),model:MODEL[i],count:halls.length}),id);assert.equal(result.count,364);assert.equal(result.h.x,120.6468702);assert.equal(result.h.y,24.218528);assert.equal(result.h.model,'daya');assert.equal(result.model.angle,113);assert.equal(result.model.img,'preview-daya.webp?v=2');
+ const result=await page.evaluate(i=>({h:halls.find(x=>x.id===i),model:MODEL[i],count:halls.length}),id);assert.equal(result.count,hallRegistry.ids.length);assert.equal(result.h.x,120.6468702);assert.equal(result.h.y,24.218528);assert.equal(result.h.model,'daya');assert.equal(result.model.angle,113);assert.equal(result.model.img,'preview-daya.webp?v=2');
  await page.getByText('進入臺灣').first().click();await page.waitForFunction('ready',{},{timeout:60000});
  await page.locator('#cat').click();await page.locator('#cat-q').fill('大雅會所');await page.locator('[data-go="'+id+'"]').click();
  await page.waitForFunction(i=>city&&[...city.tiles.values()].some(t=>t.g&&t.g.children.some(m=>m.userData.hall===i)),id,{timeout:90000});
