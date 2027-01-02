@@ -1,5 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js'
-import {zhongyi} from './zhongyi.js?v=1'
+import {zhongyi} from './zhongyi.js?v=2'
 import {controls} from './controls20.js'
 const s=new T.Scene(),c=new T.PerspectiveCamera(43,1,.1,560),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 document.body.prepend(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,2))
@@ -9,7 +9,7 @@ sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-46,righ
 const {s:hall}=zhongyi(true);s.add(hall,sun,sky)
 const buttons=[...document.querySelectorAll('footer button')]
 const views=[
- ['outside',-.08,.15,[0,9,7],48,24,'2024 年 1 月兩處街景核對：白磁磚六開間、三排綠色格窗、上排細窗、深色寬屋簷及前庭。'],
+ ['outside',-.08,.15,[0,9,7],48,24,'2024 年 1 月兩處街景核對：白磁磚八開間、三排綠色格窗、上排細窗、深色寬屋簷及前庭。'],
  ['entry',-.08,.035,[-8.4,3.1,10],19,10,'正門偏左：入口兩側直式文字、四扇綠框玻璃門、寬綠雨棚、獨立人行門及金屬伸縮車門。'],
  ['roof',0,1.53,[0,8,0],48,28,'寬深色屋頂簷棚可見；屋面材料、後方配置、側背面及尺寸仍待核。'],
  ['left',-.47,.14,[-6,7,9],37,20,'左斜角：人行門、球燈門柱、玻璃門及綠色雨棚。左側完整立面受相鄰建物遮蔽。'],

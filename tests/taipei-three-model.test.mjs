@@ -19,3 +19,13 @@ test('Taipei three map model includes street-observed red parapet lettering, rea
  assert.ok(s.getObjectByName('tp-tower')?.isMesh && s.getObjectByName('tp-plaque-upper')?.isMesh && s.getObjectByName('tp-plaque-lower')?.isMesh);
  assert.equal(s.getObjectByName('tp-neighbor-left'),undefined,'map model cannot merge neighbors into hall');
 });
+test('Taipei three frontage matches the west-facing 2025 observations: gates, bronze plaques and tower',async()=>{
+ const {s}=await build('tp');
+ const get=n=>s.getObjectByName(n);
+ assert.ok(get('tp-vehicle-gate').position.x < get('tp-pedestrian-gate').position.x);
+ assert.ok(get('tp-auxiliary-gate').position.x < get('tp-vehicle-gate').position.x);
+ assert.equal(get('tp-plaque-upper-text').userData.text,'臺灣福音工作全時間訓練中心');
+ assert.equal(get('tp-plaque-lower-text').userData.text,'臺北市召會第三聚會所');
+ assert.equal(get('tp-tower-lettering').userData.text,'耶穌是主');
+ assert.ok(get('tp-tower-north-band'));
+});
