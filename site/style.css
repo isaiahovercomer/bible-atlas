@@ -533,3 +533,10 @@ body.clean #top,body.clean #tl,body.clean #btn-play,body.clean #card,body.clean 
 .cards.pics h4{grid-column:1/-1;margin:14px 0 2px;font:700 19px/1.4 var(--kai)}
 /* 開着的時候出了新版 */
 #newer{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:900;min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:var(--lamp);color:#2b1a08;font:600 15px/1.4 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;box-shadow:0 8px 26px rgba(14,22,42,.35);cursor:pointer}
+
+/* 看見金燈臺的入口、預先下載 */
+#btn-lamp{position:absolute;z-index:889;right:14px;top:calc(var(--top) + 126px);display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;padding:7px 0 6px;border:1px solid rgba(255,255,255,.85);border-radius:16px;background:var(--glass,#fff);box-shadow:var(--sh);color:#1f3b4d;font-size:12px;font-weight:700;text-decoration:none;line-height:1.2}#btn-lamp img{border-radius:9px}
+.touring #btn-lamp,body.clean #btn-lamp{display:none}#m-lamp{display:none}#m-lamp img{border-radius:6px}#offl.look{outline:3px solid #e0a63a;outline-offset:4px;border-radius:12px}
+@media(min-width:761px){main:has(#panel:not([hidden])) #btn-lamp{right:368px}#btn-pack span{position:static;width:auto;height:auto;clip-path:none}}
+@media(max-width:760px){#btn-lamp{right:10px;top:calc(var(--top) + 12px);width:50px}#m-lamp{display:flex}main:has(#panel:not([hidden])) #btn-lamp{display:none}}
+[data-theme=night] #btn-lamp{background:#27333b;color:#e9eff2;border-color:rgba(255,255,255,.16)}

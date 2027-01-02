@@ -14,7 +14,7 @@ class Lamp(unittest.TestCase):
     def tearDownClass(c): c.b.close(); c.p.stop(); c.srv.kill(); c.srv.stdout.close()
 
     def page(self, **k):
-        x = self.b.new_context(viewport={'width': 390, 'height': 780}, locale='zh-TW', service_workers='block', **k); g = x.new_page(); self.er = []; g.on('pageerror', lambda e: self.er.append(str(e)[:300])); g.on('console', lambda m: self.er.append(m.text[:300]) if 'Content Security' in m.text and 'unsafe-eval' not in m.text and 'frame-ancestors' not in m.text else None); return g
+        x = self.b.new_context(viewport={'width': 390, 'height': 780}, locale='zh-TW', **{'service_workers': 'block', **k}); g = x.new_page(); self.er = []; g.on('pageerror', lambda e: self.er.append(str(e)[:300])); g.on('console', lambda m: self.er.append(m.text[:300]) if 'Content Security' in m.text and 'unsafe-eval' not in m.text and 'frame-ancestors' not in m.text else None); return g
 
     def shot(self, g, n):
         if SHOT: g.screenshot(path=f'{SHOT}/{n}.png', timeout=120000)
@@ -177,9 +177,17 @@ class Lamp(unittest.TestCase):
 
     def test_share_and_film(self):
         """會所模型的分享：LINE、Facebook 的連結對；環景影片作得出來、整整十秒；關掉就停，畫面回到原來的樣子。"""
-        g = self.page(); g.goto(U + '/lampstand/hall-puli.html?share=1'); g.wait_for_selector('#hallShare[open]', timeout=60000); self.assertNotIn('share=', g.url); L = g.evaluate("[...document.querySelectorAll('#hallShare a')].map(a=>a.href)"); self.assertTrue(any('social-plugins.line.me/lineit/share?url=https%3A%2F%2Fbible-timemap.pages.dev%2Flampstand%2Fhall-puli' in x for x in L)); self.assertTrue(any('facebook.com/sharer/sharer.php?u=https%3A%2F%2Fbible-timemap.pages.dev%2Flampstand%2Fhall-puli' in x for x in L))
+        g = self.page(); g.goto(U + '/lampstand/hall-puli.html?share=1'); g.wait_for_selector('#hallShare[open]', timeout=60000); self.assertNotIn('share=', g.url); L = g.evaluate("[...document.querySelectorAll('#hallShare a')].map(a=>a.href)"); self.assertTrue(any('social-plugins.line.me/lineit/share?url=https%3A%2F%2Fbible-timemap.pages.dev%2Flampstand%2Fhall-puli&text=' in x and '埔里' in __import__('urllib.parse').parse.unquote(x) for x in L)); self.assertTrue(any('facebook.com/sharer/sharer.php?u=https%3A%2F%2Fbible-timemap.pages.dev%2Flampstand%2Fhall-puli' in x for x in L))
         size = "[hallFilm.canvas.width,hallFilm.canvas.height,+hallFilm.camera.fov.toFixed(2)]"; was = g.evaluate(size); g.click('.h-film button'); g.wait_for_function("document.querySelector('.h-film progress')?.value>.05", timeout=60000); g.click('#hallShare .h-close'); g.wait_for_function(f"JSON.stringify({size})==={__import__('json').dumps(__import__('json').dumps(was, separators=(',', ':')))}", timeout=20000)
         g.click('.h-side button:first-child'); g.click('.h-film button'); g.wait_for_selector('.h-film video', timeout=240000); g.wait_for_function("document.querySelector('.h-film video').duration>0"); self.assertAlmostEqual(g.evaluate("document.querySelector('.h-film video').duration"), 10, delta=.1); self.assertIn('.mp4', g.get_attribute('.h-film a[download]', 'download')); self.assertEqual(g.evaluate(size), was); self.assertEqual(self.er, [])
+
+    def test_download_ahead(self):
+        """預先下載：存好以後，模型的程式和圖都在手機裏；清掉就沒有。兩個網站互相有入口；打開一個模型不會把別的都抓下來。"""
+        g = self.page(service_workers='allow'); g.goto(U + '/lamp/'); g.wait_for_function('ready', timeout=60000); self.assertTrue(g.is_visible('#also a[href="/"]')); g.evaluate('navigator.serviceWorker.ready.then(()=>1)'); g.click('#w-pack'); g.wait_for_selector('.pk input[value=models]'); g.evaluate("document.querySelectorAll('.pk input').forEach(i=>{if(i.value!=='models')i.checked=false});$('pack-in').onchange()"); g.click('#pk-go'); g.wait_for_function("$('pack-in').textContent.includes('都下載好了')", timeout=90000)
+        n = g.evaluate("caches.open('seen-pack').then(c=>c.keys()).then(k=>k.length)"); self.assertGreater(n, 500); self.assertEqual(g.evaluate("Pack.plan().then(r=>r.models.need)"), 0)
+        g.click('#pk-del'); g.click('#pk-del'); g.wait_for_function("$('pack-in').textContent.includes('清掉了')"); self.assertEqual(g.evaluate("caches.open('seen-pack').then(c=>c.keys()).then(k=>k.length)"), 0)
+        got = []; g2 = self.page(service_workers='allow'); g2.on('request', lambda r: got.append(r.url)); g2.goto(U + '/lampstand/hall-puli'); g2.wait_for_selector('.h-spin'); g2.wait_for_timeout(5000); self.assertLess(g2.evaluate("caches.keys().then(async K=>{let n=0;for(const k of K)n+=(await(await caches.open(k)).keys()).length;return n})"), 60)
+        g2.goto(U + '/'); self.assertEqual(g2.get_attribute('#btn-lamp', 'href'), 'lamp/')
 
     def test_steady(self):
         """圖資卡住：燈臺照樣出來、有按鈕可以重載；圖形記憶體被收走：自己重開，回到原地。"""
