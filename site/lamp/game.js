@@ -123,36 +123,38 @@ function near_(id){const c=$('c-spin');c.hidden=!Loot.can(id);c.onclick=()=>{$('
 // 打卡的定位：粗的（基地臺、Wi-Fi）和準的（GPS）一起問，先到先用，越來越準。時間用時鐘算，一筆不準的位置不會讓它從頭來
 const STAY=5000,AREA=80;let session=0,fix=null,since=0,spotAt=null,chosen=null,began=0;
 function stop(){session++;clearInterval(timeout);if(watch!==null)for(const i of watch)navigator.geolocation.clearWatch(i);watch=fix=chosen=spotAt=null;since=0;$('c-pick').hidden=true;$('start').disabled=false}
-function report(msg){$('elapsed').value=msg.startsWith('✦')?1:since?Math.min(1,(Date.now()-since)/STAY):0;if($('result').textContent!==msg)$('result').textContent=msg}
+// 大圓環：數字（距離或倒數）、單位、主要的話、補充的話
+function report(msg,o={}){const ok=msg.startsWith('✦'),v=ok?1:since?Math.min(1,(Date.now()-since)/STAY):0,d=$('dial');$('elapsed').value=v;d.dataset.state=ok?'ok':o.state||(msg?'bad':'find');$('dial-p').style.strokeDasharray=o.state==='hold'?v*100+' 100':'';
+const n=ok?'✓':String(o.n??(o.state==='find'||o.state==='send'?'…':'!'));$('dial-n').textContent=n;$('dial-n').classList.toggle('long',n.length>3);$('dial-u').textContent=o.u||'';if($('result').textContent!==msg)$('result').textContent=msg;$('result-s').textContent=o.s||'';$('start').hidden=watch!==null||ok||o.state==='send';$('c-around').hidden=!(o.state==='far')}
 function sample(p){const {longitude:x,latitude:y,accuracy:r}=p.coords;if(watch===null||![x,y,r].every(Number.isFinite)||r<0||Date.now()-p.timestamp>60000)return;const t=Date.now();if(!fix||r<=fix.r*1.2||t-fix.t>15000)fix={x,y,r,t};weigh()}
 function weigh(){
 if(watch===null||!$('check').open)return;
-if(!fix)return report(Date.now()-began>15000?'還沒有找到位置。走到窗邊或室外會快一點，也請確認手機的定位是打開的':'正在取得位置…');
-const L=visitHalls.map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d),lim=AREA+Math.min(fix.r,100)*.7,off='（誤差約 '+Math.round(fix.r)+' 公尺）';
-if(fix.r>200){since=0;return report('位置還很粗略'+off+'，正在找更準的。走到窗邊或室外會快一點')}
-const blocked=mappedHalls.filter(h=>!hallActionAllowed(h.id)).map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d)[0];if(blocked&&blocked.d<=lim&&blocked.d<=(L[0]?.d??Infinity)){since=0;chosen=null;$('c-pick').hidden=true;return report(blocked.h.names[0]+'：現行聚會地址待核，暫停在此打卡'+off)}
-const near=L.filter(q=>q.d<=lim);if(!near.length){since=0;$('c-pick').hidden=true;return report('離最近的'+L[0].h.names[0]+'還有 '+(L[0].d<1000?Math.round(L[0].d)+' 公尺':(L[0].d/1000).toFixed(1)+' 公里')+off)}
+if(!fix)return report(Date.now()-began>15000?'還沒有找到位置':'正在找你的位置',{state:'find',u:Math.floor((Date.now()-began)/1000)+' 秒',s:Date.now()-began>15000?'走到窗邊或室外會快一點，也請確認手機的定位是打開的':'手機問你的時候，請按「允許」'});
+const L=visitHalls.map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d),lim=AREA+Math.min(fix.r,100)*.7,off='定位誤差約 '+Math.round(fix.r)+' 公尺';
+if(fix.r>200){since=0;return report('位置還不夠準，正在找更準的',{state:'rough',n:'±'+(fix.r<1000?Math.round(fix.r):Math.round(fix.r/1000)),u:fix.r<1000?'公尺':'公里',s:'走到窗邊或室外會快一點'})}
+const blocked=mappedHalls.filter(h=>!hallActionAllowed(h.id)).map(h=>({h,d:distance(fix,h)})).sort((a,b)=>a.d-b.d)[0];if(blocked&&blocked.d<=lim&&blocked.d<=(L[0]?.d??Infinity)){since=0;chosen=null;$('c-pick').hidden=true;return report(blocked.h.names[0]+'：現行聚會地址待核，暫停在此打卡',{state:'bad',s:off})}
+const near=L.filter(q=>q.d<=lim);if(!near.length){since=0;$('c-pick').hidden=true;const km=L[0].d>=1000,n=km?(L[0].d/1000).toFixed(L[0].d<1e5?1:0):Math.round(L[0].d),u=km?'公里':'公尺';return report('離'+Near.short(L[0].h)+'還有 '+n+' '+u,{state:'far',n,u,s:'走到會所就會自動打卡。'+off})}
 // 附近不只一處、定位分不出來：讓人自己選
 const same=near.filter(q=>q.d-near[0].d<Math.max(20,fix.r));if(chosen&&!near.some(q=>q.h.id===chosen))chosen=null;
-const box=$('c-pick'),key=same.length>1?same.map(q=>q.h.id).join():'';if(box.dataset.k!==key||box.hidden!==!key){box.dataset.k=key;box.hidden=!key;box.replaceChildren(...(key?same.slice(0,5).map(q=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=q.h.names[0];b.dataset.id=q.h.id;b.onclick=()=>{chosen=q.h.id;weigh()};return b}):[]))}for(const b of box.children)b.classList.toggle('gold',b.dataset.id===chosen);
-const got=chosen?near.find(q=>q.h.id===chosen):near[0],a=got.h,label=a.names[0]+' · '+Math.round(got.d)+' 公尺';
-if((chosen||!key)&&Social.visitedToday(a.id)){stop();near_(a.id);return report(label+'，今天已經打過卡了，明天再來')}
-since||=Date.now();if(Date.now()-since<STAY)return report((key&&!chosen?'附近不只一處，請選你在的會所':label)+' · 再 '+Math.ceil((STAY-Date.now()+since)/1000)+' 秒');
-if(key&&!chosen)return report('附近不只一處，請選你在的會所');
+const box=$('c-pick'),key=same.length>1?same.map(q=>q.h.id).join():'';if(box.dataset.k!==key||box.hidden!==!key){box.dataset.k=key;box.hidden=!key;box.replaceChildren(...(key?same.slice(0,5).map(q=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=Near.short(q.h);b.dataset.id=q.h.id;b.onclick=()=>{chosen=q.h.id;weigh()};return b}):[]))}for(const b of box.children)b.classList.toggle('gold',b.dataset.id===chosen);
+const got=chosen?near.find(q=>q.h.id===chosen):near[0],a=got.h,label=Near.short(a)+' · '+Math.round(got.d)+' 公尺';
+if((chosen||!key)&&Social.visitedToday(a.id)){stop();near_(a.id);return report('✦ 今天已經在'+Near.short(a)+'打過卡了',{s:'明天再來'})}
+since||=Date.now();if(Date.now()-since<STAY)return report(key&&!chosen?'附近不只一處，請選你在的會所':label,{state:'hold',n:Math.ceil((STAY-Date.now()+since)/1000),u:'秒',s:'請停在這裏，不要離開這一頁'});
+if(key&&!chosen)return report('附近不只一處，請選你在的會所',{state:'hold',n:'？',s:'點一下你在的那一處'});
 if(!hallActionAllowed(a.id)){stop();return report('現行聚會地址待核，暫停在此打卡')}
-const at={x:+fix.x.toFixed(5),y:+fix.y.toFixed(5),r:Math.round(fix.r),t:fix.t};stop();const turn=session;report('正在核對…');$('start').disabled=true;
+const at={x:+fix.x.toFixed(5),y:+fix.y.toFixed(5),r:Math.round(fix.r),t:fix.t};stop();const turn=session;report('正在核對位置',{state:'send',s:Near.short(a)});$('start').disabled=true;
 Social.visit(a.id,at).then(([ok,t])=>{if(session===turn)$('start').disabled=false;if(!ok)return session===turn?report(t):tip(t);
 let next={...visits,[a.id]:visits[a.id]||new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})};try{Social.keep(next)}catch{return report('本機無法儲存，請允許網站儲存資料後重試')}
-visits=next;summary();paint();if(session!==turn)return;report('✦ '+a.names[0]+' 打卡成功。'+t);near_(a.id);if(Loot.can(a.id))setTimeout(()=>{if(session===turn&&$('check').open)Loot.open(a.id)},1500)});go(a.x,a.y,16,45)}
+visits=next;summary();paint();if(session!==turn)return;report('✦ '+Near.short(a)+' 打卡成功',{s:t});near_(a.id);if(Loot.can(a.id))setTimeout(()=>{if(session===turn&&$('check').open)Loot.open(a.id)},1500)});go(a.x,a.y,16,45)}
 // 一次定位：先給粗的，準的來了再更新
 function locate(ok,no,age=60000){if(!navigator.geolocation)return tip('這個瀏覽器不能定位');let best=Infinity,bad=0;const good=p=>{if(p.coords.accuracy<best){const first=best===Infinity;best=p.coords.accuracy;ok(p,first)}},err=e=>{if(++bad===2&&best===Infinity)no(e)};
 navigator.geolocation.getCurrentPosition(good,err,{enableHighAccuracy:false,timeout:12000,maximumAge:age});navigator.geolocation.getCurrentPosition(good,err,{enableHighAccuracy:true,timeout:25000,maximumAge:15000})}
 const lost=e=>tip(e.code===1?'沒有允許定位，可以在瀏覽器設定打開':'現在定位不到，走到窗邊或室外再試一次');
-$('gps').onclick=()=>{endPilot();cancel();report('');$('c-near').hidden=$('c-spin').hidden=true;$('check').showModal()};$('check').onclose=stop;
-$('start').onclick=()=>{if(!isSecureContext||!navigator.geolocation)return report('請使用 HTTPS 及支援定位的瀏覽器');$('start').disabled=true;$('c-near').hidden=$('c-spin').hidden=true;report('正在取得位置…');
-const token=++session,on=p=>{if(session===token)sample(p)},no=e=>{if(session!==token||e.code!==1)return;stop();report('沒有允許定位，可以在瀏覽器設定打開')};fix=null;began=Date.now();
-watch=[false,true].map(h=>navigator.geolocation.watchPosition(on,no,{enableHighAccuracy:h,maximumAge:h?5000:30000,timeout:60000}));timeout=setInterval(()=>{if(session!==token)return;if(!fix&&Date.now()-began>120000){stop();return report('找不到位置。請確認手機的定位是打開的，再試一次')}weigh()},500)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null){stop();report('已暫停定位')}});
+$('gps').onclick=()=>{endPilot();cancel();$('c-near').hidden=$('c-spin').hidden=true;$('check').showModal();$('start').onclick()};$('check').onclose=stop;$('c-around').onclick=()=>{$('check').close();Near.start()};
+$('start').onclick=()=>{if(!isSecureContext||!navigator.geolocation)return report('請使用 HTTPS 及支援定位的瀏覽器');$('start').disabled=true;$('c-near').hidden=$('c-spin').hidden=true;
+const token=++session,on=p=>{if(session===token)sample(p)},no=e=>{if(session!==token||e.code!==1)return;stop();report('沒有允許定位',{s:'請到瀏覽器的網站設定，把「位置」改成允許，再試一次'})};fix=null;began=Date.now();
+watch=[false,true].map(h=>navigator.geolocation.watchPosition(on,no,{enableHighAccuracy:h,maximumAge:h?5000:30000,timeout:60000}));timeout=setInterval(()=>{if(session!==token)return;if(!fix&&Date.now()-began>120000){stop();return report('找不到位置',{s:'請確認手機的定位是打開的，走到窗邊再試一次'})}weigh()},500);weigh()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null){stop();report('定位停下來了',{s:'離開這一頁就會停，按下面再開始'})}});
 const held=new Map();let frame=0,tipTimer,lastTick;
 function endPilot(){brake();m?.keyboard?.enable();$('keys').hidden=true;$('pilot').classList.remove('on');$('tip').hidden=true;typeof Cruise==='object'&&Cruise.close()}
 function tip(t){clearTimeout(tipTimer);$('tip').textContent=t;$('tip').hidden=false;try{$('tip').hidePopover();$('tip').showPopover()}catch{}tipTimer=setTimeout(()=>$('tip').hidden=true,3000)}
@@ -213,7 +215,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)brake()});
 // 視角：定位、指北、立體／俯視、全臺、放大縮小。飛行中按了就改手動
 let dot=null;const look=o=>{if(!ready)return;cancel();Cruise.manual();m.easeTo({duration:600,...o})};
 $('v-north').onclick=()=>look({bearing:0});$('v-tilt').onclick=()=>look({pitch:m.getPitch()>8?0:55});$('v-in').onclick=()=>look({zoom:m.getZoom()+1,duration:300});$('v-out').onclick=()=>look({zoom:Math.max(5,m.getZoom()-1),duration:300});$('v-all').onclick=()=>{endPilot();home()};
-$('v-here').onclick=()=>{if(!ready)return;endPilot();cancel();tip('正在定位…');let r=route;locate((p,first)=>{const at=[p.coords.longitude,p.coords.latitude];if(!dot){const e=document.createElement('div');e.className='me-dot';dot=new maplibregl.Marker({element:e})}const far=first?0:distance({x:at[0],y:at[1]},{x:dot.getLngLat().lng,y:dot.getLngLat().lat});dot.setLngLat(at).addTo(m);if(route===r&&(first||far>120)){go(at[0],at[1],16,Math.max(40,m.getPitch()));r=route}},lost)};
 function compass(){$('needle').style.transform=`rotate(${-m.getBearing()}deg)`;const flat=m.getPitch()<=8,b=$('v-tilt').lastChild;if(b.textContent!==(flat?'立體':'俯視'))b.textContent=flat?'立體':'俯視'}
 $('more').onclick=()=>{endPilot();cancel();$('m-install').hidden=$('install').hidden;$('m-globe').hidden=mode===0;$('menu').showModal()};$('m-bag').onclick=()=>{$('menu').close();Loot.book()};$('my-bag').onclick=()=>{$('panel').close();Loot.book()};$('m-globe').onclick=()=>{$('menu').close();show(0)};$('m-install').onclick=()=>{$('menu').close();$('install').click()};
 show(0)
