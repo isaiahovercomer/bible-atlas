@@ -1,5 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js'
-import {atlas} from './atlas18.js?v=136'
+import {atlas} from './atlas18.js?v=137'
 // Shared residential host only. Official meeting address says 9F, not any particular window or the whole floor.
 export function yuying(context=false){
 const s=new T.Group();s.userData={sharedHost:true,meetingFloor:9,unitVerified:false};const matCache=new Map(),unitGeo=new T.BoxGeometry(1,1,1),tile='#bba7a0',podium='#a6a39b',glass='#718083',glassDark='#535e62',metal='#8d9390',red='#995b50',roof='#777e7a',stone='#adaba3',black='#3b4243';
