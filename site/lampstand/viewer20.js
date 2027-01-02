@@ -1,7 +1,7 @@
 import {controls} from './controls20.js';
 import * as T from '../vendor/three/three.module.min.js';
-import {build} from './models18.js?v=190';
-import {atlas} from './atlas18.js?v=184';
+import {build} from './models18.js?v=191';
+import {atlas} from './atlas18.js?v=185';
 const id=document.body.dataset.city||new URLSearchParams(location.search).get('id'),info=atlas[id],tall=id==='xj',r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(38,1,.1,950),el=r.domElement;
 if(info?.noLocation){location.replace("./hall-"+id+".html");await new Promise(()=>{})}
 document.body.prepend(el);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
